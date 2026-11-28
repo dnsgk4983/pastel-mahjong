@@ -467,6 +467,7 @@ function TileFace({ tile }) {
 export default function MahjongTile({
     tile = null,
     is_back = false,
+    is_dora = false,
     is_drawn = false,
     is_selected = false,
     is_disabled = false,
@@ -482,13 +483,14 @@ export default function MahjongTile({
         is_hidden ? "is_back" : "is_front",
         is_drawn ? "is_drawn" : "",
         is_selected ? "is_selected" : "",
+        !is_hidden && is_dora ? "is_dora" : "",
         !is_hidden && tile.is_red ? "is_red" : "",
         on_click ? "is_interactive" : ""
     ].filter(Boolean).join(" ");
 
     const tile_name = is_hidden
         ? "뒤집힌 패"
-        : get_tile_name(tile);
+        : `${get_tile_name(tile)}${is_dora ? " · 도라" : ""}`;
 
     const content = !is_hidden && (
         <TileFace tile={tile} />

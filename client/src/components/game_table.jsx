@@ -13,6 +13,29 @@ import {
 import gsap from "gsap";
 
 import MahjongTile from "./mahjong_tile";
+import { get_dora_tiles } from "../services/game_dora";
+import { get_tile_order } from "../services/tile";
+
+function is_dora_tile(tile, indicators = []) {
+    return Boolean(tile && get_dora_tiles(indicators).some(
+        (dora) => get_tile_order(dora) === get_tile_order(tile)
+    ));
+}
+
+function DoraPreview({ indicators = [], label = "실제 도라" }) {
+    const tiles = get_dora_tiles(indicators);
+
+    return (
+        <div className="game_dora_preview">
+            <span>{label}</span>
+            <div className="game_dora_preview_tiles">
+                {tiles.map((tile, index) => (
+                    <MahjongTile key={index} tile={tile} size="small" is_dora={true} />
+                ))}
+            </div>
+        </div>
+    );
+}
 
 import use_test_game from "../hooks/use_test_game";
 
@@ -153,6 +176,7 @@ function PlayerHand({
     selected_action,
     is_riichi_selecting,
     riichi_discard_ids,
+    dora_indicators = [],
     on_select
 }) {
     const class_name = [
@@ -193,6 +217,7 @@ function PlayerHand({
                         <MahjongTile
                             key={tile.id}
                             tile={tile}
+                            is_dora={is_dora_tile(tile, dora_indicators)}
                             is_selected={
                                 selected_tile_id === tile.id
                             }
@@ -208,6 +233,7 @@ function PlayerHand({
                     <MahjongTile
                         key={player.drawn_tile.id}
                         tile={player.drawn_tile}
+                        is_dora={is_dora_tile(player.drawn_tile, dora_indicators)}
                         is_drawn={true}
                         is_selected={
                             selected_tile_id ===
@@ -247,7 +273,8 @@ function PlayerHand({
 
 function MeldGroup({
     meld,
-    player_index
+    player_index,
+    dora_indicators = []
 }) {
     const called_tile = meld.tiles.find(
         (tile) =>
@@ -318,12 +345,14 @@ function MeldGroup({
                                 tile={tile}
                                 size="small"
                                 is_back={is_hidden}
+                                is_dora={is_dora_tile(tile, dora_indicators)}
                             />
 
                             {is_called && added_tile && (
                                 <div className="game_meld_added">
                                     <MahjongTile
                                         tile={added_tile}
+                                        is_dora={is_dora_tile(added_tile, dora_indicators)}
                                         size="small"
                                     />
                                 </div>
@@ -339,7 +368,8 @@ function MeldGroup({
 function PlayerMelds({
     player,
     player_index,
-    position
+    position,
+    dora_indicators = []
 }) {
     if (!player.melds.length) {
         return null;
@@ -355,6 +385,7 @@ function PlayerMelds({
                         key={meld.id || index}
                         meld={meld}
                         player_index={player_index}
+                        dora_indicators={dora_indicators}
                     />
                 )
             )}
@@ -842,7 +873,8 @@ function GameControls({
 
 function WinnerHand({
     player,
-    winner
+    winner,
+    dora_indicators = []
 }) {
     return (
         <div className="game_result_hand">
@@ -852,6 +884,7 @@ function WinnerHand({
                         <MahjongTile
                             key={tile.id}
                             tile={tile}
+                            is_dora={is_dora_tile(tile, dora_indicators)}
                             size="small"
                         />
                     )
@@ -859,6 +892,7 @@ function WinnerHand({
 
                 <MahjongTile
                     tile={winner.winning_tile}
+                    is_dora={is_dora_tile(winner.winning_tile, dora_indicators)}
                     size="small"
                     is_drawn={true}
                 />
@@ -872,6 +906,7 @@ function WinnerHand({
                                 key={meld.id || index}
                                 meld={meld}
                                 player_index={winner.player_index}
+                                dora_indicators={dora_indicators}
                             />
                         )
                     )}
@@ -924,6 +959,7 @@ function WinnerResult({
             <WinnerHand
                 player={player}
                 winner={winner}
+                dora_indicators={[...(dora_result?.dora_indicators || []), ...(dora_result?.ura_dora_indicators || [])]}
             />
 
             <div className="game_result_winning_tile">
@@ -968,6 +1004,8 @@ function WinnerResult({
                             )}
                         </div>
                     </div>
+
+                    <DoraPreview indicators={dora_result.dora_indicators || []} />
 
                     {(dora_result.ura_dora_indicators || []).length > 0 && (
                         <div className="game_result_dora_group">
@@ -1433,31 +1471,28 @@ export default function GameTable({
 
                 {game.players.map(
                     (player, index) => (
-                        <PlayerHand
-                            key={player.id}
-                            player={player}
-                            position={seat_positions[index]}
-                            is_local_turn={is_local_turn}
-                            selected_tile_id={selected_tile_id}
-                            selected_action={selected_action}
-                            is_riichi_selecting={is_riichi_selecting}
-                            riichi_discard_ids={riichi_discard_ids}
-                            on_select={select_tile}
-                        />
+                        <div key={player.id} className={`game_seat_row game_seat_row_${seat_positions[index]}`}>
+                            <PlayerHand
+                                player={player}
+                                position={seat_positions[index]}
+                                is_local_turn={is_local_turn}
+                                selected_tile_id={selected_tile_id}
+                                selected_action={selected_action}
+                                is_riichi_selecting={is_riichi_selecting}
+                                riichi_discard_ids={riichi_discard_ids}
+                                dora_indicators={game.dora_indicators}
+                                on_select={select_tile}
+                            />
+                            <PlayerMelds
+                                player={player}
+                                player_index={index}
+                                position={seat_positions[index]}
+                                dora_indicators={game.dora_indicators}
+                            />
+                        </div>
                     )
                 )}
             </div>
-
-            {game.players.map(
-                (player, index) => (
-                    <PlayerMelds
-                        key={player.id}
-                        player={player}
-                        player_index={index}
-                        position={seat_positions[index]}
-                    />
-                )
-            )}
 
             {game.players.map(
                 (player, index) => (
@@ -1494,6 +1529,7 @@ export default function GameTable({
                         )
                     )}
                 </div>
+                <DoraPreview indicators={game.dora_indicators} />
             </div>
 
             {game.last_action && (

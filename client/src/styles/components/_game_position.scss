@@ -138,3 +138,38 @@
         }
     }
 }
+
+.game_table {
+    .game_seat_row {
+        justify-content: space-between;
+        z-index: 4;
+
+        .game_hand {
+            flex-shrink: 0;
+        }
+
+        .game_melds {
+            margin-left: auto;
+        }
+    }
+
+    .mahjong_tile.is_front.is_dora {
+        box-shadow: inset 0 0 0 2px #d9a83e, 0 0 4px #e9c66a;
+    }
+
+    .game_dora_preview {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 4);
+
+        > span {
+            @include vw(font-size, 14);
+            color: inherit;
+        }
+    }
+
+    .game_dora_preview_tiles {
+        display: flex;
+        @include vw(gap, 4);
+    }
+}
