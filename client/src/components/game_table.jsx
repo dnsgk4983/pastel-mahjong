@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import gsap from "gsap";
+import { get_settings } from "../services/settings";
 
 import MahjongTile from "./mahjong_tile";
 import { get_dora_tiles } from "../services/game_dora";
@@ -153,17 +154,19 @@ function PlayerInformation({
                 </div>
 
                 {player.is_riichi && (
-                    <span className="game_player_riichi">
-                        {player.is_double_riichi
-                            ? "더블 리치"
-                            : "리치"}
-                    </span>
-                )}
+                    <div className="game_player_status">
+                        <span className="game_player_riichi">
+                            {player.is_double_riichi
+                                ? "더블 리치"
+                                : "리치"}
+                        </span>
 
-                {player.is_local && player.is_riichi && (
-                    <span className="game_player_auto_discard">
-                        자동 타패 활성화
-                    </span>
+                        {player.is_local && (
+                            <span className="game_player_auto_discard">
+                                자동 타패 활성화
+                            </span>
+                        )}
+                    </div>
                 )}
             </div>
         </div>
@@ -1125,6 +1128,27 @@ export function RoundResult({
     game,
     on_next
 }) {
+    const result_ref = useRef(null);
+    const is_visible = game.status === "round_end" && Boolean(game.round_result);
+
+    useLayoutEffect(() => {
+        if (!is_visible || !result_ref.current || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const context = gsap.context(() => {
+            const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+            timeline.from(".game_result_panel", { opacity: 0, x: 24, scale: 0.98, duration: 0.55 });
+            timeline.from(".game_result_header > strong", { opacity: 0, y: 10, scale: 0.92, duration: 0.35 }, "-=0.25");
+            timeline.from(".game_result_hand_layout, .game_result_draw", { opacity: 0, y: 12, duration: 0.35 }, "-=0.2");
+            timeline.from(".game_result_yaku_item", { opacity: 0, y: 8, duration: 0.25, stagger: 0.045 }, "-=0.2");
+            timeline.from(".game_result_total", { opacity: 0, y: 10, duration: 0.35 }, "-=0.1");
+            timeline.from(".game_result_score_player", { opacity: 0, x: 12, duration: 0.28, stagger: 0.06 }, "-=0.15");
+        }, result_ref);
+
+        return () => context.revert();
+    }, [is_visible, game.round_result]);
+
     if (
         game.status !== "round_end" ||
         !game.round_result
@@ -1146,7 +1170,7 @@ export function RoundResult({
         : result_names[result.type] || "대국 종료";
 
     return (
-        <div className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
+        <div ref={result_ref} className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
             {winners.length > 0 && <WinnerArt />}
             <div
                 className="game_result_panel"
@@ -1376,49 +1400,6 @@ export default function GameTable({
         [game.last_action]
     );
 
-    useLayoutEffect(
-        () => {
-            if (game.status !== "round_end") {
-                return;
-            }
-
-            const context = gsap.context(
-                () => {
-                    const panel =
-                        table_ref.current?.querySelector(
-                            ".game_result_panel"
-                        );
-
-                    if (!panel) {
-                        return;
-                    }
-
-                    gsap.fromTo(
-                        panel,
-                        {
-                            opacity: 0,
-                            scale: 0.96,
-                            y: 12
-                        },
-                        {
-                            opacity: 1,
-                            scale: 1,
-                            y: 0,
-                            duration: 0.35,
-                            ease: "power2.out"
-                        }
-                    );
-                },
-                table_ref
-            );
-
-            return () => {
-                context.revert();
-            };
-        },
-        [game.status]
-    );
-
     const declaration = game.round_result && game.status === "round_end"
         ? { type: game.round_result.type, player_index: game.round_result.winners?.[0]?.player_index }
         : game.last_action;
@@ -1520,7 +1501,7 @@ export default function GameTable({
                     <strong>{declaration_label}</strong>
                 </div>
             )}
-            {is_declaration_test && (
+            {is_declaration_test && game.status !== "round_end" && game.status !== "match_end" && (
                 <details className="game_declaration_tests">
                     <summary>DEV · 선언 테스트</summary>
                     <div className="game_declaration_test_buttons">

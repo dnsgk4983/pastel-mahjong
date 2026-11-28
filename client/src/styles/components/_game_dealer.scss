@@ -79,9 +79,22 @@
         color: #fff4e8;
     }
 
-    .game_player_auto_discard {
-        @include vw(font-size, 12);
-        color: #d6b77a;
-        line-height: 1.4;
+    .game_player_status {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        @include vw(gap, 5);
     }
+
+    .game_player_auto_discard {
+        @include vw(font-size, 14);
+        font-weight: 700;
+        color: #80520c;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+}
+
+html[data-theme="dark"] body .app > .game .game_table .game_player_auto_discard {
+    color: #ffe1a0;
 }

@@ -2356,3 +2356,289 @@ html body .app .game_result_panel {
         }
     }
 }
+
+
+// Player seat wind and room contrast.
+html body .app > .game .game_table .game_player .game_player_wind {
+    @include vw(width, 24);
+    @include vw(height, 24);
+    @include vw(font-size, 16);
+    @include vw(border-radius, 3);
+    font-weight: 800;
+    line-height: 1;
+    background: #304a76;
+    color: #ffffff;
+    border: 1px solid #304a76;
+    opacity: 1;
+}
+
+html body .app > .game .game_table .game_player.is_dealer .game_player_wind {
+    background: #344f80;
+    color: #ffffff;
+    border-color: #304a76;
+}
+
+html[data-theme="dark"] body .app > .game .game_table .game_player .game_player_wind {
+    background: #c8daf5;
+    color: #172b4b;
+    border-color: #a5bce2;
+}
+
+html[data-theme="dark"] body .app > .game .game_table .game_player.is_dealer .game_player_wind {
+    background: #f5dfad;
+    color: #493410;
+    border-color: #e4c680;
+}
+
+html body .app > .game .game_table .game_player {
+    .game_player_nickname {
+        font-weight: 700;
+        opacity: 1;
+    }
+
+    .game_player_score {
+        font-weight: 700;
+        opacity: 1;
+    }
+}
+
+html body .app > .room {
+    --room_readable: #344665;
+    --room_ready: #14583e;
+
+    .room_test_count > button {
+        background: var(--ui_field);
+        color: var(--room_readable);
+        border-color: var(--ui_border);
+    }
+
+    .room_test_count > button:disabled {
+        opacity: 0.55;
+    }
+
+    .room_player_avatar {
+        background: var(--ui_field);
+        border-color: var(--ui_border);
+    }
+}
+
+html[data-theme="dark"] body .app > .room {
+    --room_readable: #d5e3fb;
+    --room_ready: #9ce8bd;
+    --room_badge: #344d76;
+}
+
+html[data-theme="dark"] body .app > .game .game_dialog {
+    background: #203254;
+    color: #edf4ff;
+
+    button {
+        background: #344d76;
+        color: #edf4ff;
+    }
+
+    button[aria-checked="true"],
+    button.game_dialog_primary {
+        background: #c8daf5;
+        color: #172b4b;
+    }
+}
+
+// Keep the thumb anchored and animate its transform rather than flex alignment.
+html body .app > .game .game_dialog button.settings_switch {
+    --switch_width: max(72px, calc(var(--layout_unit, 1vw) * 4.5833333333));
+    --switch_height: max(44px, calc(var(--layout_unit, 1vw) * 2.5));
+    --switch_inset: calc(var(--switch_height) * 0.125);
+    --switch_thumb: calc(var(--switch_height) - var(--switch_inset) * 2);
+    position: relative;
+    display: block;
+    width: var(--switch_width);
+    height: var(--switch_height);
+    padding: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid var(--ui_border);
+    background: var(--ui_field);
+    transition: background 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+    span {
+        position: absolute;
+        top: var(--switch_inset);
+        left: var(--switch_inset);
+        width: var(--switch_thumb);
+        height: var(--switch_thumb);
+        min-width: 0;
+        min-height: 0;
+        border-radius: 50%;
+        background: #f5f8ff;
+        box-shadow: 0 2px 8px #09152c44;
+        transform: translateX(0);
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &[aria-checked="true"] {
+        background: linear-gradient(120deg, #5478b7, #8da9df);
+        border-color: #9db9ed;
+        box-shadow: 0 0 12px #83a9ed33;
+        span {
+            transform: translateX(calc(var(--switch_width) - var(--switch_height) - 2px));
+        }
+    }
+    &:focus {
+        outline: none;
+    }
+    &:focus-visible {
+        outline: 2px solid #9db9ed;
+        outline-offset: 3px;
+    }
+}
+
+
+html[data-theme="dark"] body .app > .game .game_table .game_player.is_current {
+    border-color: #c2e3ff;
+    box-shadow: 0 0 0 2px #b5dfff, 0 0 12px #8ccaffcc, 0 0 30px #68aaff88;
+}
+
+html:not([data-theme="dark"]) body .app > .game .game_table .game_player.is_current {
+    border-color: #427ec4;
+    box-shadow: 0 0 0 2px #427ec4, 0 0 14px #377fd799, 0 0 28px #377fd744;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .app > .game .game_dialog button.settings_switch,
+    html body .app > .game .game_dialog button.settings_switch span {
+        transition: none;
+    }
+}
+
+
+// Result overlay: independent viewport layout and theme contrast.
+html body .app :is(.game_result_overlay, .match_result) {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    box-sizing: border-box;
+    @include vw(padding, 24);
+    @include vw(gap, 24);
+    background: rgba(18, 29, 52, 0.68);
+    overflow: hidden;
+
+    > :is(.game_result_panel, .match_result_panel) {
+        margin: 0;
+        min-width: 0;
+        max-width: 100%;
+        max-height: 100%;
+        box-sizing: border-box;
+    }
+}
+
+html body .app .game_result_overlay .game_result_panel {
+    margin-left: 0;
+    @include vw(width, 1080);
+    max-height: 100%;
+
+    .game_result_header {
+        min-height: 0;
+        @include vw(padding, 14);
+        @include vw(gap, 4);
+    }
+
+    .game_result_content {
+        @include vw(padding, 16);
+        @include vw(gap, 12);
+    }
+
+    .game_result_winner {
+        @include vw(padding, 14);
+        @include vw(gap, 10);
+    }
+
+    .game_result_hand_layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .game_result_dora {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding-left: 0;
+        border-left: 0;
+        @include vw(gap, 16);
+    }
+
+    .game_result_yaku_item {
+        @include vw(padding-top, 5);
+        @include vw(padding-bottom, 5);
+    }
+
+    .game_result_scores {
+        @include vw(padding, 8);
+        @include vw(gap, 4);
+    }
+
+    .game_result_score_player {
+        @include vw(padding, 6);
+    }
+
+    .game_result_footer {
+        @include vw(padding, 12);
+    }
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+    html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
+        > .winner_art {
+            flex: 0 1 auto;
+            min-width: 0;
+            @include vw(width, 540);
+            max-height: 100%;
+        }
+
+        .winner_art_image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        > :is(.game_result_panel, .match_result_panel) {
+            flex: 0 1 auto;
+            margin-left: 0;
+        }
+    }
+}
+
+html:not([data-theme="dark"]) body .app .game_result_overlay .game_result_panel {
+    background: #f1f5ff;
+    color: #23375f;
+
+    :is(.game_result_winner, .game_result_scores, .game_result_draw_player) {
+        background: #e2eaf8;
+    }
+
+    .game_result_score_player {
+        background: #f4f7fd;
+    }
+
+    :is(.game_result_header, .game_result_winner_heading, .game_result_yaku_item, .game_result_draw_heading) :is(strong, span),
+    :is(.game_result_winning_tile, .game_result_dora_group > span, .game_dora_preview > span, .game_result_footer > span) {
+        color: #23375f;
+    }
+
+    :is(.game_result_header > strong, .game_result_total > strong, .game_result_total > span, .game_result_yaku_item > strong) {
+        color: #80520c;
+    }
+
+    .game_result_score_change {
+        color: #53637c;
+
+        &.is_positive {
+            color: #176348;
+        }
+
+        &.is_negative {
+            color: #a12640;
+        }
+    }
+
+    .game_result_content {
+        scrollbar-color: #819cc8 #e2eaf8;
+    }
+}

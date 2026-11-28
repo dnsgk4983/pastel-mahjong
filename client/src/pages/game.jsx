@@ -96,6 +96,18 @@ export default function Game() {
         dialog_ref.current.showModal();
     }
 
+    function toggle_dark_mode() {
+        const next_settings = { ...settings, dark_mode: !settings.dark_mode };
+
+        try {
+            save_settings(next_settings);
+            set_settings(next_settings);
+            set_notice("");
+        } catch {
+            set_notice("설정을 저장하지 못했습니다.");
+        }
+    }
+
     function toggle_motion() {
         const next_settings = { ...settings, motion: !settings.motion };
 
@@ -158,10 +170,18 @@ export default function Game() {
                 ) : (
                     <>
                         <div className="game_dialog_row">
-                            <span>화면 전환 효과</span>
-                            <button type="button" role="switch" aria-checked={settings.motion} onClick={toggle_motion}>{settings.motion ? "ON" : "OFF"}</button>
+                            <span>다크 모드</span>
+                            <button type="button" className="settings_switch" role="switch" aria-label="다크 모드" aria-checked={settings.dark_mode} onClick={toggle_dark_mode}>
+                                <span />
+                            </button>
                         </div>
-                        <p role="status">{notice}</p>
+                        <div className="game_dialog_row">
+                            <span>화면 전환 효과</span>
+                            <button type="button" className="settings_switch" role="switch" aria-label="화면 전환 효과" aria-checked={settings.motion} onClick={toggle_motion}>
+                                <span />
+                            </button>
+                        </div>
+                        {notice && <p role="status">{notice}</p>}
                         <div className="game_dialog_actions">
                             <button type="button" className="game_dialog_primary" onClick={() => dialog_ref.current.close()}>닫기</button>
                         </div>
