@@ -187,18 +187,5 @@
         }
     }
 
-    .game::after {
-        content: "대국은 가로 화면에서 플레이해 주세요.";
-        position: absolute;
-        inset: 0;
-        z-index: 200;
-        display: grid;
-        place-items: center;
-        text-align: center;
-        background: #38404e;
-        color: #f2f6fc;
-        --layout_unit: 3.8vw;
-        @include vw(font-size, 26);
-        @include vw(padding, 32);
-    }
+
 }

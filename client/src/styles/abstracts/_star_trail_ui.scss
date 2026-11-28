@@ -720,24 +720,28 @@ html[data-motion="off"] :is(.atelier_orbit, .atelier_chest, .atelier_reveal .gac
 }
 
 /* Celestial game interface — entry screen intentionally excluded. */
+// Shared palette: light is the default; dark values are scoped to the root theme.
 html {
-    --ui_text: #e9efff;
-    --ui_muted: #b9c9ee;
-    --ui_surface: #23335be8;
-    --ui_field: #192746;
-    --ui_border: #738bb8;
+    --ui_text: #23375f;
+    --ui_muted: #425779;
+    --ui_surface: #f3f6ff;
+    --ui_field: #e1e9f8;
+    --ui_border: #8fa6cc;
     --ui_primary: linear-gradient(115deg, #eef4ff, #a7bce9, #d1def4);
     --ui_primary_text: #192b51;
-    --ui_shadow: #07132d55;
+    --ui_shadow: #334e8420;
 }
 html[data-theme="dark"] {
-    --ui_surface: #15223de8;
-    --ui_field: #101a32;
-    --ui_border: #526b99;
+    --ui_text: #edf3ff;
+    --ui_muted: #c4d3ee;
+    --ui_surface: #233354;
+    --ui_field: #192746;
+    --ui_border: #738bb8;
+    --ui_shadow: #07132d55;
 }
 html body .app > :is(.lobby, .mypage, .collection, .gacha, .room, .settings) {
     &::before {
-        background: radial-gradient(ellipse at 20% 5%, #6875bd, transparent 65%), linear-gradient(145deg, #263c77, #101a38);
+        background: radial-gradient(ellipse at 20% 5%, #f8faff, transparent 65%), linear-gradient(145deg, #e6edfc, #b9cbe8);
     }
     &::after {
         background: radial-gradient(ellipse at 20% 5%, #384e86, transparent 65%), linear-gradient(145deg, #182747, #090f24);
@@ -764,12 +768,12 @@ html body .app .lobby {
         @include vw(border-radius, 14);
         @include vw(padding, 26);
         border: 1px solid #9ab0dc;
-        background: linear-gradient(125deg, #354c80, #19294d);
-        color: #f0f4ff;
+        background: linear-gradient(125deg, var(--ui_surface), var(--ui_field));
+        color: var(--ui_text);
         box-shadow: inset 0 0 0 3px #a9c2ff16, 0 8px 24px #07132d44;
         overflow: hidden;
         small {
-            color: #c2d3f8;
+            color: var(--ui_muted);
         }
         strong {
             position: relative;
@@ -798,9 +802,7 @@ html body .app .lobby {
             }
         }
     }
-    .lobby_skins button:last-child {
-        background: radial-gradient(ellipse at 90% 10%, #6982ad, transparent 75%), #25365e;
-    }
+    
     .lobby_notice {
         @include vw(border-radius, 12);
         @include vw(padding-block, 14);
@@ -818,10 +820,10 @@ html body .app .mypage {
     .mypage_card {
         @include vw(border-radius, 14);
         border: 1px solid var(--ui_border);
-        background: linear-gradient(145deg, #354b77, var(--ui_surface));
+        background: linear-gradient(145deg, var(--ui_field), var(--ui_surface));
     }
     .mypage_identity {
-        background: radial-gradient(ellipse at 50% 15%, #6479b7, transparent 75%), var(--ui_surface);
+        background: radial-gradient(ellipse at 50% 15%, var(--ui_field), transparent 75%), var(--ui_surface);
         .mypage_avatar {
             outline: 1px solid #c9dbff;
             @include vw(outline-offset, 10);
@@ -861,33 +863,33 @@ html body .app .mypage {
     }
 }
 html body .app .page_header {
-    background: linear-gradient(110deg, #263b65, #172745);
+    background: linear-gradient(110deg, var(--ui_surface), var(--ui_field));
     @include vw(border-radius, 10);
     .page_header_back {
         background: transparent;
-        color: #e6efff;
+        color: var(--ui_text);
         box-shadow: none;
         @include vw(border-radius, 8);
     }
 }
 html body .app dialog.auth.auth_compact[open] {
-    background: linear-gradient(145deg, #354d80, #15213f);
-    color: #edf3ff;
+    background: linear-gradient(145deg, var(--ui_surface), var(--ui_field));
+    color: var(--ui_text);
     border: 1px solid #a5bde9;
     box-shadow: inset 0 0 0 4px #b6ceff12, 0 20px 80px #050b24aa;
     .auth_panel {
         background: transparent;
     }
     .auth_form input:not([type="checkbox"]) {
-        background: #101e3c;
-        color: #edf3ff;
-        border: 1px solid #748ebf;
+        background: var(--ui_field);
+        color: var(--ui_text);
+        border: 1px solid var(--ui_border);
         @include vw(border-radius, 8);
         outline: none;
         box-shadow: none;
         transition: border-color 180ms ease, box-shadow 180ms ease;
         &::placeholder {
-            color: #a9b9d9;
+            color: var(--ui_muted);
         }
         &:hover {
             border-color: #b1c9f8;
@@ -908,7 +910,7 @@ html body .app dialog.auth.auth_compact[open] {
         box-shadow: 0 0 20px #a8c4ff44;
     }
     .auth_tabs {
-        background: #101e3c;
+        background: var(--ui_field);
     }
 }
 @media (max-width: 900px) and (orientation: portrait) {
@@ -944,11 +946,11 @@ html body .app .entry dialog.auth.auth_compact[open] {
             text-align: left;
         }
         .auth_password_rules {
-            color: #b2c5e9;
+            color: var(--ui_muted);
         }
         .auth_inline_notice {
             min-height: 0;
-            color: #ffb2c2;
+            color: var(--ui_error);
             &:empty {
                 display: none;
             }
@@ -2640,5 +2642,434 @@ html:not([data-theme="dark"]) body .app .game_result_overlay .game_result_panel 
 
     .game_result_content {
         scrollbar-color: #819cc8 #e2eaf8;
+    }
+}
+
+
+// Friend room contrast: independent of route wrapper depth.
+html body .app .room {
+    --room_label_contrast: #344665;
+    --room_ready_contrast: #14583e;
+    --room_avatar_surface: #dce7f8;
+    --room_badge_surface: #dce7f8;
+
+    :is(.room_heading > span, .room_information > div > span, .room_player_number, .room_player_status, .room_test_heading > h2, .room_test_heading > span, .room_test_count > strong, .room_test_auto_fill > strong, .room_footer_center > p) {
+        color: var(--room_label_contrast);
+        opacity: 1;
+        font-weight: 600;
+    }
+
+    .room_player .room_player_avatar {
+        color: var(--room_label_contrast);
+        background: var(--room_avatar_surface);
+        opacity: 1;
+        font-weight: 600;
+    }
+
+    .room_player .room_player_badges > span {
+        color: var(--room_label_contrast);
+        background: var(--room_badge_surface);
+        opacity: 1;
+        font-weight: 600;
+    }
+
+    .room_player .room_player_status.is_ready,
+    .room_player.is_auto_fill .room_player_status {
+        color: var(--room_ready_contrast);
+        opacity: 1;
+    }
+
+    .room_test_count > button {
+        color: var(--room_label_contrast);
+        border-color: var(--ui_border);
+        background: var(--ui_field);
+    }
+
+    .room_test_count > button:disabled {
+        opacity: 0.65;
+    }
+
+    .room_test_count > input {
+        accent-color: #7399d8;
+    }
+
+    .room_code_display {
+        background: var(--room_avatar_surface);
+        border-color: var(--ui_border);
+
+        :is(.room_code_display_label, .room_code_display_value, .room_code_display_toggle) {
+            color: var(--room_label_contrast);
+            opacity: 1;
+        }
+
+        .room_code_display_copy {
+            background: var(--ui_primary);
+            color: var(--ui_primary_text);
+            font-weight: 600;
+        }
+    }
+}
+
+html[data-theme="dark"] body .app .room {
+    --room_label_contrast: #e1ebff;
+    --room_ready_contrast: #9ce8bd;
+    --room_avatar_surface: #172640;
+    --room_badge_surface: #344d76;
+
+    .room_heading > span {
+        color: #f0f4ff;
+    }
+}
+
+// Friend room: isolate theme colors from the shared celestial palette.
+html body .app > .room {
+    --ui_text: #203454;
+    --ui_muted: #425779;
+    --ui_surface: #f5f8ff;
+    --ui_field: #dce7f8;
+    --ui_border: #8fa6cc;
+    --ui_shadow: #334e8420;
+    --room_label_contrast: #344665;
+    --room_ready_contrast: #14583e;
+    --room_avatar_surface: #dce7f8;
+    --room_badge_surface: #dce7f8;
+    color: var(--ui_text);
+    background: #dce7f8;
+
+    &::before {
+        background: radial-gradient(ellipse at 20% 5%, #f8faff, transparent 65%), linear-gradient(145deg, #e6edfc, #b9cbe8);
+        opacity: 1;
+    }
+
+    &::after {
+        background: radial-gradient(ellipse at 20% 5%, #384e86, transparent 65%), linear-gradient(145deg, #182747, #090f24);
+        opacity: 0;
+    }
+
+    :is(.room_information, .room_player, .room_test_settings) {
+        background: var(--ui_surface);
+        color: var(--ui_text);
+        border-color: var(--ui_border);
+    }
+
+    .room_heading > h1 {
+        color: var(--ui_text);
+    }
+
+    .room_test_switch {
+        background: #a3b2c9;
+
+        &.is_active {
+            background: #5279b8;
+        }
+    }
+}
+
+html[data-theme="dark"] body .app > .room {
+    --ui_text: #edf3ff;
+    --ui_muted: #c4d3ee;
+    --ui_surface: #233354;
+    --ui_field: #192746;
+    --ui_border: #738bb8;
+    --ui_shadow: #07132d55;
+    --room_label_contrast: #dce8ff;
+    --room_ready_contrast: #9ce8bd;
+    --room_avatar_surface: #172640;
+    --room_badge_surface: #344d76;
+    background: #182747;
+
+    &::after {
+        opacity: 1;
+    }
+}
+
+// Theme contrast for shared controls and collection selection states.
+html {
+    --ui_success: #14583e;
+    --ui_error: #a12640;
+    --ui_selected_text: #203454;
+    --ui_disabled_surface: #dce5f4;
+    --ui_disabled_text: #425779;
+}
+
+html[data-theme="dark"] {
+    --ui_success: #9ce8bd;
+    --ui_error: #ffb2c2;
+    --ui_selected_text: #edf3ff;
+    --ui_disabled_surface: #344767;
+    --ui_disabled_text: #d0ddf3;
+}
+
+html body .app > :is(.lobby, .mypage, .collection, .gacha, .room, .settings) {
+    color: var(--ui_text);
+
+    .page_header {
+        color: var(--ui_text);
+        border-color: var(--ui_border);
+
+        .page_header_back {
+            color: var(--ui_text);
+        }
+    }
+}
+
+html body .app > .collection {
+    :is(.collection_card, .collection_tabs button) {
+        color: var(--ui_text);
+
+        &[aria-pressed="true"] {
+            background: var(--ui_selection_surface);
+            color: var(--ui_selected_text);
+
+            > :is(strong, small) {
+                color: var(--ui_selected_text);
+            }
+        }
+    }
+
+    .collection_card > small,
+    .collection_preview > small {
+        color: var(--ui_muted);
+    }
+
+    .collection_equip:disabled {
+        background: var(--ui_disabled_surface);
+        color: var(--ui_disabled_text);
+        opacity: 1;
+        border: 1px solid var(--ui_border);
+    }
+}
+
+html body .app > .room {
+    :is(.room_heading > span, .room_information > div > span, .room_player_number, .room_test_heading > h2, .room_test_heading > span, .room_test_count > strong, .room_test_auto_fill > strong, .room_footer_center > p) {
+        color: var(--ui_muted);
+        opacity: 1;
+    }
+
+    .room_player_status {
+        color: var(--ui_muted);
+
+        &.is_ready {
+            color: var(--ui_success);
+        }
+    }
+
+    .room_player.is_auto_fill .room_player_status {
+        color: var(--ui_success);
+    }
+}
+
+html body .app .friend_match_panel {
+    :is(.friend_match_header > span, .friend_match_section > h3, .friend_match_field > label) {
+        color: var(--ui_muted);
+    }
+
+    input {
+        background: var(--ui_field);
+        color: var(--ui_text);
+        border-color: var(--ui_border);
+
+        &::placeholder {
+            color: var(--ui_muted);
+            opacity: 1;
+        }
+    }
+
+    .friend_match_error {
+        color: var(--ui_error);
+    }
+}
+
+html body .app > :is(.mypage, .settings, .gacha) {
+    :is(.profile_detail > small, .settings_row p, .mypage_history_row small) {
+        color: var(--ui_muted);
+    }
+
+    :is(.mypage_primary, .gacha_buttons button, .gacha_collection):disabled {
+        background: var(--ui_disabled_surface);
+        color: var(--ui_disabled_text);
+        opacity: 1;
+    }
+}
+
+html body .app > .game {
+    :is(.game_dora, .game_interaction, .game_actions) {
+        background: var(--ui_surface);
+        color: var(--ui_text);
+        border-color: var(--ui_border);
+    }
+}
+
+// Lobby menu foreground and surface must use the same theme.
+html body .app > .lobby {
+    :is(.lobby_match, .lobby_skins) > button.lobby_menu_button {
+        background: linear-gradient(145deg, var(--ui_surface), var(--ui_field));
+        color: var(--ui_text);
+
+        > strong {
+            color: var(--ui_text);
+        }
+
+        > small {
+            color: var(--ui_muted);
+        }
+
+        > .lobby_menu_symbol {
+            color: var(--ui_muted);
+        }
+    }
+}
+
+// Keep foreground and surface paired at the actual component scope.
+html[data-theme] body .app dialog.auth.auth_compact[open] {
+    background: linear-gradient(145deg, var(--ui_surface), var(--ui_field));
+    color: var(--ui_text);
+    .auth_panel {
+        color: var(--ui_text);
+    }
+    :is(.auth_brand, .auth_header p, .auth_alternative, .auth_password_rules, .auth_policy_open, .auth_close, .auth_remember_account) {
+        color: var(--ui_muted);
+    }
+    .auth_tabs {
+        background: var(--ui_field);
+        a {
+            color: var(--ui_text);
+            &[aria-current="page"] {
+                background: var(--ui_primary);
+                color: var(--ui_primary_text);
+            }
+        }
+    }
+    .auth_form {
+        label {
+            color: var(--ui_text);
+        }
+        input:not([type="checkbox"]) {
+            background: var(--ui_field);
+            color: var(--ui_text);
+            border-color: var(--ui_border);
+            &::placeholder {
+                color: var(--ui_muted);
+                opacity: 1;
+            }
+        }
+        .auth_check_message[data-available="true"] {
+            color: var(--ui_success);
+        }
+        :is(.auth_check_message[data-available="false"], .auth_inline_notice) {
+            color: var(--ui_error);
+        }
+    }
+    :is(.auth_switch, .auth_password button, .auth_check_row button) {
+        background: var(--ui_field);
+        color: var(--ui_text);
+    }
+    .auth_submit:disabled {
+        background: var(--ui_disabled_surface);
+        color: var(--ui_disabled_text);
+        opacity: 1;
+    }
+}
+
+html[data-theme] body .app > .collection {
+    .collection_card[aria-pressed="true"],
+    .collection_tabs button[aria-pressed="true"] {
+        background: var(--ui_selection_surface);
+        color: var(--ui_text);
+        > :is(strong, small) {
+            color: var(--ui_text);
+        }
+    }
+    .collection_equip:disabled {
+        background: var(--ui_disabled_surface);
+        color: var(--ui_disabled_text);
+        opacity: 1;
+    }
+}
+
+html[data-theme] body .app .friend_match_panel {
+    :is(.friend_match_header h2, .friend_match_close, .friend_match_section h3, .friend_match_field label) {
+        color: var(--ui_text);
+    }
+    .friend_match_modes button {
+        background: var(--ui_field);
+        color: var(--ui_text);
+        &.is_active {
+            background: var(--ui_selection_surface);
+            color: var(--ui_text);
+            border-color: var(--ui_selection);
+        }
+    }
+    :is(.friend_match_primary, .friend_match_join button) {
+        background: var(--ui_primary);
+        color: var(--ui_primary_text);
+    }
+}
+
+html[data-theme] body .app > .lobby {
+    :is(.lobby_match, .lobby_skins) > button.lobby_menu_button {
+        background: linear-gradient(145deg, var(--ui_surface), var(--ui_field));
+        color: var(--ui_text);
+        > strong {
+            color: var(--ui_text);
+        }
+        > small {
+            color: var(--ui_muted);
+        }
+    }
+}
+
+
+// Settings controls: explicit visual hierarchy in both themes.
+html[data-theme] body .app > .settings {
+    .settings_section > button {
+        background: #e0e9fa;
+        color: #243d68;
+        border: 1px solid #7894c4;
+        font-weight: 600;
+    }
+
+    .settings_section > button.mypage_primary {
+        background: #b43e54;
+        color: #ffffff;
+        border-color: #943247;
+    }
+
+    button.settings_switch[aria-checked="false"] {
+        background: #77869e;
+        border-color: #596b85;
+    }
+
+    button.settings_switch[aria-checked="true"] {
+        background: #3566ae;
+        border-color: #28528f;
+    }
+
+    .settings_section > button:not(:disabled):hover {
+        filter: brightness(0.94);
+    }
+}
+
+html[data-theme="dark"] body .app > .settings {
+    .settings_section > button {
+        background: #354d77;
+        color: #f0f5ff;
+        border-color: #829bc7;
+    }
+
+    .settings_section > button.mypage_primary {
+        background: #b43e54;
+        color: #ffffff;
+        border-color: #ef8c9e;
+    }
+
+    button.settings_switch[aria-checked="false"] {
+        background: #45536b;
+        border-color: #8999b5;
+    }
+
+    button.settings_switch[aria-checked="true"] {
+        background: #3566ae;
+        border-color: #91b8ff;
     }
 }

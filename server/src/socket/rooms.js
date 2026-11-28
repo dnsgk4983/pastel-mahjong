@@ -22,6 +22,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     function snapshot(room) {
         return {
             code: room.code,
+            room_id: room.room_id,
             host_id: room.host_id,
             game_mode: room.game_mode,
             status: room.game ? "playing" : "waiting",
@@ -241,7 +242,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                     return alphabet[randomInt(alphabet.length)];
                 }).join("");
             } while (rooms.has(code));
-            const room = { code, host_id: id, game_mode, players: [] };
+            const room = { code, room_id: randomUUID(), host_id: id, game_mode, players: [] };
             rooms.set(code, room);
             attach(room, socket);
             publish(room);
@@ -268,8 +269,12 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             return { room: snapshot(room) };
         });
 
-        handle("room_get", function() {
-            return { room: snapshot(current_room()) };
+        handle("room_get", function(payload) {
+            const room = current_room();
+            if (payload.room_id !== undefined && payload.room_id !== room.room_id) {
+                fail("ROOM_NOT_FOUND");
+            }
+            return { room: snapshot(room) };
         });
 
         handle("room_leave", function() {
@@ -387,8 +392,11 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             return { game: game_snapshot(room, id) };
         });
 
-        handle("game_get", function() {
+        handle("game_get", function(payload) {
             const room = current_room();
+            if (payload.room_id !== undefined && payload.room_id !== room.room_id) {
+                fail("ROOM_NOT_FOUND");
+            }
             if (!room.game) {
                 fail("GAME_NOT_STARTED");
             }

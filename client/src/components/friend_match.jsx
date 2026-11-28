@@ -66,8 +66,9 @@ export default function FriendMatch({ on_close }) {
             Math.floor(100000 + Math.random() * 900000)
         );
 
-        navigate(`/room/${code}`, {
+        navigate(`/room/${crypto.randomUUID()}`, {
             state: {
+                room_code: code,
                 is_host: true,
                 nickname: nickname.trim(),
                 game_mode: game_mode
@@ -86,8 +87,9 @@ export default function FriendMatch({ on_close }) {
             return;
         }
 
-        navigate(`/room/${room_code}`, {
+        navigate(`/room/${crypto.randomUUID()}`, {
             state: {
+                room_code: room_code,
                 is_host: false,
                 nickname: nickname.trim()
             }

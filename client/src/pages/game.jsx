@@ -121,6 +121,11 @@ export default function Game() {
 
     return (
         <section className="game" ref={game_ref} style={{ "--table_surface": skins.table.surface, "--table_edge": skins.table.color, "--tile_back": skins.tile_back.color, "--tile_back_edge": skins.tile_back.edge }}>
+            <div className="game_orientation_notice" role="status">
+                <span aria-hidden="true">↻</span>
+                <strong>기기를 가로로 돌려주세요.</strong>
+                <p>대국은 가로 화면에서 진행됩니다.</p>
+            </div>
             <header className="game_header">
                 <div className="game_header_information">
                     <strong>
@@ -134,7 +139,7 @@ export default function Game() {
                     ) : (
                         <RoomCode
                             key={room_id}
-                            room_id={room_id}
+                            room_id={location.state?.room_code || room_id}
                         />
                     )}
                 </div>

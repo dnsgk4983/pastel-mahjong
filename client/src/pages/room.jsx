@@ -202,6 +202,7 @@ export default function Room() {
 
         navigate(`/game/${room_id}`, {
             state: {
+                room_code: location.state?.room_code || room_id,
                 players: final_players,
                 game_mode: game_mode,
                 is_host: is_host,
@@ -244,7 +245,7 @@ export default function Room() {
 
                 <RoomCode
                     key={room_id}
-                    room_id={room_id}
+                    room_id={location.state?.room_code || room_id}
                 />
             </header>
 

@@ -43,6 +43,7 @@ function game_snapshot(room, viewer_id) {
     const game = room.game;
     return {
         code: room.code,
+        room_id: room.room_id,
         revision: get_revision(game),
         legal_actions: legal_actions(room, viewer_id),
         match_result: game.match_result ?? null,

@@ -208,3 +208,44 @@ html[data-motion="off"] .app > :is(.entry, .lobby, .mypage, .collection, .gacha,
 .app > .entry::before {
     background: radial-gradient(ellipse at 50% 0%, #9395ed, transparent 65%), linear-gradient(165deg, #5369bd, #293d85 55%, #202b58);
 }
+
+
+.game_orientation_notice {
+    display: none;
+}
+
+@media (orientation: portrait) and (max-width: 1024px) and (pointer: coarse) {
+    html body .app > .game > :not(.game_orientation_notice) {
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    html body .app > .game > .game_orientation_notice {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+        background: #e5e9f5;
+        color: #243654;
+        font-size: 16px;
+
+        span {
+            font-size: 48px;
+        }
+
+        strong {
+            font-size: 22px;
+        }
+    }
+
+    html[data-theme="dark"] body .app > .game > .game_orientation_notice {
+        background: #19243a;
+        color: #f2f6fc;
+    }
+}
