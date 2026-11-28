@@ -843,9 +843,83 @@ function get_action_candidates(
     return actions[action_type] || [];
 }
 
+function create_declaration_fixture(player_infos, game_mode, type) {
+    const game = create_test_game(player_infos, null, game_mode);
+    const pool = create_test_wall();
+    const take = (code) => {
+        const [tile_type, number] = code.split(":");
+        const index = pool.findIndex((tile) => tile.type === tile_type && tile.number === (number ? Number(number) : null));
+        if (index < 0) {
+            throw new Error(`테스트 패 부족: ${code}`);
+        }
+        return pool.splice(index, 1)[0];
+    };
+    const base = ["man:1", "man:2", "man:3", "man:4", "man:5", "man:6", "man:7", "man:8", "man:9", "pin:2", "pin:3", "pin:5", "pin:5"];
+    const reaction = ["chi", "pon", "daiminkan", "ron"].includes(type);
+    let codes = [...base];
+    let draw_code = "north";
+    let target_code = "pin:4";
+    let melds = [];
+    if (type === "pon" || type === "daiminkan") {
+        codes = [...base.slice(0, type === "pon" ? 11 : 10), ...Array(type === "pon" ? 2 : 3).fill("red")];
+        target_code = "red";
+    }
+    if (type === "ankan") {
+        codes = [...base.slice(0, 10), "red", "red", "red"];
+        draw_code = "red";
+    }
+    if (type === "kakan") {
+        codes = base.slice(0, 10);
+        draw_code = "red";
+        melds = [{ type: "pon", tiles: [take("red"), take("red"), take("red")], from_player_index: 3, called_tile_index: 2 }];
+    }
+    if (type === "tsumo") {
+        draw_code = "pin:4";
+    }
+    if (type === "kyuushu_kyuuhai") {
+        codes = ["man:1", "man:9", "pin:1", "pin:9", "sou:1", "sou:9", "east", "south", "west", "north", "white", "green", "red"];
+        draw_code = "man:2";
+    }
+    const hand = sort_tiles(codes.map(take));
+    const drawn_tile = reaction ? null : take(draw_code);
+    const target = reaction ? take(target_code) : null;
+    const prior_discard = type === "riichi" ? take("west") : null;
+    const source_index = 3;
+    const discard = target ? { tile: target, is_called: false, is_tsumogiri: false, turn_number: 1 } : null;
+    game.players = game.players.map((player, index) => ({
+        ...player,
+        hand: index === 0 ? hand : sort_tiles(pool.splice(0, 13)),
+        drawn_tile: index === 0 ? drawn_tile : null,
+        melds: index === 0 ? melds : [],
+        discards: index === source_index && discard ? [discard] : index === 0 && prior_discard ? [{ tile: prior_discard, is_called: false, turn_number: 0 }] : [],
+        draw_count: index === 0 ? 1 : 0,
+        is_tenhou: false,
+        is_chiihou: false,
+        is_riichi: type === "riichi_layout",
+        score: type === "riichi_layout" ? 24000 : 25000
+    }));
+    game.dead_wall = pool.splice(0, 14);
+    game.dora_indicators = [game.dead_wall[4]];
+    game.live_wall = pool;
+    game.current_player_index = reaction ? source_index : 0;
+    game.turn_phase = reaction ? "reaction" : "discard";
+    game.turn_number = type === "double_riichi" || type === "kyuushu_kyuuhai" ? 0 : 1;
+    game.has_called = melds.length > 0;
+    game.last_discard = discard ? { ...discard, player_index: source_index, player_id: game.players[source_index].id, discard_index: 0 } : null;
+    if (type === "riichi_layout") {
+        game.riichi_sticks = 4;
+    }
+    if (type === "exhaustive_draw") {
+        game.live_wall = [];
+        return settle_exhaustive_draw(game);
+    }
+    return game;
+}
+
 export default function use_test_game(
     player_infos,
-    game_mode = "hanchan"
+    game_mode = "hanchan",
+    is_declaration_test = false
 ) {
     const [game, set_game] = useState(
         () => create_test_game(player_infos, null, game_mode)
@@ -906,6 +980,14 @@ export default function use_test_game(
         },
         []
     );
+
+    const load_declaration_test = useCallback((type) => {
+        if (!import.meta.env.DEV || !is_declaration_test) {
+            return;
+        }
+        set_game(create_declaration_fixture(player_infos, game_mode, type));
+        clear_selection();
+    }, [player_infos, game_mode, is_declaration_test, clear_selection]);
 
     const cancel_selection = useCallback(
         () => {
@@ -1477,6 +1559,7 @@ export default function use_test_game(
             pass_action,
         advance_test_turn:
             advance_test_turn,
+        load_declaration_test,
         reset_game:
             reset_game
     };

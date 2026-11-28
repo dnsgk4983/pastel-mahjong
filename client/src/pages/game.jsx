@@ -1,4 +1,4 @@
-import { get_equipped_skins, use_skin_revision } from "../services/skins";
+import { get_equipped_skins } from "../services/skins";
 import {
     useLayoutEffect,
     useRef,
@@ -21,8 +21,7 @@ import { get_profile } from "../services/profile";
 
 export default function Game() {
     const game_ref = useRef(null);
-    use_skin_revision();
-    const skins = get_equipped_skins();
+    const [skins] = useState(get_equipped_skins);
     const dialog_ref = useRef(null);
     const [dialog_mode, set_dialog_mode] = useState("settings");
     const [settings, set_settings] = useState(get_settings);
@@ -97,8 +96,8 @@ export default function Game() {
         dialog_ref.current.showModal();
     }
 
-    function toggle_setting(key) {
-        const next_settings = { ...settings, [key]: !settings[key] };
+    function toggle_motion() {
+        const next_settings = { ...settings, motion: !settings.motion };
 
         try {
             save_settings(next_settings);
@@ -143,6 +142,7 @@ export default function Game() {
                 <GameTable
                     players={players}
                     game_mode={game_mode}
+                    is_declaration_test={import.meta.env.DEV && room_id === "declarations"}
                 />
             </div>
             <dialog className="game_dialog" ref={dialog_ref} aria-labelledby="game_dialog_title">
@@ -159,11 +159,7 @@ export default function Game() {
                     <>
                         <div className="game_dialog_row">
                             <span>화면 전환 효과</span>
-                            <button type="button" role="switch" aria-checked={settings.motion} onClick={() => toggle_setting("motion")}>{settings.motion ? "ON" : "OFF"}</button>
-                        </div>
-                        <div className="game_dialog_row">
-                            <span>다크모드</span>
-                            <button type="button" role="switch" aria-checked={settings.dark_mode} onClick={() => toggle_setting("dark_mode")}>{settings.dark_mode ? "ON" : "OFF"}</button>
+                            <button type="button" role="switch" aria-checked={settings.motion} onClick={toggle_motion}>{settings.motion ? "ON" : "OFF"}</button>
                         </div>
                         <p role="status">{notice}</p>
                         <div className="game_dialog_actions">

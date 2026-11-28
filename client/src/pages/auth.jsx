@@ -3,6 +3,28 @@ import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { login, register, change_password, logout, check_availability } from "../services/auth";
 
+const remembered_account_key = "pastel_remembered_account_id";
+
+function read_remembered_account() {
+    try {
+        return localStorage.getItem(remembered_account_key) || "";
+    } catch {
+        return "";
+    }
+}
+
+function save_remembered_account(value) {
+    try {
+        if (value) {
+            localStorage.setItem(remembered_account_key, value);
+        } else {
+            localStorage.removeItem(remembered_account_key);
+        }
+    } catch {
+        // Storage may be unavailable in private or restricted browsers.
+    }
+}
+
 function validate_nickname_jamo(value) {
     return /[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\ud7b0-\ud7ff\uffa0-\uffdc]/u.test(value)
         ? "닉네임에 단독 자음이나 모음을 사용할 수 없습니다."
@@ -40,7 +62,8 @@ export default function Auth({ mode }) {
     const [nickname, set_nickname] = useState("");
     const [new_password, set_new_password] = useState("");
     const [busy, set_busy] = useState(false);
-    const [account_id, set_account_id] = useState("");
+    const [account_id, set_account_id] = useState(() => mode === "login" ? read_remembered_account() : "");
+    const [remember_account, set_remember_account] = useState(() => Boolean(read_remembered_account()));
     const [password, set_password] = useState("");
     const [show_password, set_show_password] = useState(false);
     const [notice, set_notice] = useState("");
@@ -80,6 +103,16 @@ export default function Auth({ mode }) {
 
     const is_register = mode === "register";
     const is_change = mode === "change";
+
+    useLayoutEffect(() => {
+        if (mode === "login") {
+            const remembered_account = read_remembered_account();
+            set_account_id(remembered_account);
+            set_remember_account(Boolean(remembered_account));
+        } else {
+            set_account_id("");
+        }
+    }, [mode]);
 
     useLayoutEffect(() => {
         const modal = panel_ref.current;
@@ -130,6 +163,7 @@ export default function Auth({ mode }) {
                 await register(account_id, password, nickname);
             } else {
                 await login(account_id, password);
+                save_remembered_account(remember_account ? account_id : "");
             }
         } catch (error) {
             set_notice(error.message);
@@ -175,7 +209,24 @@ export default function Auth({ mode }) {
                         {(
                             <>
                                 {!is_change && <>
-                                <label htmlFor="auth_account_id">계정 ID</label>
+                                <div className="auth_account_heading">
+                                    <label htmlFor="auth_account_id">계정 ID</label>
+                                    {!is_register && !is_change && <label className="auth_remember_account">
+                                        <input
+                                            type="checkbox"
+                                            checked={remember_account}
+                                            disabled={busy}
+                                            onChange={(event) => {
+                                                const checked = event.target.checked;
+                                                set_remember_account(checked);
+                                                if (!checked) {
+                                                    save_remembered_account("");
+                                                }
+                                            }}
+                                        />
+                                        <span>아이디 기억하기</span>
+                                    </label>}
+                                </div>
                                 <div className="auth_check_row">
                                 <input id="auth_account_id" value={account_id} onChange={(event) => update_field("account_id", event.target.value)} autoComplete="username" required placeholder={is_register ? "영문과 숫자 조합 4~20자" : "아이디 입력"} />
                                 {is_register && <button type="button" disabled={busy || checks.account_id?.pending || !account_id} onClick={() => check_field("account_id", account_id)}>{checks.account_id?.pending ? "확인 중" : "중복 확인"}</button>}

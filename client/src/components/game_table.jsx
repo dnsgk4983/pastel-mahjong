@@ -499,83 +499,27 @@ function RiichiStick({
     );
 }
 
-function TableCenter({
-    game
-}) {
+function TableCenter({ game }) {
     return (
-        <div className="game_table_center">
-            {game.players.map(
-                (player, index) => {
-                    const position =
-                        seat_positions[index];
-
-                    const class_name = [
-                        "game_center_wind",
-                        `game_center_wind_${position}`,
-                        game.current_player_index === index
-                            ? "is_current"
-                            : ""
-                    ].filter(Boolean).join(" ");
-
-                    return (
-                        <span
-                            key={player.id}
-                            className={class_name}
-                        >
+        <div className="game_table_center game_center_dashboard">
+            {game.players.map((player, index) => {
+                const position = seat_positions[index];
+                const is_current = game.status === "playing" && game.current_player_index === index;
+                const is_pending = game.pending_riichi?.player_index === index;
+                return (
+                    <div key={player.id} className={`game_center_seat game_center_seat_${position}${is_current ? " is_current" : ""}`}>
+                        <span className={`game_center_seat_wind${player.seat_wind === "east" ? " is_dealer" : ""}`} aria-label={player.seat_wind === "east" ? "동 · 친" : wind_characters[player.seat_wind]}>
                             {wind_characters[player.seat_wind]}
                         </span>
-                    );
-                }
-            )}
-
-            <div className="game_round_information">
-                <RoundStatus game={game} />
-
-                <strong>
-                    {wind_names[game.round_wind]}
-                    {game.round_number}국
-                </strong>
-
-                <div className="game_round_counters">
-                    <span>
-                        본장 {game.honba}
-                    </span>
-
-                    <span>
-                        공탁 {game.riichi_sticks}
-                    </span>
-                </div>
-
-                <div className="game_remaining_tiles">
-                    <span>남은 패</span>
-
-                    <strong>
-                        {game.live_wall.length}
-                    </strong>
-                </div>
+                        <strong>{format_score(player.score)}</strong>
+                        {(player.is_riichi || is_pending) && <RiichiStick position={position} is_pending={is_pending} />}
+                    </div>
+                );
+            })}
+            <div className="game_center_core">
+                <strong>{wind_names[game.round_wind]}{game.round_number}국</strong>
+                <span>남은 패 <b>{game.live_wall.length}</b></span>
             </div>
-
-            {game.players.map(
-                (player, index) => {
-                    const is_pending =
-                        game.pending_riichi?.player_index === index;
-
-                    if (
-                        !player.is_riichi &&
-                        !is_pending
-                    ) {
-                        return null;
-                    }
-
-                    return (
-                        <RiichiStick
-                            key={player.id}
-                            position={seat_positions[index]}
-                            is_pending={is_pending}
-                        />
-                    );
-                }
-            )}
         </div>
     );
 }
@@ -1265,7 +1209,8 @@ export function RoundResult({
 
 export default function GameTable({
     players,
-    game_mode = "hanchan"
+    game_mode = "hanchan",
+    is_declaration_test = false
 }) {
     const table_ref = useRef(null);
 
@@ -1285,8 +1230,9 @@ export default function GameTable({
         submit_action,
         cancel_action,
         pass_action,
-        reset_game
-    } = use_test_game(players, game_mode);
+        reset_game,
+        load_declaration_test
+    } = use_test_game(players, game_mode, is_declaration_test);
 
     use_riichi_auto_discard({
         game: game,
@@ -1457,6 +1403,15 @@ export default function GameTable({
         [game.status]
     );
 
+    const declaration = game.round_result && game.status === "round_end"
+        ? { type: game.round_result.type, player_index: game.round_result.winners?.[0]?.player_index }
+        : game.last_action;
+    const declaration_type = declaration?.type === "riichi" && (game.pending_riichi?.is_double_riichi || game.players[declaration.player_index]?.is_double_riichi)
+        ? "double_riichi"
+        : declaration?.type;
+    const declaration_label = { ...action_names, double_riichi: "더블 리치", exhaustive_draw: "유국", abortive_draw: "도중유국" }[declaration_type];
+    const declaration_major = ["riichi", "double_riichi", "ron", "tsumo", "exhaustive_draw", "abortive_draw"].includes(declaration_type);
+
     return (
         <div
             ref={table_ref}
@@ -1518,6 +1473,7 @@ export default function GameTable({
             )}
 
             <div className="game_dora">
+                <RoundStatus game={game} />
                 <span>도라 표시패</span>
 
                 <div className="game_dora_tiles">
@@ -1539,24 +1495,24 @@ export default function GameTable({
                     )}
                 </div>
                 <DoraPreview indicators={game.dora_indicators} />
+                <div className="game_dora_counters">본장 {game.honba} · 공탁 {game.riichi_sticks}</div>
             </div>
 
-            {game.last_action && (
-                <div
-                    key={[
-                        game.turn_number,
-                        game.last_action.type,
-                        game.last_action.player_index
-                    ].join("_")}
-                    className={[
-                        "game_action_notice",
-                        `game_action_notice_${seat_positions[
-                            game.last_action.player_index
-                        ]}`
-                    ].join(" ")}
-                >
-                    {action_names[game.last_action.type]}
+            {declaration_label && (
+                <div key={`${game.turn_number}_${declaration_type}_${declaration.player_index}`} className={`game_declaration_flash ${declaration_major ? "is_major" : ""} game_declaration_${seat_positions[declaration.player_index] || "bottom"}`} role="status">
+                    <span>{game.players[declaration.player_index]?.nickname || "대국 종료"}</span>
+                    <strong>{declaration_label}</strong>
                 </div>
+            )}
+            {is_declaration_test && (
+                <details className="game_declaration_tests">
+                    <summary>DEV · 선언 테스트</summary>
+                    <div className="game_declaration_test_buttons">
+                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "대명깡", ankan: "암깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉" }).map(([type, label]) => (
+                        <button key={type} type="button" onClick={() => load_declaration_test(type)}>{label}</button>
+                    ))}
+                    </div>
+                </details>
             )}
 
             <ActionPanel

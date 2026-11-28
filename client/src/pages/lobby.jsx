@@ -127,6 +127,7 @@ export default function Lobby() {
             
             {import.meta.env.DEV && (
                 <div className="lobby_result_preview_group">
+                    <button type="button" onClick={() => navigate("/game/declarations")}>DEV / 선언 테스트</button>
                     <button type="button" onClick={() => set_is_result_preview_open(true)}>DEV / 대국 결과 미리보기</button>
                     <button type="button" onClick={() => set_is_ron_preview_open(true)}>DEV / 론 결과 미리보기</button>
                 </div>

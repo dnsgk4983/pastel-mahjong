@@ -1688,3 +1688,458 @@ html body .app .friend_match_panel {
         }
     }
 }
+
+
+html body .app > .game .game_table {
+    .game_center_dashboard {
+        display: grid;
+        grid-template-columns: 1fr 2fr 1fr;
+        grid-template-rows: 1fr 2fr 1fr;
+        @include vw(padding, 5);
+        @include vw(gap, 2);
+        overflow: hidden;
+        background: #101d35;
+        color: #edf4ff;
+    }
+
+    .game_center_seat {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(gap, 3);
+        @include vw(border-radius, 5);
+        border: 1px solid transparent;
+        white-space: nowrap;
+        color: #edf4ff;
+
+        > strong {
+            @include vw(font-size, 15);
+            font-variant-numeric: tabular-nums;
+        }
+
+        &.is_current {
+            background: #294d79;
+            border-color: #a9d5ff;
+            box-shadow: inset 0 0 8px #a9d5ff55;
+        }
+    }
+
+    .game_center_seat_wind {
+        display: grid;
+        place-items: center;
+        @include vw(width, 20);
+        @include vw(height, 20);
+        @include vw(font-size, 13);
+        @include vw(border-radius, 4);
+        background: #334b70;
+        color: #fff;
+
+        &.is_dealer {
+            background: #b62e42;
+            color: #fff;
+        }
+    }
+
+    .game_center_seat_top {
+        grid-area: 1 / 1 / 2 / 4;
+        @include vw(padding-top, 12);
+    }
+
+    .game_center_seat_bottom {
+        grid-area: 3 / 1 / 4 / 4;
+        @include vw(padding-bottom, 12);
+    }
+
+    .game_center_seat_left,
+    .game_center_seat_right {
+        flex-direction: column;
+        > strong {
+            @include vw(font-size, 12);
+        }
+    }
+
+    .game_center_seat_left {
+        grid-area: 2 / 1 / 3 / 2;
+        @include vw(padding-left, 8);
+    }
+
+    .game_center_seat_right {
+        grid-area: 2 / 3 / 3 / 4;
+        @include vw(padding-right, 8);
+    }
+
+    .game_center_core {
+        grid-area: 2 / 2 / 3 / 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        @include vw(gap, 6);
+        @include vw(border-radius, 8);
+        background: #0b1529;
+        border: 1px solid #59759f;
+
+        > strong {
+            @include vw(font-size, 23);
+        }
+
+        > span {
+            @include vw(font-size, 12);
+            white-space: nowrap;
+        }
+
+        b {
+            @include vw(font-size, 19);
+        }
+    }
+
+    .game_center_dashboard .game_riichi_stick {
+        @include vw(width, 65);
+        @include vw(height, 8);
+        rotate: none;
+        margin: auto;
+        inset: auto;
+
+        > span {
+            @include vw(width, 5);
+            @include vw(height, 5);
+        }
+    }
+
+    .game_center_dashboard .game_riichi_stick_top {
+        @include vw(top, 2);
+        left: 0;
+        right: 0;
+    }
+
+    .game_center_dashboard .game_riichi_stick_bottom {
+        @include vw(bottom, 2);
+        left: 0;
+        right: 0;
+    }
+
+    .game_center_dashboard .game_riichi_stick_left,
+    .game_center_dashboard .game_riichi_stick_right {
+        @include vw(width, 8);
+        @include vw(height, 65);
+        top: 0;
+        bottom: 0;
+    }
+
+    .game_center_dashboard .game_riichi_stick_left {
+        @include vw(left, 2);
+    }
+
+    .game_center_dashboard .game_riichi_stick_right {
+        @include vw(right, 2);
+    }
+
+    .game_dora .round_status {
+        flex-direction: row;
+        @include vw(gap, 6);
+        .round_status_mode,
+        .round_status_label.is_normal {
+            color: var(--ui_text);
+        }
+    }
+
+    .game_dora_counters {
+        @include vw(font-size, 15);
+        font-weight: 700;
+        color: var(--ui_text);
+    }
+
+    .game_declaration_flash {
+        position: absolute;
+        z-index: 110;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        @include vw(width, 210);
+        @include vw(height, 96);
+        @include vw(border-radius, 12);
+        @include vw(gap, 5);
+        background: linear-gradient(135deg, #0c1930, #294b7a);
+        border: 2px solid #b5d7ff;
+        color: #fff;
+        box-shadow: 0 0 28px #8abaff88;
+        pointer-events: none;
+        animation: declaration_flash 1.1s ease both;
+
+        > span {
+            @include vw(font-size, 15);
+        }
+
+        > strong {
+            @include vw(font-size, 40);
+            text-shadow: 0 2px 6px #071122;
+        }
+
+        &.is_major {
+            inset: 0;
+            margin: auto;
+            @include vw(width, 340);
+            @include vw(height, 145);
+            > strong {
+                @include vw(font-size, 58);
+                color: #f9e5a9;
+            }
+        }
+    }
+
+    .game_declaration_bottom {
+        @include vw(bottom, 230);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    .game_declaration_top {
+        @include vw(top, 130);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    .game_declaration_left {
+        @include vw(top, 360);
+        @include vw(left, 360);
+    }
+
+    .game_declaration_right {
+        @include vw(top, 360);
+        @include vw(right, 360);
+    }
+
+    .game_declaration_tests {
+        position: absolute;
+        z-index: 120;
+        @include vw(top, 20);
+        @include vw(right, 12);
+        @include vw(width, 220);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        @include vw(gap, 5);
+        @include vw(padding, 10);
+        @include vw(border-radius, 8);
+        background: #101d35;
+        color: #edf4ff;
+        border: 1px solid #829bc8;
+
+        > strong {
+            grid-column: 1 / -1;
+            @include vw(font-size, 15);
+        }
+
+        > button {
+            @include vw(min-height, 32);
+            @include vw(font-size, 13);
+            @include vw(border-radius, 4);
+            background: #294b7a;
+            color: #fff;
+            border: 1px solid #829bc8;
+        }
+    }
+}
+
+@keyframes declaration_flash {
+    0% { opacity: 0; transform: scale(0.75); }
+    15%, 70% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @keyframes declaration_flash {
+        0%, 70% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+}
+
+
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    .auth_form .auth_account_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 8);
+
+        > label {
+            margin: 0;
+        }
+    }
+
+    .auth_form .auth_account_heading > label.auth_remember_account {
+        display: flex;
+        align-items: center;
+        justify-self: start;
+        @include vw(gap, 10);
+        @include vw(min-height, 24);
+        @include vw(font-size, 14);
+        margin: 0;
+        color: var(--ui_text);
+        cursor: pointer;
+
+        > input[type="checkbox"] {
+            @include vw(width, 18);
+            @include vw(height, 18);
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            flex: none;
+            appearance: auto;
+            accent-color: #8da9df;
+            cursor: pointer;
+        }
+    }
+}
+
+// Game-only layout refinements; preserve the authentication and lobby overrides.
+html body .app > .game {
+    .room_code_display {
+        background: var(--ui_field);
+        border-color: var(--ui_border);
+
+        .room_code_display_label,
+        .room_code_display_value,
+        .room_code_display_toggle {
+            color: var(--ui_text);
+            opacity: 1;
+        }
+
+        .room_code_display_copy {
+            background: var(--ui_primary);
+            color: var(--ui_primary_text);
+        }
+    }
+
+    .game_table {
+        .game_table_surface {
+            border-color: #607da8;
+        }
+
+        .game_center_dashboard {
+            @include vw(padding, 8);
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+            background: linear-gradient(145deg, #263e60, #101d35);
+        }
+
+        .game_center_seat {
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+
+            &.is_current {
+                background: transparent;
+                box-shadow: none;
+                color: #b9e1ff;
+                text-shadow: 0 0 8px #8ccaff;
+            }
+
+            &.is_current::after {
+                content: "";
+                position: absolute;
+                @include vw(width, 28);
+                @include vw(height, 3);
+                @include vw(border-radius, 3);
+                background: #a9d5ff;
+                box-shadow: 0 0 8px #a9d5ff;
+                pointer-events: none;
+            }
+        }
+
+        .game_center_seat_top.is_current::after {
+            @include vw(bottom, 1);
+        }
+
+        .game_center_seat_bottom.is_current::after {
+            @include vw(top, 1);
+        }
+
+        .game_center_seat_left.is_current::after,
+        .game_center_seat_right.is_current::after {
+            @include vw(width, 3);
+            @include vw(height, 28);
+        }
+
+        .game_center_seat_left.is_current::after {
+            @include vw(right, 1);
+        }
+
+        .game_center_seat_right.is_current::after {
+            @include vw(left, 1);
+        }
+
+        .game_center_core {
+            @include vw(gap, 3);
+            border-color: #7895c2;
+
+            > strong {
+                @include vw(font-size, 24);
+            }
+
+            > span {
+                @include vw(font-size, 11);
+            }
+        }
+
+        .game_dora .round_status {
+            justify-content: flex-start;
+            @include vw(margin-bottom, 8);
+
+            .round_status_mode,
+            .round_status_label.is_normal {
+                @include vw(font-size, 14);
+            }
+        }
+
+        .game_dora_counters {
+            @include vw(margin-top, 8);
+        }
+
+        .game_declaration_tests {
+            position: fixed;
+            top: auto;
+            right: auto;
+            @include vw(bottom, 12);
+            @include vw(left, 12);
+            @include vw(width, 220);
+            max-height: 48vh;
+            overflow-y: auto;
+            z-index: 120;
+        }
+    }
+}
+
+html body .app > .game .game_table .game_declaration_tests {
+    display: block;
+
+    > summary {
+        cursor: pointer;
+        @include vw(font-size, 15);
+        font-weight: 700;
+    }
+
+    .game_declaration_test_buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        @include vw(gap, 5);
+        @include vw(margin-top, 8);
+
+        > button {
+            @include vw(min-height, 32);
+            @include vw(font-size, 13);
+            @include vw(border-radius, 4);
+            background: #294b7a;
+            color: #fff;
+            border: 1px solid #829bc8;
+        }
+    }
+}
+
+html body .app > .game .game_table .game_declaration_tests[open] {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
