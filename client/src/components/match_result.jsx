@@ -1,3 +1,4 @@
+import { get_equipped_skins, skin_catalog } from "../services/skins";
 import {
     useLayoutEffect,
     useRef
@@ -149,6 +150,9 @@ export default function MatchResult({
                 <div className="match_result_rankings">
                     {result.rankings.map(
                         (player) => {
+                            const profile_skin = player.rank === 1 && !player.is_bot && !player.is_ai
+                                ? skin_catalog.find((skin) => skin.category === "profile" && skin.id === (player.profile_skin_id || game.players?.find((item) => item.id === player.player_id)?.profile_skin_id)) || (player.is_local ? get_equipped_skins().profile : null)
+                                : null;
                             const score_change =
                                 player.score -
                                 rules.starting_score;
@@ -181,8 +185,8 @@ export default function MatchResult({
                                         <span>위</span>
                                     </div>
 
-                                    <div className="match_result_avatar">
-                                        {player.is_bot
+                                    <div className="match_result_avatar" style={profile_skin ? { background: profile_skin.color, color: "#26395f" } : undefined}>
+                                        {profile_skin ? profile_skin.symbol : player.is_bot || player.is_ai
                                             ? "AI"
                                             : player.nickname.slice(0, 1)}
                                     </div>

@@ -10,7 +10,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(65, 51, 91, 0.68);
+    background: rgba(51, 66, 91, 0.68);
     @include vw(padding, 24);
     backdrop-filter: blur(6px);
 
@@ -25,10 +25,10 @@
         @include vw(border-radius, 28);
         @include vw(border-width, 1);
         border-style: solid;
-        border-color: #8975b5;
-        background: #faf8ff;
+        border-color: #758cb5;
+        background: #f9fbfe;
         overflow-y: auto;
-        box-shadow: 0 12px 60px rgba(65, 51, 91, 0.24);
+        box-shadow: 0 12px 60px rgba(51, 66, 91, 0.24);
     }
 
     &_header {
@@ -41,18 +41,18 @@
         > span {
             @include vw(font-size, 13);
             @include vw(letter-spacing, 5);
-            color: #8975b5;
+            color: #758cb5;
         }
 
         > h2 {
             @include vw(font-size, 42);
             font-weight: 700;
-            color: #59466f;
+            color: #46556f;
         }
 
         > p {
             @include vw(font-size, 16);
-            color: #74638f;
+            color: #63738f;
         }
     }
 
@@ -63,16 +63,16 @@
         @include vw(gap, 16);
         @include vw(padding, 16);
         @include vw(border-radius, 16);
-        background: #eee7fa;
+        background: #e8eef9;
 
         > span {
             @include vw(font-size, 16);
-            color: #74638f;
+            color: #63738f;
         }
 
         > strong {
             @include vw(font-size, 32);
-            color: #59466f;
+            color: #46556f;
         }
     }
 
@@ -91,8 +91,8 @@
         @include vw(border-radius, 16);
         @include vw(border-width, 1);
         border-style: solid;
-        border-color: #e3d9f0;
-        background: #f1edf8;
+        border-color: #d9e1f0;
+        background: #edf1f8;
 
         &.rank_1 {
             background: #fff4d9;
@@ -104,7 +104,7 @@
 
         &.rank_2 {
             .match_result_rank {
-                color: #726b87;
+                color: #6b7587;
             }
         }
 
@@ -116,12 +116,12 @@
 
         &.rank_4 {
             .match_result_rank {
-                color: #80768f;
+                color: #767f8f;
             }
         }
 
         &.is_local {
-            border-color: #9a83c6;
+            border-color: #839cc6;
         }
     }
 
@@ -153,8 +153,8 @@
         @include vw(border-radius, 12);
         @include vw(font-size, 22);
         border-radius: 50%;
-        background: #e1d6f3;
-        color: #9a83c6;
+        background: #d6e1f3;
+        color: #839cc6;
     }
 
     &_information {
@@ -169,7 +169,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            color: #514365;
+            color: #434f65;
         }
     }
 
@@ -180,7 +180,7 @@
         > span {
             @include vw(font-size, 10);
             @include vw(letter-spacing, 1);
-            color: #9a83c6;
+            color: #839cc6;
         }
     }
 
@@ -194,7 +194,7 @@
 
         > strong {
             @include vw(font-size, 28);
-            color: #514365;
+            color: #434f65;
         }
 
         > span {
@@ -209,7 +209,7 @@
             }
 
             &.is_neutral {
-                color: #80768f;
+                color: #767f8f;
             }
         }
     }
@@ -217,7 +217,7 @@
     &_bonus {
         @include vw(font-size, 13);
         text-align: center;
-        color: #74638f;
+        color: #63738f;
     }
 
     &_footer {
@@ -230,12 +230,12 @@
             @include vw(font-size, 18);
             @include vw(border-radius, 12);
             font-weight: 700;
-            background: #9a83c6;
+            background: #839cc6;
             color: #ffffff;
             transition: background 0.2s ease;
 
             &:hover {
-                background: #8069ae;
+                background: #6982ae;
             }
         }
     }

@@ -1,208 +1,84 @@
 @use "../abstracts/mixins" as *;
 
-.oshi_v41_picker {
-    --layout_unit: clamp(16px, 1vw, 20px);
-    --oshi_surface: #f8f5fc;
-    --oshi_field: #eae4f5;
-    --oshi_text: #514366;
-    --oshi_border: #d8cce9;
-    --oshi_selected: #d3c3ed;
-    --oshi_accent: #8065b0;
+.oshi_picker {
+    --layout_unit: clamp(10px, 1vw, 22px);
     position: fixed;
     inset: 0;
     margin: auto;
-    @include vw(width, 780);
-    @include vw(height, 860);
+    @include vw(width, 760);
     max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 24px);
+    overflow: auto;
     @include vw(padding, 28);
     @include vw(border-radius, 24);
-    border: 1px solid var(--oshi_border);
-    background: var(--oshi_surface);
-    color: var(--oshi_text);
-    overflow: hidden;
-
-    &[open] {
-        display: flex;
-        flex-direction: column;
-        @include vw(gap, 16);
-    }
+    border: 1px solid #d6e0f2;
+    background: #f9fbfe;
+    color: #47556e;
 
     &::backdrop {
-        background: #302b4866;
+        background: #2b364866;
+    }
+
+    h2, h3, p, section {
+        @include vw(margin-bottom, 12);
     }
 
     button {
         @include vw(padding, 12);
         @include vw(border-radius, 12);
-        @include vw(min-height, 44);
-        border: 1px solid var(--oshi_border);
-        background: var(--oshi_field);
-        color: var(--oshi_text);
-        transition: background-color 180ms, border-color 180ms;
+        min-height: 44px;
+        background: #e5ecf8;
+        color: #47556e;
 
         &[aria-pressed="true"] {
-            background: var(--oshi_selected);
-            border-color: var(--oshi_accent);
-            box-shadow: inset 0 0 0 1px var(--oshi_accent);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--oshi_accent);
-            outline-offset: 2px;
-        }
-
-        &:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
+            background: #b6caed;
+            outline: 2px solid #6381b4;
         }
     }
 }
 
-html[data-theme="dark"] .oshi_v41_picker {
-    --oshi_surface: #29263b;
-    --oshi_field: #373249;
-    --oshi_text: #eee7fa;
-    --oshi_border: #514765;
-    --oshi_selected: #55446e;
-    --oshi_accent: #bba2e7;
-}
-
-.oshi_v41_header {
-    flex-shrink: 0;
-
-    h2 {
-        @include vw(font-size, 24);
-        @include vw(margin-bottom, 8);
-    }
-
-    p {
-        @include vw(font-size, 15);
-    }
-}
-
-.oshi_v41_scroll {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    @include vw(padding, 4);
-    @include vw(padding-right, 12);
-    scrollbar-width: thin;
-    scrollbar-color: var(--oshi_accent) transparent;
-
-    &::-webkit-scrollbar {
-        @include vw(width, 7);
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--oshi_accent);
-        @include vw(border-radius, 12);
-    }
-
-    section {
-        @include vw(margin-bottom, 20);
-    }
-
-    h3 {
-        @include vw(font-size, 17);
-        @include vw(margin-bottom, 10);
-    }
-}
-
-.oshi_v41_grid {
+.oshi_grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     @include vw(gap, 12);
 }
 
-.oshi_v41_member {
+.oshi_member {
     display: grid;
+    @include vw(gap, 4);
     min-width: 0;
 
-    button {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        @include vw(gap, 6);
-        @include vw(min-height, 104);
-        @include vw(font-size, 16);
-        font-weight: 600;
+    a {
+        overflow-wrap: anywhere;
+        text-align: center;
+        font-size: 12px;
     }
 }
 
-.oshi_v41_mark {
-    @include vw(font-size, 30);
-    line-height: 1.2;
-}
-
-.oshi_v41_notice {
-    flex-shrink: 0;
-    @include vw(font-size, 14);
-
-    &:empty {
-        display: none;
-    }
-}
-
-.oshi_v41_actions {
+.oshi_actions {
     display: flex;
-    flex-shrink: 0;
     justify-content: flex-end;
     @include vw(gap, 12);
-    @include vw(padding-top, 14);
-    border-top: 1px solid var(--oshi_border);
-
-    button:last-child {
-        @include vw(min-width, 120);
-        background: #8065b0;
-        color: #fff;
-    }
 }
 
-.oshi_v41_picker .oshi_v41_load_state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    @include vw(min-height, 180);
-    @include vw(gap, 16);
-    @include vw(padding, 20);
-    @include vw(border-radius, 16);
-    background: var(--oshi_field);
-    text-align: center;
+.lobby_logout {
+    @include vw(padding, 12);
+    @include vw(border-radius, 12);
+    background: #f9fbfe;
+    color: #47556e;
+    flex-shrink: 0;
 }
 
-.oshi_v41_picker .oshi_v41_load_state button {
-    background: var(--oshi_accent);
-    color: var(--oshi_surface);
-    @include vw(padding-inline, 24);
+.lobby_logout_notice {
+    position: absolute;
+    z-index: 5;
+    @include vw(top, 100);
+    @include vw(right, 24);
+    background: #f9fbfe;
+    color: #47556e;
 }
 
-.oshi_v41_picker .oshi_v41_scroll {
-    flex: 1 1 auto;
-    scrollbar-gutter: stable;
-}
-
-.oshi_v41_picker .oshi_v41_scroll {
-    display: block;
+.auth_form_register {
+    grid-template-rows: none;
     min-height: 0;
-    overflow-x: hidden;
-}
-
-.oshi_v41_picker .oshi_v41_member button {
-    width: 100%;
-    font-family: inherit;
-    cursor: pointer;
-}
-
-.oshi_v41_picker .oshi_v41_load_state {
-    height: 100%;
-    min-height: 0;
-}
-
-.oshi_v41_picker .oshi_v41_actions button {
-    @include vw(min-height, 48);
-    @include vw(padding-inline, 24);
-    font-weight: 600;
 }

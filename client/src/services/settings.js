@@ -33,16 +33,5 @@ export function apply_theme(settings = get_settings(), animate = false) {
         return;
     }
 
-    const update_theme = () => {
-        root.dataset.theme = next_theme;
-    };
-
-    if (animate && settings.motion && root.dataset.theme &&
-        typeof document.startViewTransition === "function" &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.startViewTransition(update_theme);
-        return;
-    }
-
-    update_theme();
+    root.dataset.theme = next_theme;
 }

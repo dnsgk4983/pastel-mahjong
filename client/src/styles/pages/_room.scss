@@ -10,8 +10,8 @@
     @include vw(gap, 30);
     background: radial-gradient(
         ellipse at center,
-        #faf6ff,
-        #ddd5ef 85%
+        #f8fafd,
+        #d5dfef 85%
     );
 
     &_header {
@@ -24,7 +24,7 @@
         span {
             @include vw(font-size, 16);
             @include vw(letter-spacing, 5);
-            color: #8170b1;
+            color: #7088b1;
         }
 
         h1 {
@@ -39,8 +39,8 @@
         grid-template-columns: repeat(4, 1fr);
         @include vw(padding, 24);
         @include vw(border-radius, 8);
-        border: 1px solid rgba(129, 112, 177, 0.2);
-        background: #faf8ff;
+        border: 1px solid rgba(112, 136, 177, 0.2);
+        background: #f9fbfe;
 
         > div {
             display: flex;
@@ -85,15 +85,15 @@
         @include vw(padding, 24);
         @include vw(gap, 18);
         @include vw(border-radius, 12);
-        border: 1px solid rgba(129, 112, 177, 0.3);
-        background: #f4effa;
+        border: 1px solid rgba(112, 136, 177, 0.3);
+        background: #eff3fa;
         transition:
             background 0.25s ease,
             border-color 0.25s ease;
 
         &.is_joined {
-            border-color: #8170b1;
-            background: rgba(129, 112, 177, 0.05);
+            border-color: #7088b1;
+            background: rgba(112, 136, 177, 0.05);
         }
 
         &.is_empty {
@@ -126,7 +126,7 @@
             @include vw(top, 24);
             @include vw(font-size, 14);
             @include vw(letter-spacing, 3);
-            color: #8170b1;
+            color: #7088b1;
             opacity: 0.6;
         }
 
@@ -135,10 +135,10 @@
             @include vw(width, 110);
             @include vw(height, 110);
             @include vw(font-size, 38);
-            border: 1px solid rgba(129, 112, 177, 0.3);
+            border: 1px solid rgba(112, 136, 177, 0.3);
             border-radius: 50%;
-            background: rgba(129, 112, 177, 0.08);
-            color: #8170b1;
+            background: rgba(112, 136, 177, 0.08);
+            color: #7088b1;
         }
 
         &_badges {
@@ -150,8 +150,8 @@
                 @include vw(padding, 6);
                 @include vw(font-size, 14);
                 @include vw(border-radius, 4);
-                background: rgba(129, 112, 177, 0.15);
-                color: #8170b1;
+                background: rgba(112, 136, 177, 0.15);
+                color: #7088b1;
             }
         }
 
@@ -172,8 +172,8 @@
         @include vw(gap, 24);
         @include vw(padding, 24);
         @include vw(border-radius, 8);
-        border: 1px solid rgba(129, 112, 177, 0.2);
-        background: #faf8ff;
+        border: 1px solid rgba(112, 136, 177, 0.2);
+        background: #f9fbfe;
     }
 
     &_test_heading {
@@ -183,7 +183,7 @@
 
         h2 {
             @include vw(font-size, 20);
-            color: #8170b1;
+            color: #7088b1;
             font-weight: 500;
         }
 
@@ -215,7 +215,7 @@
         > strong {
             @include vw(width, 60);
             @include vw(font-size, 24);
-            color: #8170b1;
+            color: #7088b1;
             font-weight: 500;
             text-align: center;
         }
@@ -226,13 +226,13 @@
             @include vw(height, 42);
             @include vw(font-size, 26);
             @include vw(border-radius, 5);
-            border: 1px solid rgba(129, 112, 177, 0.4);
+            border: 1px solid rgba(112, 136, 177, 0.4);
             background: transparent;
-            color: #8170b1;
+            color: #7088b1;
             transition: background 0.2s ease;
 
             &:hover:not(:disabled) {
-                background: rgba(129, 112, 177, 0.15);
+                background: rgba(112, 136, 177, 0.15);
             }
 
             &:disabled {
@@ -244,7 +244,7 @@
         > input {
             @include vw(width, 180);
             @include vw(margin-left, 20);
-            accent-color: #8170b1;
+            accent-color: #7088b1;
             cursor: pointer;
         }
     }
@@ -262,7 +262,7 @@
         > strong {
             @include vw(width, 50);
             @include vw(font-size, 16);
-            color: #8170b1;
+            color: #7088b1;
             font-weight: 500;
         }
     }
@@ -272,7 +272,7 @@
         @include vw(width, 60);
         @include vw(height, 32);
         @include vw(border-radius, 16);
-        background: #d9d0e9;
+        background: #d0d9e9;
         transition: background 0.25s ease;
 
         > span {
@@ -289,7 +289,7 @@
         }
 
         &.is_active {
-            background: #8170b1;
+            background: #7088b1;
 
             > span {
                 @include vw(left, 32);
@@ -298,7 +298,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid #8170b1;
+            outline: 2px solid #7088b1;
             outline-offset: 3px;
         }
     }
@@ -326,22 +326,22 @@
         @include vw(height, 70);
         @include vw(font-size, 22);
         @include vw(border-radius, 8);
-        border: 1px solid #8170b1;
+        border: 1px solid #7088b1;
         background: transparent;
-        color: #514467;
+        color: #445167;
         transition: background 0.2s ease;
 
         &:hover:not(:disabled) {
-            background: rgba(129, 112, 177, 0.15);
+            background: rgba(112, 136, 177, 0.15);
         }
 
         &.is_primary {
-            background: #8170b1;
+            background: #7088b1;
             color: #ffffff;
             font-weight: 700;
 
             &:hover:not(:disabled) {
-                background: #9684c4;
+                background: #849bc4;
             }
         }
 
@@ -354,12 +354,12 @@
 .room {
     --layout_unit: min(1vw, calc(100dvh * 19.2 / 1000));
     min-height: 100dvh;
-    color: #514467;
+    color: #445167;
     @include vw(padding, 48);
     @include vw(gap, 24);
 
     &_player {
-        background: #faf8ff;
+        background: #f9fbfe;
         &.is_joined {
             background: #ffffff;
         }
@@ -371,13 +371,13 @@
     }
 
     .room_code_display {
-        background: #faf8ff;
-        border-color: #d9cfea;
+        background: #f9fbfe;
+        border-color: #cfd9ea;
         &_label, &_value, &_toggle {
-            color: #655482;
+            color: #546582;
         }
         &_copy {
-            background: #8170b1;
+            background: #7088b1;
             color: white;
         }
     }

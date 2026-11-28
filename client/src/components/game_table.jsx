@@ -1,4 +1,4 @@
-import { get_equipped_skins } from "../services/skins";
+import { get_equipped_skins, skin_catalog } from "../services/skins";
 import KyuushuButton from "./kyuushu_button";
 
 import MatchResult from "./match_result";
@@ -923,6 +923,10 @@ function WinnerResult({
     const player =
         game.players[winner.player_index];
 
+    const profile_skin = player.is_bot || player.is_ai ? null : skin_catalog.find(
+        (skin) => skin.category === "profile" && skin.id === player.profile_skin_id
+    ) || (player.is_local ? get_equipped_skins().profile : null);
+
     const evaluation =
         winner.evaluation;
 
@@ -936,6 +940,11 @@ function WinnerResult({
         <div className="game_result_winner">
             <div className="game_result_winner_heading">
                 <div>
+                    {profile_skin && (
+                        <span className="winner_profile_skin" style={{ background: profile_skin.color }}>
+                            {profile_skin.symbol}
+                        </span>
+                    )}
                     <span>
                         {wind_characters[player.seat_wind]}
                     </span>
@@ -1157,7 +1166,7 @@ function ScoreChanges({
     );
 }
 
-function RoundResult({
+export function RoundResult({
     game,
     on_next
 }) {

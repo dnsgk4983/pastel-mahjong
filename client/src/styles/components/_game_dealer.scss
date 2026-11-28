@@ -2,8 +2,8 @@
 
 .game_table {
     .game_player.is_dealer {
-        background: linear-gradient(120deg, #fcfaff, #e9def8);
-        border-color: #a48acb;
+        background: linear-gradient(120deg, #fbfcfe, #dfe8f7);
+        border-color: #8aa2cb;
 
         &::before {
             content: "";
@@ -13,7 +13,7 @@
             @include vw(bottom, 20);
             @include vw(width, 4);
             @include vw(border-radius, 4);
-            background: #9b7ac9;
+            background: #7a97c9;
             pointer-events: none;
         }
 
@@ -21,21 +21,21 @@
             @include vw(border-width, 3);
             border-style: solid;
             border-color: #fff;
-            box-shadow: 0 0 0 1px #c6b2e2;
+            box-shadow: 0 0 0 1px #b2c4e2;
         }
 
         .game_player_wind {
-            background: #8e73bb;
+            background: #738dbb;
             color: #fff;
         }
 
         .game_player_score {
             font-weight: 700;
-            color: #504065;
+            color: #404e65;
         }
 
         &.is_current {
-            box-shadow: 0 0 18px rgba(163, 138, 203, 0.65);
+            box-shadow: 0 0 18px rgba(138, 162, 203, 0.65);
         }
 
         &.is_riichi {
@@ -58,7 +58,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         white-space: nowrap;
-        background: #9478bf;
+        background: #7892bf;
         color: #fff;
         pointer-events: none;
     }
@@ -77,12 +77,6 @@
         white-space: nowrap;
         background: #b52630;
         color: #fff4e8;
-    }
-
-    .game_player .game_dealer_badge {
-        position: absolute;
-        @include vw(top, 12);
-        @include vw(right, 12);
     }
 
     .game_player_auto_discard {

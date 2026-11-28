@@ -10,8 +10,8 @@
     box-sizing: border-box;
     @include vw(padding, 32);
     @include vw(font-size, 24);
-    color: #55476e;
-    background: radial-gradient(ellipse at 30% 30%, #faf7ff, #dcd3f3);
+    color: #47556e;
+    background: radial-gradient(ellipse at 30% 30%, #f9fafd, #d3dff3);
 
     button {
         min-height: 44px;
@@ -41,7 +41,7 @@
         margin-left: auto;
         @include vw(padding, 20);
         @include vw(border-radius, 18);
-        background: #faf8ff;
+        background: #f9fbfe;
         white-space: nowrap;
     }
 
@@ -53,7 +53,7 @@
         @include vw(padding, 64);
         min-height: 0;
         @include vw(border-radius, 32);
-        background: linear-gradient(125deg, #f9f5ff, #c5dcd9);
+        background: linear-gradient(125deg, #f7f9fd, #c5dcd9);
     }
 
     &_copy h2 {
@@ -111,7 +111,7 @@
     }
 
     &_buttons {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         width: 100%;
         @include vw(max-width, 760);
 
@@ -120,7 +120,7 @@
             @include vw(gap, 8);
             @include vw(padding, 16);
             @include vw(border-radius, 18);
-            background: #8974b6;
+            background: #748cb6;
             color: white;
         }
 
@@ -133,7 +133,7 @@
     &_collection {
         @include vw(padding, 16);
         @include vw(border-radius, 14);
-        background: #faf8ff;
+        background: #f9fbfe;
     }
 
     &_dialog {
@@ -145,12 +145,12 @@
         max-width: 94vw;
         max-height: 90dvh;
         overflow: auto;
-        background: #faf8ff;
+        background: #f9fbfe;
         color: inherit;
         text-align: center;
 
         &::backdrop {
-            background: #30274099;
+            background: #27304099;
         }
     }
 
@@ -177,7 +177,7 @@
         @include vw(font-size, 20);
         @include vw(padding, 12);
         @include vw(border-radius, 12);
-        background: #eee8f7;
+        background: #e8eef7;
     }
 
     &_result &_art {
@@ -198,7 +198,7 @@
 
     &_dialog > button {
         @include vw(min-width, 200);
-        background: #8974b6;
+        background: #748cb6;
         color: white;
     }
 

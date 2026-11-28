@@ -12,14 +12,14 @@
     overflow: auto;
     border: 1px solid #ffffff;
     @include vw(border-radius, 30);
-    background: #faf8ff;
+    background: #f9fbfe;
     color: $pastel_text;
-    box-shadow: 0 20px 80px #38345135;
+    box-shadow: 0 20px 80px #343f5135;
     text-align: left;
     outline: none;
 
     &::backdrop {
-        background: #302b4866;
+        background: #2b364866;
         backdrop-filter: blur(5px);
     }
 
@@ -51,7 +51,7 @@
         @include vw(padding, 5);
         @include vw(margin-top, 20);
         @include vw(border-radius, 14);
-        background: #eae5f8;
+        background: #e5ecf8;
 
         a {
             flex: 1;
@@ -129,7 +129,7 @@
             min-height: 44px;
             border-radius: 10px;
             color: $pastel_primary;
-            background: #eae5f8;
+            background: #e5ecf8;
         }
     }
 
@@ -154,7 +154,7 @@
         min-height: 48px;
         @include vw(border-radius, 12);
         @include vw(font-size, 22);
-        background: linear-gradient(110deg, #7774b7, #a38bc8);
+        background: linear-gradient(110deg, #7774b7, #8ba1c8);
         color: white;
         font-weight: 700;
     }
@@ -176,13 +176,13 @@
         @include vw(border-radius, 12);
         @include vw(font-size, 18);
         border: 1px solid $pastel_border;
-        background: #f1edf9;
+        background: #edf1f9;
         color: $pastel_primary;
         font-weight: 700;
         transition: background 0.2s ease;
 
         &:hover {
-            background: #e5def5;
+            background: #dee6f5;
         }
     }
 
@@ -215,7 +215,7 @@
         }
 
         &::backdrop {
-            background: #38345180;
+            background: #343f5180;
         }
     }
 
@@ -362,11 +362,11 @@ html[data-theme="dark"] body .app .entry dialog.auth {
     .auth_alternative,
     .auth_info,
     .auth_preview {
-        color: #e0d6ef;
+        color: #d6dfef;
     }
 
     .auth_tabs a[aria-current="page"] {
-        background: #8976b3;
+        background: #768cb3;
         color: #ffffff;
     }
 }
@@ -474,7 +474,7 @@ html body .app dialog.auth.auth_compact[open] {
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #a89ac9 transparent;
+    scrollbar-color: #9aabc9 transparent;
     overscroll-behavior: contain;
 
     .auth_panel {
@@ -529,8 +529,8 @@ html body .app dialog.auth.auth_compact[open] {
             @include vw(min-width, 90);
             @include vw(border-radius, 10);
             @include vw(font-size, 14);
-            background: #eae5f8;
-            color: #51447e;
+            background: #e5ecf8;
+            color: #44597e;
             font-weight: 700;
         }
 
@@ -597,7 +597,7 @@ html body .app .entry dialog.auth.auth_compact[open] {
         transition: background 0.2s ease;
 
         &:hover {
-            background: #a89ac926;
+            background: #9aabc926;
         }
 
         &:focus-visible {
@@ -616,7 +616,7 @@ html body .app .entry dialog.auth.auth_compact[open] {
     max-height: calc(100dvh - 32px);
     max-width: calc(100vw - 32px);
     scrollbar-width: thin;
-    scrollbar-color: #a89ac9 transparent;
+    scrollbar-color: #9aabc9 transparent;
 
     .auth_panel {
         @include vw(padding, 36);
@@ -679,7 +679,7 @@ html body .app .entry dialog.auth.auth_compact[open] {
             @include vw(font-size, 12);
             @include vw(margin-top, -4);
             margin-bottom: 0;
-            color: #776b90;
+            color: #6b7990;
             line-height: 1.4;
             font-weight: 400;
         }
@@ -704,7 +704,7 @@ html[data-theme="dark"] body .app dialog.auth.auth_compact[open],
 html[data-theme="dark"] body .app .entry dialog.auth.auth_compact[open] {
     .auth_form {
         .auth_password_rules {
-            color: #bcb0d1;
+            color: #b0bcd1;
         }
 
         .auth_inline_notice {
@@ -717,5 +717,34 @@ html body .app dialog.auth.auth_compact[open],
 html body .app .entry dialog.auth.auth_compact[open] {
     .auth_form .auth_inline_notice + .auth_submit {
         margin-top: 0;
+    }
+}
+
+.auth_compact .auth_join_notice {
+    @include vw(font-size, 14);
+    line-height: 1.5;
+
+    summary {
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    p {
+        @include vw(margin-top, 6);
+    }
+
+    .auth_join_confirm {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 8);
+        @include vw(margin-top, 8);
+
+        input[type="checkbox"] {
+            @include vw(width, 18);
+            @include vw(height, 18);
+            min-height: 0;
+            padding: 0;
+            flex: none;
+        }
     }
 }

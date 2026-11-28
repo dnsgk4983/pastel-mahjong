@@ -34,7 +34,9 @@ function limit_nickname(value) {
 export default function Auth({ mode }) {
     const navigate = useNavigate();
     const panel_ref = useRef(null);
+    const policy_ref = useRef(null);
     const nickname_composing = useRef(false);
+    const [accepted, set_accepted] = useState(false);
     const [nickname, set_nickname] = useState("");
     const [new_password, set_new_password] = useState("");
     const [busy, set_busy] = useState(false);
@@ -105,6 +107,10 @@ export default function Auth({ mode }) {
     async function submit_form(event) {
         event.preventDefault();
         if (busy || nickname_composing.current) {
+            return;
+        }
+        if (is_register && !accepted) {
+            set_notice("가입 안내를 확인해주세요.");
             return;
         }
         if (is_register && validate_nickname_jamo(nickname)) {
@@ -212,8 +218,23 @@ export default function Auth({ mode }) {
                                 </>}
                             </>
                         )}
+                        {is_register && <div className="auth_join_notice">
+                            <button className="auth_policy_open" type="button" onClick={() => policy_ref.current.showModal()}>가입 및 개인정보 안내 보기 ›</button>
+                            <dialog className="auth_policy_dialog" ref={policy_ref} aria-label="가입 및 개인정보 안내" onCancel={(event) => {
+                                event.stopPropagation();
+                            }}>
+                                <h2>가입 및 개인정보 안내</h2>
+                                <p>스텔라이브 비공식 팬메이드 게임입니다. 이메일·전화번호 인증 및 아이디·비밀번호 찾기를 제공하지 않으며, 운영자에게 요청해도 분실 계정 복구를 지원하지 않습니다.</p>
+                                <p>계정 ID, 닉네임, 비밀번호 해시, 게임 기록 및 아이템 정보를 계정 인증과 게임 운영에 사용합니다. 실제 개인정보가 포함된 ID나 닉네임은 피해주세요. 무료 재화와 아이템은 현금으로 교환할 수 없습니다.</p>
+                            <button className="auth_submit" type="button" onClick={() => policy_ref.current.close()}>닫기</button>
+                            </dialog>
+                            <label className="auth_join_confirm">
+                                <input type="checkbox" checked={accepted} onChange={(event) => set_accepted(event.target.checked)} required />
+                                가입 안내를 확인했습니다.
+                            </label>
+                        </div>}
                         <p className="auth_inline_notice" role="status">{notice}</p>
-                        {<button className="auth_submit" type="submit" disabled={busy} aria-busy={busy}>{is_change ? (busy ? "처리 중..." : "비밀번호 변경") : is_register ? (busy ? "처리 중..." : "회원가입") : "로그인"}</button>}
+                        {<button className="auth_submit" type="submit" disabled={busy || (is_register && !accepted)} aria-busy={busy}>{is_change ? (busy ? "처리 중..." : "비밀번호 변경") : is_register ? (busy ? "처리 중..." : "회원가입") : "로그인"}</button>}
                     </form>
                     {!is_change && <div className="auth_alternative">
                         <span>{is_register ? "이미 계정이 있으신가요?" : "아직 계정이 없으신가요?"}</span>

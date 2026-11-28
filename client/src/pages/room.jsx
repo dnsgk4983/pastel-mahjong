@@ -17,6 +17,7 @@ import { get_profile } from "../services/profile";
 
 export default function Room() {
     const room_ref = useRef(null);
+    const leave_dialog_ref = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -211,7 +212,7 @@ export default function Room() {
     }
 
     function leave_room() {
-        navigate("/");
+        navigate("/lobby", { replace: true });
     }
 
     function get_room_status() {
@@ -438,7 +439,7 @@ export default function Room() {
             <footer className="room_footer">
                 <button
                     className="room_button"
-                    onClick={leave_room}
+                    onClick={() => leave_dialog_ref.current?.showModal()}
                 >
                     나가기
                 </button>
@@ -466,6 +467,31 @@ export default function Room() {
                     </button>
                 )}
             </footer>
+
+            <dialog
+                ref={leave_dialog_ref}
+                className="room_leave_dialog"
+                aria-labelledby="room_leave_title"
+            >
+                <h2 id="room_leave_title">방에서 나가시겠습니까?</h2>
+                <p>로비로 돌아갑니다.</p>
+                <div className="room_leave_actions">
+                    <button
+                        type="button"
+                        autoFocus
+                        onClick={() => leave_dialog_ref.current?.close()}
+                    >
+                        취소
+                    </button>
+                    <button
+                        type="button"
+                        className="room_leave_confirm"
+                        onClick={leave_room}
+                    >
+                        나가기
+                    </button>
+                </div>
+            </dialog>
         </section>
     );
 }

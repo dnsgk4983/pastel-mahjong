@@ -19,7 +19,7 @@
         @include vw(width, 560);
         @include vw(padding, 40);
         @include vw(border-radius, 12);
-        border: 1px solid #8170b1;
+        border: 1px solid #7088b1;
         background: #ffffff;
         box-shadow: 0 20px 80px rgba(0, 0, 0, 0.4);
     }
@@ -32,7 +32,7 @@
 
         h2 {
             @include vw(font-size, 30);
-            color: #8170b1;
+            color: #7088b1;
         }
     }
 
@@ -41,7 +41,7 @@
         @include vw(height, 40);
         @include vw(font-size, 32);
         background: transparent;
-        color: #514467;
+        color: #445167;
     }
 
     &_field {
@@ -60,24 +60,24 @@
         @include vw(padding, 16);
         @include vw(font-size, 18);
         @include vw(border-radius, 6);
-        border: 1px solid rgba(129, 112, 177, 0.3);
+        border: 1px solid rgba(112, 136, 177, 0.3);
         outline: none;
-        background: #f4effa;
-        color: #514467;
+        background: #eff3fa;
+        color: #445167;
 
         &:focus {
-            border-color: #8170b1;
+            border-color: #7088b1;
         }
 
         &::placeholder {
-            color: #8b819e;
+            color: #818c9e;
         }
     }
 
     &_section {
         @include vw(margin-top, 28);
         @include vw(padding-top, 24);
-        border-top: 1px solid rgba(129, 112, 177, 0.15);
+        border-top: 1px solid rgba(112, 136, 177, 0.15);
 
         h3 {
             @include vw(font-size, 20);
@@ -94,15 +94,15 @@
             @include vw(height, 54);
             @include vw(font-size, 18);
             @include vw(border-radius, 6);
-            border: 1px solid rgba(129, 112, 177, 0.3);
+            border: 1px solid rgba(112, 136, 177, 0.3);
             background: transparent;
-            color: #514467;
+            color: #445167;
             transition: background 0.2s ease;
 
             &.is_active {
-                border-color: #8170b1;
-                background: rgba(129, 112, 177, 0.15);
-                color: #8170b1;
+                border-color: #7088b1;
+                background: rgba(112, 136, 177, 0.15);
+                color: #7088b1;
             }
         }
     }
@@ -113,7 +113,7 @@
         @include vw(margin-top, 16);
         @include vw(font-size, 20);
         @include vw(border-radius, 6);
-        background: #8170b1;
+        background: #7088b1;
         color: #ffffff;
         font-weight: 700;
 
@@ -136,7 +136,7 @@
             @include vw(width, 100);
             @include vw(font-size, 18);
             @include vw(border-radius, 6);
-            background: #8170b1;
+            background: #7088b1;
             color: #ffffff;
             font-weight: 700;
 
@@ -155,15 +155,15 @@
 }
 .friend_match {
     --layout_unit: 1vw;
-    color: #514467;
+    color: #445167;
     @include vw(padding, 24);
 
     &_overlay {
-        background: rgba(49, 39, 75, 0.42);
+        background: rgba(39, 52, 75, 0.42);
     }
     &_panel {
-        background: #faf8ff;
-        border-color: #d9cfea;
+        background: #f9fbfe;
+        border-color: #cfd9ea;
         @include vw(border-radius, 28);
         @include vw(width, 620);
         max-width: 100%;
@@ -171,7 +171,7 @@
         overflow-y: auto;
     }
     &_primary, &_join button {
-        background: linear-gradient(120deg, #8170b1, #a58bc9);
+        background: linear-gradient(120deg, #7088b1, #8ba2c9);
         color: white;
     }
     @media (max-width: 760px) and (orientation: portrait) {

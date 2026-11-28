@@ -207,3 +207,228 @@ html[data-theme="dark"] body .app .entry {
         }
     }
 }
+
+.entry_meteor_field {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+
+    span {
+        position: absolute;
+        @include vw(left, 0);
+        @include vw(top, 0);
+        @include vw(font-size, 22);
+        line-height: 1;
+        color: #fff5d8;
+        text-shadow: 0 0 8px #fff5d8;
+        animation: entry_meteor_stream var(--meteor_duration) linear infinite;
+        animation-delay: var(--meteor_delay);
+        will-change: transform;
+    }
+}
+
+@keyframes entry_meteor_stream {
+    from {
+        transform: translate(calc(var(--meteor_x) * 1vw), calc(var(--meteor_y) * 1dvh)) scale(var(--meteor_scale));
+    }
+    to {
+        transform: translate(calc(var(--meteor_x) * 1vw - 300vmax), calc(var(--meteor_y) * 1dvh + 300vmax)) scale(var(--meteor_scale));
+    }
+}
+
+html[data-motion="off"] .entry_meteor_field {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entry_meteor_field {
+        display: none;
+    }
+}
+
+/* Concert-inspired title treatment. */
+html body .app .entry {
+    .entry_content h1 {
+        color: #f4f5ff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 400;
+        text-shadow: 0 0 24px #a5b9ff;
+    }
+
+    .entry_content p,
+    .entry_eyebrow,
+    .entry_footer {
+        color: #dce3ff;
+    }
+
+    .entry_emblem {
+        color: #ffffff;
+        text-shadow: 0 0 22px #b4c8ff;
+    }
+
+    .entry_orbit {
+        border: 0;
+        background: none;
+        opacity: 0.65;
+
+        color: #dce7ff;
+        filter: drop-shadow(0 0 5px #a8bdff88);
+
+        svg {
+            display: block;
+            @include vw(width, 780);
+            @include vw(height, 780);
+        }
+
+        &_outer,
+        &_inner {
+            transform-origin: 400px 400px;
+        }
+
+        &_outer {
+            animation: entry_orbit_rotate 90s linear infinite;
+        }
+
+        &_inner {
+            animation: entry_orbit_rotate 65s linear infinite reverse;
+        }
+
+    }
+
+    .entry_button {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        @include vw(border-width, 1);
+        border-style: solid;
+        border-color: #dbe7ff;
+        @include vw(border-radius, 38);
+        background: linear-gradient(110deg, #e8efff, #aabaf2, #d9cafa);
+        color: #202d63;
+        box-shadow: 0 0 24px #829bff66, inset 0 0 12px #ffffff99;
+        transition: transform 220ms ease, box-shadow 220ms ease;
+
+        &::before,
+        &::after {
+            content: "✦";
+            position: absolute;
+            @include vw(top, 22);
+            color: #ffffff;
+            @include vw(font-size, 22);
+            text-shadow: 0 0 8px #718de9;
+        }
+
+        &::before {
+            @include vw(left, 28);
+        }
+
+        &::after {
+            @include vw(right, 28);
+        }
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 36px #a8bcff99;
+        }
+
+        &:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 4px;
+        }
+    }
+
+    .entry_meteor_field span {
+        color: #eef4ff;
+        text-shadow: 0 0 10px #b9ccff;
+    }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+    html body .app .entry .entry_button {
+        &::before,
+        &::after {
+            @include vw(top, 12);
+            @include vw(font-size, 14);
+        }
+
+        &::before {
+            @include vw(left, 14);
+        }
+
+        &::after {
+            @include vw(right, 14);
+        }
+    }
+}
+
+html body .app .entry {
+    .entry_button_label {
+        position: relative;
+        z-index: 1;
+    }
+
+    .entry_button_shine {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(110deg, transparent 35%, #ffffff99 50%, transparent 65%);
+        animation: entry_button_shine 5s ease-in-out infinite;
+    }
+}
+
+@keyframes entry_orbit_rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes entry_button_shine {
+    0%, 25% {
+        transform: translateX(-110%);
+    }
+
+    60%, 100% {
+        transform: translateX(110%);
+    }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+    html body .app .entry .entry_orbit {
+        display: block;
+        @include vw(width, 320);
+        @include vw(height, 320);
+
+        svg {
+            @include vw(width, 320);
+            @include vw(height, 320);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .entry_orbit_outer,
+    .entry_orbit_inner,
+    html body .app .entry .entry_button_shine {
+        animation: none;
+    }
+
+    .entry_button_shine {
+        visibility: hidden;
+    }
+}
+
+html[data-motion="off"] .entry {
+    .entry_orbit_outer,
+    .entry_orbit_inner {
+        animation: none;
+    }
+
+    .entry_button_shine {
+        display: none;
+    }
+}

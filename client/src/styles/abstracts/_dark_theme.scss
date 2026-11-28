@@ -1,77 +1,11 @@
-// Light mode palette: muted lavender, without changing equipped skins.
-html:not([data-theme="dark"]) {
-    color-scheme: light;
-    --light_surface: #eeeaf4;
-    --light_field: #e4deed;
-
-    .entry {
-        background: radial-gradient(ellipse at 50% 32%, #e9e5f0, transparent 55%), linear-gradient(135deg, #d5ddeb, #e0d9eb, #c9bedc);
-    }
-
-    .lobby {
-        background: radial-gradient(ellipse at 25% 35%, #e9e4ef, transparent 65%), color-mix(in srgb, var(--lobby_tint, #dcd3f3) 80%, #9e92b1);
-    }
-
-    .mypage,
-    .collection,
-    .gacha,
-    .room {
-        background: radial-gradient(ellipse at 25% 35%, #e9e4ef, #c9bedc);
-    }
-
-    .game {
-        background: radial-gradient(ellipse at center, #dfd8eb, #b4a8ce 85%);
-    }
-
-    .lobby_profile,
-    .lobby_currency,
-    .lobby_notice,
-    .lobby_menu_button:not(.lobby_primary),
-    .lobby_character_controls,
-    .mypage_card,
-    .collection_card,
-    .collection_preview,
-    .gacha_balance,
-    .gacha_dialog,
-    .room_information,
-    .room_player,
-    .room_test_settings,
-    .friend_match_panel,
-    .auth,
-    .auth_dialog,
-    .game_header,
-    .game_dialog,
-    .game .game_player:not(.is_dealer),
-    .game .game_dora,
-    .game .game_interaction,
-    .game .game_actions,
-    .match_result_panel,
-    .settings_reset_dialog {
-        background: var(--light_surface);
-    }
-
-    .auth_tabs,
-    .auth_info,
-    .gacha_result,
-    .match_result_player,
-    .mypage input,
-    .auth input {
-        background: var(--light_field);
-    }
-
-    .gacha_banner {
-        background: linear-gradient(125deg, #e8e2ef, #b8cecb);
-    }
-}
-
 html[data-theme="dark"] {
     color-scheme: dark;
-    --dark_text: #eee8fa;
-    --dark_muted: #c3b5da;
-    --dark_surface: #3c344a;
-    --dark_field: #4c425b;
-    --dark_border: #776687;
-    --dark_accent: #9179bc;
+    --dark_text: #e9eff9;
+    --dark_muted: #b5c3da;
+    --dark_surface: #343c4a;
+    --dark_field: #424b5b;
+    --dark_border: #667287;
+    --dark_accent: #7992bc;
 
     body,
     .entry,
@@ -81,12 +15,12 @@ html[data-theme="dark"] {
     .gacha,
     .room,
     .game {
-        background: radial-gradient(ellipse at 25% 30%, #494057, #302a3d);
+        background: radial-gradient(ellipse at 25% 30%, #404857, #2a313d);
         color: var(--dark_text);
     }
 
     .lobby {
-        background: radial-gradient(ellipse at 25% 35%, color-mix(in srgb, var(--lobby_tint, #dcd3f3) 18%, #393246), #302a3d);
+        background: radial-gradient(ellipse at 25% 35%, color-mix(in srgb, var(--lobby_tint, #d3dff3) 18%, #323946), #2a313d);
     }
 
     .lobby_profile,
@@ -124,7 +58,7 @@ html[data-theme="dark"] {
     .match_result_player,
     .collection_tabs button,
     .mypage input,
-    .mypage button:not(.mypage_back):not(.page_header_back):not(.mypage_primary):not(.settings_switch),
+    .mypage button:not(.mypage_back):not(.mypage_primary):not(.settings_switch),
     .auth input,
     .auth_password button,
     .friend_match input,
@@ -145,7 +79,7 @@ html[data-theme="dark"] {
     }
 
     .settings button.settings_switch[aria-checked="false"] {
-        background: #62566f;
+        background: #565f6f;
     }
 
     .settings_row {
@@ -172,12 +106,12 @@ html[data-theme="dark"] {
     }
 
     .gacha_banner {
-        background: linear-gradient(125deg, #483d5b, #385653);
+        background: linear-gradient(125deg, #3d485b, #385653);
     }
 
     .game .game_player.is_dealer {
-        background: linear-gradient(120deg, #4c405c, #605073);
-        border-color: #a48acb;
+        background: linear-gradient(120deg, #404a5c, #505d73);
+        border-color: #8aa2cb;
     }
 
     .game .game_player_score {
@@ -186,7 +120,7 @@ html[data-theme="dark"] {
 
     .game .game_player_wind,
     .game .game_player_avatar {
-        color: #493b60;
+        color: #3b4960;
     }
 
     .game .game_player.is_dealer .game_player_wind {

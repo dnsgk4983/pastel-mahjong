@@ -924,26 +924,31 @@
 
     .game_meld_source {
         position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        @include vw(bottom, 47);
-        @include vw(min-width, 28);
+        left: 0;
+        right: 0;
+        @include vw(top, 0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(gap, 3);
         @include vw(height, 22);
-        @include vw(line-height, 22);
-        @include vw(padding-left, 6);
-        @include vw(padding-right, 6);
+        @include vw(padding-inline, 3);
         @include vw(border-radius, 5);
-        @include vw(font-size, 14);
-        font-weight: 700;
-        text-align: center;
-        color: #514365;
-        background: #faf7ff;
+        @include vw(font-size, 12);
+        background: #f9fafd;
+        color: #434f65;
+        box-shadow: 0 1px 5px #202e4740;
         white-space: nowrap;
-        pointer-events: none;
-    }
 
-    &.is_kakan .game_meld_source {
-        @include vw(bottom, 72);
+        > span {
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        > strong {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     }
 }
 
@@ -955,8 +960,12 @@
         @include vw(left, 6);
         @include vw(bottom, -6);
         transform: rotate(-90deg);
-        outline: none;
+        outline: 2px solid #9ab6e6;
     }
+}
+
+.game_melds_top .game_meld_source {
+    transform: rotate(180deg);
 }
 
 .game_action_notice {
@@ -964,7 +973,7 @@
     @include vw(width, 240);
     @include vw(gap, 4);
     color: #fff;
-    text-shadow: 0 2px 8px #574276;
+    text-shadow: 0 2px 8px #425576;
 
     > strong {
         @include vw(font-size, 48);
@@ -974,8 +983,8 @@
         @include vw(font-size, 18);
         @include vw(padding, 6);
         @include vw(border-radius, 8);
-        background: #faf7ff;
-        color: #514365;
+        background: #f9fafd;
+        color: #434f65;
         text-shadow: none;
         max-width: 100%;
         overflow: hidden;
@@ -984,17 +993,17 @@
 }
 
 .game_table .game_player.is_call_source {
-    outline: 2px solid #a184d3;
+    outline: 2px solid #84a1d3;
     animation: game_call_source_pulse 0.9s ease-out both;
 }
 
 @keyframes game_call_source_pulse {
     0%, 100% {
-        box-shadow: 0 0 0 0 #a184d300;
+        box-shadow: 0 0 0 0 #84a1d300;
     }
 
     35% {
-        box-shadow: 0 0 0 7px #a184d380;
+        box-shadow: 0 0 0 7px #84a1d380;
     }
 }
 
@@ -1002,27 +1011,4 @@
     .game_table .game_player.is_call_source {
         animation: none;
     }
-}
-
-
-.game_meld_tile.is_called {
-    > .mahjong_tile {
-        outline: 2px solid #f6d78e;
-        outline-offset: -2px;
-    }
-
-    .game_meld_source {
-        z-index: 2;
-        @include vw(bottom, 36);
-        @include vw(min-width, 24);
-        @include vw(height, 20);
-        @include vw(line-height, 20);
-        color: #503961;
-        background: #fff3d8;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    }
-}
-
-.game_meld_group.is_kakan .game_meld_tile.is_called .game_meld_source {
-    @include vw(bottom, 66);
 }

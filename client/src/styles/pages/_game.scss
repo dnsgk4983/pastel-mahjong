@@ -16,8 +16,8 @@
     overflow: hidden;
     background: radial-gradient(
         ellipse at center,
-        #eee8fa,
-        #bcb0d8 85%
+        #e9eff9,
+        #b0bfd8 85%
     );
 
     &_header {
@@ -28,14 +28,11 @@
         @include vw(height, 70);
         @include vw(padding-left, 40);
         @include vw(padding-right, 40);
-        border-bottom: 1px solid rgba(
-            151,
-            128,
-            190,
+        border-bottom: 1px solid rgba(128, 151, 190,
             0.2
         );
-        background: rgba(250, 248, 255, 0.94);
-        color: #59466f;
+        background: rgba(249, 251, 254, 0.94);
+        color: #46556f;
 
         &_information {
             display: flex;
@@ -44,7 +41,7 @@
 
             > strong {
                 @include vw(font-size, 22);
-                color: #59466f;
+                color: #46556f;
             }
 
             > span {
@@ -62,20 +59,14 @@
                 @include vw(height, 40);
                 @include vw(font-size, 16);
                 @include vw(border-radius, 4);
-                border: 1px solid rgba(
-                    151,
-                    128,
-                    190,
+                border: 1px solid rgba(128, 151, 190,
                     0.4
                 );
                 background: transparent;
-                color: #59466f;
+                color: #46556f;
 
                 &:hover:not(:disabled) {
-                    background: rgba(
-                        151,
-                        128,
-                        190,
+                    background: rgba(128, 151, 190,
                         0.15
                     );
                 }
@@ -121,12 +112,12 @@
     max-height: calc(100dvh - 32px);
     overflow: auto;
     border: 0;
-    background: #faf8ff;
-    color: #59466f;
-    box-shadow: 0 16px 64px rgba(55, 40, 85, 0.24);
+    background: #f9fbfe;
+    color: #46556f;
+    box-shadow: 0 16px 64px rgba(40, 56, 85, 0.24);
 
     &::backdrop {
-        background: rgba(40, 30, 65, 0.48);
+        background: rgba(30, 43, 65, 0.48);
     }
 
     h2 {
@@ -151,8 +142,8 @@
         min-height: 44px;
         padding: 8px 18px;
         border-radius: 10px;
-        background: #e9e2f5;
-        color: #59466f;
+        background: #e2e9f5;
+        color: #46556f;
     }
 
     &_actions button {
@@ -161,7 +152,7 @@
 
     button.game_dialog_primary,
     button[aria-checked="true"] {
-        background: #8976b3;
+        background: #768cb3;
         color: white;
     }
 }
@@ -183,193 +174,5 @@
 
     .game {
         --layout_unit: min(1vw, calc((100dvh - 44px) / 9.4));
-    }
-}
-
-// Independent default table and tile-back skin tokens.
-.game {
-    --table_surface: #746b94;
-    --table_edge: #b0a0cc;
-    --tile_back: #c5b6e1;
-    --tile_back_edge: #9685b8;
-
-    .game_table {
-        color: #514365;
-
-        &_surface {
-            border-color: var(--table_edge);
-            background: var(--table_surface);
-            box-shadow: 0 0 0 1px #a695c2, 0 12px 32px rgba(74, 57, 107, 0.22);
-        }
-
-        &_border {
-            border-color: rgba(255, 255, 255, 0.24);
-        }
-
-        &_center {
-            background: #514865;
-            border-color: #c8b6e7;
-            color: #fff;
-            box-shadow: none;
-        }
-    }
-
-    .game_player,
-    .game_dora,
-    .game_interaction {
-        @include vw(width, 280);
-        @include vw(border-radius, 18);
-        border: 1px solid #d8cde9;
-        background: #faf8ff;
-        color: #514365;
-        box-shadow: 0 5px 18px rgba(74, 57, 107, 0.08);
-    }
-
-    .game_player {
-        @include vw(min-height, 100);
-
-        &_bottom {
-            @include vw(left, 146);
-            @include vw(bottom, 30);
-        }
-
-        &_top {
-            @include vw(right, 146);
-            @include vw(top, 30);
-        }
-
-        &_left {
-            @include vw(left, 146);
-            @include vw(top, 400);
-        }
-
-        &_right {
-            @include vw(right, 146);
-            @include vw(top, 400);
-            bottom: auto;
-        }
-
-        &_avatar {
-            border: 0;
-            border-radius: 50%;
-            background: #d9c9ee;
-            color: #655482;
-        }
-
-        &_wind {
-            background: #e8dff5;
-            color: #655482;
-        }
-
-        &_auto_discard {
-            color: #655482;
-        }
-
-        &.is_current {
-            border-color: #a38acb;
-            box-shadow: 0 0 18px rgba(163, 138, 203, 0.55);
-        }
-
-        &.is_riichi {
-            border-color: #b85c78;
-        }
-    }
-
-    .game_dora {
-        @include vw(left, 146);
-        @include vw(top, 30);
-
-        > span {
-            color: #655482;
-        }
-    }
-
-    .game_interaction {
-        @include vw(right, 146);
-        @include vw(bottom, 30);
-
-        &_status {
-            > span,
-            > strong,
-            > p {
-                color: #655482;
-            }
-        }
-
-        &_buttons > button {
-            border-color: #c8b6e7;
-            color: #655482;
-
-            &.is_primary {
-                background: #8976b3;
-                color: #fff;
-            }
-        }
-    }
-
-    .game_round_information > span,
-    .game_round_information > strong,
-    .game_center_wind {
-        color: #eee5ff;
-    }
-
-    .game_center_wind.is_current {
-        background: #e5d9fa;
-        color: #514365;
-    }
-
-    .game_tile_placeholder.is_back,
-    .mahjong_tile.is_back,
-    .game_dora_tile.is_back {
-        border-color: var(--tile_back_edge);
-        border-bottom-color: var(--tile_back_edge);
-        background: var(--tile_back);
-    }
-
-    .game_actions {
-        border-color: #c8b6e7;
-        background: #faf8ff;
-        color: #514365;
-
-        &_heading > strong,
-        &_heading > button,
-        &_riichi > p {
-            color: #655482;
-        }
-    }
-
-    .game_action_button {
-        background: #8976b3;
-        color: #fff;
-
-        &_pass {
-            background: #e8dff5;
-            color: #655482;
-        }
-
-        &_riichi {
-            background: #ad5470;
-        }
-
-        &_ron,
-        &_tsumo {
-            background: #735aab;
-        }
-    }
-
-    .room_code_display {
-        border-color: #d8cde9;
-        background: #e8dff5;
-
-        &_label,
-        &_value,
-        &_toggle {
-            color: #655482;
-        }
-
-        &_copy {
-            background: #8976b3;
-            color: #fff;
-        }
     }
 }

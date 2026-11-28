@@ -1,3 +1,4 @@
+import { RoundResult } from "../components/game_table";
 import OshiPicker from "../components/oshi_picker";
 import { subscribe_auth, get_player } from "../services/auth";
 import { useSyncExternalStore } from "react";
@@ -19,6 +20,7 @@ export default function Lobby() {
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
+    const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [character_index, set_character_index] = useState(
@@ -34,12 +36,12 @@ export default function Lobby() {
     }
 
     useEffect(() => {
-        if (is_paused || is_friend_match_open || is_result_preview_open || lobby_characters.length < 2) {
+        if (is_paused || is_friend_match_open || is_result_preview_open || is_ron_preview_open || lobby_characters.length < 2) {
             return;
         }
         const timer = window.setInterval(() => change_character(1), 15000);
         return () => window.clearInterval(timer);
-    }, [character_index, is_paused, is_friend_match_open, is_result_preview_open]);
+    }, [character_index, is_paused, is_friend_match_open, is_result_preview_open, is_ron_preview_open]);
 
     useLayoutEffect(() => {
         if (!get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -58,7 +60,7 @@ export default function Lobby() {
 
     return (
         <section className={`lobby ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
-            <div className="lobby_watermark" aria-hidden="true">PASTEL<br />MAHJONG</div>
+            
             <header className="lobby_header">
                 <button className="lobby_profile" onClick={() => navigate("/mypage")}>
                     <span className="lobby_avatar" style={{ background: profile_skin.color }} aria-hidden="true">{profile_skin.symbol}</span>
@@ -74,13 +76,14 @@ export default function Lobby() {
                     <strong>PASTEL MAHJONG</strong>
                     <small>R I I C H I  ·  M A H J O N G</small>
                 </div>
-                <div className="lobby_currency">
+                <button className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
                     <span className="lobby_currency_icon" aria-hidden="true">✦</span>
                     <span className="lobby_currency_value">
                         <small>보유 재화</small>
                         <strong>{get_rewards().balance.toLocaleString()}</strong>
                     </span>
-                </div>
+                </button>
+                <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}>⚙</button>
             </header>
             {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
             <div className="lobby_stage" ref={character_ref}
@@ -100,7 +103,7 @@ export default function Lobby() {
                 {lobby_characters.map((item, index) => (
                     <div className="lobby_character_visual" key={item.id} aria-hidden={index !== character_index} style={{ opacity: index === character_index ? 1 : 0 }}>
                         <div className="lobby_character_float">
-                            {item.image ? <img src={item.image} alt="로비 캐릭터" draggable="false" /> : <div className="lobby_placeholder"><span>✧</span><small>CHARACTER PREVIEW</small></div>}
+                            {item.image ? <img src={item.image} alt="로비 캐릭터" draggable="false" /> : <div className="lobby_placeholder"><span>✧</span><small>STARLIGHT LOUNGE</small></div>}
                         </div>
                     </div>
                 ))}
@@ -113,23 +116,23 @@ export default function Lobby() {
             </div>
             <button className="lobby_menu_button lobby_primary" disabled><small>ONLINE MATCH · 준비 중</small><strong>대국 시작</strong><span aria-hidden="true">東</span></button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
-                <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
-                <button className="lobby_menu_button" onClick={() => navigate("/game/demo")}><small>PRACTICE</small><strong>연습 대국</strong></button>
+                <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
+                <button className="lobby_menu_button" onClick={() => navigate("/game/demo")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
                 </nav>
             <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
-                <button className="lobby_menu_button" onClick={() => navigate("/collection")}><small>COLLECTION</small><strong>스킨 보관함</strong></button>
-                <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><small>GACHA</small><strong>스킨 뽑기</strong></button>
+                <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
+                <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
             </nav>
             <aside className="lobby_notice"><small>NOTICE &amp; EVENT</small><strong>PASTEL MAHJONG</strong><span>공지사항 및 업데이트 · 준비 중</span></aside>
-            <button className="lobby_menu_button lobby_settings" onClick={() => navigate("/settings")}><strong>환경설정</strong><small>SETTINGS</small></button>
+            
             {import.meta.env.DEV && (
-                <button
-                    type="button"
-                    className="lobby_result_preview"
-                    onClick={() => set_is_result_preview_open(true)}
-                >
-                    DEV / 대국 결과 미리보기
-                </button>
+                <div className="lobby_result_preview_group">
+                    <button type="button" onClick={() => set_is_result_preview_open(true)}>DEV / 대국 결과 미리보기</button>
+                    <button type="button" onClick={() => set_is_ron_preview_open(true)}>DEV / 론 결과 미리보기</button>
+                </div>
+            )}
+            {import.meta.env.DEV && is_ron_preview_open && (
+                <RoundResult game={create_ron_preview(profile)} on_next={() => set_is_ron_preview_open(false)} />
             )}
             {import.meta.env.DEV && is_result_preview_open && (
                 <MatchResult
@@ -155,4 +158,43 @@ export default function Lobby() {
             }} />}
         </section>
     );
+}
+
+function create_ron_preview(profile) {
+    const hand = [1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 5, 5].map((number, index) => ({
+        id: `preview_${index}`,
+        type: index < 9 ? "man" : "pin",
+        number,
+        is_red: false
+    }));
+    const players = ["east", "south", "west", "north"].map((seat_wind, index) => ({
+        id: `preview_player_${index}`,
+        seat_wind,
+        nickname: index === 1 ? profile.nickname || "플레이어" : `AI 플레이어 ${index + 1}`,
+        oshi_mark: index === 1 ? profile.oshi?.oshi_mark : "",
+        score: [25000, 30200, 19800, 25000][index],
+        hand: index === 1 ? hand : [],
+        melds: []
+    }));
+    return {
+        status: "round_end",
+        round_wind: "east",
+        round_number: 1,
+        honba: 0,
+        players,
+        round_result: {
+            type: "ron",
+            dealer_continues: false,
+            score_changes: [0, 5200, -5200, 0],
+            winners: [{
+                player_index: 1,
+                type: "ron",
+                winning_tile: { id: "preview_win", type: "pin", number: 4, is_red: false },
+                evaluation: {
+                    yaku: [{ id: "riichi", name: "리치", han: 1 }, { id: "ittsuu", name: "일기통관", han: 2 }]
+                },
+                score: { fu: 40, han: 3, total_points: 5200 }
+            }]
+        }
+    };
 }

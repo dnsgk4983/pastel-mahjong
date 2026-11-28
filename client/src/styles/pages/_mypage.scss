@@ -4,8 +4,8 @@
     --layout_unit: min(1vw, calc(100dvh / 10.8));
     min-height: 100dvh;
     @include vw(padding, 48);
-    color: #55476e;
-    background: radial-gradient(ellipse at 25% 35%, #faf7ff, #dcd3f3);
+    color: #47556e;
+    background: radial-gradient(ellipse at 25% 35%, #f9fafd, #d3dff3);
 
     &_header {
         display: flex;
@@ -28,7 +28,7 @@
         @include vw(padding, 40);
         @include vw(border-radius, 24);
         @include vw(font-size, 24);
-        background: #faf8ff;
+        background: #f9fbfe;
     }
 
     &_identity {
@@ -42,7 +42,7 @@
         @include vw(height, 180);
         @include vw(font-size, 80);
         border-radius: 50%;
-        background: #d9ccef;
+        background: #ccd9ef;
         color: white;
     }
 
@@ -59,8 +59,8 @@
         min-height: 44px;
         min-width: 0;
         color: inherit;
-        background: #eee9f8;
-        border: 1px solid #d6cbea;
+        background: #e9eef8;
+        border: 1px solid #cbd6ea;
     }
 
     button.mypage_back {
@@ -92,8 +92,8 @@
     }
 
     &_primary {
-        background: #8976b3 !important;
-        color: white !important;
+        background: var(--ui_primary);
+        color: var(--ui_primary_text);
     }
 
     @media (max-width: 760px) and (orientation: portrait) {
@@ -102,4 +102,29 @@
             grid-template-columns: minmax(0, 1fr);
         }
     }
+}
+
+.mypage_statistics {
+    display: grid;
+    @include vw(gap, 12);
+    @include vw(font-size, 20);
+}
+
+.mypage_ranks,
+.mypage_history_row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    @include vw(gap, 8);
+}
+
+.mypage_history {
+    display: grid;
+    @include vw(gap, 8);
+    @include vw(max-height, 144);
+    overflow-y: auto;
+}
+
+.mypage_history_row {
+    @include vw(padding, 8);
+    border-bottom: 1px solid currentColor;
 }

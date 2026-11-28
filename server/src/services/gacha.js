@@ -2,7 +2,7 @@ const supabase = require("../config/supabase");
 const { rpc_error } = require("./skins");
 
 async function draw_skins(player, draw_count, request_id) {
-    if (![1, 10].includes(draw_count)) {
+    if (![0, 1, 10].includes(draw_count)) {
         throw rpc_error({ message: "INVALID_DRAW_COUNT" });
     }
     if (typeof request_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(request_id)) {

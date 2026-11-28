@@ -5,8 +5,8 @@
     min-height: 100dvh;
     @include vw(padding, 48);
     @include vw(font-size, 24);
-    color: #55476e;
-    background: radial-gradient(ellipse at 25% 35%, #faf7ff, #dcd3f3);
+    color: #47556e;
+    background: radial-gradient(ellipse at 25% 35%, #f9fafd, #d3dff3);
 
     &_header,
     &_tabs {
@@ -37,13 +37,13 @@
     &_equip {
         @include vw(padding, 18);
         @include vw(border-radius, 14);
-        background: #faf8ff;
+        background: #f9fbfe;
     }
 
     &_tabs button[aria-pressed="true"],
     &_equip:not(:disabled) {
         color: white;
-        background: #8974b6;
+        background: #748cb6;
     }
 
     &_content {
@@ -67,12 +67,12 @@
         @include vw(gap, 18);
         @include vw(padding, 28);
         @include vw(border-radius, 24);
-        background: #faf8ff;
+        background: #f9fbfe;
         text-align: center;
     }
 
     &_card[aria-pressed="true"] {
-        outline: 2px solid #8974b6;
+        outline: 2px solid #748cb6;
         outline-offset: -2px;
     }
 

@@ -5,21 +5,12 @@
     isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-    grid-template-areas:
-        "header header"
-        "stage primary"
-        "stage match"
-        "stage skins"
-        "notice settings";
-    align-items: stretch;
-    --layout_unit: min(1vw, calc(100dvh / 10.8));
-    height: 100dvh;
-    min-height: 0;
-    @include vw(padding, 36);
-    @include vw(gap, 20);
-    color: #55476e;
-    background: radial-gradient(ellipse at 25% 35%, #faf7ff, transparent 65%), var(--lobby_tint, #dcd3f3);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 100dvh;
+    @include vw(padding, 48);
+    @include vw(gap, 28);
+    color: #47556e;
+    background: radial-gradient(ellipse at 25% 35%, #f9fafd, transparent 65%), var(--lobby_tint, #d3dff3);
     transition: background-color 0.7s ease;
     overflow: hidden;
 
@@ -28,31 +19,20 @@
         z-index: -1;
         @include vw(top, 250);
         @include vw(left, 48);
-        @include vw(font-size, 150);
+        @include vw(font-size, 180);
         font-weight: 900;
         line-height: 0.88;
-        color: #8976b3;
-        opacity: 0.07;
+        color: #768cb3;
+        opacity: 0.13;
         pointer-events: none;
     }
 
     &_header {
-        grid-area: header;
+        grid-column: 1 / -1;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        position: relative;
-        @include vw(padding-bottom, 16);
-        border-bottom: 1px solid rgba(145, 122, 181, 0.28);
         @include vw(gap, 16);
-    }
-
-    &_match {
-        grid-area: match;
-    }
-
-    &_skins {
-        grid-area: skins;
     }
 
     &_profile,
@@ -64,7 +44,7 @@
         @include vw(border-radius, 24);
         @include vw(padding, 24);
         color: inherit;
-        box-shadow: 0 8px 30px rgba(91, 70, 130, 0.08);
+        box-shadow: 0 8px 30px rgba(70, 92, 130, 0.08);
     }
 
     &_profile,
@@ -76,50 +56,35 @@
         @include vw(font-size, 24);
     }
 
-    &_profile {
-        font-family: inherit;
-        cursor: pointer;
-    }
-
-    &_currency {
-        justify-content: center;
-    }
-
     &_avatar {
         @include flex_center;
-        @include vw(width, 52);
-        @include vw(height, 52);
+        @include vw(width, 72);
+        @include vw(height, 72);
         border-radius: 50%;
-        background: #d9ccef;
+        background: #ccd9ef;
         color: #fff;
-        @include vw(font-size, 26);
+        @include vw(font-size, 36);
     }
 
     small {
         display: block;
         @include vw(font-size, 17);
-        color: #78669d;
+        color: #667a9d;
     }
 
     &_stage {
-        grid-area: stage;
         position: relative;
         display: grid;
         place-items: center;
-        grid-template-rows: minmax(0, 1fr);
-        @include vw(padding-bottom, 64);
         min-width: 0;
-        min-height: 0;
+        @include vw(min-height, 560);
         touch-action: pan-y;
     }
 
     &_orbit {
         position: absolute;
         @include vw(width, 620);
-        max-width: 85%;
-        max-height: 85%;
-        aspect-ratio: 1;
-        height: auto;
+        @include vw(height, 620);
         border: 1px solid rgba(255, 255, 255, 0.9);
         outline: 1px dashed rgba(255, 255, 255, 0.8);
         @include vw(outline-offset, 18);
@@ -133,10 +98,8 @@
         display: grid;
         place-items: center;
         @include vw(width, 760);
-        height: 100%;
-        min-height: 0;
+        @include vw(height, 650);
         max-width: 100%;
-        max-height: 100%;
     }
 
     &_character_float img {
@@ -149,8 +112,8 @@
     &_placeholder {
         display: grid;
         place-items: center;
-        color: #9c88c4;
-        @include vw(gap, 24);
+        color: #889ec4;
+        @include vw(gap, 20);
 
         span {
             @include vw(font-size, 200);
@@ -173,7 +136,7 @@
             @include vw(min-height, 44);
             @include vw(font-size, 28);
             background: transparent;
-            color: #78669d;
+            color: #667a9d;
         }
 
         .lobby_dot::after {
@@ -183,23 +146,21 @@
             @include vw(height, 12);
             margin: auto;
             border-radius: 50%;
-            background: #d4c9e8;
+            background: #c9d4e8;
         }
 
         .is_active::after {
-            background: #8976b3;
+            background: #768cb3;
         }
     }
 
     &_menu {
-        grid-area: auto;
-        align-self: stretch;
+        grid-column: 2;
+        grid-row: 2 / 4;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: minmax(0, 1fr);
-        align-content: stretch;
-        min-height: 0;
-        @include vw(gap, 24);
+        align-content: center;
+        @include vw(gap, 20);
     }
 
     &_menu_button {
@@ -209,14 +170,14 @@
         justify-content: center;
         align-items: flex-start;
         @include vw(gap, 10);
-        min-height: 0;
+        @include vw(min-height, 150);
         @include vw(font-size, 30);
         text-align: left;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
 
         &:hover:not(:disabled) {
             transform: translateY(-3px);
-            box-shadow: 0 12px 32px rgba(91, 70, 130, 0.16);
+            box-shadow: 0 12px 32px rgba(70, 92, 130, 0.16);
         }
 
         &:disabled {
@@ -225,15 +186,15 @@
     }
 
     &_primary {
-        grid-area: primary;
-        min-height: 0;
+        grid-column: 1 / -1;
+        @include vw(min-height, 240);
         @include vw(font-size, 54);
-        background: linear-gradient(120deg, #8374b5, #ad94d1);
+        background: linear-gradient(120deg, #748cb5, #94aad1);
         color: white;
         overflow: hidden;
 
         small {
-            color: #f3edff;
+            color: #f1f5fb;
         }
 
         span {
@@ -245,54 +206,43 @@
     }
 
     &_settings {
-        grid-area: settings;
-        height: auto;
-        align-self: stretch;
-        min-height: 0;
-        @include vw(padding, 24);
+        grid-column: 1 / -1;
+        @include vw(min-height, 90);
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
     }
 
     &_notice {
-        grid-area: notice;
-        min-width: 0;
         display: grid;
-        align-content: center;
-        height: auto;
-        align-self: stretch;
-        min-height: 0;
         @include vw(gap, 8);
         @include vw(font-size, 22);
     }
 
     button:focus-visible {
-        outline: 2px solid #7763a5;
+        outline: 2px solid #637ba5;
         outline-offset: 3px;
     }
 
     @media (max-width: 760px) and (orientation: portrait) {
-        --layout_unit: min(2vw, calc(100dvh / 38));
+        --layout_unit: 2vw;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto;
-        grid-template-areas: "header" "stage" "notice" "primary" "match" "skins" "settings";
-        @include vw(padding, 48);
-        @include vw(gap, 24);
-        padding-top: max(12px, env(safe-area-inset-top));
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        grid-template-rows: auto auto auto auto;
+        @include vw(padding, 40);
+        @include vw(gap, 30);
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
 
         &_header {
+            grid-column: 1;
         }
 
         &_profile,
         &_currency {
-            @include vw(font-size, 34);
-            @include vw(padding, 20);
+            @include vw(font-size, 36);
         }
 
         small {
-            @include vw(font-size, 27);
+            @include vw(font-size, 28);
         }
 
         &_watermark {
@@ -301,16 +251,12 @@
         }
 
         &_stage {
-            @include vw(padding-bottom, 140);
+            @include vw(min-height, 780);
         }
 
         &_character_visual,
         &_character_float {
-            height: 100%;
-        }
-
-        &_placeholder span {
-            @include vw(font-size, 130);
+            @include vw(height, 780);
         }
 
         &_character_controls button {
@@ -319,34 +265,22 @@
         }
 
         &_menu {
-            grid-template-rows: auto;
-            @include vw(gap, 24);
+            grid-column: 1;
+            grid-row: 4;
         }
 
         &_menu_button {
-            @include vw(font-size, 40);
-            @include vw(min-height, 145);
-            @include vw(padding, 24);
-            min-height: max(44px, calc(var(--layout_unit) * 7.55));
+            @include vw(font-size, 44);
+            @include vw(min-height, 190);
         }
 
         &_primary {
-            @include vw(font-size, 54);
-            @include vw(min-height, 175);
-        }
-
-        &_settings {
-            height: auto;
-            min-height: 44px;
+            @include vw(font-size, 64);
         }
 
         &_notice {
-            align-self: stretch;
-            height: auto;
-            min-height: 0;
-            @include vw(font-size, 30);
-            @include vw(padding, 20);
-            @include vw(gap, 4);
+            grid-row: 3;
+            @include vw(font-size, 36);
         }
     }
 
@@ -355,141 +289,6 @@
 
         &_menu_button {
             transition: none;
-        }
-    }
-}
-
-.lobby {
-    &_character_visual {
-        grid-area: 1 / 1;
-        pointer-events: none;
-        transition: opacity 0.6s ease-in-out;
-    }
-
-    &.is_motion_disabled,
-    &.is_motion_disabled &_character_visual {
-        transition: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        &_character_visual {
-            transition: none;
-        }
-    }
-}
-
-.lobby_result_preview {
-    position: absolute;
-    z-index: 10;
-    @include vw(right, 48);
-    @include vw(bottom, 8);
-    @include vw(font-size, 13);
-    @include vw(padding, 4);
-    background: transparent;
-    color: #655482;
-}
-
-@media (orientation: portrait) {
-    .lobby_result_preview {
-        top: auto;
-        bottom: 0;
-        right: 0;
-    }
-}
-
-.lobby {
-    &_header .lobby_profile,
-    &_header .lobby_currency {
-        @include vw(height, 76);
-        @include vw(padding-block, 10);
-        @include vw(padding-inline, 16);
-        @include vw(border-radius, 18);
-        @include vw(gap, 12);
-        @include vw(font-size, 20);
-        box-shadow: none;
-    }
-
-    &_identity,
-    &_currency_value {
-        display: flex;
-        flex-direction: column;
-        @include vw(gap, 4);
-        min-width: 0;
-    }
-
-    &_identity_name {
-        display: flex;
-        align-items: center;
-        @include vw(gap, 8);
-        overflow-wrap: anywhere;
-    }
-
-    &_oshi {
-        @include vw(font-size, 17);
-        white-space: nowrap;
-    }
-
-    &_brand {
-        position: absolute;
-        @include vw(left, 0);
-        @include vw(right, 0);
-        width: max-content;
-        margin-inline: auto;
-        display: grid;
-        justify-items: center;
-        @include vw(gap, 5);
-        @include vw(font-size, 25);
-        letter-spacing: 0.08em;
-        pointer-events: none;
-
-        small {
-            @include vw(font-size, 11);
-        }
-    }
-
-    &_currency_icon {
-        display: grid;
-        place-items: center;
-        @include vw(width, 38);
-        @include vw(height, 38);
-        @include vw(border-radius, 12);
-        background: rgba(151, 125, 194, 0.2);
-        color: inherit;
-    }
-
-    &_header small {
-        @include vw(font-size, 13);
-    }
-
-    &_avatar {
-        flex-shrink: 0;
-    }
-
-    &_menu_button {
-        @include vw(border-radius, 20);
-    }
-
-    &_notice,
-    &_settings {
-        @include vw(padding-block, 16);
-    }
-
-    @media (max-width: 900px) and (orientation: portrait) {
-        &_brand {
-            display: none;
-        }
-
-        &_header .lobby_profile,
-        &_header .lobby_currency {
-            height: auto;
-            @include vw(min-height, 76);
-            @include vw(padding-inline, 12);
-            @include vw(font-size, 20);
-        }
-
-        &_identity_name {
-            flex-wrap: wrap;
-            @include vw(gap, 3);
         }
     }
 }

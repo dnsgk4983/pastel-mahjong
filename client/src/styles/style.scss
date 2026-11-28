@@ -15,6 +15,7 @@
 @use "./components/page_header";
 @use "./components/oshi_picker";
 @use "./abstracts/responsive";
+@use "./abstracts/star_trail_ui";
 
 * {
     box-sizing: border-box;
@@ -100,7 +101,7 @@ a {
     @include vw(border-radius, 24);
     background: rgba(255, 255, 255, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 6px 24px rgba(91, 70, 130, 0.07);
+    box-shadow: 0 6px 24px rgba(70, 92, 130, 0.07);
 
     .page_header_heading {
         flex: 1;
@@ -129,11 +130,81 @@ html[data-theme="dark"] {
     .mypage .page_header,
     .collection .page_header,
     .gacha .page_header {
-        background: rgba(80, 68, 108, 0.45);
-        border-color: rgba(195, 175, 231, 0.25);
+        background: rgba(68, 83, 108, 0.45);
+        border-color: rgba(175, 196, 231, 0.25);
 
         button.page_header_back {
-            background: rgba(195, 175, 231, 0.15);
+            background: rgba(175, 196, 231, 0.15);
         }
     }
+}
+
+.app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .game, .settings) {
+    position: relative;
+    isolation: isolate;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        transition: opacity 600ms ease;
+    }
+
+    &::before {
+        background: radial-gradient(ellipse at 25% 35%, #e4e8ef, #bec9dc);
+        opacity: 1;
+    }
+
+    &::after {
+        background: radial-gradient(ellipse at 25% 30%, #404857, #2a313d);
+        opacity: 0;
+    }
+}
+
+html[data-theme="dark"] .app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .game, .settings)::after {
+    opacity: 1;
+}
+
+html[data-motion="off"] .app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .game, .settings) {
+    &::before,
+    &::after {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .game, .settings) {
+        &::before,
+        &::after {
+            transition: none;
+        }
+    }
+}
+
+.app > .lobby::before {
+    background: radial-gradient(ellipse at 25% 35%, #e4e8ef, transparent 65%), color-mix(in srgb, var(--lobby_tint, #d3dff3) 80%, #929db1);
+}
+
+.app > .lobby::after {
+    background: radial-gradient(ellipse at 25% 35%, color-mix(in srgb, var(--lobby_tint, #d3dff3) 18%, #323946), #2a313d);
+}
+
+.app > .game::before {
+    background: radial-gradient(ellipse at center, #d8dfeb, #a8b6ce 85%);
+}
+
+/* Shared concert palette; retain the existing theme crossfade. */
+.app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .settings)::before {
+    background: radial-gradient(ellipse at 50% 0%, #f1edff, transparent 65%), linear-gradient(155deg, #dbe8ff, #b8b9ed, #e3d9f7);
+}
+
+.app > :is(.entry, .lobby, .mypage, .collection, .gacha, .room, .settings)::after {
+    background: radial-gradient(ellipse at 50% 0%, #7778d2, transparent 65%), linear-gradient(160deg, #263e9a, #141d50 55%, #10162e);
+}
+
+.app > .entry::before {
+    background: radial-gradient(ellipse at 50% 0%, #9395ed, transparent 65%), linear-gradient(165deg, #5369bd, #293d85 55%, #202b58);
 }

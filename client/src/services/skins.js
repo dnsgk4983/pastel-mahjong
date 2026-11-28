@@ -8,7 +8,7 @@ export const skin_categories = [
 ];
 
 const palettes = [
-    { id: "default", name: "파스텔", color: "#c5b6e1", surface: "#746b94", edge: "#9685b8", symbol: "✦", owned: true },
+    { id: "default", name: "파스텔", color: "#b9cbed", surface: "#425d85", edge: "#7894c0", symbol: "✦", owned: true },
     { id: "sakura", name: "벚꽃", color: "#edb9ce", surface: "#98677e", edge: "#b97c99", symbol: "❀", owned: true },
     { id: "mint", name: "민트", color: "#b5ded4", surface: "#527e78", edge: "#76a99c", symbol: "✧", owned: false }
 ];

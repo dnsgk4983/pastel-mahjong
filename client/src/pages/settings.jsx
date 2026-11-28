@@ -66,15 +66,19 @@ export default function Settings() {
                     </div>
                 </div>
                 <div className="mypage_card">
-                    <h2>사운드</h2>
-                    <p>배경 음악 및 효과음 · 준비 중</p>
-                    <h2>설정 초기화</h2>
-                    <button type="button" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</button>
-                    <p role="status">{notice}</p>
-                    <div className="settings_account">
+                    <section className="settings_section">
+                        <h2>사운드</h2>
+                        <p>배경 음악 및 효과음 · 준비 중</p>
+                    </section>
+                    <section className="settings_section">
+                        <h2>설정 초기화</h2>
+                        <button type="button" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</button>
+                        {notice && <p role="status">{notice}</p>}
+                    </section>
+                    <section className="settings_section">
                         <h2>계정 관리</h2>
                         <button type="button" className="mypage_primary" onClick={() => logout_dialog_ref.current.showModal()}>로그아웃</button>
-                    </div>
+                    </section>
                 </div>
             </div>
             <dialog className="settings_logout_dialog" ref={logout_dialog_ref} aria-labelledby="settings_logout_title" onCancel={(event) => {
