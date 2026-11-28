@@ -1,3 +1,4 @@
+import WinnerArt from "./winner_art";
 import { get_equipped_skins, skin_catalog } from "../services/skins";
 import KyuushuButton from "./kyuushu_button";
 
@@ -86,8 +87,8 @@ const action_names = {
     chi: "치",
     pon: "퐁",
     kan: "깡",
-    daiminkan: "대명깡",
-    ankan: "암깡",
+    daiminkan: "깡",
+    ankan: "안깡",
     kakan: "가깡",
     riichi: "리치",
     ron: "론",
@@ -124,6 +125,7 @@ function PlayerInformation({
 
     return (
         <div className={class_name}>
+            {is_current && <span className="game_player_turn_label">{player.is_local ? "내 차례" : "진행 중"}</span>}
             <div className="game_player_avatar" style={profile_skin ? { background: profile_skin.color } : undefined}>
                 {player.is_bot
                     ? "AI"
@@ -860,28 +862,12 @@ function WinnerHand({
     );
 }
 
-function WinnerResult({
-    game,
-    winner
-}) {
-    const player =
-        game.players[winner.player_index];
-
+function WinnerIdentity({ player }) {
     const profile_skin = player.is_bot || player.is_ai ? null : skin_catalog.find(
         (skin) => skin.category === "profile" && skin.id === player.profile_skin_id
     ) || (player.is_local ? get_equipped_skins().profile : null);
 
-    const evaluation =
-        winner.evaluation;
-
-    const score =
-        winner.score;
-
-    const dora_result =
-        evaluation.dora;
-
     return (
-        <div className="game_result_winner">
             <div className="game_result_winner_heading">
                 <div>
                     {profile_skin && (
@@ -904,19 +890,84 @@ function WinnerResult({
                     )}
                 </div>
 
-                <span>
-                    {action_names[winner.type]}
-                </span>
             </div>
+    );
+}
 
-            <WinnerHand
-                player={player}
-                winner={winner}
-                dora_indicators={[...(dora_result?.dora_indicators || []), ...(dora_result?.ura_dora_indicators || [])]}
-            />
+function WinnerResult({
+    game,
+    winner,
+    show_identity = false
+}) {
+    const player =
+        game.players[winner.player_index];
 
-            <div className="game_result_winning_tile">
-                화료패: {get_tile_name(winner.winning_tile)}
+    const evaluation =
+        winner.evaluation;
+
+    const score =
+        winner.score;
+
+    const dora_result =
+        evaluation.dora;
+
+    return (
+        <div className="game_result_winner">
+            {show_identity && <WinnerIdentity player={player} />}
+
+            <div className="game_result_hand_layout">
+                <div className="game_result_hand_main">
+                    <WinnerHand
+                        player={player}
+                        winner={winner}
+                        dora_indicators={[...(dora_result?.dora_indicators || []), ...(dora_result?.ura_dora_indicators || [])]}
+                    />
+
+                    <div className="game_result_winning_tile">
+                        화료패: {get_tile_name(winner.winning_tile)}
+                    </div>
+
+                </div>
+                {dora_result && (
+                    <div className="game_result_dora">
+                        <div className="game_result_dora_group">
+                            <span>도라 표시패</span>
+
+                            <div className="game_result_dora_tiles">
+                                {(dora_result.dora_indicators || []).map(
+                                    (tile) => (
+                                        <MahjongTile
+                                            key={tile.id}
+                                            tile={tile}
+                                            size="small"
+                                        />
+                                    )
+                                )}
+                            </div>
+                        </div>
+
+                        <DoraPreview indicators={dora_result.dora_indicators || []} />
+
+                        {(dora_result.ura_dora_indicators || []).length > 0 && (
+                            <div className="game_result_dora_group">
+                                <span>우라도라 표시패</span>
+
+                                <div className="game_result_dora_tiles">
+                                    {dora_result.ura_dora_indicators.map(
+                                        (tile) => (
+                                            <MahjongTile
+                                                key={tile.id}
+                                                tile={tile}
+                                                size="small"
+                                            />
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
             </div>
 
             <div className="game_result_yaku">
@@ -939,46 +990,6 @@ function WinnerResult({
                     )
                 )}
             </div>
-
-            {dora_result && (
-                <div className="game_result_dora">
-                    <div className="game_result_dora_group">
-                        <span>도라 표시패</span>
-
-                        <div className="game_result_dora_tiles">
-                            {(dora_result.dora_indicators || []).map(
-                                (tile) => (
-                                    <MahjongTile
-                                        key={tile.id}
-                                        tile={tile}
-                                        size="small"
-                                    />
-                                )
-                            )}
-                        </div>
-                    </div>
-
-                    <DoraPreview indicators={dora_result.dora_indicators || []} />
-
-                    {(dora_result.ura_dora_indicators || []).length > 0 && (
-                        <div className="game_result_dora_group">
-                            <span>우라도라 표시패</span>
-
-                            <div className="game_result_dora_tiles">
-                                {dora_result.ura_dora_indicators.map(
-                                    (tile) => (
-                                        <MahjongTile
-                                            key={tile.id}
-                                            tile={tile}
-                                            size="small"
-                                        />
-                                    )
-                                )}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            )}
 
             <div className="game_result_total">
                 <span>
@@ -1135,7 +1146,8 @@ export function RoundResult({
         : result_names[result.type] || "대국 종료";
 
     return (
-        <div className="game_result_overlay">
+        <div className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
+            {winners.length > 0 && <WinnerArt />}
             <div
                 className="game_result_panel"
                 role="dialog"
@@ -1143,6 +1155,9 @@ export function RoundResult({
                 aria-label="대국 결과"
             >
                 <div className="game_result_header">
+                    {winners.length === 1 && (
+                        <WinnerIdentity player={game.players[winners[0].player_index]} />
+                    )}
                     <span>
                         {wind_names[game.round_wind]}
                         {game.round_number}국
@@ -1161,6 +1176,7 @@ export function RoundResult({
                                 key={winner.player_index}
                                 game={game}
                                 winner={winner}
+                                show_identity={winners.length > 1}
                             />
                         )
                     )}
@@ -1508,7 +1524,7 @@ export default function GameTable({
                 <details className="game_declaration_tests">
                     <summary>DEV · 선언 테스트</summary>
                     <div className="game_declaration_test_buttons">
-                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "대명깡", ankan: "암깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉" }).map(([type, label]) => (
+                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "깡", ankan: "안깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉" }).map(([type, label]) => (
                         <button key={type} type="button" onClick={() => load_declaration_test(type)}>{label}</button>
                     ))}
                     </div>

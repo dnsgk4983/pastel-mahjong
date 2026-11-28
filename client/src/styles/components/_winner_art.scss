@@ -1,0 +1,58 @@
+@use "../abstracts/mixins" as *;
+
+html body .app .winner_art {
+    display: none;
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+    html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
+        .winner_art {
+            position: relative;
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            @include vw(width, 540);
+            @include vw(height, 740);
+            @include vw(max-height, 880);
+            pointer-events: none;
+        }
+
+        .winner_art_image {
+            display: block;
+            @include vw(width, 540);
+            @include vw(height, 740);
+            max-height: 85vh;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px #111b3566);
+        }
+
+        .winner_art_star {
+            position: absolute;
+            color: #fff0bd;
+            @include vw(font-size, 32);
+            text-shadow: 0 0 16px #ffe6a5;
+        }
+
+        .winner_art_star_one {
+            @include vw(top, 65);
+            @include vw(left, 24);
+        }
+
+        .winner_art_star_two {
+            @include vw(top, 260);
+            @include vw(right, 12);
+        }
+
+        .winner_art_star_three {
+            @include vw(bottom, 90);
+            @include vw(left, 45);
+        }
+
+        > :is(.game_result_panel, .match_result_panel) {
+            margin-left: 0;
+            min-width: 0;
+            @include vw(max-width, 1080);
+        }
+    }
+}

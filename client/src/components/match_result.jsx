@@ -1,3 +1,4 @@
+import WinnerArt from "./winner_art";
 import { get_equipped_skins, skin_catalog } from "../services/skins";
 import {
     useLayoutEffect,
@@ -115,7 +116,8 @@ export default function MatchResult({
     }
 
     return (
-        <div className="match_result">
+        <div className="match_result has_winner">
+            <WinnerArt />
             <div
                 className="match_result_panel"
                 ref={panel_ref}

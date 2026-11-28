@@ -105,7 +105,7 @@ function get_group_name(group) {
     }
 
     if (group.type === "quad") {
-        return `${tile_name} ${is_open ? "명깡" : "암깡"}`;
+        return `${tile_name} ${is_open ? "명깡" : "안깡"}`;
     }
 
     return "슌쯔";

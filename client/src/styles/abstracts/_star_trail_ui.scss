@@ -2143,3 +2143,216 @@ html body .app > .game .game_table .game_declaration_tests {
 html body .app > .game .game_table .game_declaration_tests[open] {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+
+// Reserve independent score lanes inside the existing center panel.
+html body .app > .game .game_table .game_center_dashboard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+    @include vw(gap, 3);
+    @include vw(padding, 7);
+
+    .game_center_seat_left,
+    .game_center_seat_right {
+        padding: 0;
+        @include vw(gap, 4);
+
+        > strong {
+            @include vw(font-size, 12);
+            letter-spacing: -0.04em;
+            line-height: 1.2;
+        }
+    }
+
+    .game_center_seat_left {
+        @include vw(padding-left, 8);
+    }
+
+    .game_center_seat_right {
+        @include vw(padding-right, 8);
+    }
+
+    .game_center_core {
+        min-width: 0;
+        @include vw(gap, 4);
+
+        > strong {
+            @include vw(font-size, 21);
+            white-space: nowrap;
+        }
+
+        > span {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            @include vw(font-size, 10);
+            line-height: 1.1;
+        }
+
+        b {
+            @include vw(font-size, 18);
+        }
+    }
+
+    .game_center_seat_left.is_current::after {
+        right: auto;
+        @include vw(left, 1);
+    }
+
+    .game_center_seat_right.is_current::after {
+        left: auto;
+        @include vw(right, 1);
+    }
+}
+
+// Anchor turn indicators to the panel, not the score cells.
+html body .app > .game .game_table .game_center_dashboard {
+    position: absolute;
+
+    .game_center_seat {
+        position: static;
+    }
+
+    .game_center_seat.is_current::after {
+        inset: auto;
+        margin: auto;
+        transform: none;
+        @include vw(border-radius, 3);
+        z-index: 2;
+    }
+
+    .game_center_seat_top.is_current::after,
+    .game_center_seat_bottom.is_current::after {
+        left: 0;
+        right: 0;
+        @include vw(width, 28);
+        @include vw(height, 3);
+    }
+
+    .game_center_seat_top.is_current::after {
+        @include vw(top, 1);
+    }
+
+    .game_center_seat_bottom.is_current::after {
+        @include vw(bottom, 1);
+    }
+
+    .game_center_seat_left.is_current::after,
+    .game_center_seat_right.is_current::after {
+        top: 0;
+        bottom: 0;
+        @include vw(width, 3);
+        @include vw(height, 28);
+    }
+
+    .game_center_seat_left.is_current::after {
+        @include vw(left, 1);
+    }
+
+    .game_center_seat_right.is_current::after {
+        @include vw(right, 1);
+    }
+
+    .game_riichi_stick_top {
+        @include vw(top, 7);
+    }
+
+    .game_riichi_stick_bottom {
+        @include vw(bottom, 7);
+    }
+
+    .game_riichi_stick_left {
+        @include vw(left, 7);
+    }
+
+    .game_riichi_stick_right {
+        @include vw(right, 7);
+    }
+}
+
+// Keep turn feedback independent of dealer and riichi styling.
+html body .app > .game .game_table .game_player.is_current {
+    border-color: #a9d5ff;
+    box-shadow: 0 0 0 2px #a9d5ff, 0 0 18px #79baff66;
+
+    .game_player_turn_label {
+        position: absolute;
+        @include vw(top, -22);
+        @include vw(right, 8);
+        @include vw(padding, 3);
+        @include vw(font-size, 12);
+        @include vw(border-radius, 4);
+        background: #bcdcff;
+        color: #142640;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}
+
+html body .app .game_result_panel {
+    .game_result_header {
+        position: relative;
+        @include vw(min-height, 120);
+
+        > .game_result_winner_heading {
+            align-self: flex-start;
+            @include vw(gap, 8);
+            color: #e5edff;
+        }
+    }
+
+    .game_result_hand_layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        @include vw(gap, 12);
+    }
+
+    .game_result_hand_main {
+        min-width: 0;
+    }
+
+    .game_result_hand {
+        flex-wrap: wrap;
+    }
+
+    .game_result_concealed {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+    }
+
+    .game_result_dora {
+        flex-direction: column;
+        @include vw(gap, 10);
+        @include vw(padding-left, 12);
+        border-left: 1px solid #536b95;
+    }
+
+    .game_result_dora_group > span,
+    .game_dora_preview > span {
+        color: #c4d6f5;
+    }
+}
+
+@media (min-width: 1000px) and (orientation: landscape) {
+    html body .app .game_result_overlay.has_winner .game_result_panel {
+        @include vw(margin-left, 260);
+        @include vw(width, 1080);
+    }
+}
+
+@media (max-width: 999px), (orientation: portrait) {
+    html body .app .game_result_overlay .game_result_panel {
+        margin-left: 0;
+        max-width: calc(100vw - 24px);
+
+        .game_result_hand_layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .game_result_dora {
+            flex-direction: row;
+            flex-wrap: wrap;
+            padding-left: 0;
+            border-left: 0;
+        }
+    }
+}
