@@ -1,0 +1,177 @@
+import { get_equipped_skins, use_skin_revision } from "../services/skins";
+import {
+    useLayoutEffect,
+    useRef,
+    useState
+} from "react";
+
+import {
+    useLocation,
+    useNavigate,
+    useParams
+} from "react-router-dom";
+
+import gsap from "gsap";
+
+import GameTable from "../components/game_table";
+import RoomCode from "../components/room_code";
+
+import { get_settings, save_settings } from "../services/settings";
+import { get_profile } from "../services/profile";
+
+export default function Game() {
+    const game_ref = useRef(null);
+    use_skin_revision();
+    const skins = get_equipped_skins();
+    const dialog_ref = useRef(null);
+    const [dialog_mode, set_dialog_mode] = useState("settings");
+    const [settings, set_settings] = useState(get_settings);
+    const [notice, set_notice] = useState("");
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const { room_id } = useParams();
+
+    const default_players = [
+        {
+            id: "local_player",
+            nickname: get_profile().nickname || "플레이어",
+            oshi_mark: get_profile().oshi?.oshi_mark || "",
+            is_local: true
+        },
+        {
+            id: "test_player_1",
+            nickname: "테스트 플레이어 1"
+        },
+        {
+            id: "test_player_2",
+            nickname: "테스트 플레이어 2"
+        },
+        {
+            id: "test_player_3",
+            nickname: "테스트 플레이어 3"
+        }
+    ];
+
+    const players =
+        location.state?.players?.filter(Boolean) ||
+        default_players;
+
+    const game_mode =
+        location.state?.game_mode || "hanchan";
+
+    useLayoutEffect(() => {
+        if (!get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const context = gsap.context(() => {
+            const timeline = gsap.timeline();
+
+            timeline.from(".game_header", {
+                opacity: 0,
+                y: -20,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+
+            timeline.from(".game_table", {
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.out"
+            }, "-=0.2");
+
+            timeline.from(".game_player", {
+                opacity: 0,
+                duration: 0.4,
+                stagger: 0.1
+            }, "-=0.2");
+        }, game_ref);
+
+        return () => context.revert();
+    }, []);
+
+    function open_dialog(mode) {
+        set_dialog_mode(mode);
+        set_notice("");
+        dialog_ref.current.showModal();
+    }
+
+    function toggle_setting(key) {
+        const next_settings = { ...settings, [key]: !settings[key] };
+
+        try {
+            save_settings(next_settings);
+            set_settings(next_settings);
+        } catch {
+            set_notice("설정을 저장하지 못했습니다.");
+        }
+    }
+
+    return (
+        <section className="game" ref={game_ref} style={{ "--table_surface": skins.table.surface, "--table_edge": skins.table.color, "--tile_back": skins.tile_back.color, "--tile_back_edge": skins.tile_back.edge }}>
+            <header className="game_header">
+                <div className="game_header_information">
+                    <strong>
+                        {game_mode === "tonpuu"
+                            ? "동풍전"
+                            : "반장전"}
+                    </strong>
+
+                    {room_id === "demo" ? (
+                        <span>테스트 대국</span>
+                    ) : (
+                        <RoomCode
+                            key={room_id}
+                            room_id={room_id}
+                        />
+                    )}
+                </div>
+
+                <div className="game_header_actions">
+                    <button type="button" onClick={() => open_dialog("settings")}>
+                        설정
+                    </button>
+
+                    <button type="button" onClick={() => open_dialog("leave")}>
+                        나가기
+                    </button>
+                </div>
+            </header>
+
+            <div className="game_content">
+                <GameTable
+                    players={players}
+                    game_mode={game_mode}
+                />
+            </div>
+            <dialog className="game_dialog" ref={dialog_ref} aria-labelledby="game_dialog_title">
+                <h2 id="game_dialog_title">{dialog_mode === "leave" ? "대국 나가기" : "환경설정"}</h2>
+                {dialog_mode === "leave" ? (
+                    <>
+                        <p>대국에서 나가시겠습니까? 현재 대국은 종료됩니다.</p>
+                        <div className="game_dialog_actions">
+                            <button type="button" onClick={() => dialog_ref.current.close()}>취소</button>
+                            <button type="button" className="game_dialog_primary" onClick={() => navigate("/lobby")}>나가기</button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <div className="game_dialog_row">
+                            <span>화면 전환 효과</span>
+                            <button type="button" role="switch" aria-checked={settings.motion} onClick={() => toggle_setting("motion")}>{settings.motion ? "ON" : "OFF"}</button>
+                        </div>
+                        <div className="game_dialog_row">
+                            <span>다크모드</span>
+                            <button type="button" role="switch" aria-checked={settings.dark_mode} onClick={() => toggle_setting("dark_mode")}>{settings.dark_mode ? "ON" : "OFF"}</button>
+                        </div>
+                        <p role="status">{notice}</p>
+                        <div className="game_dialog_actions">
+                            <button type="button" className="game_dialog_primary" onClick={() => dialog_ref.current.close()}>닫기</button>
+                        </div>
+                    </>
+                )}
+            </dialog>
+        </section>
+    );
+}

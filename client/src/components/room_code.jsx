@@ -1,0 +1,77 @@
+import { useState } from "react";
+
+import "../styles/components/_room_code.scss";
+
+export default function RoomCode({ room_id }) {
+    const [is_visible, set_is_visible] = useState(false);
+    const [copy_message, set_copy_message] = useState("");
+
+    function toggle_visibility() {
+        set_is_visible((previous) => !previous);
+    }
+
+    async function copy_room_code() {
+        try {
+            await navigator.clipboard.writeText(room_id);
+
+            set_copy_message("복사 완료");
+        } catch {
+            set_copy_message("복사 실패");
+        }
+    }
+
+    return (
+        <div className="room_code_display">
+            <span className="room_code_display_label">
+                방 코드
+            </span>
+
+            <strong className="room_code_display_value">
+                {is_visible ? room_id : "●●●●●●"}
+            </strong>
+
+            <button
+                type="button"
+                className="room_code_display_toggle"
+                onClick={toggle_visibility}
+                aria-label={
+                    is_visible
+                        ? "방 코드 숨기기"
+                        : "방 코드 표시"
+                }
+                aria-pressed={is_visible}
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                    />
+
+                    {!is_visible && (
+                        <path d="M3 3l18 18" />
+                    )}
+                </svg>
+            </button>
+
+            <button
+                type="button"
+                className="room_code_display_copy"
+                onClick={copy_room_code}
+                aria-live="polite"
+            >
+                {copy_message || "복사"}
+            </button>
+        </div>
+    );
+}

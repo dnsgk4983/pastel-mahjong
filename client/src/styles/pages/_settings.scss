@@ -1,0 +1,92 @@
+@use "../abstracts/mixins" as *;
+
+.settings {
+    &_content {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    &_row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 24);
+        @include vw(padding-block, 20);
+        border-bottom: 1px solid #e5dff1;
+
+        p {
+            @include vw(margin-top, 8);
+            @include vw(font-size, 20);
+            color: #786b93;
+        }
+    }
+
+    button.settings_switch {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        @include vw(width, 100);
+        @include vw(height, 52);
+        @include vw(padding, 6);
+        min-width: 72px;
+        min-height: 44px;
+        border: 0;
+        border-radius: 999px;
+        background: #dcd5eb;
+
+        span {
+            display: block;
+            @include vw(width, 40);
+            @include vw(height, 40);
+            min-width: 30px;
+            min-height: 30px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        &[aria-checked="true"] {
+            justify-content: flex-end;
+            background: #8976b3;
+        }
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+        &_content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+.settings_account {
+    display: grid;
+    @include vw(gap, 16);
+    @include vw(padding-top, 24);
+    border-top: 1px solid var(--dark_border, #d6cbea);
+}
+
+.settings_logout_dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    @include vw(padding, 32);
+    @include vw(border-radius, 24);
+    @include vw(font-size, 20);
+    max-width: calc(100vw - 32px);
+    border: 1px solid var(--dark_border, #d6cbea);
+    background: var(--dark_surface, #eeeaf4);
+    color: var(--dark_text, #55476e);
+
+    &[open] {
+        display: grid;
+        @include vw(gap, 20);
+    }
+
+    &::backdrop {
+        background: rgba(28, 22, 43, 0.48);
+    }
+}
+
+.settings_logout_actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include vw(gap, 12);
+}

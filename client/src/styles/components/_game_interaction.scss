@@ -1,0 +1,1028 @@
+@use "../abstracts/mixins" as *;
+
+.game_interaction {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    @include vw(right, 100);
+    @include vw(bottom, 20);
+    @include vw(width, 280);
+    @include vw(padding, 16);
+    @include vw(gap, 16);
+    @include vw(border-radius, 8);
+    border: 1px solid rgba(214, 183, 122, 0.3);
+    background: rgba(10, 20, 17, 0.85);
+
+    &_status {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 8);
+
+        > span {
+            @include vw(font-size, 11);
+            @include vw(letter-spacing, 3);
+            color: rgba(214, 183, 122, 0.5);
+        }
+
+        > strong {
+            @include vw(font-size, 20);
+            color: #d6b77a;
+        }
+
+        > p {
+            @include vw(font-size, 13);
+            line-height: 1.5;
+            color: rgba(245, 242, 233, 0.6);
+        }
+    }
+
+    &_buttons {
+        display: flex;
+        @include vw(gap, 8);
+
+        > button {
+            flex: 1;
+            @include vw(height, 44);
+            @include vw(font-size, 16);
+            @include vw(border-radius, 4);
+            border: 1px solid rgba(214, 183, 122, 0.4);
+            background: transparent;
+            color: #d6b77a;
+            transition: opacity 0.2s;
+
+            &.is_primary {
+                background: #d6b77a;
+                color: #142d25;
+            }
+
+            &:disabled {
+                opacity: 0.3;
+                cursor: default;
+            }
+        }
+    }
+}
+
+.game_table {
+    .game_center_wind {
+        background: transparent;
+        color: #d6b77a;
+
+        &.is_current {
+            background: #d6b77a;
+            color: #142d25;
+            @include vw(border-radius, 4);
+        }
+    }
+
+    .game_hand_bottom {
+        @include vw(left, 54);
+        right: auto;
+        margin: 0;
+        justify-content: flex-start;
+
+        .mahjong_tile {
+            &.is_interactive:not(:disabled):hover {
+                transform: translateY(
+                    calc(var(--layout_unit, 1vw) * -0.42)
+                );
+            }
+
+            &.is_selected {
+                transform: translateY(
+                    calc(var(--layout_unit, 1vw) * -0.83)
+                );
+            }
+
+            &:disabled {
+                filter: brightness(0.7);
+            }
+        }
+
+        &.is_waiting {
+            .mahjong_tile {
+                filter: brightness(0.85);
+            }
+        }
+
+        &.is_riichi_selecting {
+            .mahjong_tile {
+                &:disabled {
+                    filter: brightness(0.35);
+                    opacity: 0.65;
+                }
+
+                &:not(:disabled) {
+                    outline: 2px solid #e7c76f;
+                    @include vw(outline-offset, 2);
+                    box-shadow: 0 0 12px rgba(231, 199, 111, 0.45);
+                }
+            }
+        }
+    }
+
+    .game_hand_left,
+    .game_hand_right {
+        .game_tile_placeholder {
+            &.is_drawn {
+                margin-left: 0;
+                @include vw(margin-top, 14);
+            }
+        }
+    }
+
+    .game_discards {
+        grid-template-columns: repeat(
+            6,
+            max-content
+        );
+        align-items: center;
+    }
+
+    .game_discard_slot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(width, 32);
+        @include vw(height, 42);
+
+        &.is_filled {
+            border-color: transparent;
+            background: transparent;
+        }
+
+        .mahjong_tile {
+            @include vw(width, 32);
+            @include vw(height, 42);
+            @include vw(border-bottom-width, 4);
+        }
+
+        &.is_latest {
+            .mahjong_tile {
+                outline: 2px solid #d6b77a;
+            }
+        }
+
+        &.is_riichi_declaration {
+            position: relative;
+            @include vw(width, 42);
+
+            .mahjong_tile {
+                position: absolute;
+                flex-shrink: 0;
+                transform: rotate(-90deg);
+            }
+        }
+    }
+}
+
+.game_player {
+    &.is_riichi {
+        border-color: #d6b77a;
+        box-shadow: 0 0 18px rgba(214, 183, 122, 0.18);
+    }
+
+    &_riichi {
+        display: flex;
+        align-items: center;
+        align-self: flex-start;
+        @include vw(padding, 4);
+        @include vw(padding-left, 10);
+        @include vw(padding-right, 10);
+        @include vw(font-size, 12);
+        @include vw(border-radius, 3);
+        font-weight: 700;
+        background: #b63e39;
+        color: #fff4e8;
+    }
+}
+
+.game_riichi_stick {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include vw(width, 82);
+    @include vw(height, 10);
+    @include vw(border-radius, 3);
+    border: 1px solid #b8b09a;
+    background: linear-gradient(
+        180deg,
+        #fffdf5,
+        #e2ddcc
+    );
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+
+    > span {
+        display: block;
+        @include vw(width, 6);
+        @include vw(height, 6);
+        border-radius: 50%;
+        background: #b52630;
+    }
+
+    &.is_pending {
+        opacity: 0.55;
+    }
+
+    &_bottom {
+        @include vw(bottom, -22);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_top {
+        @include vw(top, -22);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_left {
+        @include vw(left, -58);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+        rotate: 90deg;
+    }
+
+    &_right {
+        @include vw(right, -58);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+        rotate: 90deg;
+    }
+}
+
+.game_actions {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    right: 0;
+    @include vw(bottom, 145);
+    width: max-content;
+    @include vw(max-width, 760);
+    margin: 0 auto;
+    @include vw(padding, 14);
+    @include vw(gap, 12);
+    @include vw(border-radius, 8);
+    border: 1px solid rgba(214, 183, 122, 0.6);
+    background: rgba(10, 20, 17, 0.96);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+
+    &_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 24);
+
+        > strong {
+            @include vw(font-size, 18);
+            color: #d6b77a;
+        }
+
+        > button {
+            @include vw(padding, 8);
+            @include vw(padding-left, 14);
+            @include vw(padding-right, 14);
+            @include vw(font-size, 13);
+            @include vw(border-radius, 4);
+            border: 1px solid rgba(214, 183, 122, 0.4);
+            background: transparent;
+            color: #d6b77a;
+        }
+    }
+
+    &_buttons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        @include vw(gap, 8);
+    }
+
+    &_riichi {
+        @include vw(min-width, 420);
+
+        > p {
+            @include vw(font-size, 14);
+            line-height: 1.6;
+            color: rgba(245, 242, 233, 0.7);
+        }
+    }
+}
+
+.game_action_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include vw(min-width, 100);
+    @include vw(height, 58);
+    @include vw(padding-left, 18);
+    @include vw(padding-right, 18);
+    @include vw(font-size, 26);
+    @include vw(border-radius, 5);
+    font-weight: 700;
+    background: linear-gradient(
+        180deg,
+        #e5cb94,
+        #c7a563
+    );
+    color: #172b23;
+    transition:
+        transform 0.15s,
+        filter 0.15s;
+
+    &:hover {
+        transform: translateY(
+            calc(var(--layout_unit, 1vw) * -0.15)
+        );
+        filter: brightness(1.1);
+    }
+
+    &_riichi {
+        background: linear-gradient(
+            180deg,
+            #d16b5b,
+            #a83732
+        );
+        color: #fff4e8;
+    }
+
+    &_ron,
+    &_tsumo {
+        background: linear-gradient(
+            180deg,
+            #f4dfa2,
+            #d3a746
+        );
+        color: #4a2914;
+        box-shadow: 0 0 12px rgba(231, 199, 111, 0.25);
+    }
+
+    &_pass {
+        background: #263a32;
+        border: 1px solid rgba(214, 183, 122, 0.3);
+        color: #d6b77a;
+        @include vw(font-size, 18);
+    }
+}
+
+.game_action_candidates {
+    display: flex;
+    flex-wrap: wrap;
+    @include vw(gap, 8);
+    @include vw(max-height, 220);
+    overflow-y: auto;
+}
+
+.game_action_candidate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    @include vw(gap, 8);
+    @include vw(padding, 10);
+    @include vw(border-radius, 5);
+    border: 1px solid rgba(214, 183, 122, 0.4);
+    background: #263a32;
+    color: #d6b77a;
+    transition: background 0.15s;
+
+    &:hover {
+        background: #395346;
+    }
+
+    &_tiles {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 3);
+    }
+
+    > span {
+        @include vw(font-size, 14);
+    }
+}
+
+.game_action_notice {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include vw(width, 160);
+    @include vw(height, 80);
+    @include vw(font-size, 52);
+    font-weight: 800;
+    white-space: nowrap;
+    color: #f4dfa2;
+    text-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.7),
+        0 0 16px rgba(214, 183, 122, 0.35);
+    pointer-events: none;
+    animation: game_action_notice_motion 0.8s ease both;
+
+    &_bottom {
+        @include vw(bottom, 260);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_top {
+        @include vw(top, 160);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_left {
+        @include vw(top, 400);
+        @include vw(left, 350);
+    }
+
+    &_right {
+        @include vw(top, 400);
+        @include vw(right, 350);
+    }
+}
+
+.game_melds {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    @include vw(gap, 8);
+    width: max-content;
+    pointer-events: none;
+
+    &_bottom {
+        @include vw(bottom, 74);
+        @include vw(right, 494);
+    }
+
+    &_top {
+        @include vw(top, 74);
+        @include vw(left, 494);
+        transform: rotate(180deg);
+    }
+
+    &_left {
+        @include vw(top, 110);
+        @include vw(left, 494);
+        transform-origin: left top;
+        transform: rotate(90deg) translateY(-100%);
+    }
+
+    &_right {
+        @include vw(bottom, 110);
+        @include vw(right, 494);
+        transform-origin: right bottom;
+        transform: rotate(-90deg) translateY(100%);
+    }
+}
+
+.game_meld_group {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+    @include vw(gap, 2);
+    @include vw(padding-top, 26);
+}
+
+.game_meld_tile {
+    position: relative;
+    flex-shrink: 0;
+    @include vw(width, 30);
+    @include vw(height, 42);
+
+    .mahjong_tile {
+        @include vw(width, 30);
+        @include vw(height, 42);
+        @include vw(border-bottom-width, 4);
+    }
+
+    &.is_called {
+        @include vw(width, 30);
+
+        > .mahjong_tile {
+            position: relative;
+            left: auto;
+            bottom: auto;
+            transform: none;
+        }
+    }
+}
+
+.game_meld_added {
+    position: absolute;
+    @include vw(left, 6);
+    @include vw(bottom, 24);
+    transform: rotate(-90deg);
+}
+
+.game_result_overlay {
+    position: absolute;
+    z-index: 100;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 12, 9, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+.game_result_panel {
+    display: flex;
+    flex-direction: column;
+    @include vw(width, 920);
+    @include vw(max-height, 840);
+    @include vw(border-radius, 14);
+    border: 1px solid rgba(214, 183, 122, 0.65);
+    background: linear-gradient(
+        145deg,
+        #203a2e,
+        #101f19
+    );
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.game_result_header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    @include vw(gap, 8);
+    @include vw(padding, 24);
+    border-bottom: 1px solid rgba(214, 183, 122, 0.25);
+
+    > span {
+        @include vw(font-size, 15);
+        @include vw(letter-spacing, 2);
+        color: rgba(214, 183, 122, 0.75);
+    }
+
+    > strong {
+        @include vw(font-size, 44);
+        font-weight: 800;
+        color: #e5cb94;
+    }
+}
+
+.game_result_content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    @include vw(gap, 20);
+    @include vw(padding, 24);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a78b58 #142d25;
+}
+
+.game_result_winner {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    @include vw(gap, 16);
+    @include vw(padding, 20);
+    @include vw(border-radius, 8);
+    border: 1px solid rgba(214, 183, 122, 0.2);
+    background: rgba(0, 0, 0, 0.15);
+
+    &_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        > div {
+            display: flex;
+            align-items: center;
+            @include vw(gap, 12);
+
+            > span {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                @include vw(width, 32);
+                @include vw(height, 32);
+                @include vw(font-size, 20);
+                @include vw(border-radius, 4);
+                background: #d6b77a;
+                color: #142d25;
+            }
+
+            > strong {
+                @include vw(font-size, 22);
+                font-weight: 600;
+                color: #f5f2e9;
+            }
+        }
+
+        > span {
+            @include vw(font-size, 24);
+            font-weight: 800;
+            color: #e5cb94;
+        }
+    }
+}
+
+.game_result_hand {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    @include vw(gap, 16);
+    @include vw(padding-top, 8);
+    @include vw(padding-bottom, 8);
+}
+
+.game_result_concealed {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+    @include vw(gap, 3);
+
+    .mahjong_tile {
+        @include vw(width, 36);
+        @include vw(height, 50);
+        @include vw(border-bottom-width, 5);
+
+        &.is_drawn {
+            @include vw(margin-left, 12);
+            outline: 2px solid #d6b77a;
+            @include vw(outline-offset, 2);
+        }
+    }
+}
+
+.game_result_melds {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    @include vw(gap, 8);
+}
+
+.game_result_winning_tile {
+    @include vw(font-size, 13);
+    color: rgba(214, 183, 122, 0.8);
+}
+
+.game_result_yaku {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    @include vw(column-gap, 24);
+    @include vw(row-gap, 8);
+
+    &_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 12);
+        @include vw(padding-top, 10);
+        @include vw(padding-bottom, 10);
+        border-bottom: 1px solid rgba(214, 183, 122, 0.15);
+
+        > span {
+            @include vw(font-size, 16);
+            color: #f5f2e9;
+        }
+
+        > strong {
+            @include vw(font-size, 16);
+            font-weight: 600;
+            white-space: nowrap;
+            color: #d6b77a;
+        }
+    }
+}
+
+.game_result_dora {
+    display: flex;
+    flex-wrap: wrap;
+    @include vw(gap, 24);
+
+    &_group {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 8);
+
+        > span {
+            @include vw(font-size, 13);
+            color: rgba(214, 183, 122, 0.75);
+        }
+    }
+
+    &_tiles {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 4);
+    }
+}
+
+.game_result_total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    @include vw(padding-top, 16);
+    border-top: 1px solid rgba(214, 183, 122, 0.3);
+
+    > span {
+        @include vw(font-size, 22);
+        font-weight: 600;
+        color: #d6b77a;
+    }
+
+    > strong {
+        @include vw(font-size, 40);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: #f4dfa2;
+    }
+}
+
+.game_result_draw {
+    display: flex;
+    flex-direction: column;
+    @include vw(gap, 10);
+
+    &_player {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 10);
+        @include vw(padding, 16);
+        @include vw(border-radius, 6);
+        border: 1px solid rgba(214, 183, 122, 0.15);
+        background: rgba(0, 0, 0, 0.12);
+
+        &.is_tenpai {
+            border-color: rgba(214, 183, 122, 0.5);
+
+            .game_result_draw_heading {
+                > span {
+                    color: #e5cb94;
+                }
+            }
+        }
+    }
+
+    &_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        > strong {
+            @include vw(font-size, 18);
+            font-weight: 600;
+            color: #f5f2e9;
+        }
+
+        > span {
+            @include vw(font-size, 16);
+            font-weight: 600;
+            color: rgba(245, 242, 233, 0.45);
+        }
+    }
+}
+
+.game_result_scores {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    @include vw(gap, 6);
+    @include vw(padding, 14);
+    @include vw(border-radius, 8);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.game_result_score_player {
+    display: grid;
+    grid-template-columns:
+        max-content
+        minmax(0, 1fr)
+        minmax(0, 0.5fr)
+        minmax(0, 0.6fr);
+    align-items: center;
+    @include vw(gap, 14);
+    @include vw(padding, 10);
+    @include vw(border-radius, 4);
+    background: rgba(255, 255, 255, 0.025);
+
+    > span:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(width, 26);
+        @include vw(height, 26);
+        @include vw(font-size, 16);
+        @include vw(border-radius, 3);
+        background: #d6b77a;
+        color: #142d25;
+    }
+
+    > strong {
+        @include vw(font-size, 17);
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:last-child {
+            @include vw(font-size, 22);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+    }
+}
+
+.game_result_score_change {
+    @include vw(font-size, 18);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: rgba(245, 242, 233, 0.45);
+
+    &.is_positive {
+        color: #8fd3a2;
+    }
+
+    &.is_negative {
+        color: #e58a80;
+    }
+}
+
+.game_result_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    @include vw(padding, 20);
+    @include vw(padding-left, 24);
+    @include vw(padding-right, 24);
+    border-top: 1px solid rgba(214, 183, 122, 0.25);
+
+    > span {
+        @include vw(font-size, 16);
+        color: rgba(214, 183, 122, 0.8);
+    }
+
+    > button {
+        @include vw(min-width, 160);
+        @include vw(height, 48);
+        @include vw(font-size, 18);
+        @include vw(border-radius, 5);
+        font-weight: 700;
+        background: linear-gradient(
+            180deg,
+            #e5cb94,
+            #c7a563
+        );
+        color: #142d25;
+        transition: filter 0.15s;
+
+        &:hover {
+            filter: brightness(1.1);
+        }
+    }
+}
+
+@keyframes game_action_notice_motion {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.85);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0) scale(1.08);
+    }
+
+    35%,
+    65% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-12px) scale(1);
+        visibility: hidden;
+    }
+}
+
+.game_meld_group {
+    position: relative;
+
+    .game_meld_source {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        @include vw(bottom, 47);
+        @include vw(min-width, 28);
+        @include vw(height, 22);
+        @include vw(line-height, 22);
+        @include vw(padding-left, 6);
+        @include vw(padding-right, 6);
+        @include vw(border-radius, 5);
+        @include vw(font-size, 14);
+        font-weight: 700;
+        text-align: center;
+        color: #514365;
+        background: #faf7ff;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    &.is_kakan .game_meld_source {
+        @include vw(bottom, 72);
+    }
+}
+
+.game_meld_tile.is_called {
+    @include vw(width, 42);
+
+    > .mahjong_tile {
+        position: absolute;
+        @include vw(left, 6);
+        @include vw(bottom, -6);
+        transform: rotate(-90deg);
+        outline: none;
+    }
+}
+
+.game_action_notice {
+    flex-direction: column;
+    @include vw(width, 240);
+    @include vw(gap, 4);
+    color: #fff;
+    text-shadow: 0 2px 8px #574276;
+
+    > strong {
+        @include vw(font-size, 48);
+    }
+
+    .game_action_source {
+        @include vw(font-size, 18);
+        @include vw(padding, 6);
+        @include vw(border-radius, 8);
+        background: #faf7ff;
+        color: #514365;
+        text-shadow: none;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.game_table .game_player.is_call_source {
+    outline: 2px solid #a184d3;
+    animation: game_call_source_pulse 0.9s ease-out both;
+}
+
+@keyframes game_call_source_pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 #a184d300;
+    }
+
+    35% {
+        box-shadow: 0 0 0 7px #a184d380;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_table .game_player.is_call_source {
+        animation: none;
+    }
+}
+
+
+.game_meld_tile.is_called {
+    > .mahjong_tile {
+        outline: 2px solid #f6d78e;
+        outline-offset: -2px;
+    }
+
+    .game_meld_source {
+        z-index: 2;
+        @include vw(bottom, 36);
+        @include vw(min-width, 24);
+        @include vw(height, 20);
+        @include vw(line-height, 20);
+        color: #503961;
+        background: #fff3d8;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+}
+
+.game_meld_group.is_kakan .game_meld_tile.is_called .game_meld_source {
+    @include vw(bottom, 66);
+}

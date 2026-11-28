@@ -1,0 +1,415 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.game_table {
+    position: relative;
+    @include vw(width, 1740);
+    @include vw(height, 900);
+
+    &_surface {
+        position: absolute;
+        @include vw(width, 840);
+        @include vw(height, 840);
+        @include vw(top, 30);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        @include vw(border-radius, 24);
+        @include vw(border-width, 16);
+        border-style: solid;
+        border-color: #594733;
+        background: radial-gradient(
+            ellipse at center,
+            #356b53,
+            #204b39
+        );
+        box-shadow:
+            0 0 0 2px #b89b61,
+            0 20px 60px rgba(0, 0, 0, 0.45),
+            inset 0 0 60px rgba(0, 0, 0, 0.2);
+    }
+
+    &_border {
+        position: absolute;
+        @include vw(top, 12);
+        @include vw(bottom, 12);
+        @include vw(left, 12);
+        @include vw(right, 12);
+        @include vw(border-radius, 10);
+        border: 1px solid rgba(
+            214,
+            183,
+            122,
+            0.25
+        );
+        pointer-events: none;
+    }
+
+    &_center {
+        @include absolute_center;
+        @include vw(width, 210);
+        @include vw(height, 210);
+        @include vw(border-radius, 12);
+        border: 2px solid #ad945d;
+        background: #142d25;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+    }
+}
+
+.game_center {
+    &_wind {
+        position: absolute;
+        @include flex_center;
+        @include vw(width, 32);
+        @include vw(height, 32);
+        @include vw(font-size, 20);
+        color: $color_primary;
+        font-family: serif;
+    }
+
+    &_bottom {
+        @include vw(bottom, 5);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        background: $color_primary;
+        color: #142d25;
+        @include vw(border-radius, 4);
+    }
+
+    &_top {
+        @include vw(top, 5);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_right {
+        @include vw(right, 5);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+    }
+
+    &_left {
+        @include vw(left, 5);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+    }
+}
+
+.game_round {
+    &_information {
+        @include absolute_center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        @include vw(gap, 5);
+
+        > span {
+            @include vw(font-size, 13);
+            color: $color_primary;
+            opacity: 0.6;
+        }
+
+        > strong {
+            @include vw(font-size, 26);
+            color: $color_primary;
+        }
+    }
+
+    &_counters {
+        display: flex;
+        @include vw(gap, 12);
+        @include vw(font-size, 12);
+        white-space: nowrap;
+        opacity: 0.6;
+    }
+}
+
+.game_remaining_tiles {
+    display: flex;
+    align-items: center;
+    @include vw(gap, 10);
+    @include vw(margin-top, 6);
+
+    span {
+        @include vw(font-size, 13);
+        opacity: 0.6;
+    }
+
+    strong {
+        @include vw(font-size, 28);
+        font-weight: 500;
+    }
+}
+
+.game_player {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    @include vw(width, 280);
+    @include vw(padding, 12);
+    @include vw(gap, 14);
+    @include vw(border-radius, 8);
+    border: 1px solid rgba(
+        214,
+        183,
+        122,
+        0.3
+    );
+    background: rgba(10, 20, 17, 0.85);
+
+    &.is_current {
+        border-color: $color_primary;
+        box-shadow: 0 0 20px rgba(
+            214,
+            183,
+            122,
+            0.2
+        );
+    }
+
+    &_bottom {
+        @include vw(bottom, 20);
+        @include vw(left, 100);
+    }
+
+    &_top {
+        @include vw(top, 20);
+        @include vw(right, 100);
+    }
+
+    &_left {
+        @include vw(top, 350);
+        @include vw(left, 70);
+    }
+
+    &_right {
+        @include vw(bottom, 350);
+        @include vw(right, 70);
+    }
+
+    &_avatar {
+        @include flex_center;
+        flex-shrink: 0;
+        @include vw(width, 64);
+        @include vw(height, 64);
+        @include vw(font-size, 26);
+        @include vw(border-radius, 6);
+        border: 1px solid rgba(
+            214,
+            183,
+            122,
+            0.4
+        );
+        background: #304b3c;
+        color: $color_primary;
+    }
+
+    &_information {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 8);
+    }
+
+    &_name {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 8);
+
+        strong {
+            min-width: 0;
+            @include vw(font-size, 16);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &_wind {
+        @include flex_center;
+        flex-shrink: 0;
+        @include vw(width, 24);
+        @include vw(height, 24);
+        @include vw(font-size, 16);
+        @include vw(border-radius, 3);
+        background: $color_primary;
+        color: #142d25;
+    }
+
+    &_score {
+        @include vw(font-size, 28);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.game_hand {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    @include vw(gap, 3);
+
+    &_bottom {
+        @include vw(bottom, 28);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_top {
+        @include vw(top, 28);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        transform: rotate(180deg);
+    }
+
+    &_right {
+        @include vw(right, 28);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+        width: max-content;
+        height: max-content;
+        flex-direction: column;
+    }
+
+    &_left {
+        @include vw(left, 28);
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+        width: max-content;
+        height: max-content;
+        flex-direction: column;
+    }
+}
+
+.game_tile_placeholder {
+    flex-shrink: 0;
+    @include vw(width, 44);
+    @include vw(height, 62);
+    @include vw(border-radius, 4);
+    border: 1px solid #bdb8a5;
+    background: #eeeadd;
+    @include vw(border-bottom-width, 7);
+    border-bottom-color: #b8b39f;
+
+    &.is_back {
+        @include vw(width, 34);
+        @include vw(height, 48);
+        border-color: #426b50;
+        border-bottom-color: #193b2a;
+        background: #719b6d;
+    }
+
+    &.is_drawn {
+        @include vw(margin-left, 14);
+    }
+}
+
+.game_hand_left,
+.game_hand_right {
+    .game_tile_placeholder {
+        @include vw(width, 48);
+        @include vw(height, 34);
+        @include vw(border-bottom-width, 4);
+    }
+}
+
+.game_discards {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    @include vw(gap, 3);
+    width: max-content;
+
+    &_bottom {
+        @include vw(top, 520);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    &_top {
+        @include vw(bottom, 520);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        transform: rotate(180deg);
+    }
+
+    &_right {
+        @include vw(top, 335);
+        @include vw(left, 520);
+        transform: rotate(-90deg);
+    }
+
+    &_left {
+        @include vw(top, 335);
+        @include vw(right, 520);
+        transform: rotate(90deg);
+    }
+}
+
+.game_discard_slot {
+    @include vw(width, 32);
+    @include vw(height, 42);
+    @include vw(border-radius, 3);
+    border: 1px dashed rgba(
+        255,
+        255,
+        255,
+        0.1
+    );
+    background: rgba(0, 0, 0, 0.035);
+}
+
+.game_dora {
+    position: absolute;
+    @include vw(top, 20);
+    @include vw(left, 100);
+    display: flex;
+    flex-direction: column;
+    @include vw(gap, 12);
+    @include vw(padding, 16);
+    @include vw(border-radius, 8);
+    border: 1px solid rgba(
+        214,
+        183,
+        122,
+        0.3
+    );
+    background: rgba(0, 0, 0, 0.2);
+
+    > span {
+        @include vw(font-size, 16);
+        color: $color_primary;
+    }
+
+    &_tiles {
+        display: flex;
+        @include vw(gap, 4);
+    }
+
+    &_tile {
+        @include flex_center;
+        @include vw(width, 36);
+        @include vw(height, 50);
+        @include vw(font-size, 24);
+        @include vw(border-radius, 4);
+        border: 1px solid #bdb8a5;
+        background: #eeeadd;
+        color: #242424;
+
+        &.is_back {
+            border-color: #426b50;
+            background: #719b6d;
+        }
+    }
+}

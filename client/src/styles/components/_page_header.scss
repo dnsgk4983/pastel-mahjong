@@ -1,0 +1,83 @@
+@use "../abstracts/mixins" as *;
+
+.mypage,
+.collection,
+.gacha {
+    --header_unit: 1vw;
+    @include vw(padding, 48);
+
+    .page_header {
+        --layout_unit: var(--header_unit);
+        display: flex;
+        align-items: center;
+        @include vw(gap, 24);
+        @include vw(min-height, 64);
+        @include vw(font-size, 24);
+        min-width: 0;
+    }
+
+    .page_header_heading {
+        display: flex;
+        align-items: baseline;
+        @include vw(gap, 24);
+        min-width: 0;
+
+        h1 {
+            @include vw(font-size, 48);
+            line-height: 1.2;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        small {
+            @include vw(font-size, 20);
+            white-space: nowrap;
+        }
+    }
+
+    button.page_header_back {
+        @include flex_center;
+        @include vw(width, 64);
+        @include vw(height, 64);
+        min-width: 44px;
+        min-height: 44px;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        box-shadow: none;
+        outline: none;
+
+        svg {
+            @include vw(width, 48);
+            @include vw(height, 48);
+            min-width: 28px;
+            min-height: 28px;
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
+    @media (max-width: 767px) and (orientation: portrait) {
+        --header_unit: 2.5vw;
+        padding: calc(var(--header_unit) * 2.5);
+
+        .page_header_heading {
+            flex-wrap: wrap;
+            @include vw(gap, 8);
+
+            h1 {
+                @include vw(font-size, 44);
+            }
+        }
+    }
+}
+
+.mypage .page_header,
+.collection .page_header {
+    @include vw(margin-bottom, 24);
+}

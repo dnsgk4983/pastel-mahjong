@@ -1,0 +1,126 @@
+const { choose_discard } = require("./ai_discard");
+const { draw_tile, discard_tile } = require("../engine/turn");
+const { open_reaction_flow, submit_reaction_flow, open_kakan_flow, open_ankan_flow } = require("../engine/reaction_flow");
+const { can_win, evaluate_win } = require("../rules/evaluation");
+const { settle_win } = require("../engine/settlement");
+const { settle_exhaustive_draw } = require("../engine/draw");
+const { execute_tsumo, get_valid_tsumo } = require("../engine/win");
+const { declare_riichi } = require("../engine/riichi");
+const { advance_round } = require("../engine/round");
+
+function settle(game) {
+    if (game.status !== "round_end" || game.is_settled) {
+        return;
+    }
+    if (game.round_result.type === "exhaustive_draw") {
+        settle_exhaustive_draw(game);
+    } else if (game.round_result.type === "abortive_draw") {
+        game.is_settled = true;
+    } else if (game.round_result.type === "ron") {
+        const result = game.round_result;
+        const evaluations = result.winners.map(function(candidate) {
+            return evaluate_win(game, candidate);
+        });
+        settle_win(game, evaluations, result.from_player_id);
+    }
+}
+
+function progress(game, members, limit = 300) {
+    for (let step = 0; step < limit; step++) {
+        settle(game);
+        if (game.status !== "playing") {
+            return;
+        }
+        if (game.turn_phase === "reaction") {
+            const participant = game.reaction_window.participants.find(function(item) {
+                return !item.response && members.some(function(member) {
+                    return member.id === item.player_id && member.is_ai;
+                });
+            });
+            if (!participant) {
+                return;
+            }
+            submit_reaction_flow(game, participant.player_id, limit !== 1 && participant.options.ron.length ? "ron" : "pass");
+            continue;
+        }
+        const player = game.players[game.current_player_index];
+        if (game.turn_phase === "draw") {
+            draw_tile(game, player.id);
+            continue;
+        }
+        if (game.turn_phase !== "discard" || !members.some(function(member) {
+            return member.id === player.id && member.is_ai;
+        })) {
+            return;
+        }
+        if (limit !== 1 && get_valid_tsumo(game, player.id)) {
+            execute_tsumo(game, player.id);
+        } else if (limit !== 1) {
+            const action = choose_discard(game, player);
+            if (action.type === "riichi") {
+                declare_riichi(game, player.id, action.tile_id);
+            } else {
+                discard_tile(game, player.id, action.tile_id);
+            }
+            open_reaction_flow(game, can_win);
+        } else {
+            const { get_tile_index } = require("../rules/hand");
+            const tile = [player.drawn_tile, ...player.hand].find(function(item) {
+                return item && !(player.forbidden_discard_indices ?? []).includes(get_tile_index(item));
+            });
+            if (!tile) {
+                throw new Error("NO_LEGAL_DISCARD");
+            }
+            discard_tile(game, player.id, tile.id);
+            open_reaction_flow(game, can_win);
+        }
+    }
+    if (limit === 300) {
+        throw new Error("PROGRESS_LIMIT");
+    }
+}
+
+function apply_action(room, id, payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        throw new Error("INVALID_ACTION");
+    }
+    if (payload.tile_ids !== undefined && (!Array.isArray(payload.tile_ids) || payload.tile_ids.length > 4 || !payload.tile_ids.every(Number.isInteger) || new Set(payload.tile_ids).size !== payload.tile_ids.length)) {
+        throw new Error("INVALID_TILE_IDS");
+    }
+    const game = structuredClone(room.game);
+    if (payload.type === "next_round") {
+        if (id !== room.host_id) {
+            throw new Error("HOST_ONLY");
+        }
+        advance_round(game);
+    } else if (payload.type === "discard" || payload.type === "riichi") {
+        if (!Number.isInteger(payload.tile_id)) {
+            throw new Error("INVALID_TILE");
+        }
+        if (payload.type === "riichi") {
+            declare_riichi(game, id, payload.tile_id);
+        } else {
+            discard_tile(game, id, payload.tile_id);
+        }
+        open_reaction_flow(game, can_win);
+    } else if (payload.type === "ankan" || payload.type === "kakan") {
+        if (!Array.isArray(payload.tile_ids)) {
+            throw new Error("INVALID_TILE_IDS");
+        }
+        if (payload.type === "ankan") {
+            open_ankan_flow(game, id, payload.tile_ids, can_win);
+        } else {
+            open_kakan_flow(game, id, payload.tile_ids, can_win);
+        }
+    } else if (payload.type === "tsumo") {
+        execute_tsumo(game, id);
+    } else if (["pass", "ron", "chi", "pon", "daiminkan"].includes(payload.type)) {
+        submit_reaction_flow(game, id, payload.type, payload.tile_ids ?? []);
+    } else {
+        throw new Error("INVALID_ACTION");
+    }
+    progress(game, room.players);
+    room.game = game;
+}
+
+module.exports = { apply_action, progress };

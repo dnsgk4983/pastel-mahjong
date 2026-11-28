@@ -1,0 +1,105 @@
+@use "../abstracts/mixins" as *;
+
+.mypage {
+    --layout_unit: min(1vw, calc(100dvh / 10.8));
+    min-height: 100dvh;
+    @include vw(padding, 48);
+    color: #55476e;
+    background: radial-gradient(ellipse at 25% 35%, #faf7ff, #dcd3f3);
+
+    &_header {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 24);
+        @include vw(margin-bottom, 24);
+        @include vw(font-size, 24);
+    }
+
+    &_content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        @include vw(gap, 24);
+    }
+
+    &_card {
+        display: grid;
+        align-content: start;
+        @include vw(gap, 24);
+        @include vw(padding, 40);
+        @include vw(border-radius, 24);
+        @include vw(font-size, 24);
+        background: #faf8ff;
+    }
+
+    &_identity {
+        justify-items: center;
+        text-align: center;
+    }
+
+    &_avatar {
+        @include flex_center;
+        @include vw(width, 180);
+        @include vw(height, 180);
+        @include vw(font-size, 80);
+        border-radius: 50%;
+        background: #d9ccef;
+        color: white;
+    }
+
+    form,
+    &_security {
+        display: grid;
+        @include vw(gap, 16);
+    }
+
+    button,
+    input {
+        @include vw(padding, 18);
+        @include vw(border-radius, 12);
+        min-height: 44px;
+        min-width: 0;
+        color: inherit;
+        background: #eee9f8;
+        border: 1px solid #d6cbea;
+    }
+
+    button.mypage_back {
+        @include flex_center;
+        @include vw(width, 64);
+        @include vw(height, 64);
+        min-width: 44px;
+        padding: 0;
+        flex-shrink: 0;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+
+        svg {
+            @include vw(width, 48);
+            @include vw(height, 48);
+            min-width: 28px;
+            min-height: 28px;
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+        }
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+        opacity: 0.65;
+    }
+
+    &_primary {
+        background: #8976b3 !important;
+        color: white !important;
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+        --layout_unit: 3vw;
+        &_content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

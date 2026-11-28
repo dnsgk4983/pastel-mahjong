@@ -1,0 +1,12 @@
+@use "../abstracts/mixins" as *;
+
+.game_action_button.kyuushu_button {
+    @include vw(min-width, 140);
+    @include vw(font-size, 22);
+    background: #526b80;
+    color: #fff;
+
+    &:hover {
+        background: #67839b;
+    }
+}

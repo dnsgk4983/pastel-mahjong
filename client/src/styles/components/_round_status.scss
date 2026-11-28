@@ -1,0 +1,110 @@
+@use "../abstracts/mixins" as *;
+
+.round_status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    @include vw(gap, 4);
+
+    &_mode {
+        @include vw(font-size, 11);
+        font-weight: 500;
+        line-height: 1;
+        color: rgba(214, 183, 122, 0.65);
+    }
+
+    &_label {
+        @include vw(font-size, 12);
+        @include vw(padding-top, 3);
+        @include vw(padding-bottom, 3);
+        @include vw(padding-left, 8);
+        @include vw(padding-right, 8);
+        @include vw(border-radius, 3);
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+
+        &.is_normal {
+            color: #d6b77a;
+        }
+
+        &.is_all_last {
+            background: #a83732;
+            color: #fff4e8;
+        }
+
+        &.is_extension {
+            background: #9b7135;
+            color: #fff4e8;
+        }
+    }
+}
+
+.game_table {
+    .game_center_wind {
+        @include vw(width, 28);
+        @include vw(height, 24);
+        @include vw(font-size, 16);
+        @include vw(border-radius, 4);
+        font-family: inherit;
+        font-weight: 600;
+        line-height: 1;
+
+        &.is_current {
+            background: #d6b77a;
+            color: #142d25;
+        }
+
+        &_top {
+            @include vw(top, 6);
+        }
+
+        &_bottom {
+            @include vw(bottom, 6);
+        }
+
+        &_left {
+            @include vw(left, 6);
+        }
+
+        &_right {
+            @include vw(right, 6);
+        }
+    }
+
+    .game_round_information {
+        @include vw(gap, 4);
+        @include vw(top, 34);
+        @include vw(bottom, 34);
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+        transform: none;
+        justify-content: center;
+
+        .round_status {
+            margin-bottom: 0;
+        }
+
+        > strong {
+            @include vw(font-size, 26);
+            line-height: 1.1;
+        }
+
+        .game_round_counters {
+            @include vw(font-size, 11);
+            @include vw(gap, 8);
+        }
+
+        .game_remaining_tiles {
+            margin-top: 0;
+            @include vw(gap, 8);
+
+            > strong {
+                @include vw(font-size, 26);
+                line-height: 1;
+            }
+        }
+    }
+}

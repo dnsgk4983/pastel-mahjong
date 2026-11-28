@@ -1,0 +1,209 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/pastel" as *;
+
+.entry {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    overflow: hidden;
+    color: $pastel_text;
+    background: radial-gradient(ellipse at 50% 32%, #ffffff 0%, transparent 55%), linear-gradient(135deg, #e4efff, $pastel_background, #ddd4f4);
+    @include vw(padding, 80);
+
+    &_orbit {
+        position: absolute;
+        @include vw(width, 780);
+        @include vw(height, 780);
+        @include vw(border-width, 1);
+        border-style: solid;
+        border-color: #ffffff;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    &_content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        @include vw(gap, 20);
+
+        h1 {
+            @include vw(font-size, 94);
+            @include vw(letter-spacing, 12);
+            line-height: 1.05;
+            color: $pastel_primary;
+
+            span {
+                display: block;
+                @include vw(font-size, 58);
+                @include vw(letter-spacing, 18);
+            }
+        }
+
+        p {
+            @include vw(font-size, 24);
+            color: $pastel_muted;
+        }
+    }
+
+    &_eyebrow {
+        @include vw(font-size, 15);
+        @include vw(letter-spacing, 6);
+        color: $pastel_muted;
+    }
+
+    &_emblem {
+        @include vw(font-size, 64);
+        color: $pastel_primary;
+    }
+
+    &_actions {
+        display: flex;
+        flex-direction: column;
+        @include vw(width, 460);
+        @include vw(gap, 14);
+        @include vw(margin-top, 28);
+    }
+
+    &_button {
+        @include vw(min-height, 76);
+        @include vw(border-radius, 16);
+        @include vw(font-size, 24);
+        background: $pastel_primary;
+        color: $pastel_surface;
+        font-weight: 700;
+
+        &:disabled {
+            cursor: not-allowed;
+        }
+
+        &_secondary {
+            background: $pastel_surface;
+            color: $pastel_primary;
+            @include vw(border-width, 1);
+            border-style: solid;
+            border-color: $pastel_border;
+        }
+    }
+
+    &_preview {
+        background: transparent;
+        color: $pastel_primary;
+        @include vw(font-size, 20);
+        @include vw(padding, 16);
+        transition: transform 180ms ease;
+
+        &:hover {
+            transform: translateY(-2px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pastel_primary;
+        }
+    }
+
+    &_footer {
+        position: absolute;
+        display: flex;
+        justify-content: space-between;
+        @include vw(left, 36);
+        @include vw(right, 36);
+        @include vw(bottom, 28);
+        @include vw(font-size, 16);
+        color: $pastel_muted;
+    }
+}
+
+html[data-theme="dark"] body .app .entry {
+    .entry_content h1,
+    .entry_emblem {
+        color: #e0d1ff;
+    }
+
+    .entry_content p,
+    .entry_eyebrow,
+    .entry_preview,
+    .entry_footer {
+        color: #e2d9ed;
+    }
+
+    .entry_button_secondary {
+        background: #4c425b;
+        color: #f4efff;
+        border-color: #9384ad;
+    }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+    html body .app .entry {
+        --layout_unit: 19.2px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100dvh;
+        height: auto;
+        @include vw(padding, 16);
+        @include vw(gap, 12);
+        overflow: hidden;
+
+        .entry_orbit {
+            display: none;
+        }
+
+        .entry_content {
+            flex: 1;
+            justify-content: center;
+            width: 100%;
+            @include vw(gap, 10);
+
+            h1 {
+                font-size: clamp(28px, 11vw, 46px);
+                letter-spacing: 0.07em;
+
+                span {
+                    font-size: clamp(20px, 7vw, 30px);
+                    letter-spacing: 0.1em;
+                }
+            }
+
+            p {
+                @include vw(font-size, 14);
+            }
+        }
+
+        .entry_eyebrow {
+            @include vw(font-size, 11);
+            @include vw(letter-spacing, 2);
+        }
+
+        .entry_emblem {
+            @include vw(font-size, 32);
+            line-height: 1;
+        }
+
+        .entry_actions {
+            width: min(100%, 280px);
+            @include vw(gap, 8);
+            @include vw(margin-top, 8);
+        }
+
+        .entry_button,
+        .entry_preview {
+            @include vw(min-height, 44);
+            @include vw(font-size, 14);
+            @include vw(padding, 8);
+        }
+
+        .entry_footer {
+            position: static;
+            width: 100%;
+            @include vw(font-size, 11);
+            @include vw(gap, 8);
+            flex-wrap: wrap;
+        }
+    }
+}

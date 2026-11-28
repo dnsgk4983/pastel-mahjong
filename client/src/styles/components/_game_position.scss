@@ -1,0 +1,140 @@
+@use "../abstracts/mixins" as *;
+
+.game_table {
+    .game_seat_row {
+        position: absolute;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        @include vw(width, 640);
+        @include vw(height, 62);
+        @include vw(gap, 8);
+        pointer-events: none;
+
+        &_bottom, &_top {
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+        }
+
+        &_bottom {
+            @include vw(bottom, 28);
+        }
+
+        &_top {
+            @include vw(top, 28);
+            transform: rotate(180deg);
+        }
+
+        &_right, &_left {
+            top: 0;
+            bottom: 0;
+            margin: auto 0;
+        }
+
+        &_right {
+            @include vw(right, -261);
+            transform: rotate(-90deg);
+        }
+
+        &_left {
+            @include vw(left, -261);
+            transform: rotate(90deg);
+        }
+
+        .game_hand {
+            position: static;
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: flex-end;
+            width: max-content;
+            height: auto;
+            margin: 0;
+            transform: none;
+            @include vw(gap, 2);
+            pointer-events: auto;
+
+            .game_tile_placeholder {
+                @include vw(width, 34);
+                @include vw(height, 48);
+
+                &.is_drawn {
+                    margin-top: 0;
+                    @include vw(margin-left, 8);
+                }
+            }
+        }
+
+        .game_hand_bottom > .mahjong_tile {
+            @include vw(width, 42);
+            @include vw(height, 60);
+            flex-shrink: 0;
+
+            &.is_drawn {
+                @include vw(margin-left, 8);
+            }
+        }
+
+        .game_melds {
+            position: static;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: flex-end;
+            width: max-content;
+            height: auto;
+            margin: 0;
+            transform: none;
+            @include vw(gap, 6);
+            flex-shrink: 0;
+        }
+
+        .game_meld_group {
+            padding-top: 0;
+        }
+    }
+
+    .game_center_wind {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(width, 32);
+        @include vw(height, 32);
+        margin: 0;
+        transform: none;
+
+        &_bottom {
+            @include vw(bottom, 5);
+            top: auto;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+        }
+
+        &_top {
+            @include vw(top, 5);
+            bottom: auto;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+        }
+
+        &_left {
+            @include vw(left, 5);
+            right: auto;
+            top: 0;
+            bottom: 0;
+            margin: auto 0;
+        }
+
+        &_right {
+            @include vw(right, 5);
+            left: auto;
+            top: 0;
+            bottom: 0;
+            margin: auto 0;
+        }
+    }
+}

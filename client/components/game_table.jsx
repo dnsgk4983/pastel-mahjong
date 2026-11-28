@@ -1,0 +1,1561 @@
+import "../styles/components/_game_player_layout.scss";
+import { get_equipped_skins } from "../services/skins";
+import KyuushuButton from "./kyuushu_button";
+
+import MatchResult from "./match_result";
+
+import RoundStatus from "./round_status";
+
+import {
+    useLayoutEffect,
+    useRef
+} from "react";
+
+import gsap from "gsap";
+
+import MahjongTile from "./mahjong_tile";
+
+import use_test_game from "../hooks/use_test_game";
+
+import use_riichi_auto_discard from "../hooks/use_riichi_auto_discard";
+
+import {
+    can_discard_tile
+} from "../services/game_meld";
+
+import {
+    get_tile_name
+} from "../services/tile";
+
+import {
+    get_score_name
+} from "../services/game_score";
+
+import {
+    get_abortive_draw_name
+} from "../services/game_abortive_draw";
+
+import "../styles/components/_game_interaction.scss";
+import "../styles/components/_game_position.scss";
+import "../styles/components/_game_dealer.scss";
+
+const seat_positions = [
+    "bottom",
+    "right",
+    "top",
+    "left"
+];
+
+const wind_characters = {
+    east: "동",
+    south: "남",
+    west: "서",
+    north: "북"
+};
+
+const wind_names = {
+    east: "동",
+    south: "남",
+    west: "서",
+    north: "북"
+};
+
+const action_names = {
+    chi: "치",
+    pon: "퐁",
+    kan: "깡",
+    daiminkan: "대명깡",
+    ankan: "암깡",
+    kakan: "가깡",
+    riichi: "리치",
+    ron: "론",
+    tsumo: "쯔모"
+};
+
+const result_names = {
+    ron: "론",
+    tsumo: "쯔모",
+    exhaustive_draw: "유국",
+    abortive_draw: "도중유국"
+};
+
+function format_score(score) {
+    return Number(score).toLocaleString("ko-KR");
+}
+
+function PlayerInformation({
+    player,
+    position,
+    is_current
+}) {
+    const profile_skin = position === "bottom" ? get_equipped_skins().profile : null;
+    const is_dealer =
+        player.seat_wind === "east";
+
+    const class_name = [
+        "game_player",
+        `game_player_${position}`,
+        is_current ? "is_current" : "",
+        player.is_riichi ? "is_riichi" : "",
+        is_dealer ? "is_dealer" : ""
+    ].filter(Boolean).join(" ");
+
+    return (
+        <div className={class_name}>
+            <div className="game_player_avatar" style={profile_skin ? { background: profile_skin.color } : undefined}>
+                {player.is_bot
+                    ? "AI"
+                    : profile_skin ? profile_skin.symbol : player.nickname.slice(0, 1)}
+            </div>
+
+            <div className="game_player_information">
+                <div className="game_player_name game_player_identity">
+                    <span className="game_player_wind">
+                        {wind_characters[player.seat_wind]}
+                    </span>
+
+                    <span className="game_player_oshi">
+                        {player.oshi_mark}
+                    </span>
+
+                    {is_dealer && (
+                        <span className="game_dealer_badge">
+                            친
+                        </span>
+                    )}
+                </div>
+
+                <strong className="game_player_nickname">
+                    {player.nickname}
+                </strong>
+
+                <div className="game_player_score">
+                    {format_score(player.score)}
+                </div>
+
+                {player.is_riichi && (
+                    <span className="game_player_riichi">
+                        {player.is_double_riichi
+                            ? "더블 리치"
+                            : "리치"}
+                    </span>
+                )}
+
+                {player.is_local && player.is_riichi && (
+                    <span className="game_player_auto_discard">
+                        자동 타패 활성화
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function PlayerHand({
+    player,
+    position,
+    is_local_turn,
+    selected_tile_id,
+    selected_action,
+    is_riichi_selecting,
+    riichi_discard_ids,
+    on_select
+}) {
+    const class_name = [
+        "game_hand",
+        `game_hand_${position}`,
+        player.is_local && !is_local_turn
+            ? "is_waiting"
+            : "",
+        player.is_local && is_riichi_selecting
+            ? "is_riichi_selecting"
+            : ""
+    ].filter(Boolean).join(" ");
+
+    function is_tile_disabled(tile) {
+        if (
+            !is_local_turn ||
+            selected_action ||
+            !can_discard_tile(player, tile)
+        ) {
+            return true;
+        }
+
+        if (
+            is_riichi_selecting &&
+            !riichi_discard_ids.includes(tile.id)
+        ) {
+            return true;
+        }
+
+        return false;
+    }
+
+    if (player.is_local) {
+        return (
+            <div className={class_name}>
+                {player.hand.map(
+                    (tile) => (
+                        <MahjongTile
+                            key={tile.id}
+                            tile={tile}
+                            is_selected={
+                                selected_tile_id === tile.id
+                            }
+                            is_disabled={
+                                is_tile_disabled(tile)
+                            }
+                            on_click={on_select}
+                        />
+                    )
+                )}
+
+                {player.drawn_tile && (
+                    <MahjongTile
+                        key={player.drawn_tile.id}
+                        tile={player.drawn_tile}
+                        is_drawn={true}
+                        is_selected={
+                            selected_tile_id ===
+                            player.drawn_tile.id
+                        }
+                        is_disabled={
+                            is_tile_disabled(
+                                player.drawn_tile
+                            )
+                        }
+                        on_click={on_select}
+                    />
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <div className={class_name}>
+            {player.hand.map(
+                (tile) => (
+                    <div
+                        key={tile.id}
+                        className="game_tile_placeholder is_back"
+                    />
+                )
+            )}
+
+            {player.drawn_tile && (
+                <div
+                    className="game_tile_placeholder is_back is_drawn"
+                />
+            )}
+        </div>
+    );
+}
+
+function MeldGroup({
+    meld,
+    player_index
+}) {
+    const called_tile = meld.tiles.find(
+        (tile) =>
+            tile.id === meld.called_tile_id
+    );
+
+    const added_tile =
+        meld.type === "kakan"
+            ? meld.tiles[meld.tiles.length - 1]
+            : null;
+
+    const tiles = meld.tiles.filter(
+        (tile) =>
+            tile.id !== called_tile?.id &&
+            tile.id !== added_tile?.id
+    );
+
+    if (called_tile) {
+        const relative_index =
+            (
+                meld.from_player_index -
+                player_index +
+                4
+            ) % 4;
+
+        let called_index = tiles.length;
+
+        if (relative_index === 3) {
+            called_index = 0;
+        }
+
+        if (relative_index === 2) {
+            called_index = 1;
+        }
+
+        tiles.splice(
+            called_index,
+            0,
+            called_tile
+        );
+    }
+
+    return (
+        <div className="game_meld_group">
+            {tiles.map(
+                (tile, index) => {
+                    const is_called =
+                        tile.id === called_tile?.id;
+
+                    const is_hidden =
+                        meld.type === "ankan" &&
+                        (
+                            index === 0 ||
+                            index === tiles.length - 1
+                        );
+
+                    const class_name = [
+                        "game_meld_tile",
+                        is_called ? "is_called" : ""
+                    ].filter(Boolean).join(" ");
+
+                    return (
+                        <div
+                            key={tile.id}
+                            className={class_name}
+                        >
+                            <MahjongTile
+                                tile={tile}
+                                size="small"
+                                is_back={is_hidden}
+                            />
+
+                            {is_called && added_tile && (
+                                <div className="game_meld_added">
+                                    <MahjongTile
+                                        tile={added_tile}
+                                        size="small"
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    );
+                }
+            )}
+        </div>
+    );
+}
+
+function PlayerMelds({
+    player,
+    player_index,
+    position
+}) {
+    if (!player.melds.length) {
+        return null;
+    }
+
+    return (
+        <div
+            className={`game_melds game_melds_${position}`}
+        >
+            {player.melds.map(
+                (meld, index) => (
+                    <MeldGroup
+                        key={meld.id || index}
+                        meld={meld}
+                        player_index={player_index}
+                    />
+                )
+            )}
+        </div>
+    );
+}
+
+function DiscardArea({
+    player,
+    position,
+    last_discard
+}) {
+    const visible_discards = player.discards.filter(
+        (discard) => !discard.is_called
+    );
+
+    const slot_count = Math.max(
+        18,
+        Math.ceil(
+            visible_discards.length / 6
+        ) * 6
+    );
+
+    const called_riichi_discard = player.discards.find(
+        (discard) =>
+            discard.is_called &&
+            discard.is_riichi_declaration
+    );
+
+    let replacement_riichi_id = null;
+
+    if (called_riichi_discard) {
+        const replacement = visible_discards.find(
+            (discard) =>
+                discard.turn_number >
+                called_riichi_discard.turn_number
+        );
+
+        replacement_riichi_id =
+            replacement?.tile.id || null;
+    }
+
+    return (
+        <div
+            className={`game_discards game_discards_${position}`}
+        >
+            {Array.from(
+                { length: slot_count },
+                (_, index) => {
+                    const discard =
+                        visible_discards[index];
+
+                    const is_latest =
+                        Boolean(discard) &&
+                        discard.tile.id ===
+                        last_discard?.tile.id;
+
+                    const is_riichi_declaration =
+                        Boolean(discard) &&
+                        (
+                            discard.is_riichi_declaration ||
+                            discard.tile.id ===
+                            replacement_riichi_id
+                        );
+
+                    const class_name = [
+                        "game_discard_slot",
+                        discard ? "is_filled" : "",
+                        is_latest ? "is_latest" : "",
+                        is_riichi_declaration
+                            ? "is_riichi_declaration"
+                            : ""
+                    ].filter(Boolean).join(" ");
+
+                    return (
+                        <div
+                            key={index}
+                            className={class_name}
+                        >
+                            {discard && (
+                                <MahjongTile
+                                    tile={discard.tile}
+                                    size="small"
+                                />
+                            )}
+                        </div>
+                    );
+                }
+            )}
+        </div>
+    );
+}
+
+function RiichiStick({
+    position,
+    is_pending
+}) {
+    const class_name = [
+        "game_riichi_stick",
+        `game_riichi_stick_${position}`,
+        is_pending ? "is_pending" : ""
+    ].filter(Boolean).join(" ");
+
+    return (
+        <div
+            className={class_name}
+            aria-label="리치봉"
+        >
+            <span />
+        </div>
+    );
+}
+
+function TableCenter({
+    game
+}) {
+    return (
+        <div className="game_table_center">
+            {game.players.map(
+                (player, index) => {
+                    const position =
+                        seat_positions[index];
+
+                    const class_name = [
+                        "game_center_wind",
+                        `game_center_wind_${position}`,
+                        game.current_player_index === index
+                            ? "is_current"
+                            : ""
+                    ].filter(Boolean).join(" ");
+
+                    return (
+                        <span
+                            key={player.id}
+                            className={class_name}
+                        >
+                            {wind_characters[player.seat_wind]}
+                        </span>
+                    );
+                }
+            )}
+
+            <div className="game_round_information">
+                <RoundStatus game={game} />
+
+                <strong>
+                    {wind_names[game.round_wind]}
+                    {game.round_number}국
+                </strong>
+
+                <div className="game_round_counters">
+                    <span>
+                        본장 {game.honba}
+                    </span>
+
+                    <span>
+                        공탁 {game.riichi_sticks}
+                    </span>
+                </div>
+
+                <div className="game_remaining_tiles">
+                    <span>남은 패</span>
+
+                    <strong>
+                        {game.live_wall.length}
+                    </strong>
+                </div>
+            </div>
+
+            {game.players.map(
+                (player, index) => {
+                    const is_pending =
+                        game.pending_riichi?.player_index === index;
+
+                    if (
+                        !player.is_riichi &&
+                        !is_pending
+                    ) {
+                        return null;
+                    }
+
+                    return (
+                        <RiichiStick
+                            key={player.id}
+                            position={seat_positions[index]}
+                            is_pending={is_pending}
+                        />
+                    );
+                }
+            )}
+        </div>
+    );
+}
+
+function ActionPanel({
+    actions,
+    selected_action,
+    action_candidates,
+    is_reaction_waiting,
+    is_riichi_selecting,
+    on_select,
+    on_submit,
+    on_cancel,
+    on_pass
+}) {
+    if (is_riichi_selecting) {
+        return (
+            <div className="game_actions game_actions_riichi">
+                <div className="game_actions_heading">
+                    <strong>
+                        리치 선언패를 선택하세요.
+                    </strong>
+
+                    <button
+                        type="button"
+                        onClick={on_cancel}
+                    >
+                        취소
+                    </button>
+                </div>
+
+                <p>
+                    활성화된 패를 선택하여 타패하면
+                    리치를 선언합니다.
+                </p>
+            </div>
+        );
+    }
+
+    if (selected_action) {
+        return (
+            <div className="game_actions">
+                <div className="game_actions_heading">
+                    <strong>
+                        {action_names[selected_action]}
+                        조합 선택
+                    </strong>
+
+                    <button
+                        type="button"
+                        onClick={on_cancel}
+                    >
+                        취소
+                    </button>
+                </div>
+
+                <div className="game_action_candidates">
+                    {action_candidates.map(
+                        (candidate, index) => (
+                            <button
+                                key={index}
+                                type="button"
+                                className="game_action_candidate"
+                                onClick={() => {
+                                    on_submit(candidate);
+                                }}
+                            >
+                                <div className="game_action_candidate_tiles">
+                                    {(candidate.tiles || []).map(
+                                        (tile, tile_index) => (
+                                            <MahjongTile
+                                                key={`${tile.id}_${tile_index}`}
+                                                tile={tile}
+                                                size="small"
+                                            />
+                                        )
+                                    )}
+                                </div>
+
+                                <span>
+                                    {action_names[candidate.type]}
+                                </span>
+                            </button>
+                        )
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    const available_buttons = [];
+
+    if (actions.chi?.length > 0) {
+        available_buttons.push("chi");
+    }
+
+    if (actions.pon?.length > 0) {
+        available_buttons.push("pon");
+    }
+
+    const kan_count =
+        (actions.daiminkan?.length || 0) +
+        (actions.ankan?.length || 0) +
+        (actions.kakan?.length || 0);
+
+    if (kan_count > 0) {
+        available_buttons.push("kan");
+    }
+
+    if (actions.riichi?.length > 0) {
+        available_buttons.push("riichi");
+    }
+
+    if (actions.ron?.length > 0) {
+        available_buttons.push("ron");
+    }
+
+    if (actions.tsumo?.length > 0) {
+        available_buttons.push("tsumo");
+    }
+
+    if (
+        available_buttons.length === 0 &&
+        !is_reaction_waiting
+    ) {
+        return null;
+    }
+
+    return (
+        <div className="game_actions">
+            <div className="game_actions_buttons">
+                {available_buttons.map(
+                    (action_type) => (
+                        <button
+                            key={action_type}
+                            type="button"
+                            className={[
+                                "game_action_button",
+                                `game_action_button_${action_type}`
+                            ].join(" ")}
+                            onClick={() => {
+                                on_select(action_type);
+                            }}
+                        >
+                            {action_names[action_type]}
+                        </button>
+                    )
+                )}
+
+                {is_reaction_waiting && (
+                    <button
+                        type="button"
+                        className="game_action_button game_action_button_pass"
+                        onClick={on_pass}
+                    >
+                        패스
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function GameControls({
+    game,
+    actions,
+    is_local_turn,
+    is_reaction_waiting,
+    is_riichi_selecting,
+    selected_action,
+    selected_tile_id,
+    on_discard,
+    on_reset
+}) {
+    const current_player =
+        game.players[game.current_player_index];
+
+    const local_player =
+        game.players[0];
+
+    const is_auto_discarding =
+        is_local_turn &&
+        local_player.is_riichi &&
+        Boolean(local_player.drawn_tile) &&
+        !selected_action &&
+        !is_riichi_selecting &&
+        (actions.tsumo || []).length === 0 &&
+        (actions.ankan || []).length === 0;
+
+    let status = "";
+
+    let description = "";
+
+    if (game.status === "round_end") {
+        status =
+            result_names[game.round_result?.type] ||
+            "대국 종료";
+
+        description =
+            game.round_result?.dealer_continues
+                ? "친이 연장됩니다."
+                : "다음 국으로 진행합니다.";
+    } else if (is_riichi_selecting) {
+        status = "리치 선언";
+
+        description =
+            "리치 가능한 패를 선택하세요.";
+    } else if (selected_action) {
+        status = "조합 선택";
+
+        description =
+            "사용할 패 조합을 선택하세요.";
+    } else if (is_reaction_waiting) {
+        status = "행동 선택";
+
+        description =
+            "가능한 행동을 선택하거나 패스하세요.";
+    } else if (is_auto_discarding) {
+        status = "자동 타패";
+
+        description =
+            "리치 상태입니다. 쯔모패를 자동으로 버립니다.";
+    } else if (is_local_turn) {
+        status = "나의 차례";
+
+        description =
+            local_player.is_riichi
+                ? "가능한 행동을 선택하세요."
+                : "패를 선택하고 다시 클릭하여 타패하세요.";
+    } else if (game.turn_phase === "reaction") {
+        status = "행동 확인 중";
+
+        description =
+            "다른 플레이어의 행동을 확인하고 있습니다.";
+    } else {
+        status =
+            `${current_player.nickname}의 차례`;
+
+        description =
+            game.turn_phase === "draw"
+                ? "패를 가져오고 있습니다."
+                : "타패를 기다리고 있습니다.";
+    }
+
+    return (
+        <div className="game_interaction">
+            <div className="game_interaction_status">
+                <span>GAME STATUS</span>
+
+                <strong>
+                    {status}
+                </strong>
+
+                <p>
+                    {description}
+                </p>
+            </div>
+
+            <div className="game_interaction_buttons">
+                {game.status === "round_end" ? (
+                    <button
+                        type="button"
+                        className="is_primary"
+                        onClick={on_reset}
+                    >
+                        다음 국
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        className="is_primary"
+                        disabled={
+                            !is_local_turn ||
+                            !selected_tile_id ||
+                            Boolean(selected_action) ||
+                            is_auto_discarding
+                        }
+                        onClick={() => {
+                            on_discard(
+                                selected_tile_id
+                            );
+                        }}
+                    >
+                        {is_riichi_selecting
+                            ? "리치 선언"
+                            : is_auto_discarding
+                                ? "자동 타패 중"
+                                : "타패"}
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function WinnerHand({
+    player,
+    winner
+}) {
+    return (
+        <div className="game_result_hand">
+            <div className="game_result_concealed">
+                {player.hand.map(
+                    (tile) => (
+                        <MahjongTile
+                            key={tile.id}
+                            tile={tile}
+                            size="small"
+                        />
+                    )
+                )}
+
+                <MahjongTile
+                    tile={winner.winning_tile}
+                    size="small"
+                    is_drawn={true}
+                />
+            </div>
+
+            {player.melds.length > 0 && (
+                <div className="game_result_melds">
+                    {player.melds.map(
+                        (meld, index) => (
+                            <MeldGroup
+                                key={meld.id || index}
+                                meld={meld}
+                                player_index={winner.player_index}
+                            />
+                        )
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function WinnerResult({
+    game,
+    winner
+}) {
+    const player =
+        game.players[winner.player_index];
+
+    const evaluation =
+        winner.evaluation;
+
+    const score =
+        winner.score;
+
+    const dora_result =
+        evaluation.dora;
+
+    return (
+        <div className="game_result_winner">
+            <div className="game_result_winner_heading">
+                <div>
+                    <span>
+                        {wind_characters[player.seat_wind]}
+                    </span>
+
+                    <strong>
+                        <span className="player_display_name">{player.oshi_mark && <span className="player_display_oshi">{player.oshi_mark}</span>}<span>{player.nickname}</span></span>
+                    </strong>
+
+                    {player.seat_wind === "east" && (
+                        <span className="game_dealer_badge">
+                            친
+                        </span>
+                    )}
+                </div>
+
+                <span>
+                    {action_names[winner.type]}
+                </span>
+            </div>
+
+            <WinnerHand
+                player={player}
+                winner={winner}
+            />
+
+            <div className="game_result_winning_tile">
+                화료패: {get_tile_name(winner.winning_tile)}
+            </div>
+
+            <div className="game_result_yaku">
+                {evaluation.yaku.map(
+                    (item) => (
+                        <div
+                            key={item.id}
+                            className="game_result_yaku_item"
+                        >
+                            <span>
+                                {item.name}
+                            </span>
+
+                            <strong>
+                                {item.yakuman > 0
+                                    ? `${item.yakuman}배 역만`
+                                    : `${item.han}판`}
+                            </strong>
+                        </div>
+                    )
+                )}
+            </div>
+
+            {dora_result && (
+                <div className="game_result_dora">
+                    <div className="game_result_dora_group">
+                        <span>도라 표시패</span>
+
+                        <div className="game_result_dora_tiles">
+                            {(dora_result.dora_indicators || []).map(
+                                (tile) => (
+                                    <MahjongTile
+                                        key={tile.id}
+                                        tile={tile}
+                                        size="small"
+                                    />
+                                )
+                            )}
+                        </div>
+                    </div>
+
+                    {(dora_result.ura_dora_indicators || []).length > 0 && (
+                        <div className="game_result_dora_group">
+                            <span>우라도라 표시패</span>
+
+                            <div className="game_result_dora_tiles">
+                                {dora_result.ura_dora_indicators.map(
+                                    (tile) => (
+                                        <MahjongTile
+                                            key={tile.id}
+                                            tile={tile}
+                                            size="small"
+                                        />
+                                    )
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            <div className="game_result_total">
+                <span>
+                    {get_score_name(score)}
+                </span>
+
+                <strong>
+                    {format_score(score.total_points)}점
+                </strong>
+            </div>
+        </div>
+    );
+}
+
+function DrawResult({
+    game
+}) {
+    const tenpai_indices =
+        game.round_result?.tenpai_indices || [];
+
+    return (
+        <div className="game_result_draw">
+            {game.players.map(
+                (player, index) => {
+                    const is_tenpai =
+                        tenpai_indices.includes(index);
+
+                    return (
+                        <div
+                            key={player.id}
+                            className={[
+                                "game_result_draw_player",
+                                is_tenpai ? "is_tenpai" : ""
+                            ].filter(Boolean).join(" ")}
+                        >
+                            <div className="game_result_draw_heading">
+                                <strong>
+                                    <span className="player_display_name">{player.oshi_mark && <span className="player_display_oshi">{player.oshi_mark}</span>}<span>{player.nickname}</span></span>
+                                </strong>
+
+                                <span>
+                                    {is_tenpai
+                                        ? "텐파이"
+                                        : "노텐"}
+                                </span>
+                            </div>
+
+                            {is_tenpai && (
+                                <div className="game_result_hand">
+                                    <div className="game_result_concealed">
+                                        {player.hand.map(
+                                            (tile) => (
+                                                <MahjongTile
+                                                    key={tile.id}
+                                                    tile={tile}
+                                                    size="small"
+                                                />
+                                            )
+                                        )}
+                                    </div>
+
+                                    <div className="game_result_melds">
+                                        {player.melds.map(
+                                            (meld, meld_index) => (
+                                                <MeldGroup
+                                                    key={meld.id || meld_index}
+                                                    meld={meld}
+                                                    player_index={index}
+                                                />
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                }
+            )}
+        </div>
+    );
+}
+
+function ScoreChanges({
+    game
+}) {
+    const changes =
+        game.round_result?.score_changes ||
+        [0, 0, 0, 0];
+
+    return (
+        <div className="game_result_scores">
+            {game.players.map(
+                (player, index) => {
+                    const change =
+                        changes[index] || 0;
+
+                    const class_name = [
+                        "game_result_score_change",
+                        change > 0 ? "is_positive" : "",
+                        change < 0 ? "is_negative" : ""
+                    ].filter(Boolean).join(" ");
+
+                    return (
+                        <div
+                            key={player.id}
+                            className="game_result_score_player"
+                        >
+                            <span>
+                                {wind_characters[player.seat_wind]}
+                            </span>
+
+                            <strong>
+                                <span className="player_display_name">{player.oshi_mark && <span className="player_display_oshi">{player.oshi_mark}</span>}<span>{player.nickname}</span></span>
+                            </strong>
+
+                            <span className={class_name}>
+                                {change > 0 ? "+" : ""}
+                                {format_score(change)}
+                            </span>
+
+                            <strong>
+                                {format_score(player.score)}
+                            </strong>
+                        </div>
+                    );
+                }
+            )}
+        </div>
+    );
+}
+
+function RoundResult({
+    game,
+    on_next
+}) {
+    if (
+        game.status !== "round_end" ||
+        !game.round_result
+    ) {
+        return null;
+    }
+
+    const result =
+        game.round_result;
+
+    const winners =
+        result.winners || [];
+
+    const is_abortive_draw =
+        result.type === "abortive_draw";
+
+    const result_name = is_abortive_draw
+        ? get_abortive_draw_name(result.reason)
+        : result_names[result.type] || "대국 종료";
+
+    return (
+        <div className="game_result_overlay">
+            <div
+                className="game_result_panel"
+                role="dialog"
+                aria-modal="true"
+                aria-label="대국 결과"
+            >
+                <div className="game_result_header">
+                    <span>
+                        {wind_names[game.round_wind]}
+                        {game.round_number}국
+                        · {game.honba}본장
+                    </span>
+
+                    <strong>
+                        {result_name}
+                    </strong>
+                </div>
+
+                <div className="game_result_content">
+                    {winners.map(
+                        (winner) => (
+                            <WinnerResult
+                                key={winner.player_index}
+                                game={game}
+                                winner={winner}
+                            />
+                        )
+                    )}
+
+                    {result.type === "exhaustive_draw" && (
+                        <DrawResult game={game} />
+                    )}
+
+                    {is_abortive_draw && (
+                        <div className="game_result_draw">
+                            <strong>
+                                {result_name}으로 도중유국되었습니다.
+                            </strong>
+
+                            <p>
+                                노텐 벌부 없이 친이 연장됩니다.
+                            </p>
+
+                            <p>
+                                리치 공탁금은 다음 국으로 이월됩니다.
+                            </p>
+                        </div>
+                    )}
+
+                    <ScoreChanges game={game} />
+                </div>
+
+                <div className="game_result_footer">
+                    <span>
+                        {result.dealer_continues
+                            ? "친 연장"
+                            : "친 교대"}
+                    </span>
+
+                    <button
+                        type="button"
+                        onClick={on_next}
+                    >
+                        다음 국
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function GameTable({
+    players,
+    game_mode = "hanchan"
+}) {
+    const table_ref = useRef(null);
+
+    const {
+        game,
+        actions,
+        action_candidates,
+        selected_action,
+        selected_tile_id,
+        is_local_turn,
+        is_reaction_waiting,
+        is_riichi_selecting,
+        riichi_discard_ids,
+        select_tile,
+        discard_tile,
+        select_action,
+        submit_action,
+        cancel_action,
+        pass_action,
+        reset_game
+    } = use_test_game(players, game_mode);
+
+    use_riichi_auto_discard({
+        game: game,
+        actions: actions,
+        discard_tile: discard_tile,
+        selected_action: selected_action,
+        is_riichi_selecting: is_riichi_selecting
+    });
+
+    useLayoutEffect(
+        () => {
+            if (!game.last_discard) {
+                return;
+            }
+
+            const context = gsap.context(
+                () => {
+                    const latest_tile =
+                        table_ref.current?.querySelector(
+                            ".game_discard_slot.is_latest"
+                        );
+
+                    if (!latest_tile) {
+                        return;
+                    }
+
+                    gsap.fromTo(
+                        latest_tile,
+                        {
+                            opacity: 0,
+                            scale: 1.15,
+                            y: -8
+                        },
+                        {
+                            opacity: 1,
+                            scale: 1,
+                            y: 0,
+                            duration: 0.2,
+                            ease: "power2.out"
+                        }
+                    );
+                },
+                table_ref
+            );
+
+            return () => {
+                context.revert();
+            };
+        },
+        [game.last_discard]
+    );
+
+    useLayoutEffect(
+        () => {
+            if (!game.last_action) {
+                return;
+            }
+
+            const position = seat_positions[
+                game.last_action.player_index
+            ];
+
+            const context = gsap.context(
+                () => {
+                    if (
+                        game.last_action.type === "riichi"
+                    ) {
+                        const stick =
+                            table_ref.current?.querySelector(
+                                `.game_riichi_stick_${position}`
+                            );
+
+                        if (stick) {
+                            gsap.fromTo(
+                                stick,
+                                {
+                                    opacity: 0,
+                                    scale: 1.2
+                                },
+                                {
+                                    opacity: 1,
+                                    scale: 1,
+                                    duration: 0.35,
+                                    ease: "power2.out"
+                                }
+                            );
+                        }
+
+                        return;
+                    }
+
+                    const meld_groups =
+                        table_ref.current?.querySelectorAll(
+                            `.game_melds_${position} .game_meld_group`
+                        );
+
+                    if (!meld_groups?.length) {
+                        return;
+                    }
+
+                    const latest_meld =
+                        meld_groups[meld_groups.length - 1];
+
+                    gsap.fromTo(
+                        latest_meld,
+                        {
+                            opacity: 0,
+                            scale: 0.85
+                        },
+                        {
+                            opacity: 1,
+                            scale: 1,
+                            duration: 0.25,
+                            ease: "power2.out"
+                        }
+                    );
+                },
+                table_ref
+            );
+
+            return () => {
+                context.revert();
+            };
+        },
+        [game.last_action]
+    );
+
+    useLayoutEffect(
+        () => {
+            if (game.status !== "round_end") {
+                return;
+            }
+
+            const context = gsap.context(
+                () => {
+                    const panel =
+                        table_ref.current?.querySelector(
+                            ".game_result_panel"
+                        );
+
+                    if (!panel) {
+                        return;
+                    }
+
+                    gsap.fromTo(
+                        panel,
+                        {
+                            opacity: 0,
+                            scale: 0.96,
+                            y: 12
+                        },
+                        {
+                            opacity: 1,
+                            scale: 1,
+                            y: 0,
+                            duration: 0.35,
+                            ease: "power2.out"
+                        }
+                    );
+                },
+                table_ref
+            );
+
+            return () => {
+                context.revert();
+            };
+        },
+        [game.status]
+    );
+
+    return (
+        <div
+            ref={table_ref}
+            className="game_table"
+        >
+            <div className="game_table_surface">
+                <div className="game_table_border" />
+
+                <TableCenter game={game} />
+
+                {game.players.map(
+                    (player, index) => (
+                        <DiscardArea
+                            key={player.id}
+                            player={player}
+                            position={seat_positions[index]}
+                            last_discard={game.last_discard}
+                        />
+                    )
+                )}
+
+                {game.players.map(
+                    (player, index) => (
+                        <PlayerHand
+                            key={player.id}
+                            player={player}
+                            position={seat_positions[index]}
+                            is_local_turn={is_local_turn}
+                            selected_tile_id={selected_tile_id}
+                            selected_action={selected_action}
+                            is_riichi_selecting={is_riichi_selecting}
+                            riichi_discard_ids={riichi_discard_ids}
+                            on_select={select_tile}
+                        />
+                    )
+                )}
+            </div>
+
+            {game.players.map(
+                (player, index) => (
+                    <PlayerMelds
+                        key={player.id}
+                        player={player}
+                        player_index={index}
+                        position={seat_positions[index]}
+                    />
+                )
+            )}
+
+            {game.players.map(
+                (player, index) => (
+                    <PlayerInformation
+                        key={player.id}
+                        player={player}
+                        position={seat_positions[index]}
+                        is_current={
+                            game.status === "playing" &&
+                            game.current_player_index === index
+                        }
+                    />
+                )
+            )}
+
+            <div className="game_dora">
+                <span>도라 표시패</span>
+
+                <div className="game_dora_tiles">
+                    {Array.from(
+                        { length: 5 },
+                        (_, index) => (
+                            <MahjongTile
+                                key={index}
+                                tile={
+                                    game.dora_indicators[index] ||
+                                    null
+                                }
+                                size="small"
+                                is_back={
+                                    !game.dora_indicators[index]
+                                }
+                            />
+                        )
+                    )}
+                </div>
+            </div>
+
+            {game.last_action && (
+                <div
+                    key={[
+                        game.turn_number,
+                        game.last_action.type,
+                        game.last_action.player_index
+                    ].join("_")}
+                    className={[
+                        "game_action_notice",
+                        `game_action_notice_${seat_positions[
+                            game.last_action.player_index
+                        ]}`
+                    ].join(" ")}
+                >
+                    {action_names[game.last_action.type]}
+                </div>
+            )}
+
+            <ActionPanel
+                actions={actions}
+                selected_action={selected_action}
+                action_candidates={action_candidates}
+                is_reaction_waiting={is_reaction_waiting}
+                is_riichi_selecting={is_riichi_selecting}
+                on_select={select_action}
+                on_submit={submit_action}
+                on_cancel={cancel_action}
+                on_pass={pass_action}
+            />
+
+            <div className="kyuushu_action">
+                <KyuushuButton
+                    actions={actions}
+                    on_select={select_action}
+                />
+            </div>
+
+            <GameControls
+                game={game}
+                actions={actions}
+                is_local_turn={is_local_turn}
+                is_reaction_waiting={is_reaction_waiting}
+                is_riichi_selecting={is_riichi_selecting}
+                selected_action={selected_action}
+                selected_tile_id={selected_tile_id}
+                on_discard={discard_tile}
+                on_reset={reset_game}
+            />
+
+            <RoundResult
+                game={game}
+                on_next={reset_game}
+            />
+            <MatchResult game={game} />
+        </div>
+    );
+}

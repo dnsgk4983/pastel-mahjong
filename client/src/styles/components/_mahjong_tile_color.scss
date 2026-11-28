@@ -1,0 +1,48 @@
+.mahjong_tile.is_front {
+    background: linear-gradient(
+        180deg,
+        #fffef9 0%,
+        #fffdf5 100%
+    );
+
+    border-color: #dedbd0;
+    border-bottom-color: #c8c4b5;
+
+    svg {
+        [fill="#202421"] {
+            fill: #202020;
+        }
+
+        [stroke="#202421"] {
+            stroke: #202020;
+        }
+
+        [fill="#b52630"] {
+            fill: #c62828;
+        }
+
+        [stroke="#b52630"] {
+            stroke: #c62828;
+        }
+
+        [fill="#253d60"] {
+            fill: #203f78;
+        }
+
+        [stroke="#253d60"] {
+            stroke: #203f78;
+        }
+
+        [fill="#24613d"] {
+            fill: #176b36;
+        }
+
+        [stroke="#24613d"] {
+            stroke: #176b36;
+        }
+    }
+
+    &.is_red {
+        border-bottom-color: #c8c4b5;
+    }
+}

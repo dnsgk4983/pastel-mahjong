@@ -1,0 +1,450 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.room {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    @include vw(padding, 80);
+    @include vw(gap, 30);
+    background: radial-gradient(
+        ellipse at center,
+        #faf6ff,
+        #ddd5ef 85%
+    );
+
+    &_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &_heading {
+        span {
+            @include vw(font-size, 16);
+            @include vw(letter-spacing, 5);
+            color: #8170b1;
+        }
+
+        h1 {
+            @include vw(margin-top, 10);
+            @include vw(font-size, 48);
+            font-weight: 500;
+        }
+    }
+
+    &_information {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        @include vw(padding, 24);
+        @include vw(border-radius, 8);
+        border: 1px solid rgba(129, 112, 177, 0.2);
+        background: #faf8ff;
+
+        > div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            @include vw(gap, 10);
+
+            &:not(:last-child) {
+                border-right: 1px solid rgba(
+                    214,
+                    183,
+                    122,
+                    0.15
+                );
+            }
+        }
+
+        span {
+            @include vw(font-size, 16);
+            opacity: 0.55;
+        }
+
+        strong {
+            @include vw(font-size, 24);
+            font-weight: 500;
+        }
+    }
+
+    &_players {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        @include vw(gap, 24);
+    }
+
+    &_player {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        @include vw(height, 360);
+        @include vw(padding, 24);
+        @include vw(gap, 18);
+        @include vw(border-radius, 12);
+        border: 1px solid rgba(129, 112, 177, 0.3);
+        background: #f4effa;
+        transition:
+            background 0.25s ease,
+            border-color 0.25s ease;
+
+        &.is_joined {
+            border-color: #8170b1;
+            background: rgba(129, 112, 177, 0.05);
+        }
+
+        &.is_empty {
+            border-style: dashed;
+        }
+
+        &.is_auto_fill {
+            background: rgba(141, 226, 177, 0.025);
+
+            .room_player_avatar {
+                opacity: 0.45;
+            }
+
+            .room_player_status {
+                color: #347e65;
+                opacity: 0.65;
+            }
+        }
+
+        h2 {
+            max-width: 100%;
+            @include vw(font-size, 24);
+            font-weight: 500;
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
+
+        &_number {
+            position: absolute;
+            @include vw(top, 24);
+            @include vw(font-size, 14);
+            @include vw(letter-spacing, 3);
+            color: #8170b1;
+            opacity: 0.6;
+        }
+
+        &_avatar {
+            @include flex_center;
+            @include vw(width, 110);
+            @include vw(height, 110);
+            @include vw(font-size, 38);
+            border: 1px solid rgba(129, 112, 177, 0.3);
+            border-radius: 50%;
+            background: rgba(129, 112, 177, 0.08);
+            color: #8170b1;
+        }
+
+        &_badges {
+            display: flex;
+            @include vw(gap, 8);
+            @include vw(min-height, 28);
+
+            span {
+                @include vw(padding, 6);
+                @include vw(font-size, 14);
+                @include vw(border-radius, 4);
+                background: rgba(129, 112, 177, 0.15);
+                color: #8170b1;
+            }
+        }
+
+        &_status {
+            @include vw(font-size, 18);
+            opacity: 0.45;
+
+            &.is_ready {
+                color: #347e65;
+                opacity: 1;
+            }
+        }
+    }
+
+    &_test_settings {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 24);
+        @include vw(padding, 24);
+        @include vw(border-radius, 8);
+        border: 1px solid rgba(129, 112, 177, 0.2);
+        background: #faf8ff;
+    }
+
+    &_test_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        h2 {
+            @include vw(font-size, 20);
+            color: #8170b1;
+            font-weight: 500;
+        }
+
+        > span {
+            @include vw(font-size, 12);
+            @include vw(letter-spacing, 3);
+            opacity: 0.4;
+        }
+    }
+
+    &_test_controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 40);
+    }
+
+    &_test_count {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 16);
+
+        > span {
+            @include vw(margin-right, 12);
+            @include vw(font-size, 18);
+            white-space: nowrap;
+        }
+
+        > strong {
+            @include vw(width, 60);
+            @include vw(font-size, 24);
+            color: #8170b1;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        > button {
+            @include flex_center;
+            @include vw(width, 42);
+            @include vw(height, 42);
+            @include vw(font-size, 26);
+            @include vw(border-radius, 5);
+            border: 1px solid rgba(129, 112, 177, 0.4);
+            background: transparent;
+            color: #8170b1;
+            transition: background 0.2s ease;
+
+            &:hover:not(:disabled) {
+                background: rgba(129, 112, 177, 0.15);
+            }
+
+            &:disabled {
+                opacity: 0.25;
+                cursor: not-allowed;
+            }
+        }
+
+        > input {
+            @include vw(width, 180);
+            @include vw(margin-left, 20);
+            accent-color: #8170b1;
+            cursor: pointer;
+        }
+    }
+
+    &_test_auto_fill {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 16);
+
+        > span {
+            @include vw(font-size, 18);
+            white-space: nowrap;
+        }
+
+        > strong {
+            @include vw(width, 50);
+            @include vw(font-size, 16);
+            color: #8170b1;
+            font-weight: 500;
+        }
+    }
+
+    &_test_switch {
+        position: relative;
+        @include vw(width, 60);
+        @include vw(height, 32);
+        @include vw(border-radius, 16);
+        background: #d9d0e9;
+        transition: background 0.25s ease;
+
+        > span {
+            position: absolute;
+            @include vw(top, 4);
+            @include vw(left, 4);
+            @include vw(width, 24);
+            @include vw(height, 24);
+            border-radius: 50%;
+            background: #ffffff;
+            transition:
+                left 0.25s ease,
+                background 0.25s ease;
+        }
+
+        &.is_active {
+            background: #8170b1;
+
+            > span {
+                @include vw(left, 32);
+                background: #ffffff;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid #8170b1;
+            outline-offset: 3px;
+        }
+    }
+
+    &_footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        &_center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            @include vw(gap, 14);
+
+            p {
+                @include vw(font-size, 18);
+                opacity: 0.65;
+            }
+        }
+    }
+
+    &_button {
+        @include vw(width, 240);
+        @include vw(height, 70);
+        @include vw(font-size, 22);
+        @include vw(border-radius, 8);
+        border: 1px solid #8170b1;
+        background: transparent;
+        color: #514467;
+        transition: background 0.2s ease;
+
+        &:hover:not(:disabled) {
+            background: rgba(129, 112, 177, 0.15);
+        }
+
+        &.is_primary {
+            background: #8170b1;
+            color: #ffffff;
+            font-weight: 700;
+
+            &:hover:not(:disabled) {
+                background: #9684c4;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+    }
+}
+.room {
+    --layout_unit: min(1vw, calc(100dvh * 19.2 / 1000));
+    min-height: 100dvh;
+    color: #514467;
+    @include vw(padding, 48);
+    @include vw(gap, 24);
+
+    &_player {
+        background: #faf8ff;
+        &.is_joined {
+            background: #ffffff;
+        }
+    }
+
+    &_button {
+        @include vw(border-radius, 16);
+        min-height: 44px;
+    }
+
+    .room_code_display {
+        background: #faf8ff;
+        border-color: #d9cfea;
+        &_label, &_value, &_toggle {
+            color: #655482;
+        }
+        &_copy {
+            background: #8170b1;
+            color: white;
+        }
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+        --layout_unit: 4vw;
+        justify-content: flex-start;
+        @include vw(padding, 20);
+        @include vw(gap, 18);
+
+        &_header, &_test_controls {
+            flex-wrap: wrap;
+            @include vw(gap, 16);
+        }
+        &_heading h1 {
+            @include vw(font-size, 32);
+        }
+        &_information, &_players {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            @include vw(gap, 12);
+        }
+        &_information > div {
+            border-right: 0;
+        }
+        &_player {
+            @include vw(height, 220);
+            @include vw(padding, 12);
+            @include vw(gap, 8);
+            &_avatar {
+                @include vw(width, 65);
+                @include vw(height, 65);
+                @include vw(font-size, 24);
+            }
+            &_number {
+                @include vw(top, 10);
+            }
+            h2 {
+                @include vw(font-size, 18);
+            }
+        }
+        &_test_count {
+            flex-wrap: wrap;
+            > input {
+                display: none;
+            }
+            > button {
+                min-width: 44px;
+                min-height: 44px;
+            }
+        }
+        &_footer {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            @include vw(gap, 12);
+            &_center {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                text-align: center;
+            }
+        }
+        &_button {
+            width: auto;
+        }
+        .room_code_display {
+            &_toggle, &_copy {
+                min-height: 44px;
+            }
+        }
+    }
+}

@@ -1,0 +1,139 @@
+@use "./abstracts/variables" as *;
+@use "./abstracts/mixins" as *;
+@use "./pages/entry";
+@use "./pages/auth";
+@use "./pages/lobby";
+@use "./pages/mypage";
+@use "./pages/settings";
+@use "./pages/collection";
+@use "./pages/gacha";
+@use "./pages/room";
+@use "./pages/game";
+@use "./components/friend_match";
+@use "./components/game_table";
+@use "./abstracts/dark_theme";
+@use "./components/page_header";
+@use "./components/oshi_picker";
+@use "./abstracts/responsive";
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+body {
+    background: $color_background;
+    color: $color_text;
+    font-family: $font_default;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.app {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+}
+.player_display_name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    @include vw(gap, 3);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.mypage_identity .player_display_name,
+.room .player_display_name {
+    align-items: center;
+}
+
+.game .game_table .game_player_information {
+    @include vw(gap, 3);
+}
+
+.game .game_table .game_player_name {
+    flex-wrap: nowrap;
+    @include vw(gap, 5);
+}
+
+.game .game_table .game_player_nickname {
+    @include vw(font-size, 16);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    color: inherit;
+}
+
+.game .game_table .game_player_oshi {
+    @include vw(font-size, 17);
+    white-space: nowrap;
+}
+
+
+.mypage .page_header,
+.collection .page_header,
+.gacha .page_header {
+    @include vw(padding, 16);
+    @include vw(border-radius, 24);
+    background: rgba(255, 255, 255, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 6px 24px rgba(91, 70, 130, 0.07);
+
+    .page_header_heading {
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        @include vw(gap, 4);
+
+        h1 {
+            @include vw(font-size, 36);
+        }
+
+        small {
+            @include vw(font-size, 12);
+            letter-spacing: 0.08em;
+            white-space: normal;
+        }
+    }
+
+    button.page_header_back {
+        @include vw(border-radius, 16);
+        background: rgba(255, 255, 255, 0.45);
+    }
+}
+
+html[data-theme="dark"] {
+    .mypage .page_header,
+    .collection .page_header,
+    .gacha .page_header {
+        background: rgba(80, 68, 108, 0.45);
+        border-color: rgba(195, 175, 231, 0.25);
+
+        button.page_header_back {
+            background: rgba(195, 175, 231, 0.15);
+        }
+    }
+}

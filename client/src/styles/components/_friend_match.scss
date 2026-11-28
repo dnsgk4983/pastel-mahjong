@@ -1,0 +1,195 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.friend_match {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    @include flex_center;
+
+    &_overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(6px);
+    }
+
+    &_panel {
+        position: relative;
+        @include vw(width, 560);
+        @include vw(padding, 40);
+        @include vw(border-radius, 12);
+        border: 1px solid #8170b1;
+        background: #ffffff;
+        box-shadow: 0 20px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    &_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(margin-bottom, 30);
+
+        h2 {
+            @include vw(font-size, 30);
+            color: #8170b1;
+        }
+    }
+
+    &_close {
+        @include vw(width, 40);
+        @include vw(height, 40);
+        @include vw(font-size, 32);
+        background: transparent;
+        color: #514467;
+    }
+
+    &_field {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 12);
+
+        label {
+            @include vw(font-size, 18);
+        }
+    }
+
+    input {
+        width: 100%;
+        @include vw(height, 56);
+        @include vw(padding, 16);
+        @include vw(font-size, 18);
+        @include vw(border-radius, 6);
+        border: 1px solid rgba(129, 112, 177, 0.3);
+        outline: none;
+        background: #f4effa;
+        color: #514467;
+
+        &:focus {
+            border-color: #8170b1;
+        }
+
+        &::placeholder {
+            color: #8b819e;
+        }
+    }
+
+    &_section {
+        @include vw(margin-top, 28);
+        @include vw(padding-top, 24);
+        border-top: 1px solid rgba(129, 112, 177, 0.15);
+
+        h3 {
+            @include vw(font-size, 20);
+            @include vw(margin-bottom, 16);
+        }
+    }
+
+    &_modes {
+        display: flex;
+        @include vw(gap, 12);
+
+        button {
+            flex: 1;
+            @include vw(height, 54);
+            @include vw(font-size, 18);
+            @include vw(border-radius, 6);
+            border: 1px solid rgba(129, 112, 177, 0.3);
+            background: transparent;
+            color: #514467;
+            transition: background 0.2s ease;
+
+            &.is_active {
+                border-color: #8170b1;
+                background: rgba(129, 112, 177, 0.15);
+                color: #8170b1;
+            }
+        }
+    }
+
+    &_primary {
+        width: 100%;
+        @include vw(height, 58);
+        @include vw(margin-top, 16);
+        @include vw(font-size, 20);
+        @include vw(border-radius, 6);
+        background: #8170b1;
+        color: #ffffff;
+        font-weight: 700;
+
+        &:hover {
+            filter: brightness(1.1);
+        }
+    }
+
+    &_join {
+        display: flex;
+        @include vw(gap, 12);
+
+        input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        button {
+            flex-shrink: 0;
+            @include vw(width, 100);
+            @include vw(font-size, 18);
+            @include vw(border-radius, 6);
+            background: #8170b1;
+            color: #ffffff;
+            font-weight: 700;
+
+            &:hover {
+                filter: brightness(1.1);
+            }
+        }
+    }
+
+    &_error {
+        @include vw(min-height, 22);
+        @include vw(margin-top, 16);
+        @include vw(font-size, 15);
+        color: #a33b57;
+    }
+}
+.friend_match {
+    --layout_unit: 1vw;
+    color: #514467;
+    @include vw(padding, 24);
+
+    &_overlay {
+        background: rgba(49, 39, 75, 0.42);
+    }
+    &_panel {
+        background: #faf8ff;
+        border-color: #d9cfea;
+        @include vw(border-radius, 28);
+        @include vw(width, 620);
+        max-width: 100%;
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+    }
+    &_primary, &_join button {
+        background: linear-gradient(120deg, #8170b1, #a58bc9);
+        color: white;
+    }
+    @media (max-width: 760px) and (orientation: portrait) {
+        --layout_unit: 3.2vw;
+        align-items: flex-end;
+        padding: 0;
+        &_panel {
+            width: 100%;
+            @include vw(padding, 28);
+            padding-bottom: max(24px, env(safe-area-inset-bottom));
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        input {
+            font-size: max(16px, calc(var(--layout_unit) * 0.9375));
+        }
+    }
+    input, button {
+        min-height: 44px;
+    }
+}

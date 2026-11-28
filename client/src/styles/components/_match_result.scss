@@ -1,0 +1,284 @@
+@use "../abstracts/mixins" as *;
+
+.match_result {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(65, 51, 91, 0.68);
+    @include vw(padding, 24);
+    backdrop-filter: blur(6px);
+
+    &_panel {
+        display: flex;
+        flex-direction: column;
+        @include vw(width, 900);
+        max-width: 100%;
+        max-height: 100%;
+        @include vw(padding, 36);
+        @include vw(gap, 24);
+        @include vw(border-radius, 28);
+        @include vw(border-width, 1);
+        border-style: solid;
+        border-color: #8975b5;
+        background: #faf8ff;
+        overflow-y: auto;
+        box-shadow: 0 12px 60px rgba(65, 51, 91, 0.24);
+    }
+
+    &_header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        @include vw(gap, 10);
+        text-align: center;
+
+        > span {
+            @include vw(font-size, 13);
+            @include vw(letter-spacing, 5);
+            color: #8975b5;
+        }
+
+        > h2 {
+            @include vw(font-size, 42);
+            font-weight: 700;
+            color: #59466f;
+        }
+
+        > p {
+            @include vw(font-size, 16);
+            color: #74638f;
+        }
+    }
+
+    &_summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(gap, 16);
+        @include vw(padding, 16);
+        @include vw(border-radius, 16);
+        background: #eee7fa;
+
+        > span {
+            @include vw(font-size, 16);
+            color: #74638f;
+        }
+
+        > strong {
+            @include vw(font-size, 32);
+            color: #59466f;
+        }
+    }
+
+    &_rankings {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 10);
+    }
+
+    &_player {
+        display: flex;
+        align-items: center;
+        @include vw(min-height, 92);
+        @include vw(padding, 16);
+        @include vw(gap, 18);
+        @include vw(border-radius, 16);
+        @include vw(border-width, 1);
+        border-style: solid;
+        border-color: #e3d9f0;
+        background: #f1edf8;
+
+        &.rank_1 {
+            background: #fff4d9;
+
+            .match_result_rank {
+                color: #96691d;
+            }
+        }
+
+        &.rank_2 {
+            .match_result_rank {
+                color: #726b87;
+            }
+        }
+
+        &.rank_3 {
+            .match_result_rank {
+                color: #98684e;
+            }
+        }
+
+        &.rank_4 {
+            .match_result_rank {
+                color: #80768f;
+            }
+        }
+
+        &.is_local {
+            border-color: #9a83c6;
+        }
+    }
+
+    &_rank {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-shrink: 0;
+        @include vw(width, 62);
+        @include vw(gap, 3);
+
+        > strong {
+            @include vw(font-size, 38);
+            font-weight: 700;
+        }
+
+        > span {
+            @include vw(font-size, 14);
+        }
+    }
+
+    &_avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        @include vw(width, 58);
+        @include vw(height, 58);
+        @include vw(border-radius, 12);
+        @include vw(font-size, 22);
+        border-radius: 50%;
+        background: #e1d6f3;
+        color: #9a83c6;
+    }
+
+    &_information {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        @include vw(gap, 6);
+
+        > strong {
+            @include vw(font-size, 20);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #514365;
+        }
+    }
+
+    &_labels {
+        display: flex;
+        @include vw(gap, 6);
+
+        > span {
+            @include vw(font-size, 10);
+            @include vw(letter-spacing, 1);
+            color: #9a83c6;
+        }
+    }
+
+    &_score {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+        @include vw(gap, 6);
+        font-variant-numeric: tabular-nums;
+
+        > strong {
+            @include vw(font-size, 28);
+            color: #514365;
+        }
+
+        > span {
+            @include vw(font-size, 15);
+
+            &.is_positive {
+                color: #28744f;
+            }
+
+            &.is_negative {
+                color: #a64358;
+            }
+
+            &.is_neutral {
+                color: #80768f;
+            }
+        }
+    }
+
+    &_bonus {
+        @include vw(font-size, 13);
+        text-align: center;
+        color: #74638f;
+    }
+
+    &_footer {
+        display: flex;
+        justify-content: center;
+
+        > button {
+            @include vw(width, 360);
+            @include vw(height, 52);
+            @include vw(font-size, 18);
+            @include vw(border-radius, 12);
+            font-weight: 700;
+            background: #9a83c6;
+            color: #ffffff;
+            transition: background 0.2s ease;
+
+            &:hover {
+                background: #8069ae;
+            }
+        }
+    }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+    .match_result {
+        --layout_unit: max(1vw, 9px);
+
+        &_panel {
+            @include vw(width, 1200);
+            @include vw(padding, 24);
+            @include vw(gap, 12);
+        }
+
+        &_rankings {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        &_player {
+            @include vw(gap, 10);
+            @include vw(padding, 12);
+        }
+
+        &_score > span {
+            @include vw(font-size, 13);
+        }
+    }
+}
+
+@media (orientation: portrait) {
+    .match_result {
+        --layout_unit: max(2vw, 9px);
+
+        &_panel {
+            @include vw(padding, 20);
+            @include vw(gap, 16);
+        }
+
+        &_player {
+            @include vw(gap, 10);
+            @include vw(padding, 10);
+        }
+    }
+}

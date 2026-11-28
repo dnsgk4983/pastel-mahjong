@@ -1,0 +1,721 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/pastel" as *;
+
+.auth {
+    --layout_unit: clamp(14px, 1vw, 22px);
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    @include vw(width, 620);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    border: 1px solid #ffffff;
+    @include vw(border-radius, 30);
+    background: #faf8ff;
+    color: $pastel_text;
+    box-shadow: 0 20px 80px #38345135;
+    text-align: left;
+    outline: none;
+
+    &::backdrop {
+        background: #302b4866;
+        backdrop-filter: blur(5px);
+    }
+
+    &_layout {
+        position: relative;
+    }
+
+    &_panel {
+        display: grid;
+        @include vw(gap, 20);
+        @include vw(padding, 44);
+    }
+
+    &_close {
+        position: absolute;
+        @include vw(top, 8);
+        @include vw(right, 8);
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 26px;
+        background: transparent;
+        color: $pastel_primary;
+        z-index: 1;
+    }
+
+    &_tabs {
+        display: flex;
+        @include vw(gap, 6);
+        @include vw(padding, 5);
+        @include vw(margin-top, 20);
+        @include vw(border-radius, 14);
+        background: #eae5f8;
+
+        a {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            min-height: 44px;
+            @include vw(font-size, 20);
+            @include vw(border-radius, 10);
+            color: $pastel_primary;
+            font-weight: 700;
+
+            &[aria-current="page"] {
+                background: white;
+                color: $pastel_text;
+            }
+        }
+    }
+
+    &_header {
+        display: grid;
+        @include vw(gap, 8);
+        @include vw(min-height, 110);
+
+        h1 {
+            @include vw(font-size, 36);
+        }
+
+        p {
+            @include vw(font-size, 19);
+            color: $pastel_muted;
+        }
+    }
+
+    &_brand {
+        @include vw(font-size, 15);
+        letter-spacing: 2px;
+        color: $pastel_primary;
+    }
+
+    &_form {
+        display: grid;
+        grid-template-rows: auto auto auto auto auto auto;
+        @include vw(gap, 10);
+        @include vw(min-height, 260);
+        align-content: start;
+
+        label {
+            @include vw(font-size, 19);
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            min-height: 48px;
+            @include vw(padding, 14);
+            font-size: max(16px, 1vw);
+            @include vw(border-radius, 12);
+            border: 1px solid $pastel_border;
+            background: $pastel_background;
+            color: $pastel_text;
+        }
+    }
+
+    &_password {
+        display: flex;
+        gap: 8px;
+
+        input {
+            flex: 1;
+        }
+
+        button {
+            min-width: 64px;
+            min-height: 44px;
+            border-radius: 10px;
+            color: $pastel_primary;
+            background: #eae5f8;
+        }
+    }
+
+    &_info,
+    &_notice {
+        @include vw(font-size, 18);
+        line-height: 1.5;
+        color: $pastel_muted;
+    }
+
+    &_register_info {
+        grid-row: 3 / 5;
+        min-height: 76px;
+    }
+
+    &_notice {
+        @include vw(min-height, 24);
+        margin: 0;
+    }
+
+    &_submit {
+        min-height: 48px;
+        @include vw(border-radius, 12);
+        @include vw(font-size, 22);
+        background: linear-gradient(110deg, #7774b7, #a38bc8);
+        color: white;
+        font-weight: 700;
+    }
+
+    &_alternative {
+        display: grid;
+        @include vw(gap, 8);
+        @include vw(padding-top, 16);
+        border-top: 1px solid $pastel_border;
+        text-align: center;
+        @include vw(font-size, 16);
+        color: $pastel_muted;
+    }
+
+    &_switch {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        @include vw(border-radius, 12);
+        @include vw(font-size, 18);
+        border: 1px solid $pastel_border;
+        background: #f1edf9;
+        color: $pastel_primary;
+        font-weight: 700;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: #e5def5;
+        }
+    }
+
+    &_dev {
+        margin: 0 auto;
+        @include vw(padding, 8);
+    }
+
+    &_preview {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        @include vw(font-size, 18);
+        color: $pastel_primary;
+        background: transparent;
+    }
+
+    &_dialog {
+        margin: auto;
+        width: min(440px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        padding: 24px;
+        border: 0;
+        border-radius: 20px;
+        color: $pastel_text;
+
+        &[open] {
+            display: grid;
+            gap: 16px;
+        }
+
+        &::backdrop {
+            background: #38345180;
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid $pastel_primary;
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 600px), (max-height: 600px) {
+    .auth {
+        --layout_unit: 19.2px;
+        inset: 0;
+        margin: auto;
+        width: min(420px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+        border-radius: 18px;
+        overscroll-behavior: contain;
+
+        &_panel {
+            @include vw(padding, 16);
+            @include vw(gap, 12);
+        }
+
+        &_close {
+            @include vw(top, 4);
+            @include vw(right, 8);
+            @include vw(min-width, 36);
+            @include vw(min-height, 36);
+            @include vw(font-size, 22);
+        }
+
+        &_tabs {
+            @include vw(margin-top, 24);
+            a {
+                @include vw(font-size, 14);
+                @include vw(min-height, 36);
+            }
+        }
+
+        &_header {
+            min-height: 0;
+            @include vw(gap, 4);
+            h1 {
+                @include vw(font-size, 24);
+            }
+            p {
+                @include vw(font-size, 13);
+            }
+        }
+
+        &_brand {
+            @include vw(font-size, 11);
+        }
+
+        &_form {
+            min-height: 0;
+            @include vw(gap, 7);
+            label {
+                @include vw(font-size, 14);
+            }
+            input {
+                @include vw(min-height, 40);
+                @include vw(padding, 8);
+                @include vw(font-size, 16);
+            }
+        }
+
+        &_password button {
+            @include vw(min-width, 48);
+            @include vw(min-height, 40);
+            @include vw(font-size, 13);
+        }
+
+        &_submit {
+            @include vw(min-height, 42);
+            @include vw(font-size, 15);
+        }
+
+        &_notice:empty {
+            display: none;
+        }
+
+        &_alternative {
+            @include vw(padding-top, 8);
+            @include vw(font-size, 12);
+        }
+
+        &_switch,
+        &_preview {
+            @include vw(min-height, 36);
+            @include vw(font-size, 13);
+        }
+
+        &_info,
+        &_notice {
+            @include vw(font-size, 13);
+        }
+    }
+}
+
+html[data-theme="dark"] .auth {
+    .auth_header p,
+    .auth_close,
+    .auth_tabs a,
+    .auth_info,
+    .auth_notice,
+    .auth_alternative {
+        color: var(--dark_muted);
+    }
+
+    .auth_tabs a[aria-current="page"],
+    .auth_switch {
+        background: var(--dark_field);
+        color: var(--dark_text);
+        border-color: var(--dark_border);
+    }
+
+    input::placeholder {
+        color: var(--dark_muted);
+        opacity: 1;
+    }
+}
+
+// Keep the native dialog centered independently of the entry layout.
+html body .app .entry dialog.auth[open] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+html[data-theme="dark"] body .app .entry dialog.auth {
+    .auth_header p,
+    .auth_close,
+    .auth_tabs a,
+    .auth_brand,
+    .auth_notice,
+    .auth_alternative,
+    .auth_info,
+    .auth_preview {
+        color: #e0d6ef;
+    }
+
+    .auth_tabs a[aria-current="page"] {
+        background: #8976b3;
+        color: #ffffff;
+    }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+    html body .app .entry dialog.auth[open] {
+        --layout_unit: 19.2px;
+        width: min(380px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+        @include vw(border-radius, 16);
+
+        .auth_panel {
+            @include vw(padding, 16);
+            @include vw(gap, 10);
+        }
+
+        .auth_close {
+            @include vw(top, 4);
+            @include vw(right, 6);
+            @include vw(width, 32);
+            @include vw(min-width, 32);
+            @include vw(min-height, 32);
+            @include vw(font-size, 22);
+        }
+
+        .auth_tabs {
+            @include vw(margin-top, 24);
+            @include vw(padding, 4);
+
+            a {
+                @include vw(min-height, 32);
+                @include vw(font-size, 13);
+            }
+        }
+
+        .auth_header {
+            min-height: 0;
+            @include vw(gap, 3);
+
+            h1 {
+                @include vw(font-size, 22);
+            }
+
+            p {
+                @include vw(font-size, 13);
+                line-height: 1.4;
+            }
+        }
+
+        .auth_form {
+            min-height: 0;
+            grid-template-rows: none;
+            @include vw(gap, 6);
+
+            label {
+                @include vw(font-size, 13);
+            }
+
+            input {
+                @include vw(min-height, 40);
+                @include vw(font-size, 16);
+                @include vw(padding, 8);
+            }
+        }
+
+        .auth_password button {
+            @include vw(min-width, 48);
+            @include vw(min-height, 40);
+            @include vw(font-size, 13);
+        }
+
+        .auth_submit {
+            @include vw(min-height, 44);
+            @include vw(font-size, 15);
+        }
+
+        .auth_notice:empty,
+        .auth_alternative {
+            display: none;
+        }
+
+        .auth_register_info {
+            grid-row: auto;
+            min-height: 0;
+            @include vw(padding, 8);
+        }
+
+        .auth_dev {
+            @include vw(min-height, 28);
+            @include vw(font-size, 11);
+            @include vw(padding, 4);
+            display: block;
+        }
+    }
+}
+
+
+html body .app dialog.auth.auth_compact[open] {
+    --layout_unit: 19.2px;
+    @include vw(width, 520);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    height: fit-content;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a89ac9 transparent;
+    overscroll-behavior: contain;
+
+    .auth_panel {
+        @include vw(padding, 24);
+        @include vw(gap, 12);
+    }
+
+    .auth_tabs {
+        @include vw(margin-top, 14);
+    }
+
+    .auth_header {
+        min-height: 0;
+        @include vw(gap, 4);
+
+        h1 {
+            @include vw(font-size, 28);
+        }
+
+        p {
+            @include vw(font-size, 15);
+        }
+    }
+
+    .auth_form {
+        min-height: 0;
+        grid-template-rows: none;
+        @include vw(gap, 6);
+
+        label {
+            @include vw(font-size, 15);
+        }
+
+        input {
+            @include vw(min-height, 42);
+            @include vw(padding, 10);
+            @include vw(font-size, 16);
+        }
+    }
+
+    .auth_check_row {
+        display: flex;
+        @include vw(gap, 8);
+
+        input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        button {
+            flex-shrink: 0;
+            @include vw(min-width, 90);
+            @include vw(border-radius, 10);
+            @include vw(font-size, 14);
+            background: #eae5f8;
+            color: #51447e;
+            font-weight: 700;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+    }
+
+    .auth_check_message {
+        @include vw(font-size, 13);
+        color: #a13752;
+
+        &[data-available="true"] {
+            color: #28704e;
+        }
+    }
+
+    .auth_notice:empty {
+        display: none;
+    }
+
+    .auth_alternative {
+        @include vw(padding-top, 10);
+    }
+}
+
+html[data-theme="dark"] .auth_compact {
+    .auth_check_message {
+        color: #ffb2c2 !important;
+
+        &[data-available="true"] {
+            color: #a6e4bf !important;
+        }
+    }
+}
+
+// Reserve a separate header area for the close control.
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    .auth_panel {
+        @include vw(padding-top, 56);
+    }
+
+    .auth_tabs {
+        margin-top: 0;
+    }
+
+    .auth_close {
+        @include vw(top, 12);
+        @include vw(right, 24);
+        @include vw(width, 36);
+        @include vw(height, 36);
+        @include vw(min-width, 36);
+        @include vw(min-height, 36);
+        @include vw(border-radius, 10);
+        @include vw(font-size, 24);
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        line-height: 1;
+        background: transparent;
+        cursor: pointer;
+        transition: background 0.2s ease;
+
+        &:hover {
+            background: #a89ac926;
+        }
+
+        &:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+}
+
+
+// Final dialog spacing, shared by login and registration.
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    --layout_unit: 19.2px;
+    @include vw(width, 580);
+    @include vw(max-height, 900);
+    max-height: calc(100dvh - 32px);
+    max-width: calc(100vw - 32px);
+    scrollbar-width: thin;
+    scrollbar-color: #a89ac9 transparent;
+
+    .auth_panel {
+        @include vw(padding, 36);
+        @include vw(padding-top, 64);
+        @include vw(gap, 26);
+    }
+
+    .auth_header {
+        @include vw(gap, 9);
+    }
+
+    .auth_form {
+        @include vw(gap, 10);
+        grid-template-rows: none;
+
+        label:not(:first-child) {
+            @include vw(margin-top, 12);
+        }
+
+        input {
+            @include vw(min-height, 48);
+        }
+    }
+
+    .auth_check_row,
+    .auth_password {
+        @include vw(gap, 10);
+
+        button {
+            @include vw(min-height, 48);
+        }
+    }
+
+    .auth_submit {
+        @include vw(margin-top, 16);
+        @include vw(min-height, 50);
+    }
+
+    .auth_alternative {
+        @include vw(padding-top, 20);
+        @include vw(gap, 12);
+    }
+}
+
+@media (max-width: 600px) {
+    html body .app dialog.auth.auth_compact[open],
+    html body .app .entry dialog.auth.auth_compact[open] {
+        .auth_panel {
+            @include vw(padding, 24);
+            @include vw(padding-top, 56);
+            @include vw(gap, 20);
+        }
+    }
+}
+
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    .auth_form {
+        .auth_password_rules {
+            @include vw(font-size, 12);
+            @include vw(margin-top, -4);
+            margin-bottom: 0;
+            color: #776b90;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .auth_inline_notice {
+            display: block;
+            @include vw(min-height, 20);
+            @include vw(font-size, 13);
+            margin: 0;
+            line-height: 1.4;
+            color: #b33e50;
+        }
+
+        input[aria-invalid="true"] {
+            border-color: #b33e50;
+            outline-color: #b33e50;
+        }
+    }
+}
+
+html[data-theme="dark"] body .app dialog.auth.auth_compact[open],
+html[data-theme="dark"] body .app .entry dialog.auth.auth_compact[open] {
+    .auth_form {
+        .auth_password_rules {
+            color: #bcb0d1;
+        }
+
+        .auth_inline_notice {
+            color: #ffb2c2;
+        }
+    }
+}
+
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    .auth_form .auth_inline_notice + .auth_submit {
+        margin-top: 0;
+    }
+}

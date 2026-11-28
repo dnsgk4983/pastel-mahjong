@@ -1,0 +1,93 @@
+@use "../abstracts/mixins" as *;
+
+.game_table {
+    .game_player.is_dealer {
+        background: linear-gradient(120deg, #fcfaff, #e9def8);
+        border-color: #a48acb;
+
+        &::before {
+            content: "";
+            position: absolute;
+            @include vw(left, 0);
+            @include vw(top, 20);
+            @include vw(bottom, 20);
+            @include vw(width, 4);
+            @include vw(border-radius, 4);
+            background: #9b7ac9;
+            pointer-events: none;
+        }
+
+        .game_player_avatar {
+            @include vw(border-width, 3);
+            border-style: solid;
+            border-color: #fff;
+            box-shadow: 0 0 0 1px #c6b2e2;
+        }
+
+        .game_player_wind {
+            background: #8e73bb;
+            color: #fff;
+        }
+
+        .game_player_score {
+            font-weight: 700;
+            color: #504065;
+        }
+
+        &.is_current {
+            box-shadow: 0 0 18px rgba(163, 138, 203, 0.65);
+        }
+
+        &.is_riichi {
+            border-color: #b85c78;
+        }
+    }
+
+    .game_player_dealer_tag {
+        position: absolute;
+        @include vw(top, -13);
+        @include vw(right, 14);
+        display: inline-flex;
+        align-items: center;
+        @include vw(gap, 5);
+        @include vw(height, 26);
+        @include vw(padding-left, 10);
+        @include vw(padding-right, 10);
+        @include vw(border-radius, 7);
+        @include vw(font-size, 12);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        background: #9478bf;
+        color: #fff;
+        pointer-events: none;
+    }
+
+    .game_dealer_badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        @include vw(height, 24);
+        @include vw(padding-left, 8);
+        @include vw(padding-right, 8);
+        @include vw(font-size, 12);
+        @include vw(border-radius, 3);
+        font-weight: 700;
+        white-space: nowrap;
+        background: #b52630;
+        color: #fff4e8;
+    }
+
+    .game_player .game_dealer_badge {
+        position: absolute;
+        @include vw(top, 12);
+        @include vw(right, 12);
+    }
+
+    .game_player_auto_discard {
+        @include vw(font-size, 12);
+        color: #d6b77a;
+        line-height: 1.4;
+    }
+}

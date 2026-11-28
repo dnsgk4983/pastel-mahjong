@@ -1,0 +1,139 @@
+@use "../abstracts/mixins" as *;
+
+.collection {
+    --layout_unit: min(1vw, calc(100dvh / 10.8));
+    min-height: 100dvh;
+    @include vw(padding, 48);
+    @include vw(font-size, 24);
+    color: #55476e;
+    background: radial-gradient(ellipse at 25% 35%, #faf7ff, #dcd3f3);
+
+    &_header,
+    &_tabs {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 24);
+        @include vw(margin-bottom, 24);
+    }
+
+    button {
+        color: inherit;
+        min-height: 44px;
+    }
+
+    &_back {
+        @include flex_center;
+        @include vw(width, 64);
+        min-width: 44px;
+        background: transparent;
+
+        svg {
+            @include vw(width, 48);
+            min-width: 28px;
+        }
+    }
+
+    &_tabs button,
+    &_equip {
+        @include vw(padding, 18);
+        @include vw(border-radius, 14);
+        background: #faf8ff;
+    }
+
+    &_tabs button[aria-pressed="true"],
+    &_equip:not(:disabled) {
+        color: white;
+        background: #8974b6;
+    }
+
+    &_content {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        @include vw(gap, 24);
+        align-items: start;
+    }
+
+    &_list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        @include vw(gap, 24);
+    }
+
+    &_card,
+    &_preview {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        @include vw(gap, 18);
+        @include vw(padding, 28);
+        @include vw(border-radius, 24);
+        background: #faf8ff;
+        text-align: center;
+    }
+
+    &_card[aria-pressed="true"] {
+        outline: 2px solid #8974b6;
+        outline-offset: -2px;
+    }
+
+    &_art {
+        @include flex_center;
+        @include vw(width, 150);
+        @include vw(height, 150);
+        @include vw(font-size, 70);
+        background: var(--skin_color);
+        color: white;
+    }
+
+    &_art_profile {
+        border-radius: 50%;
+    }
+
+    &_art_table {
+        @include vw(border-width, 10);
+        @include vw(border-radius, 16);
+        border-style: solid;
+        border-color: var(--skin_color);
+        background: var(--skin_surface);
+    }
+
+    &_art_tile_back {
+        @include vw(width, 104);
+        @include vw(border-radius, 12);
+        @include vw(border-bottom-width, 10);
+        border-bottom-style: solid;
+        border-bottom-color: var(--skin_edge);
+    }
+
+    &_preview .collection_art {
+        @include vw(margin, 24);
+        @include vw(height, 220);
+        @include vw(width, 220);
+    }
+
+    &_preview .collection_art_tile_back {
+        @include vw(width, 155);
+    }
+
+    &_equip {
+        justify-self: stretch;
+    }
+
+    &_equip:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    @media (max-width: 767px) and (orientation: portrait) {
+        --layout_unit: 2.5vw;
+        @include vw(font-size, 30);
+
+        &_content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &_list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

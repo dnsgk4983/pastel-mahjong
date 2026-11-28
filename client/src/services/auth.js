@@ -1,0 +1,100 @@
+const token_key = "pastel_auth_token";
+const server_url = (import.meta.env.VITE_SERVER_URL || "http://localhost:3000").replace(/\/$/, "");
+let player = null;
+const listeners = new Set();
+
+export function get_token() {
+    return sessionStorage.getItem(token_key);
+}
+
+export function get_player() {
+    return player;
+}
+
+export function subscribe_auth(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+function publish(next_player) {
+    player = next_player;
+    listeners.forEach((listener) => listener());
+}
+
+export function clear_auth() {
+    sessionStorage.removeItem(token_key);
+    publish(null);
+}
+
+export async function request(path, body, authenticated = true, namespace = "auth") {
+    const token = authenticated ? get_token() : null;
+    const headers = { "Content-Type": "application/json" };
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+    const response = await fetch(`${server_url}/api/${namespace}${path ? `/${path}` : ""}`, {
+        method: body === undefined ? "GET" : "POST",
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        cache: "no-store"
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+        if (response.status === 401 && authenticated && path !== "change-password" && token === get_token()) {
+            clear_auth();
+        }
+        throw new Error(result.message || "요청에 실패했습니다.");
+    }
+    return result;
+}
+
+function save_session(result) {
+    sessionStorage.setItem(token_key, result.token);
+    publish(result.player);
+}
+
+export async function login(account_id, password) {
+    save_session(await request("login", { account_id, password }, false));
+}
+
+export async function restore_auth() {
+    const token = get_token();
+    if (!token) {
+        return;
+    }
+    const result = await request("me");
+    if (token === get_token()) {
+        publish(result.player);
+    }
+}
+
+export async function change_password(current_password, new_password) {
+    save_session(await request("change-password", { current_password, new_password }));
+}
+
+export async function logout() {
+    await request("logout", {});
+    clear_auth();
+}
+
+export async function register(account_id, password, nickname) {
+    await request("register", { account_id, password, nickname }, false);
+    await login(account_id, password);
+}
+
+export async function get_oshi_members() {
+    const result = await request("members", undefined, true, "oshi");
+    return result.members;
+}
+
+export async function select_oshi(oshi_id) {
+    const token = get_token();
+    const result = await request("select", { oshi_id }, true, "oshi");
+    if (token === get_token() && player) {
+        publish({ ...player, oshi_id: result.oshi_id, oshi_selected_at: result.oshi_selected_at, oshi: result.oshi });
+    }
+}
+
+export async function check_availability(field, value) {
+    return await request("availability", { field, value }, false);
+}

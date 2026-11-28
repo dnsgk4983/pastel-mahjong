@@ -1,0 +1,98 @@
+const { get_tile_index } = require("../rules/hand");
+const { get_ankan_candidates, get_kakan_candidates } = require("../rules/calls");
+const { get_riichi_candidates } = require("../rules/riichi");
+const { get_valid_tsumo } = require("../engine/win");
+const { randomUUID } = require("node:crypto");
+
+const revisions = new WeakMap();
+
+function get_revision(game) {
+    if (!revisions.has(game)) {
+        revisions.set(game, randomUUID());
+    }
+    return revisions.get(game);
+}
+
+function legal_actions(room, viewer_id) {
+    const game = room.game;
+    const player = game.players[game.current_player_index];
+    if (!room.begun || game.status !== "playing" || game.turn_phase !== "discard" || player.id !== viewer_id) {
+        return null;
+    }
+    const tiles = player.is_riichi ? [player.drawn_tile] : [...player.hand, player.drawn_tile];
+    return {
+        discard: tiles.filter(function(tile) {
+            return tile && !(player.forbidden_discard_indices ?? []).includes(get_tile_index(tile));
+        }).map(function(tile) {
+            return tile.id;
+        }),
+        riichi: get_riichi_candidates(game, viewer_id).map(function(candidate) {
+            return candidate.tile_id;
+        }),
+        ankan: get_ankan_candidates(game, viewer_id).map(function(candidate) {
+            return candidate.tile_ids;
+        }),
+        kakan: get_kakan_candidates(game, viewer_id).map(function(candidate) {
+            return candidate.tile_ids;
+        }),
+        tsumo: Boolean(get_valid_tsumo(game, viewer_id))
+    };
+}
+
+function game_snapshot(room, viewer_id) {
+    const game = room.game;
+    return {
+        code: room.code,
+        revision: get_revision(game),
+        legal_actions: legal_actions(room, viewer_id),
+        match_result: game.match_result ?? null,
+        action_deadline: room.action_deadline ?? null,
+        status: game.status,
+        game_mode: game.game_mode,
+        round_wind: game.round_wind,
+        round_number: game.round_number,
+        honba: game.honba,
+        riichi_sticks: game.riichi_sticks,
+        dealer_index: game.dealer_index,
+        current_player_index: game.current_player_index,
+        turn_phase: game.turn_phase,
+        turn_number: game.turn_number,
+        remaining_tiles: game.live_wall.length,
+        dora_indicators: game.dora_indicators,
+        pending_kakan: game.pending_kakan ? {
+            player_id: game.pending_kakan.player_id,
+            type: game.pending_kakan.type ?? "kakan",
+            tile: game.last_discard.tile
+        } : null,
+        reaction_options: game.reaction_window?.participants.find(function(item) {
+            return item.player_id === viewer_id && !item.response;
+        })?.options ?? null,
+        players: game.players.map(function(player) {
+            const member = room.players.find(function(item) {
+                return item.id === player.id;
+            });
+            const state = {
+                id: player.id,
+                nickname: player.nickname,
+                oshi_mark: member.oshi_mark ?? null,
+                is_ai: member.is_ai,
+                connected: member.connected,
+                seat_wind: player.seat_wind,
+                score: player.score,
+                hand_count: player.hand.length,
+                has_drawn_tile: player.drawn_tile !== null,
+                discards: player.discards,
+                melds: player.melds,
+                is_riichi: player.is_riichi
+            };
+            if (player.id === viewer_id) {
+                state.hand = player.hand;
+                state.drawn_tile = player.drawn_tile;
+                state.is_furiten = player.is_furiten;
+            }
+            return state;
+        })
+    };
+}
+
+module.exports = { game_snapshot, get_revision };

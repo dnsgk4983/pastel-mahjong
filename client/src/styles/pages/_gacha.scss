@@ -1,0 +1,249 @@
+@use "../abstracts/mixins" as *;
+
+.gacha {
+    --layout_unit: min(1vw, calc(100dvh / 10.8));
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    @include vw(gap, 24);
+    overflow: hidden;
+    box-sizing: border-box;
+    @include vw(padding, 32);
+    @include vw(font-size, 24);
+    color: #55476e;
+    background: radial-gradient(ellipse at 30% 30%, #faf7ff, #dcd3f3);
+
+    button {
+        min-height: 44px;
+        color: inherit;
+    }
+
+    &_header {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 24);
+        min-width: 0;
+    }
+
+    &_back {
+        @include flex_center;
+        @include vw(width, 64);
+        min-width: 44px;
+        background: transparent;
+
+        svg {
+            @include vw(width, 48);
+            min-width: 28px;
+        }
+    }
+
+    &_balance {
+        margin-left: auto;
+        @include vw(padding, 20);
+        @include vw(border-radius, 18);
+        background: #faf8ff;
+        white-space: nowrap;
+    }
+
+    &_banner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        @include vw(gap, 32);
+        @include vw(padding, 64);
+        min-height: 0;
+        @include vw(border-radius, 32);
+        background: linear-gradient(125deg, #f9f5ff, #c5dcd9);
+    }
+
+    &_copy h2 {
+        @include vw(font-size, 64);
+        @include vw(margin-top, 20);
+        @include vw(margin-bottom, 20);
+    }
+
+    &_showcase,
+    &_buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        @include vw(gap, 24);
+        text-align: center;
+    }
+
+    &_showcase > div,
+    &_result {
+        display: grid;
+        justify-items: center;
+        @include vw(gap, 12);
+    }
+
+    &_art {
+        @include flex_center;
+        @include vw(width, 120);
+        @include vw(height, 120);
+        @include vw(font-size, 54);
+        background: var(--skin_color);
+        color: white;
+        @include vw(border-radius, 16);
+    }
+
+    &_art_profile {
+        border-radius: 50%;
+    }
+
+    &_art_table {
+        @include vw(border-width, 8);
+        border-style: solid;
+        border-color: var(--skin_color);
+        background: var(--skin_surface);
+    }
+
+    &_art_tile_back {
+        @include vw(width, 84);
+    }
+
+    &_actions {
+        display: grid;
+        justify-items: center;
+        @include vw(gap, 12);
+        padding: 0;
+        text-align: center;
+    }
+
+    &_buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        @include vw(max-width, 760);
+
+        button {
+            display: grid;
+            @include vw(gap, 8);
+            @include vw(padding, 16);
+            @include vw(border-radius, 18);
+            background: #8974b6;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+    }
+
+    &_collection {
+        @include vw(padding, 16);
+        @include vw(border-radius, 14);
+        background: #faf8ff;
+    }
+
+    &_dialog {
+        margin: auto;
+        border: 0;
+        @include vw(padding, 36);
+        @include vw(border-radius, 24);
+        box-sizing: border-box;
+        max-width: 94vw;
+        max-height: 90dvh;
+        overflow: auto;
+        background: #faf8ff;
+        color: inherit;
+        text-align: center;
+
+        &::backdrop {
+            background: #30274099;
+        }
+    }
+
+    &_results {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        @include vw(gap, 16);
+        @include vw(width, 880);
+        max-width: 100%;
+        @include vw(margin-top, 24);
+        @include vw(margin-bottom, 24);
+    }
+
+    &_results:has(> :only-child) {
+        grid-template-columns: minmax(0, 1fr);
+        @include vw(width, 200);
+    }
+
+    &_result {
+        min-width: 0;
+        grid-template-rows: auto auto auto auto;
+        align-content: start;
+        @include vw(gap, 8);
+        @include vw(font-size, 20);
+        @include vw(padding, 12);
+        @include vw(border-radius, 12);
+        background: #eee8f7;
+    }
+
+    &_result &_art {
+        box-sizing: border-box;
+        @include vw(width, 84);
+        @include vw(height, 84);
+        @include vw(font-size, 36);
+        max-width: 100%;
+    }
+
+    &_result &_art_tile_back {
+        @include vw(width, 58);
+    }
+
+    &_result &_art_table {
+        @include vw(border-width, 5);
+    }
+
+    &_dialog > button {
+        @include vw(min-width, 200);
+        background: #8974b6;
+        color: white;
+    }
+
+    @media (max-width: 767px) and (orientation: portrait) {
+        --layout_unit: min(2.5vw, calc(100dvh / 35));
+        @include vw(padding, 32);
+        @include vw(gap, 20);
+        @include vw(font-size, 30);
+
+        &_dialog {
+            width: 94vw;
+            @include vw(padding, 20);
+        }
+
+        &_results {
+            width: 100%;
+            @include vw(gap, 8);
+        }
+
+        &_result {
+            @include vw(padding, 5);
+            @include vw(font-size, 22);
+            @include vw(gap, 6);
+        }
+
+        &_result &_art {
+            @include vw(width, 88);
+            @include vw(height, 88);
+        }
+
+        &_result &_art_tile_back {
+            @include vw(width, 60);
+        }
+
+        &_banner {
+            grid-template-columns: 1fr;
+            @include vw(padding, 24);
+            @include vw(gap, 16);
+            align-content: center;
+        }
+
+        &_copy h2 {
+            @include vw(font-size, 48);
+            @include vw(margin-top, 10);
+            @include vw(margin-bottom, 10);
+        }
+    }
+}
