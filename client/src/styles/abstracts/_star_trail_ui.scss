@@ -1603,3 +1603,88 @@ html body .app .game_result_panel {
         border: 1px solid #a9bce9;
     }
 }
+
+// Keep the registration consent directly below the policy link.
+html body .app dialog.auth.auth_compact[open],
+html body .app .entry dialog.auth.auth_compact[open] {
+    .auth_form .auth_join_notice {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 12);
+
+        > .auth_policy_open {
+            align-self: flex-start;
+            min-height: 0;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        > label.auth_join_confirm {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            @include vw(min-height, 24);
+            @include vw(gap, 10);
+
+            > input[type="checkbox"] {
+                @include vw(width, 18);
+                @include vw(height, 18);
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+                flex: none;
+            }
+        }
+    }
+}
+
+
+// Keep the dealer badge anchored to the player card and riichi sticks above discards.
+html body .app > .game .game_table {
+    .game_player .game_dealer_badge {
+        position: absolute;
+        @include vw(top, 12);
+        @include vw(right, 12);
+        left: auto;
+        bottom: auto;
+        margin: 0;
+        z-index: 2;
+    }
+
+    .game_table_center {
+        z-index: 3;
+        overflow: visible;
+    }
+
+    .game_riichi_stick {
+        z-index: 5;
+        @include vw(width, 82);
+        @include vw(height, 12);
+        background: #fffdf5;
+        border: 1px solid #a59d89;
+        box-shadow: 0 2px 5px #101a3266;
+    }
+}
+
+
+html body .app .friend_match_panel {
+    .friend_match_header h2,
+    .friend_match_close {
+        color: var(--ui_text);
+    }
+
+    .friend_match_modes button {
+        background: var(--ui_field);
+        color: var(--ui_text);
+        border-color: var(--ui_border);
+
+        &.is_active {
+            background: var(--ui_primary);
+            color: var(--ui_primary_text);
+            border-color: var(--ui_border);
+            font-weight: 700;
+        }
+    }
+}
