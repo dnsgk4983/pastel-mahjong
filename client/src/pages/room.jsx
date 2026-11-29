@@ -1,4 +1,7 @@
+import { createPortal } from "react-dom";
+import Entry from "./entry";
 import {
+    useEffect,
     useLayoutEffect,
     useRef,
     useState
@@ -11,9 +14,16 @@ import {
 } from "react-router-dom";
 
 import gsap from "gsap";
+import { get_settings } from "../services/settings";
 
+import "../styles/pages/_room_polish.scss";
+
+import PageHeader from "../components/page_header";
+import { get_equipped_skins, skin_catalog, use_skin_revision } from "../services/skins";
 import RoomCode from "../components/room_code";
-import { get_profile } from "../services/profile";
+import { get_player } from "../services/auth";
+import socket from "../services/socket";
+import { room_request } from "../services/friend_room";
 
 export default function Room() {
     const room_ref = useRef(null);
@@ -23,74 +33,78 @@ export default function Room() {
 
     const { room_id } = useParams();
 
-    const nickname =
-        location.state?.nickname ||
-        get_profile().nickname ||
-        "게스트";
+    const [room, set_room] = useState(location.state?.room || null);
+    const [error, set_error] = useState("");
+    const [busy, set_busy] = useState(false);
+    const pending_ref = useRef(false);
+    const starting_ref = useRef(false);
+    const player_id = get_player()?.id;
+    use_skin_revision();
+    const local_profile = get_equipped_skins().profile;
+    const [room_profiles, set_room_profiles] = useState({});
+    const profile_members = (room?.players || []).filter((player) => !player.is_ai).map((player) => player.id).sort().join(",");
 
-    const is_host = location.state?.is_host === true;
+    useEffect(() => {
+        let active = true;
+        if (!profile_members) return;
+        function refresh_profiles() {
+            room_request("room_profiles", { room_id }).then((result) => {
+                if (active) set_room_profiles(result.profiles || {});
+            }).catch(() => {});
+        }
+        refresh_profiles();
+        socket.on("connect", refresh_profiles);
+        return () => {
+            active = false;
+            socket.off("connect", refresh_profiles);
+        };
+    }, [room_id, profile_members]);
+    const is_host = room?.host_id === player_id;
+    const game_mode = room?.game_mode || "hanchan";
+    const is_ready = Boolean(room?.players.find((player) => player.id === player_id)?.ready);
+    const players = Array.from({ length: 4 }, (_, index) => {
+        const player = room?.players[index];
+        return player ? { ...player, is_host: player.id === room.host_id, is_ready: player.ready || player.id === room.host_id, is_local: player.id === player_id, is_bot: player.is_ai } : null;
+    });
+    const player_count = players.filter(Boolean).length;
+    const test_player_count = players.filter((player) => player?.is_bot).length;
+    const is_auto_fill = false;
+    const can_start = Boolean(is_host && room?.can_start && !busy);
 
-    const game_mode =
-        location.state?.game_mode || "hanchan";
-
-    const [test_player_count, set_test_player_count] =
-        useState(0);
-
-    const [is_auto_fill, set_is_auto_fill] =
-        useState(true);
-
-    const [is_ready, set_is_ready] =
-        useState(is_host);
-
-    const players = [
-        {
-            id: "local_player",
-            nickname: nickname,
-            oshi_mark: get_profile().oshi?.oshi_mark || "",
-            is_host: is_host,
-            is_ready: is_ready,
-            is_local: true,
-            is_bot: false
-        },
-        ...Array.from({
-            length: 3
-        }, (_, index) => {
-            if (index >= test_player_count) {
-                return null;
+    useEffect(() => {
+        let active = true;
+        function receive(next) {
+            if (!active || next?.room_id !== room_id) return;
+            set_room(next);
+            set_error("");
+            if (next.status === "playing" && !starting_ref.current) {
+                navigate(`/game/${room_id}`, { replace: true, state: { server_friend: true } });
             }
-
-            return {
-                id: `test_player_${index + 1}`,
-                nickname: `테스트 플레이어 ${index + 1}`,
-                is_host: false,
-                is_ready: true,
-                is_local: false,
-                is_bot: true
-            };
-        })
-    ];
-
-    const player_count =
-        players.filter(Boolean).length;
-
-    const auto_fill_count =
-        is_auto_fill ? 4 - player_count : 0;
-
-    const can_start =
-        is_host &&
-        (
-            player_count === 4 ||
-            is_auto_fill
-        ) &&
-        players
-            .filter(Boolean)
-            .every((player) => player.is_ready);
+        }
+        function refresh() {
+            room_request("room_get", { room_id }).then((result) => receive(result.room)).catch((failure) => {
+                if (active) {
+                    if (["NOT_IN_ROOM", "ROOM_NOT_FOUND"].includes(failure.message)) set_room(null);
+                    set_error(failure.message);
+                }
+            });
+        }
+        socket.on("room_state", receive);
+        socket.on("connect", refresh);
+        refresh();
+        return () => {
+            active = false;
+            socket.off("room_state", receive);
+            socket.off("connect", refresh);
+        };
+    }, [room_id, navigate]);
 
     useLayoutEffect(() => {
+        if (!get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const context = gsap.context(() => {
             const timeline = gsap.timeline();
 
-            timeline.from(".room_header", {
+            timeline.from(".page_header, .room_header", {
                 opacity: 0,
                 y: -20,
                 duration: 0.5,
@@ -130,124 +144,89 @@ export default function Room() {
         return () => context.revert();
     }, []);
 
-    function increase_test_players() {
-        if (!is_host) {
-            return;
+    async function change_room(event, payload = {}) {
+        if (pending_ref.current) return;
+        pending_ref.current = true;
+        set_busy(true);
+        set_error("");
+        try {
+            const result = await room_request(event, payload);
+            if (result.room) set_room(result.room);
+        } catch (failure) {
+            set_error(failure.message);
+        } finally {
+            pending_ref.current = false;
+            set_busy(false);
         }
+    }
 
-        set_test_player_count((previous) => {
-            return Math.min(previous + 1, 3);
-        });
+    function increase_test_players() {
+        change_room("room_add_ai");
     }
 
     function decrease_test_players() {
-        if (!is_host) {
-            return;
-        }
-
-        set_test_player_count((previous) => {
-            return Math.max(previous - 1, 0);
-        });
-    }
-
-    function change_test_player_count(event) {
-        if (!is_host) {
-            return;
-        }
-
-        const count = Number(event.target.value);
-
-        set_test_player_count(
-            Math.max(0, Math.min(count, 3))
-        );
-    }
-
-    function toggle_auto_fill() {
-        if (!is_host) {
-            return;
-        }
-
-        set_is_auto_fill((previous) => !previous);
+        const player = players.filter((item) => item?.is_bot).at(-1);
+        if (player) change_room("room_remove_ai", { player_id: player.id });
     }
 
     function toggle_ready() {
-        if (is_host) {
-            return;
-        }
-
-        set_is_ready((previous) => !previous);
+        change_room("room_ready", { ready: !is_ready });
     }
 
-    function start_game() {
-        if (!can_start) {
-            return;
+    async function start_game() {
+        if (!can_start || pending_ref.current) return;
+        starting_ref.current = true;
+        pending_ref.current = true;
+        set_busy(true);
+        try {
+            await room_request("room_start");
+            await room_request("game_begin");
+            navigate(`/game/${room_id}`, { replace: true, state: { server_friend: true } });
+        } catch (failure) {
+            set_error(failure.message);
+        } finally {
+            starting_ref.current = false;
+            pending_ref.current = false;
+            set_busy(false);
         }
-
-        const final_players = players.map(
-            (player, index) => {
-                if (player) {
-                    return player;
-                }
-
-                return {
-                    id: `auto_bot_${index}`,
-                    nickname: `AI 플레이어 ${index}`,
-                    is_host: false,
-                    is_ready: true,
-                    is_local: false,
-                    is_bot: true
-                };
-            }
-        );
-
-        navigate(`/game/${room_id}`, {
-            state: {
-                room_code: location.state?.room_code || room_id,
-                players: final_players,
-                game_mode: game_mode,
-                is_host: is_host,
-                is_test_game: true,
-                is_auto_fill: is_auto_fill
-            }
-        });
     }
 
-    function leave_room() {
-        navigate("/lobby", { replace: true });
+    async function leave_room() {
+        try {
+            await room_request("room_leave");
+            navigate("/lobby", { replace: true });
+        } catch (failure) {
+            if (failure.message === "NOT_IN_ROOM") navigate("/lobby", { replace: true });
+            else set_error(failure.message);
+        }
     }
 
     function get_room_status() {
-        if (!is_host) {
-            return is_ready
-                ? "방장의 대국 시작을 기다리고 있습니다."
-                : "준비 완료 버튼을 눌러주세요.";
-        }
-
-        if (can_start && auto_fill_count > 0) {
-            return `AI ${auto_fill_count}명이 자동으로 충원됩니다.`;
-        }
-
-        if (can_start) {
-            return "모든 플레이어가 준비되었습니다.";
-        }
-
-        return "참가 인원이 부족합니다.";
+        if (["NOT_IN_ROOM", "ROOM_NOT_FOUND"].includes(error)) return "대기실 연결이 종료되었습니다. 로비에서 다시 참가해주세요.";
+        if (error) return "대기실 요청에 실패했습니다. 잠시 후 다시 시도해주세요.";
+        if (!room) return "방 정보를 불러오는 중입니다.";
+        if (!is_host) return is_ready ? "방장의 대국 시작을 기다리고 있습니다." : "준비 완료 버튼을 눌러주세요.";
+        return can_start ? "모든 플레이어가 준비되었습니다." : "참가 인원 및 준비 상태를 확인해주세요.";
     }
 
     return (
-        <section className="room" ref={room_ref}>
-            <header className="room_header">
+        <section className="room room_polished room_shared_layout" ref={room_ref}>
+            {busy && starting_ref.current && createPortal(
+                <div style={{ position: "fixed", inset: 0, zIndex: 2147483647 }}>
+                    <Entry loading loading_message="대국을 준비하고 있습니다..." />
+                </div>, document.body
+            )}
+            <PageHeader title="친선대국" on_back={() => leave_dialog_ref.current?.showModal()} />
+            <div className="room_header">
                 <div className="room_heading">
-                    <span>FRIEND MATCH</span>
-
-                    <h1>친구 대전</h1>
+                    <h2>대국 대기실</h2>
                 </div>
 
-                <RoomCode
+                {room && <RoomCode
                     key={room_id}
-                    room_id={location.state?.room_code || room_id}
-                />
-            </header>
+                    room_id={room.code}
+                />}
+            </div>
 
             <div className="room_information">
                 <div>
@@ -282,11 +261,14 @@ export default function Room() {
             </div>
 
             <div className="room_players">
-                {players.map((player, index) => (
+                {players.map((player, index) => {
+                    const profile_skin = player?.is_bot ? null : player?.is_local ? local_profile : skin_catalog.find((skin) => skin.id === room_profiles[player?.id]);
+                    return (
                     <article
                         key={index}
                         className={[
                             "room_player",
+                            player?.is_ready ? "is_ready_card" : "",
                             player
                                 ? "is_joined"
                                 : "is_empty",
@@ -296,15 +278,15 @@ export default function Room() {
                         ].filter(Boolean).join(" ")}
                     >
                         <div className="room_player_number">
-                            PLAYER {index + 1}
+                            플레이어 {index + 1}
                         </div>
 
                         {player ? (
                             <>
-                                <div className="room_player_avatar">
-                                    {player.is_bot
-                                        ? "AI"
-                                        : player.nickname.slice(0, 1)}
+                                <div className={`room_player_avatar${profile_skin?.image ? " has_skin" : ""}`}>
+                                    {profile_skin?.image ? (
+                                        <img src={profile_skin.image} alt="" draggable={false} />
+                                    ) : player.is_bot ? "AI" : profile_skin?.symbol || player.nickname?.slice(0, 1) || "✦"}
                                 </div>
 
                                 <h2 className="player_display_name">{player.oshi_mark && <span className="player_display_oshi">{player.oshi_mark}</span>}<span>{player.nickname}</span></h2>
@@ -319,7 +301,7 @@ export default function Room() {
                                     )}
 
                                     {player.is_bot && (
-                                        <span>테스트</span>
+                                        <span>AI</span>
                                     )}
                                 </div>
 
@@ -362,26 +344,27 @@ export default function Room() {
                             </>
                         )}
                     </article>
-                ))}
+                );
+                })}
             </div>
 
             {is_host && (
                 <section className="room_test_settings">
                     <div className="room_test_heading">
-                        <h2>테스트 대국 설정</h2>
+                        <h2>AI 참가 설정</h2>
 
-                        <span>DEVELOPMENT MODE</span>
+                        <span>최대 4인</span>
                     </div>
 
                     <div className="room_test_controls">
                         <div className="room_test_count">
-                            <span>테스트 플레이어</span>
+                            <span>AI 플레이어</span>
 
                             <button
                                 type="button"
                                 onClick={decrease_test_players}
-                                disabled={test_player_count === 0}
-                                aria-label="테스트 플레이어 감소"
+                                disabled={busy || test_player_count === 0}
+                                aria-label="AI 플레이어 감소"
                             >
                                 −
                             </button>
@@ -393,46 +376,14 @@ export default function Room() {
                             <button
                                 type="button"
                                 onClick={increase_test_players}
-                                disabled={test_player_count === 3}
-                                aria-label="테스트 플레이어 증가"
+                                disabled={busy || player_count === 4}
+                                aria-label="AI 플레이어 증가"
                             >
                                 +
                             </button>
 
-                            <input
-                                type="range"
-                                min="0"
-                                max="3"
-                                step="1"
-                                value={test_player_count}
-                                onChange={change_test_player_count}
-                                aria-label="테스트 플레이어 인원"
-                            />
                         </div>
 
-                        <div className="room_test_auto_fill">
-                            <span>AI 자동 충원</span>
-
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-label="AI 자동 충원"
-                                aria-checked={is_auto_fill}
-                                className={[
-                                    "room_test_switch",
-                                    is_auto_fill
-                                        ? "is_active"
-                                        : ""
-                                ].join(" ")}
-                                onClick={toggle_auto_fill}
-                            >
-                                <span />
-                            </button>
-
-                            <strong>
-                                {is_auto_fill ? "ON" : "OFF"}
-                            </strong>
-                        </div>
                     </div>
                 </section>
             )}
@@ -461,6 +412,7 @@ export default function Room() {
                     <button
                         className="room_button is_primary"
                         onClick={toggle_ready}
+                        disabled={busy || !room}
                     >
                         {is_ready
                             ? "준비 취소"

@@ -1,0 +1,233 @@
+.profile_modal_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(15, 12, 25, 0.65);
+    backdrop-filter: blur(6px);
+
+    animation: profile_overlay_enter 0.2s ease both;
+}
+
+.profile_modal {
+    position: relative;
+
+    @include vw(width, 420);
+    @include vw(padding, 28);
+    @include vw(border-radius, 24);
+
+    box-sizing: border-box;
+
+    color: #454052;
+    background: #faf7ff;
+
+    border: 1px solid rgba(184, 158, 225, 0.5);
+
+    box-shadow:
+        0 12px 40px rgba(30, 20, 55, 0.2),
+        0 0 24px rgba(185, 156, 255, 0.15);
+
+    animation: profile_modal_enter 0.3s ease both;
+
+    &_close {
+        position: absolute;
+
+        @include vw(top, 12);
+        @include vw(right, 12);
+        @include vw(width, 32);
+        @include vw(height, 32);
+        @include vw(font-size, 24);
+        @include vw(border-radius, 10);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #82748f;
+        background: transparent;
+
+        border: 0;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(170, 145, 210, 0.15);
+        }
+    }
+
+    &_header {
+        display: flex;
+        align-items: center;
+
+        @include vw(gap, 18);
+        @include vw(margin-bottom, 24);
+    }
+
+    &_avatar {
+        @include vw(width, 84);
+        @include vw(height, 84);
+        @include vw(border-radius, 18);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        flex-shrink: 0;
+        overflow: hidden;
+
+        background: #e8def5;
+
+        img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        span {
+            @include vw(font-size, 30);
+
+            font-weight: 700;
+        }
+    }
+
+    &_identity {
+        display: flex;
+        flex-direction: column;
+
+        @include vw(gap, 5);
+
+        min-width: 0;
+
+        h2 {
+            margin: 0;
+
+            @include vw(font-size, 23);
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &_caption {
+        @include vw(font-size, 10);
+        @include vw(letter-spacing, 2);
+
+        color: #9d88b8;
+        font-weight: 700;
+    }
+
+    &_rank {
+        @include vw(font-size, 13);
+
+        color: #9576c2;
+        font-weight: 600;
+    }
+
+    &_points {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        @include vw(padding, 14);
+        @include vw(border-radius, 12);
+        @include vw(margin-bottom, 20);
+        @include vw(font-size, 13);
+
+        background: #eee6fa;
+
+        strong {
+            @include vw(font-size, 19);
+
+            color: #9471c5;
+        }
+    }
+
+    &_section {
+        h3 {
+            margin: 0;
+
+            @include vw(font-size, 15);
+            @include vw(margin-bottom, 12);
+        }
+    }
+
+    &_stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        @include vw(gap, 8);
+    }
+
+    &_stat {
+        display: flex;
+        flex-direction: column;
+
+        @include vw(gap, 6);
+        @include vw(padding, 12);
+        @include vw(border-radius, 10);
+
+        background: rgba(185, 165, 220, 0.12);
+
+        span {
+            @include vw(font-size, 11);
+
+            opacity: 0.7;
+        }
+
+        strong {
+            @include vw(font-size, 17);
+
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &_empty {
+        @include vw(padding, 20);
+        @include vw(font-size, 13);
+
+        text-align: center;
+        opacity: 0.6;
+    }
+}
+
+[data-theme="dark"] {
+    .profile_modal {
+        color: #eee7fa;
+        background: #282333;
+
+        &_points {
+            background: #383044;
+        }
+
+        &_stat {
+            background: #332c40;
+        }
+    }
+}
+
+@keyframes profile_overlay_enter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes profile_modal_enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

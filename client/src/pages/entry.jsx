@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import Auth from "./auth";
 import { get_player } from "../services/auth";
 
-export default function Entry({ loading = false, error = "" }) {
+export default function Entry({ loading = false, error = "", loading_message = "게임 접속을 준비하고 있습니다..." }) {
     const [meteors] = useState(() => Array.from({ length: 24 }, (_, index) => ({
         id: index,
         x: Math.random() * 180,
@@ -13,10 +13,21 @@ export default function Entry({ loading = false, error = "" }) {
         duration: 7 + Math.random() * 6,
         scale: 0.55 + Math.random() * 0.85
     })));
+    const [login_pending, set_login_pending] = useState(false);
+    const [login_delayed, set_login_delayed] = useState(false);
     const entry_ref = useRef(null);
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const mode = loading || error ? null : pathname === "/" ? null : get_player()?.must_change_password ? "change" : pathname === "/register" ? "register" : pathname === "/login" ? "login" : null;
+
+    useEffect(() => {
+        set_login_delayed(false);
+        if (!login_pending) {
+            return;
+        }
+        const timer = window.setTimeout(() => set_login_delayed(true), 5000);
+        return () => window.clearTimeout(timer);
+    }, [login_pending]);
 
     useLayoutEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -75,9 +86,9 @@ export default function Entry({ loading = false, error = "" }) {
                 <h1>PASTEL <span>MAHJONG</span></h1>
                 <p>별빛과 함께하는 한 판</p>
                 <div className="entry_actions">
-                    {loading ? (
+                    {loading || login_pending ? (
                         <div className="entry_loading" role="status">
-                            <span className="entry_loading_label">게임 접속을 준비하고 있습니다...</span>
+                            <span className="entry_loading_label">{login_pending ? (login_delayed ? "서버 응답을 기다리고 있습니다..." : "로그인 중...") : loading_message}</span>
                             <div className="entry_loading_track" aria-hidden="true">
                                 <span className="entry_loading_fill" />
                             </div>
@@ -101,7 +112,7 @@ export default function Entry({ loading = false, error = "" }) {
                 <span>스텔라이브 비공식 팬메이드 게임</span>
                 <span>Ver. 0.1.0</span>
             </footer>
-            {mode && <Auth key={mode} mode={mode} />}
+            {mode && <Auth key={mode} mode={mode} on_login_pending={set_login_pending} />}
         </section>
     );
 }

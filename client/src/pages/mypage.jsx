@@ -1,3 +1,4 @@
+import ProfilePreview from "../components/profile_preview";
 import OshiPicker from "../components/oshi_picker";
 import { useSyncExternalStore } from "react";
 import { subscribe_auth, get_player } from "../services/auth";
@@ -17,6 +18,7 @@ export default function Mypage() {
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
+    const [preview_open, set_preview_open] = useState(false);
     const [oshi_open, set_oshi_open] = useState(false);
     const [match_data, set_match_data] = useState(null);
     const [match_error, set_match_error] = useState("");
@@ -43,7 +45,10 @@ export default function Mypage() {
             <PageHeader title="마이페이지" subtitle="MY PROFILE" on_back={() => navigate("/lobby")} />
             <div className="mypage_content">
                 <aside className="mypage_card mypage_identity">
-                    <span className="mypage_avatar" style={{ background: profile_skin?.image ? "transparent" : profile_skin?.color }} aria-hidden="true">{profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : profile_skin?.symbol || "✦"}</span>
+                    <span className="mypage_avatar" style={{ background: profile_skin?.image ? "transparent" : profile_skin?.color, position: "relative" }}>
+                        {profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : profile_skin?.symbol || "✦"}
+                        <button type="button" aria-label="프로필 이미지 확대" aria-haspopup="dialog" onClick={() => set_preview_open(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: 0, border: 0, borderRadius: "inherit", background: "transparent", cursor: "zoom-in" }} />
+                    </span>
                     <h2 className="player_display_name">{profile.oshi?.oshi_mark && <span className="player_display_oshi">{profile.oshi.oshi_mark}</span>}<span>{profile.nickname || "플레이어"}</span></h2>
                     <span className="mypage_account">{profile.account_id}</span>
                     <div className="mypage_identity_actions">
@@ -83,6 +88,7 @@ export default function Mypage() {
                     </section>
                 </div>
             </div>
+            {preview_open && <ProfilePreview skin={profile_skin} on_close={() => set_preview_open(false)} />}
             {oshi_open && <OshiPicker on_close={() => set_oshi_open(false)} />}
         </section>
     );

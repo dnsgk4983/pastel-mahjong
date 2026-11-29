@@ -85,7 +85,11 @@ import {
     get_ai_discard_tile as select_efficient_discard
 } from "../services/ai_discard";
 
-const ai_delay = 800;
+const ai_delays = {
+    draw: 180,
+    discard: 350,
+    reaction: 120
+};
 
 function create_test_wall() {
     const preview_tiles = create_preview_tiles().filter(
@@ -1226,10 +1230,11 @@ export default function use_test_game(
     );
 
     const advance_test_turn = useCallback(
-        () => {
+        (expected_game = null) => {
             set_game(
                 (previous_game) => {
                     if (
+                        (expected_game && previous_game !== expected_game) ||
                         previous_game.status !== "playing"
                     ) {
                         return previous_game;
@@ -1364,8 +1369,8 @@ export default function use_test_game(
             }
 
             const timer = window.setTimeout(
-                advance_test_turn,
-                ai_delay
+                () => advance_test_turn(game),
+                ai_delays[game.turn_phase] ?? 350
             );
 
             return () => {

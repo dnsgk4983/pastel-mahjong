@@ -1,3 +1,4 @@
+import Entry from "../pages/entry";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GameTableView } from "./game_table";
@@ -18,9 +19,11 @@ function request_event(event, payload = {}) {
     });
 }
 
-export default function PracticeGame() {
+export default function PracticeGame({ friend_room_id = null }) {
     const navigate = useNavigate();
+    const match_type = friend_room_id ? "friend" : "practice";
     const [state, set_state] = useState(null);
+    const [room_profiles, set_room_profiles] = useState({});
     const [error, set_error] = useState("");
     const [busy, set_busy] = useState(false);
     const [selected_tile_id, set_selected_tile_id] = useState(null);
@@ -31,6 +34,32 @@ export default function PracticeGame() {
     const pending_ref = useRef(false);
     const player_id = get_player()?.id;
 
+    const active_room_id = state?.room_id;
+
+    useEffect(() => {
+        if (!active_room_id || !friend_room_id) {
+            return;
+        }
+
+        let active = true;
+
+        function refresh_profiles() {
+            request_event("room_profiles", { room_id: active_room_id }).then((result) => {
+                if (active) {
+                    set_room_profiles(result.profiles || {});
+                }
+            }).catch(() => {});
+        }
+
+        refresh_profiles();
+        socket.on("connect", refresh_profiles);
+
+        return () => {
+            active = false;
+            socket.off("connect", refresh_profiles);
+        };
+    }, [active_room_id, friend_room_id]);
+
     function clear_selection() {
         set_selected_tile_id(null);
         set_selected_action(null);
@@ -40,7 +69,7 @@ export default function PracticeGame() {
     useEffect(() => {
         let active = true;
         function receive(game) {
-            if (!active || game.match_type !== "practice") {
+            if (!active || game.match_type !== match_type || (friend_room_id && game.room_id !== friend_room_id)) {
                 return;
             }
             room_ref.current = game.room_id;
@@ -56,7 +85,7 @@ export default function PracticeGame() {
                 try {
                     result = await request_event("game_get");
                 } catch (failure) {
-                    if (failure.message !== "NOT_IN_ROOM") {
+                    if (friend_room_id || failure.message !== "NOT_IN_ROOM") {
                         throw failure;
                     }
                     result = await request_event("practice_create", { game_mode: "tonpuu" });
@@ -64,11 +93,11 @@ export default function PracticeGame() {
                 if (!active) {
                     return;
                 }
-                if (result.game.match_type !== "practice") {
+                if (result.game.match_type !== match_type || (friend_room_id && result.game.room_id !== friend_room_id)) {
                     throw new Error("이미 다른 대국에 참여 중입니다.");
                 }
                 receive(result.game);
-                if (!result.game.begun) {
+                if (!friend_room_id && !result.game.begun) {
                     const started = await request_event("game_begin");
                     receive(started.game);
                 }
@@ -154,8 +183,11 @@ export default function PracticeGame() {
         }
     }
 
-    if (!state) {
-        return <section className="game"><p role="status">{error || "AI 대국 준비 중..."}</p><button onClick={leave}>로비로 돌아가기</button></section>;
+    if (!state || (state.begun === false && !error)) {
+        if (!error) {
+            return <Entry loading loading_message="대국을 준비하고 있습니다..." />;
+        }
+        return <section className="game"><p role="status">{error || "대국 준비 중..."}</p><button onClick={leave}>로비로 돌아가기</button></section>;
     }
 
     const local_index = state.players.findIndex((player) => player.id === player_id);
@@ -166,6 +198,7 @@ export default function PracticeGame() {
     const legal = state.legal_actions || {};
     const players = [...state.players.slice(local_index), ...state.players.slice(0, local_index)].map((player) => ({
         ...player,
+        profile_skin_id: room_profiles[player.id] || player.profile_skin_id,
         is_local: player.id === player_id,
         is_bot: player.is_ai,
         hand: player.hand || Array.from({ length: player.hand_count }, (_, index) => ({ id: `hidden_${index}` })),
@@ -173,15 +206,26 @@ export default function PracticeGame() {
         legal_discard_ids: player.id === player_id ? legal.discard || [] : [],
         melds: (player.melds || []).map((meld) => ({ ...meld, from_player_index: index_of(state.players.findIndex((item) => item.id === meld.from_player_id)) }))
     }));
+    const result = state.round_result;
+    const round_result = result ? {
+        ...result,
+        winners: (result.winners || []).map((winner) => ({
+            ...winner,
+            player_index: index_of(winner.player_id ? state.players.findIndex((player) => player.id === winner.player_id) : winner.player_index)
+        })),
+        tenpai_indices: (result.tenpai_indices || []).map(index_of),
+        score_changes: Array.isArray(result.score_changes) ? players.map((_, index) => result.score_changes[(index + local_index) % 4]) : result.score_changes
+    } : null;
     const game = {
         ...state,
         players,
+        round_result,
         current_player_index: index_of(state.current_player_index),
         dealer_index: index_of(state.dealer_index),
         live_wall: { length: state.remaining_tiles },
         match_result: state.match_result ? {
             ...state.match_result,
-            rankings: state.match_result.rankings.map((item) => ({ ...item, nickname: players.find((player) => player.id === item.player_id)?.nickname || item.nickname || "AI", is_local: item.player_id === player_id, is_bot: item.player_id !== player_id }))
+            rankings: state.match_result.rankings.map((item) => ({ ...item, nickname: players.find((player) => player.id === item.player_id)?.nickname || item.nickname || "AI", is_local: item.player_id === player_id, is_bot: Boolean(players.find((player) => player.id === item.player_id)?.is_ai) }))
         } : null
     };
     const tiles = [...players[0].hand, players[0].drawn_tile].filter(Boolean);
@@ -248,10 +292,10 @@ export default function PracticeGame() {
     return (
         <section className="game" style={skin_style}>
             <div className="game_orientation_notice" role="status"><strong>기기를 가로로 돌려주세요.</strong></div>
-            <header className="game_header"><div className="game_header_information"><strong>AI 연습 대국 · 동풍전</strong><span>완주 보상 200P</span></div><div className="game_header_actions"><button onClick={leave}>나가기</button></div></header>
+            <header className="game_header"><div className="game_header_information"><strong>{friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><button onClick={leave}>나가기</button></div></header>
             {error && <p role="alert">{error}</p>}
-            <div className="game_content"><div className="practice_turn_notice" role="status">{state.status === "playing" ? (state.reaction_options ? "행동을 선택해주세요" : `${state.players[state.current_player_index]?.nickname || "AI"} 턴입니다`) : ""}</div><GameTableView controller={controller} server_mode /></div>
-            {game.status === "match_end" && <><MatchResult game={game} on_close={leave} /><div role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, textAlign: "center", pointerEvents: "none" }}>{state.reward_confirmed ? "+200P 지급 완료" : "보상 지급 확인 중..."}</div></>}
+            <div className="game_content"><GameTableView controller={controller} server_mode /></div>
+            {game.status === "match_end" && <><MatchResult game={game} on_close={leave} />{!friend_room_id && <div role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, textAlign: "center", pointerEvents: "none" }}>{state.reward_confirmed ? "+200P 지급 완료" : "보상 지급 확인 중..."}</div>}</>}
         </section>
     );
 }

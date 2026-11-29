@@ -1,20 +1,19 @@
+import { createPortal } from "react-dom";
+import Entry from "../pages/entry";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { get_settings } from "../services/settings";
 
-import {
-    get_profile
-} from "../services/profile";
+import { room_request } from "../services/friend_room";
 
 export default function FriendMatch({ on_close }) {
     const modal_ref = useRef(null);
     const navigate = useNavigate();
 
-    const [nickname] = useState(
-        () => get_profile().nickname
-    );
-
+    const [busy, set_busy] = useState(false);
+    const [loading_message, set_loading_message] = useState("");
+    const pending_ref = useRef(false);
     const [room_code, set_room_code] = useState("");
     const [game_mode, set_game_mode] = useState("hanchan");
     const [error, set_error] = useState("");
@@ -42,65 +41,52 @@ export default function FriendMatch({ on_close }) {
         return () => context.revert();
     }, []);
 
-    function validate_nickname() {
-        const value = nickname.trim();
-
-        if (value.length < 2 || value.length > 12) {
-            set_error("닉네임은 2~12자로 입력해주세요.");
-
-            return false;
-        }
-
-
+    async function enter_room(event, payload) {
+        if (pending_ref.current) return;
+        pending_ref.current = true;
+        set_busy(true);
+        set_loading_message(event === "room_create" ? "대기실을 생성하고 있습니다..." : "대기실에 입장하고 있습니다...");
         set_error("");
-
-        return true;
+        try {
+            const started_at = performance.now();
+            const { room } = await room_request(event, payload);
+            if (event === "room_create") {
+                const remaining = Math.max(0, 1500 - (performance.now() - started_at));
+                if (remaining > 0) {
+                    await new Promise((resolve) => setTimeout(resolve, remaining));
+                }
+            }
+            navigate(`/room/${room.room_id}`, { state: { room } });
+        } catch (failure) {
+            set_error(failure.message);
+        } finally {
+            pending_ref.current = false;
+            set_busy(false);
+        }
     }
 
     function create_room() {
-        if (!validate_nickname()) {
-            return;
-        }
-
-        const code = String(
-            Math.floor(100000 + Math.random() * 900000)
-        );
-
-        navigate(`/room/${crypto.randomUUID()}`, {
-            state: {
-                room_code: code,
-                is_host: true,
-                nickname: nickname.trim(),
-                game_mode: game_mode
-            }
-        });
+        enter_room("room_create", { game_mode });
     }
 
     function join_room() {
-        if (!validate_nickname()) {
+        if (!/^[A-Z0-9]{6}$/.test(room_code)) {
+            set_error("영문·숫자 방 코드 6자리를 입력해주세요.");
             return;
         }
-
-        if (!/^\d{6}$/.test(room_code)) {
-            set_error("방 코드 6자리를 입력해주세요.");
-
-            return;
-        }
-
-        navigate(`/room/${crypto.randomUUID()}`, {
-            state: {
-                room_code: room_code,
-                is_host: false,
-                nickname: nickname.trim()
-            }
-        });
+        enter_room("room_join", { code: room_code });
     }
 
     return (
         <div className="friend_match" ref={modal_ref}>
+            {busy && createPortal(
+                <div style={{ position: "fixed", inset: 0, zIndex: 2147483647 }}>
+                    <Entry loading loading_message={loading_message} />
+                </div>, document.body
+            )}
             <div
                 className="friend_match_overlay"
-                onClick={on_close}
+                onClick={busy ? undefined : on_close}
             />
 
             <section
@@ -116,27 +102,12 @@ export default function FriendMatch({ on_close }) {
 
                     <button
                         className="friend_match_close"
-                        onClick={on_close}
+                        onClick={busy ? undefined : on_close}
                         aria-label="닫기"
                     >
                         ×
                     </button>
                 </header>
-
-                <div className="friend_match_field">
-                    <label htmlFor="nickname">
-                        닉네임
-                    </label>
-
-                    <input
-                        id="nickname"
-                        type="text"
-                        value={nickname}
-                        maxLength={12}
-                        placeholder="닉네임을 입력해주세요."
-                        readOnly
-                    />
-                </div>
 
                 <div className="friend_match_section">
                     <h3>방 만들기</h3>
@@ -172,6 +143,7 @@ export default function FriendMatch({ on_close }) {
                     <button
                         className="friend_match_primary"
                         onClick={create_room}
+                        disabled={busy}
                     >
                         방 생성
                     </button>
@@ -183,21 +155,22 @@ export default function FriendMatch({ on_close }) {
                     <div className="friend_match_join">
                         <input
                             type="text"
-                            inputMode="numeric"
+                            autoCapitalize="characters"
+                            autoComplete="off"
                             maxLength={6}
                             value={room_code}
                             placeholder="방 코드 6자리"
                             aria-label="방 코드"
                             onChange={(event) => {
                                 set_room_code(
-                                    event.target.value.replace(/\D/g, "")
+                                    event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")
                                 );
 
                                 set_error("");
                             }}
                         />
 
-                        <button onClick={join_room}>
+                        <button onClick={join_room} disabled={busy}>
                             참가
                         </button>
                     </div>

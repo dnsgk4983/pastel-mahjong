@@ -3,7 +3,7 @@ const { randomInt, randomUUID } = require("node:crypto");
 const { create_game } = require("../engine/game");
 const { initialize_match } = require("../engine/round");
 const { game_snapshot, get_revision } = require("./game_state");
-const { apply_action, progress, settle } = require("./game_actions");
+const { apply_action, progress } = require("./game_actions");
 
 const { create_match_writer } = require("../services/matches");
 
@@ -60,33 +60,6 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         if (!room.begun || room.game?.status !== "playing") {
             return;
         }
-        if (room.match_type === "practice") {
-            const game = room.game;
-            const current = game.players[game.current_player_index];
-            const is_ai = (id) => room.players.some((player) => player.id === id && player.is_ai);
-            const ai_reaction = game.turn_phase === "reaction" && game.reaction_window?.participants.some((item) => !item.response && is_ai(item.player_id));
-            const automatic = game.turn_phase === "draw" || (game.turn_phase === "discard" && is_ai(current.id)) || ai_reaction;
-            if (automatic) {
-                room.action_timer = setTimeout(function() {
-                    if (rooms.get(room.code) !== room) {
-                        return;
-                    }
-                    try {
-                        const next = structuredClone(room.game);
-                        progress(next, room.players, 1, true);
-                        settle(next);
-                        room.game = next;
-                        schedule_action(room);
-                        publish(room);
-                    } catch (error) {
-                        console.error("PRACTICE_STEP_ERROR", error);
-                        cancel_game(room);
-                    }
-                }, game.turn_phase === "discard" ? 800 : 250);
-                room.action_timer.unref();
-                return;
-            }
-        }
         room.action_deadline = Date.now() + action_ms;
         room.action_timer = setTimeout(function() {
             if (rooms.get(room.code) !== room) {
@@ -97,11 +70,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 progress(game, room.players.map(function(player) {
                     return { ...player, is_ai: true };
                 }), 1);
-                if (room.match_type === "practice") {
-                    settle(game);
-                } else {
-                    progress(game, room.players);
-                }
+                progress(game, room.players);
                 room.game = game;
                 schedule_action(room);
                 publish(room);
@@ -350,6 +319,28 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             return { room: snapshot(room) };
         });
 
+        socket.on("room_profiles", async function(payload, ack) {
+            if (typeof ack !== "function") return;
+            try {
+                const room = current_room();
+                if (payload?.room_id !== room.room_id) fail("ROOM_NOT_FOUND");
+                const ids = room.players.filter((player) => !player.is_ai).map((player) => player.id);
+                const { data, error } = await require("../config/supabase")
+                    .from("equipped_skins")
+                    .select("player_id,skin_id")
+                    .eq("category", "profile")
+                    .in("player_id", ids);
+                if (error) fail("PROFILE_LOOKUP_FAILED");
+                if (current_room() !== room) fail("ROOM_NOT_FOUND");
+                const profiles = Object.fromEntries((data || [])
+                    .filter((item) => room.players.some((player) => player.id === item.player_id && !player.is_ai))
+                    .map((item) => [item.player_id, item.skin_id]));
+                ack({ success: true, profiles });
+            } catch (error) {
+                ack({ success: false, code: error.message });
+            }
+        });
+
         handle("room_get", function(payload) {
             const room = current_room();
             if (payload.room_id !== undefined && payload.room_id !== room.room_id) {
@@ -448,11 +439,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 fail("GAME_ALREADY_BEGUN");
             }
             const game = structuredClone(room.game);
-            if (room.match_type === "practice") {
-                settle(game);
-            } else {
-                progress(game, room.players);
-            }
+            progress(game, room.players);
             room.game = game;
             room.begun = true;
             schedule_action(room);

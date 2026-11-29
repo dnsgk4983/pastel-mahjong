@@ -107,9 +107,16 @@ export default function Gacha() {
             recovery_dialog.current?.close();
             result_dialog.current?.showModal();
         } catch (error) {
-            if ([400, 401, 403, 404, 409, 429].includes(error.status)) {
+            const rejected_before_commit = !pending && error.status === 400 && [
+                "보유 포인트가 부족합니다.",
+                "올바르지 않은 뽑기 횟수입니다.",
+                "올바르지 않은 스킨 카테고리입니다.",
+                "올바르지 않은 요청입니다."
+            ].includes(error.message);
+            if (rejected_before_commit) {
                 sessionStorage.removeItem(key);
                 set_pending(null);
+                refresh_skins().catch(() => {});
             }
             set_notice(error.message);
             if (!recovery_dialog.current?.open) recovery_dialog.current?.showModal();
@@ -187,7 +194,7 @@ export default function Gacha() {
             <dialog className="atelier_modal banner_recovery_modal" ref={recovery_dialog}>
                 <h2>{pending ? "이전 요청 확인" : "안내"}</h2>
                 <p role="status">{notice || "이전 뽑기 결과를 확인해주세요."}</p>
-                {pending && <button disabled={busy || !ready} onClick={() => draw(pending.count, true)}>처리 결과 조회</button>}
+                {pending && <button disabled={busy || !ready} onClick={() => draw(pending.count, true)}>동일 요청 다시 확인</button>}
                 <button onClick={() => recovery_dialog.current?.close()}>닫기</button>
             </dialog>
             <dialog className="atelier_modal" ref={history_dialog}>

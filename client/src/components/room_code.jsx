@@ -11,6 +11,7 @@ export default function RoomCode({ room_id }) {
     }
 
     async function copy_room_code() {
+        if (!room_id) return;
         try {
             await navigator.clipboard.writeText(room_id);
 
@@ -27,7 +28,7 @@ export default function RoomCode({ room_id }) {
             </span>
 
             <strong className="room_code_display_value">
-                {is_visible ? room_id : "●●●●●●"}
+                {is_visible ? (room_id || "확인 중") : "●●●●●●"}
             </strong>
 
             <button
@@ -68,6 +69,7 @@ export default function RoomCode({ room_id }) {
                 type="button"
                 className="room_code_display_copy"
                 onClick={copy_room_code}
+                disabled={!room_id}
                 aria-live="polite"
             >
                 {copy_message || "복사"}

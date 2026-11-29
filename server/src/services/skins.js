@@ -49,6 +49,21 @@ function rpc_error(error) {
         "스킨 처리 중 오류가 발생했습니다."
     ];
 
+    if (entry[0] >= 500) {
+        const raw_code = String(error.code || "UNKNOWN");
+        const safe_code = /^[A-Z0-9_]{1,32}$/.test(raw_code)
+            ? raw_code
+            : "UNKNOWN";
+
+        console.error("[SKIN RPC ERROR]", {
+            code: safe_code,
+            reason: Object.prototype.hasOwnProperty.call(errors, error.message)
+                ? error.message
+                : "UNMAPPED_DATABASE_ERROR",
+            status: entry[0]
+        });
+    }
+
     return Object.assign(
         new Error(entry[1]),
         {

@@ -1,0 +1,63 @@
+.battle_player {
+    position: relative;
+
+    transition:
+        filter 0.25s ease,
+        box-shadow 0.25s ease;
+
+    cursor: pointer;
+
+    &.is_active {
+        filter: brightness(1.08);
+
+        &::after {
+            content: "";
+
+            position: absolute;
+
+            @include vw(top, -3);
+            @include vw(right, -3);
+            @include vw(bottom, -3);
+            @include vw(left, -3);
+            @include vw(border-radius, 14);
+            @include vw(border-width, 2);
+
+            border-style: solid;
+            border-color: #c6a5ff;
+
+            box-shadow:
+                0 0 8px rgba(190, 150, 255, 0.8),
+                0 0 18px rgba(190, 150, 255, 0.4);
+
+            pointer-events: none;
+
+            animation:
+                battle_player_glow
+                1.5s ease-in-out infinite alternate;
+        }
+    }
+
+    &.is_waiting {
+        filter: brightness(0.9);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #c6a5ff;
+    }
+}
+
+@keyframes battle_player_glow {
+    from {
+        opacity: 0.65;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .battle_player.is_active::after {
+        animation: none;
+    }
+}

@@ -41,6 +41,11 @@ function legal_actions(room, viewer_id) {
 
 function game_snapshot(room, viewer_id) {
     const game = room.game;
+    const result = game.status === "round_end" ? game.round_result : null;
+    const reveal_indices = new Set([
+        ...(result?.winners || []).map((winner) => winner.player_id ? game.players.findIndex((player) => player.id === winner.player_id) : winner.player_index),
+        ...(result?.tenpai_indices || [])
+    ]);
     return {
         code: room.code,
         room_id: room.room_id,
@@ -48,7 +53,7 @@ function game_snapshot(room, viewer_id) {
         begun: Boolean(room.begun),
         match_type: room.match_type ?? "friend",
         reward_confirmed: Boolean(room.reward_confirmed),
-        round_result: game.round_result ? { type: game.round_result.type } : null,
+        round_result: result,
         legal_actions: legal_actions(room, viewer_id),
         match_result: game.match_result ?? null,
         action_deadline: room.action_deadline ?? null,
@@ -72,7 +77,7 @@ function game_snapshot(room, viewer_id) {
         reaction_options: game.reaction_window?.participants.find(function(item) {
             return item.player_id === viewer_id && !item.response;
         })?.options ?? null,
-        players: game.players.map(function(player) {
+        players: game.players.map(function(player, index) {
             const member = room.players.find(function(item) {
                 return item.id === player.id;
             });
@@ -94,6 +99,9 @@ function game_snapshot(room, viewer_id) {
                 state.hand = player.hand;
                 state.drawn_tile = player.drawn_tile;
                 state.is_furiten = player.is_furiten;
+            }
+            if (reveal_indices.has(index)) {
+                state.hand = player.hand;
             }
             return state;
         })

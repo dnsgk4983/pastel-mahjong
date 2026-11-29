@@ -68,7 +68,19 @@ export default function Settings() {
                 <div className="mypage_card">
                     <section className="settings_section">
                         <h2>사운드</h2>
-                        <p>배경 음악 및 효과음 · 준비 중</p>
+                        <div className="settings_row">
+                            <div>
+                                <strong>배경 음악</strong>
+                                <p>로비 BGM 재생</p>
+                            </div>
+                            <button type="button" className="settings_switch" role="switch" aria-label="배경 음악" aria-checked={settings.bgm_enabled} onClick={() => update_settings({ ...settings, bgm_enabled: !settings.bgm_enabled })}>
+                                <span />
+                            </button>
+                        </div>
+                        <div className="settings_bgm_volume">
+                            <label htmlFor="bgm_volume">배경 음악 음량 <span>{settings.bgm_volume}%</span></label>
+                            <input id="bgm_volume" className="settings_volume_slider" style={{ "--volume_fill": `${settings.bgm_volume}%` }} type="range" min="0" max="100" step="1" value={settings.bgm_volume} onChange={(event) => update_settings({ ...settings, bgm_volume: Number(event.target.value) })} />
+                        </div>
                     </section>
                     <section className="settings_section">
                         <h2>설정 초기화</h2>

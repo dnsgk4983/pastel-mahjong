@@ -62,6 +62,7 @@ import {
 import "../styles/components/_game_interaction.scss";
 import "../styles/components/_game_position.scss";
 import "../styles/components/_game_dealer.scss";
+import "../styles/components/_game_skin_display.scss";
 
 const seat_positions = [
     "bottom",
@@ -107,12 +108,28 @@ function format_score(score) {
     return Number(score).toLocaleString("ko-KR");
 }
 
+function get_player_profile_skin(player) {
+    if (player.is_bot || player.is_ai) {
+        return null;
+    }
+
+    return player.is_local ? get_equipped_skins().profile : skin_catalog.find(
+        (skin) => skin.category === "profile" && skin.id === player.profile_skin_id
+    );
+}
+
+function ProfileSkinImage({ skin }) {
+    return skin.image ? (
+        <img src={skin.image} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+    ) : skin.symbol;
+}
+
 function PlayerInformation({
     player,
     position,
     is_current
 }) {
-    const profile_skin = position === "bottom" ? get_equipped_skins().profile : null;
+    const profile_skin = get_player_profile_skin(player);
     const is_dealer =
         player.seat_wind === "east";
 
@@ -130,7 +147,7 @@ function PlayerInformation({
             <div className="game_player_avatar" style={profile_skin ? { background: profile_skin.color } : undefined}>
                 {player.is_bot
                     ? "AI"
-                    : profile_skin ? profile_skin.symbol : player.nickname.slice(0, 1)}
+                    : profile_skin ? <ProfileSkinImage skin={profile_skin} /> : player.nickname.slice(0, 1)}
             </div>
 
             <div className="game_player_information">
@@ -866,16 +883,14 @@ function WinnerHand({
 }
 
 function WinnerIdentity({ player }) {
-    const profile_skin = player.is_bot || player.is_ai ? null : skin_catalog.find(
-        (skin) => skin.category === "profile" && skin.id === player.profile_skin_id
-    ) || (player.is_local ? get_equipped_skins().profile : null);
+    const profile_skin = get_player_profile_skin(player);
 
     return (
             <div className="game_result_winner_heading">
                 <div>
                     {profile_skin && (
                         <span className="winner_profile_skin" style={{ background: profile_skin.color }}>
-                            {profile_skin.symbol}
+                            <ProfileSkinImage skin={profile_skin} />
                         </span>
                     )}
                     <span>
@@ -912,7 +927,7 @@ function WinnerResult({
         winner.score;
 
     const dora_result =
-        evaluation.dora;
+        evaluation?.dora;
 
     return (
         <div className="game_result_winner">
@@ -974,7 +989,7 @@ function WinnerResult({
             </div>
 
             <div className="game_result_yaku">
-                {evaluation.yaku.map(
+                {(evaluation?.yaku || []).map(
                     (item) => (
                         <div
                             key={item.id}
@@ -994,6 +1009,12 @@ function WinnerResult({
                 )}
             </div>
 
+            {(!evaluation || !score) && (
+                <div className="game_result_score_detail">
+                    일부 화료 상세 정보가 제공되지 않았습니다.
+                </div>
+            )}
+            {score && (
             <div className="game_result_total">
                 <span>
                     {get_score_name(score)}
@@ -1008,6 +1029,7 @@ function WinnerResult({
                     {format_score(score.total_points)}점
                 </strong>
             </div>
+            )}
         </div>
     );
 }
@@ -1277,47 +1299,59 @@ export function GameTableView({
         is_riichi_selecting: is_riichi_selecting
     });
 
+    const last_discard_id = game.last_discard?.tile?.id;
+    const previous_discard_ref = useRef(last_discard_id);
+
     useLayoutEffect(
         () => {
-            if (!game.last_discard) {
+            const previous_id = previous_discard_ref.current;
+            previous_discard_ref.current = last_discard_id;
+
+            if (!last_discard_id || previous_id === last_discard_id || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 return;
             }
 
-            const context = gsap.context(
-                () => {
-                    const latest_tile =
-                        table_ref.current?.querySelector(
-                            ".game_discard_slot.is_latest"
-                        );
+            const latest_slot = table_ref.current?.querySelector(".game_discard_slot.is_latest");
+            const discard_area = latest_slot?.closest(".game_discards");
+            const position = seat_positions.find((seat) => discard_area?.classList.contains(`game_discards_${seat}`));
+            const hand = table_ref.current?.querySelector(`.game_hand_${position}`);
+            const tile = latest_slot?.firstElementChild;
 
-                    if (!latest_tile) {
-                        return;
-                    }
+            if (!tile || !hand) {
+                return;
+            }
 
-                    gsap.fromTo(
-                        latest_tile,
-                        {
-                            opacity: 0,
-                            scale: 1.15,
-                            y: -8
-                        },
-                        {
-                            opacity: 1,
-                            scale: 1,
-                            y: 0,
-                            duration: 0.2,
-                            ease: "power2.out"
-                        }
-                    );
-                },
-                table_ref
-            );
+            const origin = hand.getBoundingClientRect();
+            const destination = tile.getBoundingClientRect();
+            const offset_x = origin.left + origin.width / 2 - destination.left - destination.width / 2;
+            const offset_y = origin.top + origin.height / 2 - destination.top - destination.height / 2;
+            const context = gsap.context(() => {
+                gsap.timeline()
+                    .fromTo(tile, {
+                        x: offset_x * 0.45,
+                        y: offset_y * 0.45,
+                        scale: 1.15,
+                        opacity: 0.65
+                    }, {
+                        x: 0,
+                        y: 0,
+                        scale: 0.96,
+                        opacity: 1,
+                        duration: 0.19,
+                        ease: "power2.out"
+                    })
+                    .to(tile, {
+                        scale: 1,
+                        duration: 0.09,
+                        ease: "power2.out"
+                    });
+            }, table_ref);
 
             return () => {
                 context.revert();
             };
         },
-        [game.last_discard]
+        [last_discard_id]
     );
 
     useLayoutEffect(
@@ -1615,7 +1649,7 @@ export function GameTableView({
                 on_reset={reset_game}
             />
 
-            {!server_mode && <RoundResult game={game} on_next={reset_game} />}
+            {(!server_mode || game.match_type === "practice") && <RoundResult game={game} on_next={reset_game} />}
             {!server_mode && <MatchResult game={game} />}
         </div>
     );

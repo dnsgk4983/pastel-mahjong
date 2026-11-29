@@ -53,7 +53,7 @@ function limit_nickname(value) {
     return result;
 }
 
-export default function Auth({ mode }) {
+export default function Auth({ mode, on_login_pending }) {
     const navigate = useNavigate();
     const panel_ref = useRef(null);
     const policy_ref = useRef(null);
@@ -62,6 +62,8 @@ export default function Auth({ mode }) {
     const [nickname, set_nickname] = useState("");
     const [new_password, set_new_password] = useState("");
     const [busy, set_busy] = useState(false);
+    const submit_lock = useRef(false);
+    const login_pending = mode === "login" && busy;
     const [account_id, set_account_id] = useState(() => mode === "login" ? read_remembered_account() : "");
     const [remember_account, set_remember_account] = useState(() => Boolean(read_remembered_account()));
     const [password, set_password] = useState("");
@@ -116,9 +118,13 @@ export default function Auth({ mode }) {
 
     useLayoutEffect(() => {
         const modal = panel_ref.current;
-        modal.showModal();
+        if (login_pending) {
+            modal.close();
+        } else if (!modal.open) {
+            modal.showModal();
+        }
         return () => modal.close();
-    }, []);
+    }, [login_pending]);
 
     useLayoutEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -139,7 +145,7 @@ export default function Auth({ mode }) {
 
     async function submit_form(event) {
         event.preventDefault();
-        if (busy || nickname_composing.current) {
+        if (submit_lock.current || busy || nickname_composing.current) {
             return;
         }
         if (is_register && !accepted) {
@@ -154,7 +160,11 @@ export default function Auth({ mode }) {
             set_notice("아이디와 닉네임 중복 확인을 완료해주세요.");
             return;
         }
+        submit_lock.current = true;
         set_busy(true);
+        if (mode === "login") {
+            on_login_pending?.(true);
+        }
         set_notice("");
         try {
             if (is_change) {
@@ -170,7 +180,11 @@ export default function Auth({ mode }) {
         } finally {
             set_password("");
             set_new_password("");
+            submit_lock.current = false;
             set_busy(false);
+            if (mode === "login") {
+                on_login_pending?.(false);
+            }
         }
     }
 

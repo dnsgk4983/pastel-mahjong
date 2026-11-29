@@ -15,7 +15,7 @@ import { lobby_characters } from "../config/lobby_characters";
 export default function Lobby() {
     const lobby_ref = useRef(null);
     const character_ref = useRef(null);
-    const touch_ref = useRef(null);
+    const drag_ref = useRef(null);
     const navigate = useNavigate();
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
@@ -99,18 +99,36 @@ export default function Lobby() {
             </header>
             {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
             <div className="lobby_stage" ref={character_ref}
-                onTouchStart={(event) => { touch_ref.current = event.touches[0].clientX; }}
-                onTouchEnd={(event) => {
-                    if (touch_ref.current === null) {
+                style={{ touchAction: "pan-y", userSelect: "none" }}
+                onPointerDown={(event) => {
+                    if (!event.isPrimary || event.button !== 0 || event.target.closest("button")) {
                         return;
                     }
-                    const distance = event.changedTouches[0].clientX - touch_ref.current;
-                    touch_ref.current = null;
-                    if (Math.abs(distance) > 45) {
+                    drag_ref.current = {
+                        id: event.pointerId,
+                        x: event.clientX,
+                        y: event.clientY
+                    };
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerUp={(event) => {
+                    const drag = drag_ref.current;
+                    if (!drag || drag.id !== event.pointerId) {
+                        return;
+                    }
+                    drag_ref.current = null;
+                    const distance = event.clientX - drag.x;
+                    const vertical = event.clientY - drag.y;
+                    if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(vertical)) {
                         change_character(distance < 0 ? 1 : -1);
                     }
                 }}
-                onTouchCancel={() => { touch_ref.current = null; }}>
+                onPointerCancel={() => {
+                    drag_ref.current = null;
+                }}
+                onLostPointerCapture={() => {
+                    drag_ref.current = null;
+                }}>
                 <div className="lobby_orbit" aria-hidden="true" />
                 {lobby_characters.map((item, index) => (
                     <div className={`lobby_character_visual ${index === character_index ? "lobby_character_active" : ""}`} key={item.id} aria-hidden={index !== character_index}>
