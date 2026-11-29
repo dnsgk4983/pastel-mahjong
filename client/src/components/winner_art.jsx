@@ -1,14 +1,32 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { get_settings } from "../services/settings";
-import winner_image from "../assets/images/skin/nana/loby_character_nana.png";
+import { get_equipped_skins, skin_catalog } from "../services/skins";
 import "../styles/components/_winner_art.scss";
 
-export default function WinnerArt() {
+const character_images = import.meta.glob([
+    "../assets/images/skin/*/lobby_character_*.png",
+    "../assets/images/skin/*/loby_character_*.png"
+], { eager: true, query: "?url", import: "default" });
+
+const ai_character_pool = [...new Map(
+    Object.entries(character_images).map(([path, image]) => [path.split("/").at(-2), image])
+).values()];
+
+export default function WinnerArt({ player }) {
+    const [ai_character] = useState(() => {
+        return ai_character_pool[Math.floor(Math.random() * ai_character_pool.length)] || null;
+    });
+    const skin_id = player?.profile_skin_id || (player?.is_local ? get_equipped_skins().profile?.id : null);
+    const skin = skin_catalog.find((item) => item.category === "profile" && item.id === skin_id);
+    const member = skin?.image_path?.split("/").at(-2) || skin_id?.replace(/^profile_/, "");
+    const character = Object.entries(character_images).find(([path]) => path.split("/").at(-2) === member)?.[1];
+    const winner_image = player?.is_ai || player?.is_bot ? ai_character : character || skin?.image;
+
     const art_ref = useRef(null);
 
     useLayoutEffect(() => {
-        if (!get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (!art_ref.current || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
 
@@ -33,7 +51,9 @@ export default function WinnerArt() {
         }, art_ref);
 
         return () => context.revert();
-    }, []);
+    }, [winner_image]);
+
+    if (!winner_image) return null;
 
     return (
         <div className="winner_art" ref={art_ref} aria-hidden="true">

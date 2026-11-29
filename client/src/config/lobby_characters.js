@@ -1,5 +1,5 @@
 const character_images = import.meta.glob(
-    ["../assets/images/skins/*/lobby_character_*.png", "../assets/images/skins/*/loby_character_*.png"],
+    ["../assets/images/skin/*/lobby_character_*.png", "../assets/images/skin/*/loby_character_*.png"],
     { eager: true, query: "?url", import: "default" }
 );
 

@@ -7229,3 +7229,79 @@ html body .app > .lobby.lobby_news_v2 {
         transition: none;
     }
 }
+
+
+/* Mobile landscape: allow content to grow inside the rotated viewport. */
+@media (pointer: coarse) and (max-height: 600px) {
+    html[data-theme] body .app > :is(.mypage, .settings, .collection.skin_workspace, .gacha.skin_workspace) {
+        height: 100dvh;
+        min-height: 0;
+        max-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        touch-action: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        align-content: start;
+        > .page_header {
+            flex-shrink: 0;
+        }
+    }
+    html[data-theme] body .app > .mypage:not(.settings) > .mypage_content {
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        > .mypage_card {
+            max-height: none;
+            overflow: visible;
+        }
+    }
+    html[data-theme] body .app > section:is(.gacha.skin_workspace.atelier_banner, .collection.skin_workspace.collection_book_v2) {
+        grid-template-rows: auto auto auto;
+        > .atelier_body {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: auto;
+            min-height: auto;
+            overflow: visible;
+            align-items: start;
+        }
+        .atelier_gallery {
+            grid-column: 1;
+            grid-row: 1;
+            overflow: visible;
+        }
+        .atelier_book {
+            flex: 0 0 auto;
+            max-height: none;
+            overflow: visible;
+        }
+        .atelier_purchase_panel {
+            grid-column: 2;
+            grid-row: 1;
+            overflow: visible;
+            > .atelier_feature {
+                flex: 0 0 auto;
+                min-height: 0;
+                overflow: visible;
+            }
+            .atelier_feature_stage {
+                height: clamp(100px, 42dvh, 240px);
+            }
+            > .atelier_footer {
+                flex-shrink: 0;
+            }
+        }
+    }
+}
+
+html[data-theme] body .app .battle_profile_panel button.battle_profile_preview_button {
+    padding: 0;
+    cursor: zoom-in;
+    border: 1px solid var(--ui_border);
+    transition: box-shadow .2s ease, border-color .2s ease;
+    &:hover, &:focus-visible {
+        border-color: #91ded1;
+        box-shadow: 0 0 12px #91ded166;
+    }
+}
