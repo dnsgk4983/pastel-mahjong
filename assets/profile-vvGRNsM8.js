@@ -1,1 +1,0 @@
-import{_ as e}from"./index-BoLBu1Z4.js";function t(){return e()||{nickname:``}}export{t};
