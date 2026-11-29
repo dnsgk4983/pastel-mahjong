@@ -1,1 +1,0 @@
-import{_ as e,b as t,v as n}from"./index-CFAWBVDN.js";async function r(){let e=n(),r=await t(``,void 0,!0,`matches`);if(e!==n())throw Error(`계정이 변경되었습니다.`);return r}function i(){return e()||{nickname:``}}export{r as n,i as t};

@@ -1,0 +1,1 @@
+import{_ as e}from"./index-BInXCeCt.js";function t(){return e()||{nickname:``}}export{t};
