@@ -4,6 +4,8 @@ export const default_settings = {
     motion: true,
     dark_mode: false,
     character_auto: true,
+    tile_labels: false,
+    game_bgm_enabled: true,
     bgm_enabled: true,
     bgm_volume: 40
 };
@@ -15,6 +17,8 @@ export function get_settings() {
             dark_mode: typeof saved?.dark_mode === "boolean" ? saved.dark_mode : default_settings.dark_mode,
             motion: typeof saved?.motion === "boolean" ? saved.motion : default_settings.motion,
             character_auto: typeof saved?.character_auto === "boolean" ? saved.character_auto : default_settings.character_auto,
+            tile_labels: saved?.tile_labels === true,
+            game_bgm_enabled: saved?.game_bgm_enabled !== false,
             bgm_enabled: typeof saved?.bgm_enabled === "boolean" ? saved.bgm_enabled : default_settings.bgm_enabled,
             bgm_volume: typeof saved?.bgm_volume === "number" && Number.isFinite(saved.bgm_volume) ? Math.max(0, Math.min(100, saved.bgm_volume)) : default_settings.bgm_volume
         };
@@ -31,6 +35,7 @@ export function save_settings(settings) {
 
 export function apply_theme(settings = get_settings(), animate = false) {
     const root = document.documentElement;
+    root.dataset.tileLabels = settings.tile_labels ? "on" : "off";
     root.dataset.motion = settings.motion ? "on" : "off";
     const next_theme = settings.dark_mode ? "dark" : "light";
 

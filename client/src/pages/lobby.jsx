@@ -143,6 +143,7 @@ export default function Lobby() {
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
+    const [is_online_preview_open, set_is_online_preview_open] = useState(false);
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
@@ -175,6 +176,28 @@ export default function Lobby() {
     useEffect(() => {
         refresh_skins().catch(console.error);
     }, []);
+
+    function play_character_motion(image) {
+        if (!image || !get_settings().motion) {
+            return;
+        }
+        image.getAnimations().filter((animation) => animation.id === "character_reaction").forEach((animation) => animation.cancel());
+        const reaction = image.animate([
+            { translate: "0 0", rotate: "0deg" },
+            { translate: "0 -24px", rotate: "-3deg", offset: 0.28 },
+            { translate: "0 -5px", rotate: "2deg", offset: 0.65 },
+            { translate: "0 0", rotate: "0deg" }
+        ], { duration: 720, easing: "ease-in-out" });
+        reaction.id = "character_reaction";
+        const star = image.parentElement.querySelector(".lobby_touch_star");
+        if (star) {
+            gsap.killTweensOf(star);
+            gsap.fromTo(star, { opacity: 0, y: 8, scale: 0.5 }, {
+                opacity: 1, y: -16, scale: 1, duration: 0.3,
+                onComplete: () => gsap.to(star, { opacity: 0, y: -28, duration: 0.35 })
+            });
+        }
+    }
 
     function change_character(direction) {
         set_character_index((index) => (
@@ -245,7 +268,7 @@ export default function Lobby() {
             </header>
             {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
             <div className="lobby_stage" ref={character_ref}
-                style={{ touchAction: "pan-y", userSelect: "none" }}
+                style={{ touchAction: "pan-y", userSelect: "none", pointerEvents: "auto", cursor: "pointer" }}
                 onPointerDown={(event) => {
                     if (!event.isPrimary || event.button !== 0 || event.target.closest("button")) {
                         return;
@@ -253,7 +276,8 @@ export default function Lobby() {
                     drag_ref.current = {
                         id: event.pointerId,
                         x: event.clientX,
-                        y: event.clientY
+                        y: event.clientY,
+                        image: event.currentTarget.querySelector(".lobby_character_active img")
                     };
                     event.currentTarget.setPointerCapture(event.pointerId);
                 }}
@@ -267,6 +291,8 @@ export default function Lobby() {
                     const vertical = event.clientY - drag.y;
                     if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(vertical)) {
                         change_character(distance < 0 ? 1 : -1);
+                    } else if (Math.abs(distance) < 12 && Math.abs(vertical) < 12) {
+                        play_character_motion(drag.image);
                     }
                 }}
                 onPointerCancel={() => {
@@ -279,6 +305,7 @@ export default function Lobby() {
                 {lobby_characters.map((item, index) => (
                     <div className={`lobby_character_visual ${index === character_index ? "lobby_character_active" : ""}`} key={item.id} aria-hidden={index !== character_index}>
                         <div className="lobby_character_float">
+                            <span className="lobby_touch_star" aria-hidden="true" style={{ position: "absolute", top: "18%", right: "18%", opacity: 0, pointerEvents: "none", color: "#fff0bc", fontSize: "2rem", zIndex: 2, textShadow: "0 0 12px #fff0bc" }}>✦</span>
                             {item.image ? <img src={item.image} alt="로비 캐릭터" draggable="false" /> : <div className="lobby_placeholder"><span>✧</span><small>STARLIGHT LOUNGE</small></div>}
                         </div>
                     </div>
@@ -313,6 +340,7 @@ export default function Lobby() {
                     <button type="button" onClick={() => navigate("/game/declarations")}>DEV / 선언 테스트</button>
                     <button type="button" onClick={() => set_is_result_preview_open(true)}>DEV / 대국 결과 미리보기</button>
                     <button type="button" onClick={() => set_is_ron_preview_open(true)}>DEV / 론 결과 미리보기</button>
+                    <button type="button" onClick={() => set_is_online_preview_open(true)}>DEV / 매칭 완료 미리보기</button>
                 </div>
             )}
             {import.meta.env.DEV && is_ron_preview_open && (
@@ -338,6 +366,9 @@ export default function Lobby() {
                 />
             )}
             {online_open && <OnlineMatch on_close={() => set_online_open(false)} />}
+            {import.meta.env.DEV && is_online_preview_open && !online_open && (
+                <OnlineMatch preview on_close={() => set_is_online_preview_open(false)} />
+            )}
             {is_friend_match_open && <FriendMatch on_close={() => {
                 set_is_friend_match_open(false);
             }} />}

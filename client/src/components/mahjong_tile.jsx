@@ -495,7 +495,12 @@ export default function MahjongTile({
         : `${get_tile_name(tile)}${is_dora ? " · 도라" : ""}`;
 
     const content = !is_hidden && (
-        <TileFace tile={tile} />
+        <>
+            <TileFace tile={tile} />
+            <span className="mahjong_tile_label" aria-hidden="true">
+                {tile.number || ({ east: "E", south: "S", west: "W", north: "N", white: "Wh", green: "G", red: "R" })[tile.type]}
+            </span>
+        </>
     );
 
     if (on_click) {

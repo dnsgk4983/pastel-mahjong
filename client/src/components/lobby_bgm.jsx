@@ -10,7 +10,7 @@ export default function LobbyBgm({ enabled }) {
     const audio_ref = useRef(null);
     const [settings, set_settings] = useState(get_settings);
     const [visible, set_visible] = useState(() => !document.hidden && document.hasFocus());
-    const active = visible && enabled && (lobby_paths.has(pathname) || pathname.startsWith("/room/")) && settings.bgm_enabled && settings.bgm_volume > 0;
+    const active = visible && enabled && (pathname.startsWith("/game/") ? settings.game_bgm_enabled : lobby_paths.has(pathname) || pathname.startsWith("/room/")) && settings.bgm_enabled && settings.bgm_volume > 0;
 
     useEffect(() => {
         function sync_visibility() {

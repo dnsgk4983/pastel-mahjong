@@ -118,3 +118,21 @@
         }
     }
 }
+.mahjong_tile_label {
+    display: none;
+    position: absolute;
+    @include vw(top, 1);
+    @include vw(right, 2);
+    @include vw(font-size, 10);
+    font-family: Arial, sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    color: #a51e28;
+    background: #fffef9;
+    pointer-events: none;
+    z-index: 1;
+}
+
+html[data-tile-labels="on"] .game .mahjong_tile_label {
+    display: block;
+}

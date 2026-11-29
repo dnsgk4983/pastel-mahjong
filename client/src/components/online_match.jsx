@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Entry from "../pages/entry";
 import socket from "../services/socket";
 import "../styles/components/_online_match.scss";
 
@@ -12,17 +13,18 @@ function request(event, payload = {}) {
     });
 }
 
-export default function OnlineMatch({ on_close }) {
+export default function OnlineMatch({ on_close, preview = false }) {
     const navigate = useNavigate();
     const dialog = useRef(null);
+    const close_ref = useRef(on_close);
+    close_ref.current = on_close;
     const [mode, set_mode] = useState("tonpuu");
     const [waiting, set_waiting] = useState(false);
     const [busy, set_busy] = useState(false);
     const [count, set_count] = useState(0);
     const [elapsed, set_elapsed] = useState(0);
     const [error, set_error] = useState("");
-    const [matched_room, set_matched_room] = useState(null);
-    const [countdown, set_countdown] = useState(3);
+    const [matched_room, set_matched_room] = useState(preview ? "preview" : null);
     const matched_ref = useRef(null);
     function enter(result) {
         if (!result.room) return false;
@@ -75,13 +77,15 @@ export default function OnlineMatch({ on_close }) {
             const remaining = Math.ceil((deadline - Date.now()) / 1000);
             if (remaining <= 0) {
                 window.clearInterval(timer);
-                navigate(`/game/${matched_room}`, { replace: true });
-            } else {
-                set_countdown(remaining);
+                if (preview) {
+                    close_ref.current();
+                } else {
+                    navigate(`/game/${matched_room}`, { replace: true });
+                }
             }
         }, 100);
         return () => window.clearInterval(timer);
-    }, [matched_room, navigate]);
+    }, [matched_room, navigate, preview]);
     async function join() {
         set_busy(true);
         set_error("");
@@ -113,6 +117,10 @@ export default function OnlineMatch({ on_close }) {
         }
     }
     async function cancel() {
+        if (preview) {
+            on_close();
+            return;
+        }
         if (busy || matched_ref.current) return;
         set_busy(true);
         try {
@@ -124,16 +132,9 @@ export default function OnlineMatch({ on_close }) {
         }
     }
     return (
-        <dialog ref={dialog} className="online_match_panel" onCancel={(event) => { event.preventDefault(); cancel(); }}>
+        <dialog ref={dialog} className={matched_room ? "online_match_panel online_match_fullscreen app" : "online_match_panel"} onCancel={(event) => { event.preventDefault(); cancel(); }}>
             {matched_room ? (
-                <section className="online_match_complete" role="status">
-                    <div className="online_complete_orbit" aria-hidden="true"><span>東</span></div>
-                    <small>✦ PASTEL MAHJONG</small>
-                    <h2>매칭 완료되었습니다!</h2>
-                    <p>대국 준비 중</p>
-                    <strong key={countdown} className="online_complete_number">{countdown}</strong>
-                    <div className="online_complete_progress" aria-hidden="true" />
-                </section>
+                <Entry loading loading_message="매칭 완료! 대국을 준비하고 있습니다." />
             ) : (<>
             <small className="online_match_eyebrow">✦ PASTEL MAHJONG / ONLINE</small>
             <h2>{waiting ? "상대방을 찾고 있습니다" : "온라인 대국"}</h2>

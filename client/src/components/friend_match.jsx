@@ -48,10 +48,11 @@ export default function FriendMatch({ on_close }) {
         set_loading_message(event === "room_create" ? "대기실을 생성하고 있습니다..." : "대기실에 입장하고 있습니다...");
         set_error("");
         try {
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const started_at = performance.now();
             const { room } = await room_request(event, payload);
             if (event === "room_create") {
-                const remaining = Math.max(0, 1500 - (performance.now() - started_at));
+                const remaining = Math.max(0, 2500 - (performance.now() - started_at));
                 if (remaining > 0) {
                     await new Promise((resolve) => setTimeout(resolve, remaining));
                 }
@@ -98,7 +99,7 @@ export default function FriendMatch({ on_close }) {
     return (
         <div className="friend_match" ref={modal_ref}>
             {busy && createPortal(
-                <div style={{ position: "fixed", inset: 0, zIndex: 2147483647 }}>
+                <div className="app room_loading_overlay" style={{ position: "fixed", inset: 0, zIndex: 2147483647, width: "100vw", height: "100dvh" }}>
                     <Entry loading loading_message={loading_message} />
                 </div>, document.body
             )}

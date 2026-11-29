@@ -553,3 +553,64 @@ html[data-theme="dark"] .entry {
         -webkit-text-fill-color: #f1f5ff !important;
     }
 }
+
+.room_loading_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+}
+
+html body .app:is(.room_loading_overlay, .online_match_fullscreen) .entry {
+    height: 100dvh;
+    min-height: 100dvh;
+    .entry_orbit {
+        &_outer {
+            animation: entry_orbit_rotate 12s linear infinite;
+        }
+        &_inner {
+            animation: entry_orbit_rotate 9s linear infinite reverse;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .app:is(.room_loading_overlay, .online_match_fullscreen) .entry .entry_orbit {
+        &_outer,
+        &_inner {
+            animation: none;
+        }
+    }
+}
+html[data-motion="off"] body .app:is(.room_loading_overlay, .online_match_fullscreen) .entry .entry_orbit {
+    &_outer,
+    &_inner {
+        animation: none;
+    }
+}
+
+/* Keep the room creation portal above the lobby and outside its layout. */
+html body > .app.room_loading_overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    z-index: 2147483647;
+    overflow: hidden;
+}
+
+/* Rotate the actual SVG groups around the SVG viewBox center. */
+html[data-motion="on"] body .app:is(.room_loading_overlay, .online_match_fullscreen) .entry_orbit svg {
+    .entry_orbit_outer,
+    .entry_orbit_inner {
+        transform-box: view-box;
+        transform-origin: center;
+        animation-play-state: running !important;
+    }
+    .entry_orbit_outer {
+        animation: entry_orbit_rotate 5s linear infinite !important;
+    }
+    .entry_orbit_inner {
+        animation: entry_orbit_rotate 7s linear infinite reverse !important;
+    }
+}
