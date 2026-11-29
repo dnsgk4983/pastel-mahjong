@@ -22,6 +22,9 @@ import { get_profile } from "../services/profile";
 
 export default function Game() {
     const { room_id } = useParams();
+    if (import.meta.env.DEV && ["declarations", "demo"].includes(room_id)) {
+        return <LocalGame />;
+    }
     return room_id === "practice" ? <PracticeGame /> : <PracticeGame friend_room_id={room_id} />;
 }
 

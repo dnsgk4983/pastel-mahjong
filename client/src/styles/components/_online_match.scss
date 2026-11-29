@@ -1,0 +1,132 @@
+@use "../abstracts/mixins" as *;
+
+.online_match_panel {
+    margin: auto;
+    width: min(32rem, 90vw);
+    padding: 1.75rem;
+    border: 1px solid #8198bd;
+    border-radius: 1.25rem;
+    background: #19263e;
+    color: #eef3ff;
+    text-align: center;
+    box-shadow: 0 1rem 4rem #0005;
+
+    &::backdrop {
+        background: #10182bb0;
+        backdrop-filter: blur(5px);
+    }
+
+    h2 {
+        margin: 0.75rem 0 1.25rem;
+    }
+
+    strong {
+        font-size: 1.75rem;
+    }
+
+    button {
+        flex: 1;
+        padding: 0.75rem;
+        border: 1px solid #8198bd;
+        border-radius: 0.6rem;
+        background: #283b59;
+        color: #eef3ff;
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            background: #c3d5f6;
+            color: #19263e;
+        }
+    }
+}
+
+.online_match_modes,
+.online_match_slots {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.online_match_slots span {
+    flex: 1;
+    padding: 1.25rem 0;
+    border-radius: 0.75rem;
+    background: #293750;
+    color: #a9b9d3;
+
+    &.is_ready {
+        background: #31576a;
+        color: #a8f2d4;
+    }
+}
+
+button.lobby_menu_button.online_match_launch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    overflow: hidden;
+    border: 1px solid #a6bde7;
+    background: linear-gradient(115deg, #253b65, #565a91);
+    color: #f5f7ff;
+    transition: filter 180ms ease, box-shadow 180ms ease;
+
+    &:hover {
+        filter: brightness(1.12);
+        box-shadow: 0 0 18px #a7baff55;
+    }
+
+    .online_launch_copy {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 6);
+
+        small {
+            color: #cbd9ff;
+            letter-spacing: 0.12em;
+        }
+
+        strong {
+            color: #ffffff;
+        }
+
+        span {
+            color: #dbe5ff;
+            @include vw(font-size, 12);
+        }
+    }
+
+    .online_launch_symbol {
+        color: #dbe5ff;
+        @include vw(font-size, 42);
+        font-weight: 700;
+        opacity: 0.8;
+    }
+}
+
+.online_match_panel {
+    border-color: #63799b;
+    background: linear-gradient(145deg, #243653, #17243c);
+
+    .online_match_eyebrow {
+        color: #b8ccef;
+        letter-spacing: 0.12em;
+    }
+
+    .online_match_hint {
+        color: #c3d0e6;
+        @include vw(font-size, 13);
+        @include vw(margin-top, 16);
+    }
+
+    .online_match_actions button:first-child:not(:last-child) {
+        background: #c4d8ff;
+        color: #17243c;
+        font-weight: 700;
+    }
+
+    button:disabled {
+        opacity: 0.55;
+        cursor: default;
+    }
+}

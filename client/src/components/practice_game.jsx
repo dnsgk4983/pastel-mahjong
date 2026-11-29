@@ -32,6 +32,9 @@ export default function PracticeGame({ friend_room_id = null }) {
     const skin_style = use_game_skins();
     const room_ref = useRef(null);
     const pending_ref = useRef(false);
+    const latest_state_ref = useRef(null);
+    const broadcast_ref = useRef(0);
+    const [retry_count, set_retry_count] = useState(0);
     const player_id = get_player()?.id;
 
     const active_room_id = state?.room_id;
@@ -68,11 +71,14 @@ export default function PracticeGame({ friend_room_id = null }) {
 
     useEffect(() => {
         let active = true;
+        let resuming = false;
         function receive(game) {
-            if (!active || game.match_type !== match_type || (friend_room_id && game.room_id !== friend_room_id)) {
+            if (!active || !(game.match_type === match_type || (friend_room_id && game.match_type === "online")) || (friend_room_id && game.room_id !== friend_room_id)) {
                 return;
             }
             room_ref.current = game.room_id;
+            broadcast_ref.current += 1;
+            latest_state_ref.current = game;
             set_state(game);
             if (game.reward_confirmed) {
                 restore_auth().catch(() => {});
@@ -80,6 +86,8 @@ export default function PracticeGame({ friend_room_id = null }) {
             clear_selection();
         }
         async function resume() {
+            if (!active || resuming) return;
+            resuming = true;
             try {
                 let result;
                 try {
@@ -88,24 +96,36 @@ export default function PracticeGame({ friend_room_id = null }) {
                     if (friend_room_id || failure.message !== "NOT_IN_ROOM") {
                         throw failure;
                     }
-                    result = await request_event("practice_create", { game_mode: "tonpuu" });
+                    try {
+                        result = await request_event("practice_create", { game_mode: "tonpuu" });
+                    } catch (create_error) {
+                        if (create_error.message !== "ALREADY_IN_ROOM") throw create_error;
+                        result = await request_event("game_get");
+                    }
                 }
                 if (!active) {
                     return;
                 }
-                if (result.game.match_type !== match_type || (friend_room_id && result.game.room_id !== friend_room_id)) {
+                if (!(result.game.match_type === match_type || (friend_room_id && result.game.match_type === "online")) || (friend_room_id && result.game.room_id !== friend_room_id)) {
                     throw new Error("이미 다른 대국에 참여 중입니다.");
                 }
                 receive(result.game);
                 if (!friend_room_id && !result.game.begun) {
-                    const started = await request_event("game_begin");
-                    receive(started.game);
+                    try {
+                        const started = await request_event("game_begin");
+                        receive(started.game);
+                    } catch (begin_error) {
+                        if (begin_error.message !== "GAME_ALREADY_BEGUN") throw begin_error;
+                        receive((await request_event("game_get")).game);
+                    }
                 }
-                set_error("");
+                if (active) set_error("");
             } catch (failure) {
                 if (active) {
                     set_error(failure.message);
                 }
+            } finally {
+                resuming = false;
             }
         }
         function saved(payload) {
@@ -143,7 +163,7 @@ export default function PracticeGame({ friend_room_id = null }) {
             socket.off("connect_error", connection_error);
             socket.disconnect();
         };
-    }, []);
+    }, [retry_count, friend_room_id]);
 
     async function send(payload) {
         if (pending_ref.current || !state || !socket.connected) {
@@ -152,12 +172,31 @@ export default function PracticeGame({ friend_room_id = null }) {
         pending_ref.current = true;
         set_busy(true);
         try {
-            const result = await request_event("game_action", { ...payload, revision: state.revision });
-            set_state(result.game);
+            const before = broadcast_ref.current;
+            const result = await request_event("game_action", { ...payload, revision: (latest_state_ref.current || state).revision });
+            if (before === broadcast_ref.current) {
+                latest_state_ref.current = result.game;
+                set_state(result.game);
+            }
             clear_selection();
             set_error("");
         } catch (failure) {
-            set_error(failure.message);
+            if (["STALE_ACTION", "ROUND_LOADING"].includes(failure.message)) {
+                try {
+                    const before = broadcast_ref.current;
+                    const result = await request_event("game_get", { room_id: room_ref.current });
+                    if (before === broadcast_ref.current && result.game.room_id === room_ref.current) {
+                        latest_state_ref.current = result.game;
+                        set_state(result.game);
+                    }
+                    clear_selection();
+                    set_error("");
+                } catch {
+                    set_error("대국 상태를 갱신하지 못했습니다. 다시 연결해 주세요.");
+                }
+            } else {
+                set_error(failure.message);
+            }
         } finally {
             pending_ref.current = false;
             set_busy(false);
@@ -187,7 +226,18 @@ export default function PracticeGame({ friend_room_id = null }) {
         if (!error) {
             return <Entry loading loading_message="대국을 준비하고 있습니다..." />;
         }
-        return <section className="game"><p role="status">{error || "대국 준비 중..."}</p><button onClick={leave}>로비로 돌아가기</button></section>;
+        return (
+            <section className="game">
+                <div className="game_dialog" style={{ position: "relative", margin: "auto", padding: "2rem", textAlign: "center" }}>
+                    <h2>대국 연결 안내</h2>
+                    <p role="alert">{error === "NOT_IN_ROOM" ? "대국 참가 정보를 찾을 수 없습니다." : error === "ALREADY_IN_ROOM" ? "이미 다른 대국에 참가 중입니다." : "대국에 연결하지 못했습니다."}</p>
+                    <div className="game_dialog_actions">
+                        <button type="button" onClick={() => navigate("/lobby", { replace: true })}>로비로 돌아가기</button>
+                        <button type="button" className="game_dialog_primary" onClick={() => { set_error(""); set_retry_count((count) => count + 1); }}>다시 연결</button>
+                    </div>
+                </div>
+            </section>
+        );
     }
 
     const local_index = state.players.findIndex((player) => player.id === player_id);
@@ -292,7 +342,7 @@ export default function PracticeGame({ friend_room_id = null }) {
     return (
         <section className="game" style={skin_style}>
             <div className="game_orientation_notice" role="status"><strong>기기를 가로로 돌려주세요.</strong></div>
-            <header className="game_header"><div className="game_header_information"><strong>{friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><button onClick={leave}>나가기</button></div></header>
+            <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><button onClick={leave}>나가기</button></div></header>
             {error && <p role="alert">{error}</p>}
             <div className="game_content"><GameTableView controller={controller} server_mode /></div>
             {game.status === "match_end" && <><MatchResult game={game} on_close={leave} />{!friend_room_id && <div role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, textAlign: "center", pointerEvents: "none" }}>{state.reward_confirmed ? "+200P 지급 완료" : "보상 지급 확인 중..."}</div>}</>}

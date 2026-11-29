@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { use_page_motion } from "../hooks/use_page_motion";
 import { get_profile } from "../services/profile";
 
-import { get_matches } from "../services/matches";
+import { get_mode_statistics } from "../services/mode_statistics";
 
 export default function Mypage() {
     const page_ref = useRef(null);
@@ -20,13 +20,14 @@ export default function Mypage() {
     const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
     const [preview_open, set_preview_open] = useState(false);
     const [oshi_open, set_oshi_open] = useState(false);
+    const [mode, set_mode] = useState("online");
     const [match_data, set_match_data] = useState(null);
     const [match_error, set_match_error] = useState("");
     useEffect(() => {
         let active = true;
         set_match_data(null);
         set_match_error("");
-        get_matches().then((result) => {
+        get_mode_statistics().then((result) => {
             if (active) {
                 set_match_data(result);
             }
@@ -39,7 +40,8 @@ export default function Mypage() {
             active = false;
         };
     }, [profile.id]);
-    const statistics = match_data?.statistics;
+    const statistics = match_data?.by_mode?.[mode];
+    const history = (match_data?.history || []).filter((match) => match.matches?.match_type === mode).slice(0, 20);
     return (
         <section className="mypage" ref={page_ref}>
             <PageHeader title="마이페이지" subtitle="MY PROFILE" on_back={() => navigate("/lobby")} />
@@ -59,6 +61,11 @@ export default function Mypage() {
                 <div className="mypage_card">
                     <section className="mypage_statistics" aria-label="대국 전적">
                         <h2>대국 전적</h2>
+                        <div className="mypage_mode_tabs" role="group" aria-label="대국 유형">
+                            {[["online", "온라인"], ["friend", "친선전"], ["practice", "AI 연습"]].map(([key, label]) => (
+                                <button key={key} type="button" aria-pressed={mode === key} onClick={() => set_mode(key)}>{label}</button>
+                            ))}
+                        </div>
                         {match_error ? <p role="alert">{match_error}</p> : !statistics ? <p>전적 불러오는 중...</p> : (
                             <>
                                 <div className="profile_metrics">
@@ -66,6 +73,7 @@ export default function Mypage() {
                                     <div><small>평균 순위</small><strong>{statistics.total_matches ? ((statistics.first_place + statistics.second_place * 2 + statistics.third_place * 3 + statistics.fourth_place * 4) / statistics.total_matches).toFixed(2) : "—"}</strong></div>
                                     <div><small>1위 비율</small><strong>{statistics.total_matches ? Math.round(statistics.first_place / statistics.total_matches * 100) : 0}%</strong></div>
                                 </div>
+                                <p>평균 최종 점수: {statistics.total_matches ? Math.round(statistics.total_score / statistics.total_matches).toLocaleString() : "—"}점</p>
                                 <div className="mypage_ranks">
                                     {[statistics.first_place, statistics.second_place, statistics.third_place, statistics.fourth_place].map((count, index) => (
                                         <span key={index}><strong>{index + 1}위</strong><span>{count}회</span><span className="mypage_rank_track" role="meter" aria-label={`${index + 1}위 비율`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={statistics.total_matches ? Math.round(count / statistics.total_matches * 100) : 0}><span style={{ width: `${statistics.total_matches ? count / statistics.total_matches * 100 : 0}%` }} /></span></span>
@@ -74,7 +82,7 @@ export default function Mypage() {
                                 <h3>최근 대국</h3>
                                 <div className="mypage_history_heading" aria-hidden="true"><span>대국 유형</span><span>순위</span><span>최종 점수</span><span>획득 재화</span></div>
                                 <div className="mypage_history">
-                                    {match_data.history.length === 0 ? <p>대국 기록이 없습니다.</p> : match_data.history.map((match) => (
+                                    {history.length === 0 ? <p>대국 기록이 없습니다.</p> : history.map((match) => (
                                         <div className="mypage_history_row" key={match.match_id}>
                                             <span>{match.matches?.game_mode === "tonpuu" ? "동풍전" : "반장전"}</span>
                                             <span>{match.is_abandoned ? "이탈" : `${match.final_rank}위`}</span>

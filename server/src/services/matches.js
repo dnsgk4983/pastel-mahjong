@@ -33,7 +33,7 @@ function create_match_writer(rpc, on_error = console.error) {
             p_match_id: room.match_id,
             p_room_code: room.code,
             p_game_mode: room.game_mode,
-            p_match_type: room.match_type === "practice" ? "practice" : "friend",
+            p_match_type: room.match_type ?? "friend",
             p_players: room.players.map(function(player, seat) {
                 return {
                     seat,

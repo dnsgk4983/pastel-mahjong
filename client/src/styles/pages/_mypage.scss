@@ -128,3 +128,21 @@
     @include vw(padding, 8);
     border-bottom: 1px solid currentColor;
 }
+
+.mypage_mode_tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    @include vw(gap, 8);
+    button {
+        @include vw(padding, 12);
+        @include vw(border-radius, 12);
+        border: 1px solid #8294b4;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        &[aria-pressed="true"] {
+            background: #536b9a;
+            color: #fff;
+        }
+    }
+}

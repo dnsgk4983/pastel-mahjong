@@ -1,6 +1,8 @@
+import OnlineMatch from "../components/online_match";
+import socket from "../services/socket";
 import { RoundResult } from "../components/game_table";
 import OshiPicker from "../components/oshi_picker";
-import { subscribe_auth, get_player } from "../services/auth";
+import { subscribe_auth, get_player, get_token } from "../services/auth";
 import { useSyncExternalStore } from "react";
 import { get_equipped_skins, get_rewards, use_skin_revision, refresh_skins } from "../services/skins";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -93,15 +95,39 @@ function NoticeDialog({ on_close }) {
 }
 
 export default function Lobby() {
+    const [online_count, set_online_count] = useState(null);
+    useEffect(() => {
+        function update_count(count) {
+            if (Number.isInteger(count) && count >= 0) set_online_count(count);
+        }
+        function refresh_count() {
+            socket.emit("online_count_get", update_count);
+        }
+        function disconnected() {
+            set_online_count(null);
+        }
+        socket.on("online_count", update_count);
+        socket.on("connect", refresh_count);
+        socket.on("disconnect", disconnected);
+        socket.auth = { token: get_token() };
+        if (socket.connected) refresh_count();
+        else socket.connect();
+        return () => {
+            socket.off("online_count", update_count);
+            socket.off("connect", refresh_count);
+            socket.off("disconnect", disconnected);
+        };
+    }, []);
     const lobby_ref = useRef(null);
     const character_ref = useRef(null);
     const drag_ref = useRef(null);
     const navigate = useNavigate();
+    const [online_open, set_online_open] = useState(false);
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
-    const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
+    const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [notice_open, set_notice_open] = useState(() => {
         try {
@@ -188,6 +214,7 @@ export default function Lobby() {
                     <strong>PASTEL MAHJONG</strong>
                     <small>R I I C H I  ·  M A H J O N G</small>
                 </div>
+                <span className="lobby_online_count" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`}</span>
                 <button className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
                     <span className="lobby_currency_icon" aria-hidden="true">✦</span>
                     <span className="lobby_currency_value">
@@ -247,7 +274,14 @@ export default function Lobby() {
                     <button aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</button>
                 </div>
             </div>
-            <button className="lobby_menu_button lobby_primary" disabled><small>ONLINE MATCH · 준비 중</small><strong>대국 시작</strong><span aria-hidden="true">東</span></button>
+            <button className="lobby_menu_button lobby_primary online_match_launch" onClick={() => set_online_open(true)}>
+                <div className="online_launch_copy">
+                    <small>✦ ONLINE MATCH</small>
+                    <strong>온라인 대국</strong>
+                    <span>실시간 4인 매칭 · 동풍전 / 반장전</span>
+                </div>
+                <span className="online_launch_symbol" aria-hidden="true">東</span>
+            </button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
                 <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
                 <button className="lobby_menu_button" onClick={() => navigate("/game/practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
@@ -287,6 +321,7 @@ export default function Lobby() {
                     on_close={() => set_is_result_preview_open(false)}
                 />
             )}
+            {online_open && <OnlineMatch on_close={() => set_online_open(false)} />}
             {is_friend_match_open && <FriendMatch on_close={() => {
                 set_is_friend_match_open(false);
             }} />}

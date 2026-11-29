@@ -590,3 +590,94 @@ html[data-theme="dark"] .battle_profile_panel .battle_profile_header button {
         box-shadow: 0 0 12px #9eb9e64d;
     }
 }
+
+html[data-theme="dark"] .game_result_panel {
+    .game_result_score_change {
+        color: #c5d2e7;
+        font-weight: 700;
+    }
+
+    .game_result_score_change.is_positive {
+        color: #8de9c5;
+    }
+
+    .game_result_score_change.is_negative {
+        color: #ff9da9;
+    }
+
+    .game_result_winning_tile,
+    .game_result_score_detail,
+    .game_result_dora_group > span,
+    .game_dora_preview > span,
+    .game_result_yaku_item > span,
+    .game_result_ready_status,
+    .game_result_footer > span {
+        color: #dbe7fa;
+        @include vw(font-size, 14);
+    }
+
+    .game_result_yaku_item > strong {
+        color: #ffe4a3;
+        @include vw(font-size, 14);
+    }
+}
+
+
+.game_result_panel {
+    .game_result_bonus {
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 6);
+        @include vw(padding-top, 8);
+        color: inherit;
+        @include vw(font-size, 14);
+
+        > div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    }
+
+    .game_result_dora_tiles,
+    .game_dora_preview_tiles {
+        display: flex;
+        flex-wrap: wrap;
+        @include vw(gap, 4);
+        @include vw(min-height, 44);
+
+        > * {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.game_result_panel .game_result_points_inline {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    @include vw(gap, 16);
+
+    .game_result_points_bonus {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        @include vw(gap, 3);
+        @include vw(font-size, 13);
+        color: inherit;
+
+        b {
+            @include vw(font-size, 17);
+            color: #537eaa;
+        }
+    }
+}
+
+html[data-theme="dark"] .game_result_panel .game_result_points_bonus {
+    color: #dbe7fa;
+
+    b {
+        color: #a7d8ff;
+    }
+}

@@ -14,9 +14,34 @@ function record_score_changes(game, before) {
     }
 }
 
+function attach_win_details(game, evaluations) {
+    for (const winner of game.round_result?.winners || []) {
+        const player = game.players.find((item) => item.id === winner.player_id) ?? game.players[winner.player_index];
+        const entry = evaluations.find((item) => item.player_id === player?.id);
+        const detail = entry?.evaluation?.evaluation ?? entry?.evaluation;
+        const existing = winner.evaluation;
+        const evaluation = {
+            ...detail,
+            ...existing,
+            yaku: existing?.yaku?.length ? existing.yaku : detail?.yaku ?? [],
+            dora: {
+                ...detail?.dora,
+                ...existing?.dora,
+                dora_indicators: game.dora_indicators ?? [],
+                ura_dora_indicators: player?.is_riichi ? (game.ura_dora_indicators ?? []).slice(0, game.dora_indicators?.length ?? 0) : []
+            }
+        };
+        winner.evaluation = evaluation;
+    }
+}
+
 function finish_tsumo(game, id) {
     const before = game.players.map((player) => player.score);
+    const player = game.players.find((item) => item.id === id);
+    const candidate = { type: "tsumo", player_id: id, winning_tile: player.drawn_tile, is_rinshan: player.is_rinshan === true };
+    const evaluation = evaluate_win(game, candidate);
     execute_tsumo(game, id);
+    attach_win_details(game, [{ player_id: id, evaluation }]);
     record_score_changes(game, before);
 }
 
@@ -40,10 +65,7 @@ function settle(game) {
             return evaluate_win(game, candidate);
         });
         settle_win(game, evaluations, result.from_player_id);
-        for (const winner of game.round_result.winners || []) {
-            const evaluation = evaluations.find((item) => item.player_id === winner.player_id);
-            if (evaluation && !winner.evaluation) winner.evaluation = evaluation.evaluation ?? evaluation;
-        }
+        attach_win_details(game, evaluations.map((evaluation, index) => ({ player_id: result.winners[index].player_id, evaluation })));
     }
     record_score_changes(game, before);
 }

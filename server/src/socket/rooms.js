@@ -13,6 +13,14 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     });
     const rooms = new Map();
     const memberships = new Map();
+    const online_accounts = new Map();
+    const queues = new Map([["tonpuu", new Map()], ["hanchan", new Map()]]);
+
+    function dequeue(id, socket) {
+        for (const queue of queues.values()) {
+            if (!socket || queue.get(id) === socket) queue.delete(id);
+        }
+    }
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     function fail(code) {
@@ -229,6 +237,18 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             return;
         }
         const id = socket.data.player_id;
+        const connections = online_accounts.get(id) || new Set();
+        connections.add(socket.id);
+        online_accounts.set(id, connections);
+        io.emit("online_count", online_accounts.size);
+        socket.on("online_count_get", (ack) => {
+            if (typeof ack === "function") ack(online_accounts.size);
+        });
+        socket.once("disconnect", () => {
+            connections.delete(socket.id);
+            if (!connections.size) online_accounts.delete(id);
+            io.emit("online_count", online_accounts.size);
+        });
         const existing = memberships.get(id);
         if (existing) {
             const player = existing.players.find(function(item) {
@@ -278,7 +298,76 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             });
         }
 
+        socket.on("mode_statistics", async function(ack) {
+            if (typeof ack !== "function" || !socket.connected) return;
+            try {
+                const { data, error } = await require("../config/supabase").rpc("get_mode_statistics", { p_player_id: id });
+                if (error) throw error;
+                ack({ success: true, ...data });
+            } catch (error) {
+                ack({ success: false, code: "STATISTICS_UNAVAILABLE" });
+            }
+        });
+
+        handle("online_status", function() {
+            const room = memberships.get(id);
+            if (room?.match_type === "online" && room.game?.status !== "match_end") {
+                return { room: snapshot(room), count: 4 };
+            }
+            for (const [mode, queue] of queues) {
+                if (queue.has(id)) return { mode, count: queue.size };
+            }
+            return { count: 0 };
+        });
+
+        handle("online_cancel", function() {
+            dequeue(id);
+            const room = memberships.get(id);
+            return room?.match_type === "online" && room.game?.status !== "match_end"
+                ? { room: snapshot(room) } : {};
+        });
+
+        handle("online_join", function(payload) {
+            release_finished_membership(id);
+            const existing = memberships.get(id);
+            if (existing?.match_type === "online") return { room: snapshot(existing), count: 4 };
+            if (existing) fail("ALREADY_IN_ROOM");
+            const queue = queues.get(payload.game_mode);
+            if (!queue) fail("INVALID_GAME_MODE");
+            dequeue(id);
+            queue.set(id, socket);
+            for (const [key, connection] of queue) {
+                if (!connection.connected || memberships.has(key)) queue.delete(key);
+            }
+            if (queue.size < 4) return { count: queue.size, mode: payload.game_mode };
+            const selected = [...queue.entries()].slice(0, 4);
+            let code;
+            do {
+                code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
+            } while (rooms.has(code));
+            const room = { code, room_id: randomUUID(), host_id: selected[0][0], game_mode: payload.game_mode, match_type: "online", players: [] };
+            try {
+                for (const [key, connection] of selected) {
+                    dequeue(key);
+                    attach(room, connection).ready = true;
+                }
+                room.game = create_game(room.players, { game_mode: room.game_mode });
+                initialize_match(room.game);
+                rooms.set(code, room);
+                writer.start(room);
+                room.begun = true;
+                room.round_start_at = Date.now() + 7000;
+                schedule_action(room);
+                publish(room);
+                return { room: snapshot(room), count: 4 };
+            } catch (error) {
+                cancel_game(room);
+                throw error;
+            }
+        });
+
         handle("room_create", function(payload) {
+            dequeue(id);
             release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
@@ -301,6 +390,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("practice_create", function(payload) {
+            dequeue(id);
             release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
@@ -348,6 +438,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("room_join", function(payload) {
+            dequeue(id);
             release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
@@ -539,6 +630,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         socket.on("disconnect", function() {
+            dequeue(id, socket);
             const room = memberships.get(id);
             const player = room?.players.find(function(item) {
                 return item.id === id;

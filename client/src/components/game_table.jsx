@@ -612,7 +612,10 @@ function ActionPanel({
                 </div>
 
                 <div className="game_action_candidates">
-                    {action_candidates.map(
+                    {(selected_action === "chi" ? action_candidates.filter((candidate, index, all) => {
+                        const key = (item) => JSON.stringify((item.tiles || []).map((tile) => [tile.type, tile.number, Boolean(tile.is_red)]).sort());
+                        return !candidate.tiles?.length || all.findIndex((item) => key(item) === key(candidate)) === index;
+                    }) : action_candidates).map(
                         (candidate, index) => (
                             <button
                                 key={index}
@@ -943,8 +946,29 @@ function WinnerResult({
     const score =
         winner.score;
 
+    const is_dealer = score?.is_dealer ?? (player?.seat_wind === "east");
+    const win_type = score?.win_type ?? game.round_result?.type;
+    const base_points = score?.base_points;
+    const round_payment = (value) => Math.ceil(value / 100) * 100;
+    const calculated_hand = Number.isFinite(base_points) && base_points > 0
+        ? (win_type === "tsumo"
+            ? (is_dealer ? round_payment(base_points * 2) * 3 : round_payment(base_points * 2) + round_payment(base_points) * 2)
+            : round_payment(base_points * (is_dealer ? 6 : 4)))
+        : null;
+    const honba_bonus = score?.honba_bonus ?? score?.honba_points ?? ((game.honba ?? 0) * 300);
+    const hand_points = calculated_hand ?? score?.hand_points ?? (Number.isFinite(score?.payment_total)
+        ? score.payment_total - honba_bonus
+        : null);
+    const riichi_bonus = score?.riichi_bonus ?? score?.riichi_points ?? (hand_points !== null && Number.isFinite(score?.total_points)
+        ? Math.max(0, score.total_points - hand_points - honba_bonus)
+        : 0);
+
     const dora_result =
-        evaluation?.dora;
+        {
+            ...evaluation?.dora,
+            dora_indicators: game.dora_indicators?.length ? game.dora_indicators : evaluation?.dora?.dora_indicators || [],
+            ura_dora_indicators: evaluation?.dora?.ura_dora_indicators || []
+        };
 
     return (
         <div className="game_result_winner">
@@ -963,7 +987,7 @@ function WinnerResult({
                     </div>
 
                 </div>
-                {dora_result && (
+                {dora_result.dora_indicators.length > 0 && (
                     <div className="game_result_dora">
                         <div className="game_result_dora_group">
                             <span>도라 표시패</span>
@@ -1026,7 +1050,7 @@ function WinnerResult({
                 )}
             </div>
 
-            {(!evaluation || !score) && (
+            {(!evaluation?.yaku?.length || !score) && (
                 <div className="game_result_score_detail">
                     일부 화료 상세 정보가 제공되지 않았습니다.
                 </div>
@@ -1035,16 +1059,30 @@ function WinnerResult({
             <div className="game_result_total">
                 <span>
                     {get_score_name(score)}
-                    {!score.yakuman && Number.isFinite(score.han) && Number.isFinite(score.fu) && (
+                    {score.limit_name && !score.yakuman && Number.isFinite(score.han) && Number.isFinite(score.fu) && (
                         <small className="game_result_score_detail">
                             {score.han}판 · {score.fu}부
                         </small>
                     )}
                 </span>
 
-                <strong>
-                    {format_score(score.total_points)}점
-                </strong>
+                <div className="game_result_points_inline">
+                    <strong>
+                        {hand_points === null ? "—" : `${format_score(hand_points)}점`}
+                    </strong>
+                    {honba_bonus > 0 && (
+                        <div className="game_result_points_bonus">
+                            <span>본장</span>
+                            <b>+{format_score(honba_bonus)}</b>
+                        </div>
+                    )}
+                    {riichi_bonus > 0 && (
+                        <div className="game_result_points_bonus">
+                            <span>리치 공탁금</span>
+                            <b>+{format_score(riichi_bonus)}</b>
+                        </div>
+                    )}
+                </div>
             </div>
             )}
         </div>
@@ -1677,9 +1715,9 @@ export function GameTableView({
                                 <div className={`game_clock game_clock_local${clock_active ? " is_active" : ""}${clock_active && basic_time === 0 ? " is_extra" : ""}${clock_active && clock_left <= 3000 ? " is_urgent" : ""}`}>
                                     <span className="game_clock_label">{clock_active ? "내 행동 시간" : "상대 턴"}</span>
                                     <div className="game_clock_values">
-                                        <span><small>기본</small><strong>{clock_active ? Math.ceil(basic_time / 1000) : "—"}</strong></span>
-                                        <span className="game_clock_plus">+</span>
                                         <span><small>추가</small><strong>{Math.ceil(extra_time / 1000)}</strong></span>
+                                        <span className="game_clock_plus">+</span>
+                                        <span><small>기본</small><strong>{clock_active ? Math.ceil(basic_time / 1000) : "—"}</strong></span>
                                     </div>
                                 </div>
                             )}

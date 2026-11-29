@@ -507,3 +507,10 @@ html[data-theme="dark"] body .app .lobby dialog.lobby_notice_v2 {
         animation: none;
     }
 }
+
+.lobby_online_count {
+    color: inherit;
+    white-space: nowrap;
+    @include vw(font-size, 13);
+    @include vw(margin-right, 12);
+}
