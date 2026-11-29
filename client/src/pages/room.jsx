@@ -19,7 +19,7 @@ import { get_settings } from "../services/settings";
 import "../styles/pages/_room_polish.scss";
 
 import PageHeader from "../components/page_header";
-import { get_equipped_skins, skin_catalog, use_skin_revision } from "../services/skins";
+import { get_equipped_skins, skin_catalog, use_skin_revision, refresh_skins } from "../services/skins";
 import RoomCode from "../components/room_code";
 import { get_player } from "../services/auth";
 import socket from "../services/socket";
@@ -40,6 +40,9 @@ export default function Room() {
     const starting_ref = useRef(false);
     const player_id = get_player()?.id;
     use_skin_revision();
+    useEffect(() => {
+        refresh_skins().catch(console.error);
+    }, []);
     const local_profile = get_equipped_skins().profile;
     const [room_profiles, set_room_profiles] = useState({});
     const profile_members = (room?.players || []).filter((player) => !player.is_ai).map((player) => player.id).sort().join(",");
@@ -64,7 +67,7 @@ export default function Room() {
     const is_ready = Boolean(room?.players.find((player) => player.id === player_id)?.ready);
     const players = Array.from({ length: 4 }, (_, index) => {
         const player = room?.players[index];
-        return player ? { ...player, is_host: player.id === room.host_id, is_ready: player.ready || player.id === room.host_id, is_local: player.id === player_id, is_bot: player.is_ai } : null;
+        return player ? { ...player, oshi_mark: player.id === player_id ? get_player()?.oshi?.oshi_mark : player.oshi_mark, is_host: player.id === room.host_id, is_ready: player.ready || player.id === room.host_id, is_local: player.id === player_id, is_bot: player.is_ai } : null;
     });
     const player_count = players.filter(Boolean).length;
     const test_player_count = players.filter((player) => player?.is_bot).length;

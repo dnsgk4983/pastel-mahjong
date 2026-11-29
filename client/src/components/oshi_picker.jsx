@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import "../styles/components/_oshi_picker.scss";
 import { get_oshi_members, select_oshi, get_player } from "../services/auth";
 
-export default function OshiPicker({ on_close }) {
+export default function OshiPicker({ on_close, allow_cancel = false }) {
     const dialog_ref = useRef(null);
     const [members, set_members] = useState([]);
     const [selected, set_selected] = useState(get_player()?.oshi_id ?? null);
@@ -53,7 +53,7 @@ export default function OshiPicker({ on_close }) {
         set_busy(true);
         set_notice("");
         try {
-            await select_oshi(selected);
+            await select_oshi(selected, members.find((member) => member.id === selected));
             on_close();
         } catch (error) {
             set_notice(error.message);
@@ -63,7 +63,10 @@ export default function OshiPicker({ on_close }) {
     }
 
     return createPortal(
-        <dialog className="oshi_v41_picker" data-ui-version="41" ref={dialog_ref} onCancel={(event) => event.preventDefault()} aria-labelledby="oshi_title">
+        <dialog className="oshi_v41_picker" data-ui-version="41" ref={dialog_ref} onCancel={(event) => {
+            event.preventDefault();
+            if (allow_cancel && !busy) on_close();
+        }} aria-labelledby="oshi_title">
             <header className="oshi_v41_header">
             <h2 id="oshi_title">당신의 오시를 선택해주세요!</h2>
             <p>닉네임 위에 오시마크가 표시됩니다.</p>
@@ -101,7 +104,7 @@ export default function OshiPicker({ on_close }) {
             </div>
             <p className="oshi_v41_notice" role="status">{ready ? notice : ""}</p>
             <div className="oshi_v41_actions">
-                {get_player()?.oshi_selected_at && <button type="button" disabled={busy} onClick={on_close}>취소</button>}
+                {allow_cancel && <button type="button" disabled={busy} onClick={on_close}>취소</button>}
                 <button type="button" disabled={!ready || busy} onClick={save_selection}>{busy ? "저장 중..." : "선택 완료"}</button>
             </div>
         </dialog>,

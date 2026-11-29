@@ -43,14 +43,16 @@ export function get_rewards() {
     return { balance: state?.balance ?? get_player()?.balance ?? 0, owned: state?.owned_skins.map((item) => item.skin_id) ?? [], ready: Boolean(state) };
 }
 
-const images = import.meta.glob("../assets/images/skins/**/*.{png,jpg,jpeg,webp}", {
+const images = import.meta.glob(["../assets/images/skins/**/*.{png,jpg,jpeg,webp}", "../assets/images/skin/**/*.{png,jpg,jpeg,webp}"], {
     eager: true,
     query: "?url",
     import: "default"
 });
 
 export function get_skin_image(path) {
-    return path ? images[`../assets/images/${path.replace(/^\/+/, "")}`] || null : null;
+    if (!path) return null;
+    const relative = path.replace(/^\/+/, "");
+    return images[`../assets/images/${relative}`] || images[`../assets/images/${relative.replace(/^skins\//, "skin/")}`] || images[`../assets/images/${relative.replace(/^skin\//, "skins/")}`] || null;
 }
 
 function normalize_skin(skin) {
@@ -144,7 +146,11 @@ export function get_equipped_skins() {
 export function equip_skin(skin_id) {
     return serial(async (token, player_id) => {
         await request("equip", { skin_id }, true, "skins");
-        await refresh(token, player_id);
+        const result = await refresh(token, player_id);
+        const category = skin_catalog.find((skin) => skin.id === skin_id)?.category;
+        if (!category || !result.equipped_skins.some((item) => item.category === category && item.skin_id === skin_id)) {
+            throw new Error("장착 정보를 확인하지 못했습니다. 다시 시도해주세요.");
+        }
         return get_equipped_skins();
     });
 }

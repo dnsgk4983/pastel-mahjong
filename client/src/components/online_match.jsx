@@ -21,9 +21,17 @@ export default function OnlineMatch({ on_close }) {
     const [count, set_count] = useState(0);
     const [elapsed, set_elapsed] = useState(0);
     const [error, set_error] = useState("");
+    const [matched_room, set_matched_room] = useState(null);
+    const [countdown, set_countdown] = useState(3);
+    const matched_ref = useRef(null);
     function enter(result) {
         if (!result.room) return false;
-        navigate(`/game/${result.room.room_id}`, { replace: true });
+        if (!matched_ref.current) {
+            matched_ref.current = result.room.room_id;
+            set_matched_room(result.room.room_id);
+            set_waiting(false);
+            set_error("");
+        }
         return true;
     }
     useEffect(() => {
@@ -60,24 +68,52 @@ export default function OnlineMatch({ on_close }) {
         poll();
         return () => { active = false; window.clearInterval(timer); };
     }, [waiting]);
+    useEffect(() => {
+        if (!matched_room) return;
+        const deadline = Date.now() + 3000;
+        const timer = window.setInterval(() => {
+            const remaining = Math.ceil((deadline - Date.now()) / 1000);
+            if (remaining <= 0) {
+                window.clearInterval(timer);
+                navigate(`/game/${matched_room}`, { replace: true });
+            } else {
+                set_countdown(remaining);
+            }
+        }, 100);
+        return () => window.clearInterval(timer);
+    }, [matched_room, navigate]);
     async function join() {
         set_busy(true);
         set_error("");
         try {
-            const result = await request("online_join", { game_mode: mode });
+            const result = await request("online_join", {
+                game_mode: mode,
+                leave_waiting_room: true
+            });
             if (!enter(result)) {
                 set_count(result.count);
                 set_elapsed(0);
                 set_waiting(true);
             }
         } catch (failure) {
-            set_error(failure.message);
+            const messages = {
+                ACTIVE_MATCH_IN_ROOM: "진행 중인 대국이 있습니다. 기존 대국을 종료한 후 다시 시도해주세요.",
+                ALREADY_IN_ROOM: "기존 대국방에 연결되어 있습니다. 방에서 나간 후 다시 시도해주세요.",
+                UNREADY_IN_ROOM: "대국방 준비 상태를 확인할 수 없습니다. 다시 접속해주세요.",
+                REWARD_PENDING: "이전 대국의 보상을 처리하고 있습니다. 잠시 후 다시 시도해주세요."
+            };
+            if (failure.message.startsWith("ONLINE_PENALTY:")) {
+                const seconds = Number(failure.message.split(":")[1]);
+                set_error(`탈주 패널티: ${Math.floor(seconds / 60)}분 ${seconds % 60}초 후 매칭할 수 있습니다.`);
+            } else {
+                set_error(messages[failure.message] || failure.message);
+            }
         } finally {
             set_busy(false);
         }
     }
     async function cancel() {
-        if (busy) return;
+        if (busy || matched_ref.current) return;
         set_busy(true);
         try {
             if (!enter(await request("online_cancel"))) on_close();
@@ -89,6 +125,16 @@ export default function OnlineMatch({ on_close }) {
     }
     return (
         <dialog ref={dialog} className="online_match_panel" onCancel={(event) => { event.preventDefault(); cancel(); }}>
+            {matched_room ? (
+                <section className="online_match_complete" role="status">
+                    <div className="online_complete_orbit" aria-hidden="true"><span>東</span></div>
+                    <small>✦ PASTEL MAHJONG</small>
+                    <h2>매칭 완료되었습니다!</h2>
+                    <p>대국 준비 중</p>
+                    <strong key={countdown} className="online_complete_number">{countdown}</strong>
+                    <div className="online_complete_progress" aria-hidden="true" />
+                </section>
+            ) : (<>
             <small className="online_match_eyebrow">✦ PASTEL MAHJONG / ONLINE</small>
             <h2>{waiting ? "상대방을 찾고 있습니다" : "온라인 대국"}</h2>
             <div className="online_match_modes">
@@ -102,6 +148,7 @@ export default function OnlineMatch({ on_close }) {
                 {!waiting && <button disabled={busy} onClick={join}>매칭 시작</button>}
                 <button disabled={busy} onClick={cancel}>{waiting ? "매칭 취소" : "닫기"}</button>
             </div>
+            </>)}
         </dialog>
     );
 }

@@ -6514,3 +6514,40 @@ html[data-theme="dark"] body .app .game_result_overlay .game_result_panel {
 html[data-motion="off"] body .app .game_result_overlay .game_result_footer > button {
     transition: none;
 }
+
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_result_modal[open] {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(680px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    > h2, > button {
+        flex-shrink: 0;
+    }
+    > .atelier_modal_list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        touch-action: pan-y;
+    }
+    .atelier_reward {
+        min-width: 0;
+        opacity: 1;
+        animation: none;
+        transform: none;
+        overflow-wrap: anywhere;
+    }
+}
+@media (max-width: 768px) {
+    html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_result_modal[open] {
+        padding: 12px;
+        gap: 8px;
+        > .atelier_modal_list {
+            grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+        }
+    }
+}

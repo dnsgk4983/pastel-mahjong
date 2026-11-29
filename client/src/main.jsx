@@ -7,6 +7,56 @@ import "./styles/style.scss";
 
 apply_theme();
 
+// Compare the deployed HTML entry script with the currently running build.
+const current_entry = Array.from(document.querySelectorAll('script[type="module"][src]'))
+    .map((script) => new URL(script.src).pathname)
+    .find((path) => /\/assets\/index-[^/]+\.js$/.test(path));
+let update_available = false;
+let checking_update = false;
+
+function apply_available_update() {
+    if (!update_available) return;
+    const route = window.location.hash.replace(/^#/, "");
+    if (route !== "/lobby" && route !== "/" && route !== "/login") return;
+    if (document.querySelector("dialog.online_match_panel[open]")) return;
+    window.location.reload();
+}
+
+async function check_update() {
+    if (!current_entry || checking_update || document.hidden) return;
+    if (update_available) {
+        apply_available_update();
+        return;
+    }
+    checking_update = true;
+    try {
+        const url = new URL(import.meta.env.BASE_URL, window.location.origin);
+        url.searchParams.set("_version_check", String(Date.now()));
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) return;
+        const html = new DOMParser().parseFromString(await response.text(), "text/html");
+        const deployed_entry = Array.from(html.querySelectorAll('script[type="module"][src]'))
+            .map((script) => new URL(script.getAttribute("src"), url).pathname)
+            .find((path) => /\/assets\/index-[^/]+\.js$/.test(path));
+        if (deployed_entry && deployed_entry !== current_entry) {
+            update_available = true;
+            apply_available_update();
+        }
+    } catch {
+        // A temporary network failure must not interrupt the game.
+    } finally {
+        checking_update = false;
+    }
+}
+
+if (import.meta.env.PROD) {
+    window.setInterval(check_update, 30000);
+    window.addEventListener("focus", check_update);
+    window.addEventListener("hashchange", apply_available_update);
+    document.addEventListener("visibilitychange", check_update);
+    check_update();
+}
+
 // Recover once per tab from a stale deployment chunk, without clearing login.
 window.addEventListener("vite:preloadError", (event) => {
     const key = "pastel_chunk_recovery";

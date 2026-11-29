@@ -1,3 +1,4 @@
+import "../styles/pages/_lobby_mobile_fix.scss";
 import OnlineMatch from "../components/online_match";
 import socket from "../services/socket";
 import { RoundResult } from "../components/game_table";
@@ -123,6 +124,22 @@ export default function Lobby() {
     const drag_ref = useRef(null);
     const navigate = useNavigate();
     const [online_open, set_online_open] = useState(false);
+    useEffect(() => {
+        let active = true;
+        function recover_online() {
+            socket.timeout(8000).emit("online_status", {}, (error, result) => {
+                if (active && !error && result?.success && result.room?.match_type === "online") {
+                    navigate(`/game/${result.room.room_id}`, { replace: true });
+                }
+            });
+        }
+        socket.on("connect", recover_online);
+        if (socket.connected) recover_online();
+        return () => {
+            active = false;
+            socket.off("connect", recover_online);
+        };
+    }, [navigate]);
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
@@ -214,7 +231,6 @@ export default function Lobby() {
                     <strong>PASTEL MAHJONG</strong>
                     <small>R I I C H I  ·  M A H J O N G</small>
                 </div>
-                <span className="lobby_online_count" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`}</span>
                 <button className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
                     <span className="lobby_currency_icon" aria-hidden="true">✦</span>
                     <span className="lobby_currency_value">
@@ -276,11 +292,11 @@ export default function Lobby() {
             </div>
             <button className="lobby_menu_button lobby_primary online_match_launch" onClick={() => set_online_open(true)}>
                 <div className="online_launch_copy">
-                    <small>✦ ONLINE MATCH</small>
+                    <small>ONLINE MATCH</small>
                     <strong>온라인 대국</strong>
                     <span>실시간 4인 매칭 · 동풍전 / 반장전</span>
+                    <span className="online_launch_presence" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`}</span>
                 </div>
-                <span className="online_launch_symbol" aria-hidden="true">東</span>
             </button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
                 <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>

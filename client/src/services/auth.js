@@ -89,11 +89,12 @@ export async function get_oshi_members() {
     return result.members;
 }
 
-export async function select_oshi(oshi_id) {
+export async function select_oshi(oshi_id, member) {
     const token = get_token();
     const result = await request("select", { oshi_id }, true, "oshi");
     if (token === get_token() && player) {
-        publish({ ...player, oshi_id: result.oshi_id, oshi_selected_at: result.oshi_selected_at, oshi: result.oshi });
+        publish({ ...player, oshi_id, oshi_selected_at: result.oshi_selected_at ?? result.player?.oshi_selected_at ?? new Date().toISOString(), oshi: oshi_id == null ? null : result.oshi ?? result.player?.oshi ?? member });
+        await restore_auth();
     }
 }
 

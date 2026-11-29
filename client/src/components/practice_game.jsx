@@ -208,7 +208,7 @@ export default function PracticeGame({ friend_room_id = null }) {
             set_error("보상 지급 확인 중입니다. 잠시 후 다시 시도해주세요.");
             return;
         }
-        if (state?.status !== "match_end" && state && !window.confirm("대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?")) {
+        if (state?.status !== "match_end" && state && !window.confirm(state.match_type === "online" ? "탈주 시 보상 미지급 및 온라인 매칭 5분 제한이 적용됩니다. 나가시겠습니까?" : "대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?")) {
             return;
         }
         try {
@@ -249,6 +249,7 @@ export default function PracticeGame({ friend_room_id = null }) {
     const players = [...state.players.slice(local_index), ...state.players.slice(0, local_index)].map((player) => ({
         ...player,
         profile_skin_id: room_profiles[player.id] || player.profile_skin_id,
+        oshi_mark: player.id === player_id ? get_player()?.oshi?.oshi_mark : player.oshi_mark,
         is_local: player.id === player_id,
         is_bot: player.is_ai,
         hand: player.hand || Array.from({ length: player.hand_count }, (_, index) => ({ id: `hidden_${index}` })),

@@ -130,3 +130,74 @@ button.lobby_menu_button.online_match_launch {
         cursor: default;
     }
 }
+
+.online_match_complete {
+    display: grid;
+    justify-items: center;
+    @include vw(gap, 12);
+    @include vw(padding, 24);
+    color: #eef3ff;
+    animation: online_complete_enter 350ms ease both;
+
+    h2, p {
+        margin: 0;
+    }
+
+    small {
+        color: #c8d8fa;
+        letter-spacing: 0.15em;
+    }
+}
+
+.online_complete_orbit {
+    display: grid;
+    place-items: center;
+    @include vw(width, 92);
+    @include vw(height, 92);
+    border: 1px solid #b9cafa;
+    border-radius: 50%;
+    box-shadow: 0 0 24px #a8baff55;
+    animation: online_complete_pulse 1s ease-in-out infinite alternate;
+
+    span {
+        @include vw(font-size, 42);
+        color: #e8ddff;
+    }
+}
+
+.online_match_panel .online_complete_number {
+    @include vw(font-size, 72);
+    font-variant-numeric: tabular-nums;
+    color: #e5d9ff;
+    animation: online_complete_enter 350ms ease both;
+}
+
+.online_complete_progress {
+    justify-self: stretch;
+    @include vw(height, 4);
+    border-radius: 4px;
+    background: #c6b8f5;
+    transform-origin: left;
+    animation: online_complete_progress 3s linear both;
+}
+
+@keyframes online_complete_enter {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes online_complete_pulse {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.05); }
+}
+
+@keyframes online_complete_progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .online_match_complete, .online_complete_orbit, .online_match_panel .online_complete_number, .online_complete_progress {
+        animation: none;
+    }
+}

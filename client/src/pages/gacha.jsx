@@ -43,6 +43,11 @@ export default function Gacha() {
     const rate_dialog = useRef(null);
     const book_ref = useRef(null);
     const result_dialog = useRef(null);
+    useEffect(() => {
+        if (results.length && result_dialog.current && !result_dialog.current.open) {
+            result_dialog.current.showModal();
+        }
+    }, [results]);
     use_skin_revision();
     const { balance: server_balance, ready } = get_rewards();
     const local_dev = import.meta.env.DEV && ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
@@ -103,7 +108,7 @@ export default function Gacha() {
             set_test_balance(balance - amount * 100 + refund);
             test_history.current.unshift({ id: crypto.randomUUID(), created_at: new Date().toISOString(), draw_count: amount, total_cost: amount * 100, total_refund: refund, gacha_results: drawn.map((item) => ({ skin_id: item.skin.skin_id, is_duplicate: item.duplicate, refund: item.refund })) });
             set_results(summarize_results(drawn));
-            result_dialog.current?.showModal();
+            
             return;
         }
         lock.current = true;
@@ -139,7 +144,7 @@ export default function Gacha() {
             set_pending(null);
             set_results(next.summary);
             recovery_dialog.current?.close();
-            result_dialog.current?.showModal();
+            
         } catch (error) {
             const rejected_before_commit = !sessionStorage.getItem(key) && error.status === 400 && [
                 "보유 포인트가 부족합니다.",
@@ -276,7 +281,7 @@ export default function Gacha() {
                 <button onClick={() => history_dialog.current?.close()}>닫기</button>
             </dialog>
             <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()}>닫기</button></dialog>
-            <dialog className="atelier_modal" ref={result_dialog}><h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2><div className="atelier_modal_list atelier_grid">{results.map((item, i) => <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}><SkinArt skin={item.skin} /><strong>{skin_display_name(item.skin)}</strong><small>{`×${item.count} · 신규 ${item.fresh} · 반환 ${item.refund.toLocaleString()}P`}</small></div>)}</div><button onClick={() => result_dialog.current?.close()}>확인</button></dialog>
+            <dialog className="atelier_modal atelier_result_modal" ref={result_dialog}><h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2><div className="atelier_modal_list atelier_grid">{results.map((item, i) => <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}><SkinArt skin={item.skin} /><strong>{skin_display_name(item.skin)}</strong><small>{`×${item.count} · 신규 ${item.fresh} · 반환 ${item.refund.toLocaleString()}P`}</small></div>)}</div><button onClick={() => result_dialog.current?.close()}>확인</button></dialog>
         </section>
     );
 }

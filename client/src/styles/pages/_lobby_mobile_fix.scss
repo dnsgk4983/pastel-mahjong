@@ -1,0 +1,300 @@
+@use "../abstracts/mixins" as *;
+
+html[data-theme] body .app > .lobby.lobby_news_v2 {
+    > button.online_match_launch {
+        flex-direction: row;
+        background: linear-gradient(115deg, #dfeaff, #a9b9ee);
+        color: #17294f;
+
+        .online_launch_copy {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+
+            small, strong, span {
+                color: #17294f;
+            }
+
+            span {
+                position: static;
+                opacity: 1;
+                @include vw(font-size, 16);
+            }
+        }
+
+        > .online_launch_symbol {
+            position: static;
+            flex-shrink: 0;
+            color: #536b9e;
+            opacity: .45;
+        }
+    }
+
+    @media (max-width: 900px) and (orientation: portrait) {
+        --layout_unit: clamp(9px, 3.8vw, 19px);
+        height: auto;
+        min-height: 100dvh;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto auto;
+        grid-template-areas: "header" "stage" "primary" "match" "skins";
+        align-content: start;
+        @include vw(padding, 18);
+        @include vw(gap, 14);
+        overflow: hidden;
+
+        > .lobby_header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            grid-template-areas: "profile currency settings" "news news news";
+            @include vw(gap, 8);
+            @include vw(padding-bottom, 10);
+
+            > .lobby_profile {
+                grid-area: profile;
+                padding: 0;
+                min-width: 0;
+                @include vw(gap, 8);
+            }
+
+            > .lobby_brand {
+                display: none;
+            }
+
+            > .lobby_currency {
+                grid-area: currency;
+                margin: 0;
+                padding: 0;
+                @include vw(gap, 6);
+            }
+
+            > .lobby_quick_settings {
+                grid-area: settings;
+            }
+
+            > .lobby_online_count {
+                grid-area: presence;
+                margin: 0;
+                @include vw(font-size, 16);
+            }
+
+            > button.lobby_news_button {
+                grid-area: news;
+                justify-self: end;
+                @include vw(min-height, 36);
+                @include vw(font-size, 16);
+            }
+
+            .lobby_identity_name {
+                overflow-wrap: anywhere;
+            }
+        }
+
+        > .lobby_stage {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) auto;
+            height: clamp(210px, 35dvh, 360px);
+            min-height: 0;
+            padding: 0;
+            overflow: hidden;
+            @include vw(gap, 8);
+
+            .lobby_character_visual,
+            .lobby_character_float {
+                position: relative;
+                inset: auto;
+                grid-area: 1 / 1;
+                width: auto;
+                height: auto;
+                min-width: 0;
+                min-height: 0;
+                max-height: none;
+                align-self: stretch;
+                justify-self: stretch;
+                display: grid;
+                grid-template-rows: minmax(0, 1fr);
+                grid-template-columns: minmax(0, 1fr);
+                overflow: hidden;
+            }
+
+            .lobby_character_float img {
+                position: absolute;
+                inset: 0;
+                margin: auto;
+                width: auto;
+                height: auto;
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                object-position: center;
+            }
+
+            .lobby_character_controls {
+                position: relative;
+                inset: auto;
+                transform: none;
+                grid-area: 2 / 1;
+                justify-self: center;
+                align-self: end;
+            }
+        }
+
+        > button.online_match_launch {
+            grid-area: primary;
+            @include vw(min-height, 112);
+            @include vw(padding, 18);
+            @include vw(font-size, 30);
+
+            .online_launch_copy span {
+                @include vw(font-size, 16);
+            }
+        }
+
+        > .lobby_match,
+        > .lobby_skins {
+            @include vw(gap, 12);
+
+            > button.lobby_menu_button {
+                @include vw(min-height, 100);
+                @include vw(padding, 16);
+                @include vw(font-size, 25);
+
+                small {
+                    @include vw(font-size, 16);
+                }
+            }
+        }
+    }
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > button.lobby_menu_button.online_match_launch {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    @include vw(gap, 16);
+    @include vw(padding, 24);
+    background: linear-gradient(120deg, #edf2ff, #c2c8f0 55%, #a9b7e8);
+    border: 1px solid #e4eaff;
+    box-shadow: inset 0 0 0 3px #ffffff35, 0 8px 24px #101b3a33;
+
+    .online_launch_copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        @include vw(gap, 8);
+
+        small, strong, span {
+            position: static;
+            transform: none;
+            color: #23365d;
+            opacity: 1;
+            text-align: left;
+        }
+
+        strong {
+            @include vw(font-size, 38);
+            line-height: 1.15;
+        }
+
+        span {
+            @include vw(font-size, 15);
+            font-weight: 500;
+        }
+    }
+
+    .online_launch_emblem {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        position: static;
+        @include vw(gap, 12);
+        color: #344976;
+        opacity: 1;
+    }
+
+    .online_launch_tile {
+        display: grid;
+        place-items: center;
+        position: static;
+        @include vw(width, 54);
+        @include vw(height, 72);
+        @include vw(border-radius, 9);
+        @include vw(font-size, 36);
+        background: #f5f4ff;
+        color: #465b91;
+        box-shadow: 3px 5px 0 #8496c5;
+        transform: rotate(8deg);
+        opacity: 1;
+    }
+
+    .online_launch_arrow {
+        position: static;
+        @include vw(font-size, 32);
+        opacity: 1;
+    }
+
+    @media (max-width: 900px) and (orientation: portrait) {
+        @include vw(padding, 16);
+        .online_launch_copy strong {
+            @include vw(font-size, 29);
+        }
+        .online_launch_copy span {
+            @include vw(font-size, 13);
+        }
+    }
+}
+
+
+/* Keep the launch copy in normal flow, independent of legacy menu rules. */
+.lobby.lobby_news_v2 > button.lobby_menu_button.online_match_launch {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    @include vw(padding, 20);
+
+    > .online_launch_copy {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: static !important;
+        transform: none !important;
+        @include vw(gap, 8);
+
+        > small,
+        > strong,
+        > span {
+            position: static !important;
+            inset: auto !important;
+            transform: none !important;
+            color: #23365d !important;
+            opacity: 1 !important;
+            text-align: center !important;
+            margin: 0 !important;
+            line-height: 1.3;
+        }
+
+        > span {
+            @include vw(font-size, 14);
+        }
+    }
+}
+
+.lobby.lobby_news_v2 > button.lobby_menu_button.online_match_launch {
+    > .online_launch_copy > span.online_launch_presence {
+        display: block;
+        @include vw(font-size, 14);
+        @include vw(padding-top, 4);
+        @include vw(padding-bottom, 4);
+        @include vw(padding-left, 10);
+        @include vw(padding-right, 10);
+        @include vw(border-radius, 12);
+        background: #ffffff55;
+        font-weight: 600;
+    }
+}
