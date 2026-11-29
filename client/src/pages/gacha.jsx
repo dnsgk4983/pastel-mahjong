@@ -92,9 +92,9 @@ export default function Gacha() {
         }
     }
     async function draw(count, recover = false) {
-        if (lock.current) return;
+        if (lock.current || (!recover && ![1, 10].includes(count))) return;
         if (test_mode && !recover) {
-            const amount = count || Math.floor(balance / 100);
+            const amount = count;
             if (!items.length || amount < 1 || amount * 100 > balance) return;
             const drawn = [];
             let refund = 0;
@@ -115,7 +115,7 @@ export default function Gacha() {
         set_busy(true);
         set_notice("");
         try {
-            let next = JSON.parse(sessionStorage.getItem(key) || "null") || pending || { count: count || Math.floor(balance / 100), category, id: crypto.randomUUID() };
+            let next = JSON.parse(sessionStorage.getItem(key) || "null") || pending || { count, category, id: crypto.randomUUID() };
             if (!next.total && pending) {
                 throw new Error("기존 요청은 이전 버전에서 먼저 확인해주세요.");
             }
@@ -146,18 +146,18 @@ export default function Gacha() {
             recovery_dialog.current?.close();
             
         } catch (error) {
-            const rejected_before_commit = !sessionStorage.getItem(key) && error.status === 400 && [
+            const rejected_before_commit = [
                 "보유 포인트가 부족합니다.",
                 "올바르지 않은 뽑기 횟수입니다.",
                 "올바르지 않은 스킨 카테고리입니다.",
                 "올바르지 않은 요청입니다."
-            ].includes(error.message);
+            ].includes(error.message) && (error.status === 400 || error.message === "올바르지 않은 뽑기 횟수입니다.");
             if (rejected_before_commit) {
                 sessionStorage.removeItem(key);
                 set_pending(null);
                 refresh_skins().catch(() => {});
             }
-            set_notice(error.message);
+            set_notice(rejected_before_commit ? "이전 뽑기 요청을 종료했습니다. 뽑기 내역을 확인한 후 다시 시도해 주세요." : error.message);
             if (!recovery_dialog.current?.open) recovery_dialog.current?.showModal();
         } finally {
             lock.current = false;
@@ -213,11 +213,11 @@ export default function Gacha() {
                         
                         { (
                             <div className="atelier_draws">
-                                {[1, 10, 0].map((count) => {
-                                    const amount = count || Math.floor(balance / 100);
+                                {[1, 10].map((count) => {
+                                    const amount = count;
                                     return (
                                         <button type="button" key={count} disabled={busy || (!test_mode && (!!pending || !ready)) || !items.length || amount < 1 || balance < amount * 100} onClick={() => draw(count)}>
-                                            <strong>{count ? `${count}회 뽑기` : `최대 ${amount}회`}</strong>
+                                            <strong>{`${count}회 뽑기`}</strong>
                                             <span>✦ {(amount * 100).toLocaleString()}</span>
                                         </button>
                                     );

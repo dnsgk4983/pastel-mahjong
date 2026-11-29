@@ -26,7 +26,7 @@ const notices = [
             "대국: 패 숫자·문자 표시 및 BGM 설정 추가",
             "온라인: 대국 재접속 개선 및 고의 탈주 시 5분간 매칭 제한·보상 미지급",
             "온라인: 접속 인원 표시 위치 및 매칭 완료 로딩 개선",
-            "로비: 캐릭터 클릭 반응 모션 및 방 생성 로딩 효과 개선",
+            "로비: 캐릭터별 전용 클릭 모션 및 방 생성 로딩 효과 개선",
             "모바일: 획득 결과창 개선",
             "프로필: 장착 이미지 및 오시마크 동기화 개선",
             "오시 변경 및 해제 기능 개선",
@@ -193,26 +193,87 @@ export default function Lobby() {
         refresh_skins().catch(console.error);
     }, []);
 
-    function play_character_motion(image) {
-        if (!image || !get_settings().motion) {
+    function play_character_motion(image, client_x, client_y) {
+        if (!image || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
-        image.getAnimations().filter((animation) => animation.id === "character_reaction").forEach((animation) => animation.cancel());
-        const reaction = image.animate([
-            { translate: "0 0", rotate: "0deg" },
-            { translate: "0 -24px", rotate: "-3deg", offset: 0.28 },
-            { translate: "0 -5px", rotate: "2deg", offset: 0.65 },
-            { translate: "0 0", rotate: "0deg" }
-        ], { duration: 720, easing: "ease-in-out" });
-        reaction.id = "character_reaction";
-        const star = image.parentElement.querySelector(".lobby_touch_star");
-        if (star) {
-            gsap.killTweensOf(star);
-            gsap.fromTo(star, { opacity: 0, y: 8, scale: 0.5 }, {
-                opacity: 1, y: -16, scale: 1, duration: 0.3,
-                onComplete: () => gsap.to(star, { opacity: 0, y: -28, duration: 0.35 })
-            });
+        const stage = character_ref.current;
+        if (!stage) {
+            return;
         }
+        stage.querySelectorAll(".lobby_reaction_layer").forEach((layer) => layer.remove());
+        image.getAnimations().filter((animation) => animation.id === "character_reaction").forEach((animation) => animation.cancel());
+        const themes = {
+            yuni: ["#ffb9db", "♡", "✦", "hop", [[0, 0, 0, 1], [0, -45, 0, 1.02], [0, 0, 0, 1], [0, -24, 0, 1], [0, 0, 0, 1]]],
+            hina: ["#bceaff", "❄", "♪", "rise", [[0, 0, 0, 1], [0, -12, -3, 1.04], [0, -12, 3, 1.04], [0, 0, 0, 1]]],
+            mashiro: ["#e9e6ff", "♡", "✧", "peek", [[0, 0, 0, 1], [-22, 0, -7, 1], [8, -8, 4, 1], [0, 0, 0, 1]]],
+            tabi: ["#8ddfff", "✧", "🧭", "dash", [[0, 0, 0, 1], [-38, 0, -5, 1], [38, -15, 5, 1], [0, 0, 0, 1]]],
+            lize: ["#ff789d", "❀", "✦", "bloom", [[0, 0, 0, 1], [0, 0, 0, 1.09], [0, -8, 0, 1.06], [0, 0, 0, 1]]],
+            shibuki: ["#ffc46b", "✹", "✦", "burst", [[0, 0, 0, 1], [0, 8, 0, 0.98], [0, -55, 0, 1.05], [0, 0, 0, 1]]],
+            nana: ["#ff91bc", "★", "♪", "rhythm", [[0, 0, 0, 1], [-15, -23, -5, 1], [15, 0, 5, 1], [0, -32, 0, 1], [0, 0, 0, 1]]],
+            rin: ["#a6f5e2", "☁", "◇", "float", [[0, 0, 0, 1], [0, -35, 0, 1], [0, -35, 0, 1], [0, 0, 0, 1]]],
+            riko: ["#baf3c8", "♧", "✧", "trick", [[0, 0, 0, 1], [12, 0, 9, 1], [-12, -22, -9, 1], [0, 0, 0, 1]]],
+            huya: ["#c8a5ff", "✦", "☾", "orbit", [[0, 0, 0, 1], [18, -18, 0, 1], [-18, -30, 0, 1], [0, 0, 0, 1]]],
+            toa: ["#ffe6a1", "✦", "★", "rise", [[0, 0, 0, 1], [0, -20, 0, 1.06], [0, 0, 0, 1]]],
+            rang: ["#ffbf92", "✷", "✧", "dash", [[0, 0, 0, 1], [-35, -12, -6, 1], [0, 0, 0, 1]]],
+            mary: ["#ffd4b8", "♡", "❀", "bloom", [[0, 0, 0, 1], [0, -14, 5, 1.06], [0, 0, 0, 1]]],
+            hiyori: ["#ffe5a0", "✿", "✧", "hop", [[0, 0, 0, 1], [0, -28, 0, 1], [0, 0, 0, 1]]],
+        };
+        const [color, symbol, accent, style, poses] = themes[character.id] || themes.yuni;
+        const unit = Math.min(1.2, Math.max(0.35, stage.clientHeight / 700));
+        const reaction = image.animate(poses.map(([x, y, angle, zoom]) => ({
+            translate: `${x * unit}px ${y * unit}px`,
+            rotate: `${angle}deg`,
+            scale: String(zoom)
+        })), { duration: style === "float" || style === "orbit" ? 1500 : 1050, easing: "ease-in-out" });
+        reaction.id = "character_reaction";
+        const rect = stage.getBoundingClientRect();
+        const layer = document.createElement("div");
+        layer.className = "lobby_reaction_layer";
+        layer.setAttribute("aria-hidden", "true");
+        Object.assign(layer.style, {
+            position: "absolute", inset: "0", pointerEvents: "none", zIndex: "5", overflow: "hidden"
+        });
+        stage.appendChild(layer);
+        const x = client_x - rect.left;
+        const y = client_y - rect.top;
+        const radius = Math.min(rect.width, rect.height) * 0.42;
+        function create_effect(text, size) {
+            const element = document.createElement("span");
+            element.textContent = text;
+            Object.assign(element.style, {
+                position: "absolute", left: `${x}px`, top: `${y}px`, color,
+                fontSize: `${size}px`, lineHeight: "1", textShadow: `0 0 12px ${color}, 0 0 24px ${color}`,
+                pointerEvents: "none", willChange: "transform, opacity"
+            });
+            layer.appendChild(element);
+            return element;
+        }
+        for (let index = 0; index < 3; index++) {
+            const ring = create_effect("", 1);
+            Object.assign(ring.style, {
+                width: "48px", height: "48px", borderRadius: "50%", border: `2px solid ${color}`,
+                boxShadow: `0 0 18px ${color}, inset 0 0 12px ${color}`, opacity: "0"
+            });
+            ring.animate([
+                { transform: "translate(-50%, -50%) scale(0.25)", opacity: 0.95 },
+                { transform: `translate(-50%, -50%) scale(${Math.max(3, radius / 24)})`, opacity: 0 }
+            ], { duration: 950, delay: index * 130, easing: "ease-out", fill: "both" });
+        }
+        for (let index = 0; index < 28; index++) {
+            const angle = index * Math.PI * 2 / 28 + Math.random() * 0.25;
+            const distance = radius * (0.35 + Math.random() * 0.65);
+            const dx = Math.cos(angle) * distance * (style === "dash" ? 1.25 : 1);
+            const dy = Math.sin(angle) * distance * (style === "dash" ? 0.45 : 1)
+                - (["float", "rise", "burst"].includes(style) ? radius * 0.35 : 0);
+            const particle = create_effect(index % 3 === 0 ? accent : symbol, 12 + Math.random() * 22);
+            particle.animate([
+                { transform: "translate(-50%, -50%) scale(0.2)", opacity: 0 },
+                { transform: `translate(${dx * 0.45}px, ${dy * 0.45}px) scale(1.2)`, opacity: 1, offset: 0.3 },
+                { transform: `translate(${dx}px, ${dy}px) rotate(${index % 2 ? 100 : -100}deg) scale(0.45)`, opacity: 0 }
+            ], { duration: 1100 + Math.random() * 350, delay: index * 8, easing: "ease-out", fill: "both" });
+        }
+        window.setTimeout(() => layer.remove(), 1800);
     }
 
     function change_character(direction) {
@@ -308,7 +369,7 @@ export default function Lobby() {
                     if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(vertical)) {
                         change_character(distance < 0 ? 1 : -1);
                     } else if (Math.abs(distance) < 12 && Math.abs(vertical) < 12) {
-                        play_character_motion(drag.image);
+                        play_character_motion(drag.image, event.clientX, event.clientY);
                     }
                 }}
                 onPointerCancel={() => {

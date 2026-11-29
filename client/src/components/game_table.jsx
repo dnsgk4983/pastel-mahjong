@@ -134,8 +134,7 @@ function PlayerInformation({
     player,
     position,
     is_current,
-    on_profile,
-    waiting_preview
+    on_profile
 }) {
     const profile_skin = get_player_profile_skin(player);
     const is_dealer =
@@ -151,7 +150,6 @@ function PlayerInformation({
 
     return (
         <div className={class_name} role="button" tabIndex={0} onClick={() => on_profile(player.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); on_profile(player.id); } }}>
-            {waiting_preview}
             {is_current && <span className="game_player_turn_label">{player.is_local ? "내 차례" : "진행 중"}</span>}
             <div className="game_player_avatar" style={profile_skin ? { background: profile_skin.color } : undefined}>
                 {player.is_bot
@@ -431,8 +429,7 @@ function DiscardArea({
     player,
     position,
     last_discard,
-    call_target_id,
-    dora_indicators = []
+    call_target_id
 }) {
     const visible_discards = player.discards.filter(
         (discard) => !discard.is_called
@@ -506,7 +503,6 @@ function DiscardArea({
                                 <MahjongTile
                                     tile={discard.tile}
                                     size="small"
-                                    is_dora={is_dora_tile(discard.tile, dora_indicators) || Boolean(discard.tile.is_red)}
                                 />
                             )}
                         </div>
@@ -950,27 +946,10 @@ function WinnerResult({
     const score =
         winner.score;
 
-    const is_dealer = score?.is_dealer ?? (player?.seat_wind === "east");
-    const win_type = score?.win_type ?? game.round_result?.type;
-    const base_points = score?.base_points;
-    const round_payment = (value) => Math.ceil(value / 100) * 100;
-    const calculated_hand = Number.isFinite(base_points) && base_points > 0
-        ? (win_type === "tsumo"
-            ? (is_dealer ? round_payment(base_points * 2) * 3 : round_payment(base_points * 2) + round_payment(base_points) * 2)
-            : round_payment(base_points * (is_dealer ? 6 : 4)))
-        : null;
-    const honba_bonus = score?.honba_bonus ?? score?.honba_points ?? ((game.honba ?? 0) * 300);
-    const hand_points = calculated_hand ?? score?.hand_points ?? (Number.isFinite(score?.payment_total)
-        ? score.payment_total - honba_bonus
-        : null);
-    const riichi_bonus = score?.riichi_bonus ?? score?.riichi_points ?? (hand_points !== null && Number.isFinite(score?.total_points)
-        ? Math.max(0, score.total_points - hand_points - honba_bonus)
-        : 0);
-
     const dora_result =
         {
             ...evaluation?.dora,
-            dora_indicators: game.dora_indicators?.length ? game.dora_indicators : evaluation?.dora?.dora_indicators || [],
+            dora_indicators: evaluation?.dora?.dora_indicators?.length ? evaluation.dora.dora_indicators : game.dora_indicators || [],
             ura_dora_indicators: evaluation?.dora?.ura_dora_indicators || []
         };
 
@@ -1070,23 +1049,9 @@ function WinnerResult({
                     )}
                 </span>
 
-                <div className="game_result_points_inline">
-                    <strong>
-                        {hand_points === null ? "—" : `${format_score(hand_points)}점`}
-                    </strong>
-                    {honba_bonus > 0 && (
-                        <div className="game_result_points_bonus">
-                            <span>본장</span>
-                            <b>+{format_score(honba_bonus)}</b>
-                        </div>
-                    )}
-                    {riichi_bonus > 0 && (
-                        <div className="game_result_points_bonus">
-                            <span>리치 공탁금</span>
-                            <b>+{format_score(riichi_bonus)}</b>
-                        </div>
-                    )}
-                </div>
+                <strong>
+                    {format_score(score.total_points)}점
+                </strong>
             </div>
             )}
         </div>
@@ -1329,27 +1294,11 @@ export function RoundResult({
                     <div className="game_result_ready_controls">
                         {Array.isArray(game.round_ready_ids) && (
                             <div className="game_result_ready_status" role="status">
-                                <div className="game_result_ready_profiles">
-                                    {humans.map((player) => {
-                                        const is_ready = ready_ids.includes(player.id);
-                                        const skin = get_player_profile_skin(player);
-
-                                        return (
-                                            <span
-                                                key={player.id}
-                                                className={`game_result_ready_avatar${is_ready ? " is_ready" : ""}`}
-                                                title={`${player.nickname}: ${is_ready ? "확인 완료" : "확인 대기"}`}
-                                                role="img"
-                                                aria-label={`${player.nickname}: ${is_ready ? "확인 완료" : "확인 대기"}`}
-                                            >
-                                                <span className="game_result_ready_avatar_image">
-                                                    {skin ? <ProfileSkinImage skin={skin} /> : player.nickname?.slice(0, 1) || "?"}
-                                                </span>
-                                                {is_ready && <span className="game_result_ready_check" aria-hidden="true">✓</span>}
-                                            </span>
-                                        );
-                                    })}
-                                </div>
+                                <span className="game_result_ready_dots" aria-hidden="true">
+                                    {humans.map((player) => (
+                                        <i key={player.id} className={ready_ids.includes(player.id) ? "is_ready" : ""} />
+                                    ))}
+                                </span>
                                 <span>{ready_count} / {humans.length}명 확인 완료</span>
                             </div>
                         )}
@@ -1458,36 +1407,13 @@ export function GameTableView({
     const call_tile_ids = (preview_candidate ? [preview_candidate] : call_candidates).flatMap((candidate) => candidate.tile_ids || (candidate.tiles || []).map((tile) => tile.id));
 
     const local_player = game.players.find((player) => player.is_local);
-    const waiting_tiles = local_player && game.status === "playing"
+    const waiting_tiles = local_player && (local_player.is_riichi || is_riichi_selecting)
         ? get_waiting_tiles(
-            selected_tile_id != null && !local_player.is_riichi
+            is_riichi_selecting && selected_tile_id != null
                 ? [...local_player.hand, local_player.drawn_tile].filter((tile) => tile && tile.id !== selected_tile_id)
                 : local_player.hand,
             local_player.melds || []
         ) : [];
-    // Count only tiles known to the local player. Called discards and melds
-    // represent the same physical tile, so count the meld only.
-    const known_tiles = [
-        ...(local_player?.hand || []),
-        local_player?.drawn_tile,
-        ...(game.dora_indicators || []),
-        ...game.players.flatMap((player) => [
-            ...(player.discards || []).filter((discard) => !discard.is_called).map((discard) => discard.tile),
-            ...(player.melds || []).flatMap((meld) => meld.tiles || [])
-        ])
-    ].filter(Boolean);
-    const known_counts = new Map();
-    const known_ids = new Set();
-    for (const tile of known_tiles) {
-        const order = get_tile_order(tile);
-        if (order < 0 || order >= 34 || (tile.id != null && known_ids.has(tile.id))) {
-            continue;
-        }
-        if (tile.id != null) {
-            known_ids.add(tile.id);
-        }
-        known_counts.set(order, (known_counts.get(order) || 0) + 1);
-    }
     const last_action_index = game.last_action?.player_id
         ? game.players.findIndex((player) => player.id === game.last_action.player_id)
         : game.last_action?.player_index;
@@ -1747,7 +1673,6 @@ export function GameTableView({
                             position={seat_positions[index]}
                             last_discard={game.last_discard}
                             call_target_id={player.is_local ? null : call_target_id}
-                            dora_indicators={game.dora_indicators}
                         />
                     )
                 )}
@@ -1759,9 +1684,9 @@ export function GameTableView({
                                 <div className={`game_clock game_clock_local${clock_active ? " is_active" : ""}${clock_active && basic_time === 0 ? " is_extra" : ""}${clock_active && clock_left <= 3000 ? " is_urgent" : ""}`}>
                                     <span className="game_clock_label">{clock_active ? "내 행동 시간" : "상대 턴"}</span>
                                     <div className="game_clock_values">
-                                        <span><strong>{clock_active ? Math.ceil(basic_time / 1000) : 0}</strong></span>
+                                        <span><small>추가</small><strong>{Math.ceil(extra_time / 1000)}</strong></span>
                                         <span className="game_clock_plus">+</span>
-                                        <span><strong>{Math.ceil(extra_time / 1000)}</strong></span>
+                                        <span><small>기본</small><strong>{clock_active ? Math.ceil(basic_time / 1000) : "—"}</strong></span>
                                     </div>
                                 </div>
                             )}
@@ -1795,20 +1720,6 @@ export function GameTableView({
                         player={player}
                         position={seat_positions[index]}
                         on_profile={set_profile_id}
-                        waiting_preview={seat_positions[index] === "bottom" && (waiting_tiles.length > 0 || is_riichi_selecting) ? (
-                            <div className="game_waiting_preview game_local_waiting_preview">
-                                <span>{local_player?.is_riichi ? "리치 · 대기패" : is_riichi_selecting ? "리치 대기패" : "텐파이 · 대기패"}</span>
-                                <div className="game_dora_preview_tiles">
-                                    {waiting_tiles.map((tile, index) => (
-                                        <div className="game_waiting_tile_count" key={index}>
-                                            <MahjongTile tile={tile} size="small" />
-                                            <span>{Math.max(0, 4 - (known_counts.get(get_tile_order(tile)) || 0))}장</span>
-                                        </div>
-                                    ))}
-                                    {!waiting_tiles.length && <span>선언패를 선택하세요</span>}
-                                </div>
-                            </div>
-                        ) : null}
                         is_current={
                             game.status === "playing" &&
                             game.current_player_index === index
@@ -1820,6 +1731,15 @@ export function GameTableView({
             <div className="game_dora">
                 <RoundStatus game={game} />
 
+                {(is_riichi_selecting || local_player?.is_riichi) && (
+                    <div className="game_waiting_preview">
+                        <span>{local_player?.is_riichi ? "리치 · 대기패" : "리치 대기패"}</span>
+                        <div className="game_dora_preview_tiles">
+                            {waiting_tiles.map((tile, index) => <MahjongTile key={index} tile={tile} size="small" />)}
+                            {!waiting_tiles.length && <span>선언패를 선택하세요</span>}
+                        </div>
+                    </div>
+                )}
                 <span>도라 표시패</span>
 
                 <div className="game_dora_tiles">
@@ -1840,6 +1760,7 @@ export function GameTableView({
                         )
                     )}
                 </div>
+                <DoraPreview indicators={game.dora_indicators} />
                 <div className="game_dora_counters">본장 {game.honba} · 공탁 {game.riichi_sticks}</div>
             </div>
 

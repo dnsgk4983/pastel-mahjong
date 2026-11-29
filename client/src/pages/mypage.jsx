@@ -3,7 +3,7 @@ import OshiPicker from "../components/oshi_picker";
 import { useSyncExternalStore } from "react";
 import { subscribe_auth, get_player } from "../services/auth";
 import PageHeader from "../components/page_header";
-import { get_equipped_skins, use_skin_revision, refresh_skins } from "../services/skins";
+import { get_equipped_skins, use_skin_revision } from "../services/skins";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { use_page_motion } from "../hooks/use_page_motion";
@@ -16,9 +16,6 @@ export default function Mypage() {
     use_page_motion(page_ref, ".page_header, .mypage_card");
     const navigate = useNavigate();
     use_skin_revision();
-    useEffect(() => {
-        refresh_skins().catch(console.error);
-    }, []);
     const profile_skin = get_equipped_skins().profile;
     const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
     const [preview_open, set_preview_open] = useState(false);
@@ -100,7 +97,7 @@ export default function Mypage() {
                 </div>
             </div>
             {preview_open && <ProfilePreview skin={profile_skin} on_close={() => set_preview_open(false)} />}
-            {oshi_open && <OshiPicker allow_cancel on_close={() => set_oshi_open(false)} />}
+            {oshi_open && <OshiPicker on_close={() => set_oshi_open(false)} />}
         </section>
     );
 }

@@ -5,7 +5,6 @@ const { initialize_match } = require("../engine/round");
 const { game_snapshot, get_revision } = require("./game_state");
 const { apply_action, progress } = require("./game_actions");
 
-const { authenticate } = require("../services/auth");
 const { create_match_writer } = require("../services/matches");
 
 function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
@@ -15,8 +14,6 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     const rooms = new Map();
     const memberships = new Map();
     const online_accounts = new Map();
-    const online_penalties = new Map();
-    const online_penalty_ms = 5 * 60 * 1000;
     const queues = new Map([["tonpuu", new Map()], ["hanchan", new Map()]]);
 
     function dequeue(id, socket) {
@@ -281,7 +278,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         }
 
         function handle(event, action) {
-            socket.on(event, async function(payload, ack) {
+            socket.on(event, function(payload, ack) {
                 if (typeof payload === "function") {
                     ack = payload;
                     payload = {};
@@ -292,12 +289,6 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 try {
                     if (!socket.connected) {
                         fail("SESSION_INVALID");
-                    }
-                    if (["online_join", "room_create", "room_join", "practice_create"].includes(event)) {
-                        const account = await authenticate(socket.data.auth_token, false);
-                        if (!socket.connected || account.id !== id) fail("SESSION_INVALID");
-                        socket.data.oshi_mark = account.oshi?.oshi_mark || null;
-                        socket.data.nickname = account.nickname;
                     }
                     const result = action(payload || {});
                     ack({ success: true, ...result });
@@ -339,22 +330,10 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         handle("online_join", function(payload) {
             release_finished_membership(id);
             const existing = memberships.get(id);
+            if (existing?.match_type === "online") return { room: snapshot(existing), count: 4 };
+            if (existing) fail("ALREADY_IN_ROOM");
             const queue = queues.get(payload.game_mode);
             if (!queue) fail("INVALID_GAME_MODE");
-            if (existing?.game) {
-                if (existing.match_type === "online") return { room: snapshot(existing), count: 4 };
-                fail("ACTIVE_MATCH_IN_ROOM");
-            }
-            const penalty_until = online_penalties.get(id) || 0;
-            if (penalty_until > Date.now()) {
-                fail(`ONLINE_PENALTY:${Math.ceil((penalty_until - Date.now()) / 1000)}`);
-            }
-            online_penalties.delete(id);
-            if (existing) {
-                const player = existing.players.find((item) => item.id === id);
-                if (!player || player.socket !== socket) fail("SESSION_INVALID");
-                remove_player(existing, player);
-            }
             dequeue(id);
             queue.set(id, socket);
             for (const [key, connection] of queue) {
@@ -520,9 +499,6 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 release_finished_membership(id);
                 return {};
             }
-            if (room.match_type === "online" && room.game) {
-                online_penalties.set(id, Date.now() + online_penalty_ms);
-            }
             remove_player(room, room.players.find(function(item) {
                 return item.id === id;
             }));
@@ -589,11 +565,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("room_start", function() {
-            const room = current_room();
-            if (room.match_type === "online" && room.game) {
-                return { room: snapshot(room), game: game_snapshot(room, id) };
-            }
-            if (room.host_id !== id) fail("HOST_ONLY");
+            const room = current_room(true);
             require_waiting(room);
             if (!can_start(room)) {
                 fail("NOT_READY");
