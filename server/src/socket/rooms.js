@@ -3,7 +3,7 @@ const { randomInt, randomUUID } = require("node:crypto");
 const { create_game } = require("../engine/game");
 const { initialize_match } = require("../engine/round");
 const { game_snapshot, get_revision } = require("./game_state");
-const { apply_action, progress } = require("./game_actions");
+const { apply_action, progress, settle } = require("./game_actions");
 
 const { create_match_writer } = require("../services/matches");
 
@@ -25,6 +25,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             room_id: room.room_id,
             host_id: room.host_id,
             game_mode: room.game_mode,
+            match_type: room.match_type ?? "friend",
             status: room.game ? "playing" : "waiting",
             can_start: can_start(room),
             players: room.players.map(function(player) {
@@ -59,6 +60,33 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         if (!room.begun || room.game?.status !== "playing") {
             return;
         }
+        if (room.match_type === "practice") {
+            const game = room.game;
+            const current = game.players[game.current_player_index];
+            const is_ai = (id) => room.players.some((player) => player.id === id && player.is_ai);
+            const ai_reaction = game.turn_phase === "reaction" && game.reaction_window?.participants.some((item) => !item.response && is_ai(item.player_id));
+            const automatic = game.turn_phase === "draw" || (game.turn_phase === "discard" && is_ai(current.id)) || ai_reaction;
+            if (automatic) {
+                room.action_timer = setTimeout(function() {
+                    if (rooms.get(room.code) !== room) {
+                        return;
+                    }
+                    try {
+                        const next = structuredClone(room.game);
+                        progress(next, room.players, 1, true);
+                        settle(next);
+                        room.game = next;
+                        schedule_action(room);
+                        publish(room);
+                    } catch (error) {
+                        console.error("PRACTICE_STEP_ERROR", error);
+                        cancel_game(room);
+                    }
+                }, game.turn_phase === "discard" ? 800 : 250);
+                room.action_timer.unref();
+                return;
+            }
+        }
         room.action_deadline = Date.now() + action_ms;
         room.action_timer = setTimeout(function() {
             if (rooms.get(room.code) !== room) {
@@ -69,7 +97,11 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 progress(game, room.players.map(function(player) {
                     return { ...player, is_ai: true };
                 }), 1);
-                progress(game, room.players);
+                if (room.match_type === "practice") {
+                    settle(game);
+                } else {
+                    progress(game, room.players);
+                }
                 room.game = game;
                 schedule_action(room);
                 publish(room);
@@ -249,6 +281,52 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             return { room: snapshot(room) };
         });
 
+        handle("practice_create", function(payload) {
+            if (memberships.has(id)) {
+                fail("ALREADY_IN_ROOM");
+            }
+            const game_mode = payload.game_mode ?? "tonpuu";
+            if (!["tonpuu", "hanchan"].includes(game_mode)) {
+                fail("INVALID_GAME_MODE");
+            }
+            let code;
+            do {
+                code = Array.from({ length: 6 }, function() {
+                    return alphabet[randomInt(alphabet.length)];
+                }).join("");
+            } while (rooms.has(code));
+            const room = {
+                code,
+                room_id: randomUUID(),
+                host_id: id,
+                game_mode,
+                match_type: "practice",
+                players: []
+            };
+            attach(room, socket);
+            for (let index = 0; index < 3; index++) {
+                room.players.push({
+                    id: `ai_${randomUUID()}`,
+                    nickname: `AI ${index + 1}`,
+                    is_ai: true,
+                    connected: true,
+                    ready: true
+                });
+            }
+            try {
+                const game = create_game(room.players, { game_mode });
+                initialize_match(game);
+                room.game = game;
+                rooms.set(code, room);
+                writer.start(room);
+                publish(room);
+                return { room: snapshot(room), game: game_snapshot(room, id) };
+            } catch (error) {
+                cancel_game(room);
+                throw error;
+            }
+        });
+
         handle("room_join", function(payload) {
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
@@ -261,6 +339,9 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 fail("ROOM_NOT_FOUND");
             }
             require_waiting(room);
+            if (room.match_type === "practice") {
+                fail("PRIVATE_PRACTICE");
+            }
             if (room.players.length >= 4) {
                 fail("ROOM_FULL");
             }
@@ -367,7 +448,11 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 fail("GAME_ALREADY_BEGUN");
             }
             const game = structuredClone(room.game);
-            progress(game, room.players);
+            if (room.match_type === "practice") {
+                settle(game);
+            } else {
+                progress(game, room.players);
+            }
             room.game = game;
             room.begun = true;
             schedule_action(room);

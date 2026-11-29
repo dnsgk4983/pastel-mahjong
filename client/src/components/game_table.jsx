@@ -1,4 +1,5 @@
 import WinnerArt from "./winner_art";
+import { get_settings } from "../services/settings";
 import { get_equipped_skins, skin_catalog } from "../services/skins";
 import KyuushuButton from "./kyuushu_button";
 
@@ -12,7 +13,6 @@ import {
 } from "react";
 
 import gsap from "gsap";
-import { get_settings } from "../services/settings";
 
 import MahjongTile from "./mahjong_tile";
 import { get_dora_tiles } from "../services/game_dora";
@@ -199,7 +199,7 @@ function PlayerHand({
         if (
             !is_local_turn ||
             selected_action ||
-            !can_discard_tile(player, tile)
+            !(player.legal_discard_ids ? player.legal_discard_ids.includes(tile.id) : can_discard_tile(player, tile))
         ) {
             return true;
         }
@@ -997,6 +997,11 @@ function WinnerResult({
             <div className="game_result_total">
                 <span>
                     {get_score_name(score)}
+                    {!score.yakuman && Number.isFinite(score.han) && Number.isFinite(score.fu) && (
+                        <small className="game_result_score_detail">
+                            {score.han}판 · {score.fu}부
+                        </small>
+                    )}
                 </span>
 
                 <strong>
@@ -1098,7 +1103,7 @@ function ScoreChanges({
                     return (
                         <div
                             key={player.id}
-                            className="game_result_score_player"
+                            className={`game_result_score_player${game.round_result?.winners?.some((winner) => winner.player_index === index) ? " is_winner" : ""}`}
                         >
                             <span>
                                 {wind_characters[player.seat_wind]}
@@ -1128,27 +1133,6 @@ export function RoundResult({
     game,
     on_next
 }) {
-    const result_ref = useRef(null);
-    const is_visible = game.status === "round_end" && Boolean(game.round_result);
-
-    useLayoutEffect(() => {
-        if (!is_visible || !result_ref.current || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
-
-        const context = gsap.context(() => {
-            const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-            timeline.from(".game_result_panel", { opacity: 0, x: 24, scale: 0.98, duration: 0.55 });
-            timeline.from(".game_result_header > strong", { opacity: 0, y: 10, scale: 0.92, duration: 0.35 }, "-=0.25");
-            timeline.from(".game_result_hand_layout, .game_result_draw", { opacity: 0, y: 12, duration: 0.35 }, "-=0.2");
-            timeline.from(".game_result_yaku_item", { opacity: 0, y: 8, duration: 0.25, stagger: 0.045 }, "-=0.2");
-            timeline.from(".game_result_total", { opacity: 0, y: 10, duration: 0.35 }, "-=0.1");
-            timeline.from(".game_result_score_player", { opacity: 0, x: 12, duration: 0.28, stagger: 0.06 }, "-=0.15");
-        }, result_ref);
-
-        return () => context.revert();
-    }, [is_visible, game.round_result]);
-
     if (
         game.status !== "round_end" ||
         !game.round_result
@@ -1170,7 +1154,7 @@ export function RoundResult({
         : result_names[result.type] || "대국 종료";
 
     return (
-        <div ref={result_ref} className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
+        <div className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
             {winners.length > 0 && <WinnerArt />}
             <div
                 className="game_result_panel"
@@ -1252,6 +1236,17 @@ export default function GameTable({
     game_mode = "hanchan",
     is_declaration_test = false
 }) {
+    const controller = use_test_game(players, game_mode, is_declaration_test);
+    return <GameTableView controller={controller} is_declaration_test={is_declaration_test} />;
+}
+
+export function GameTableView({
+    controller,
+    server_mode = false,
+    players,
+    game_mode = "hanchan",
+    is_declaration_test = false
+}) {
     const table_ref = useRef(null);
 
     const {
@@ -1272,7 +1267,7 @@ export default function GameTable({
         pass_action,
         reset_game,
         load_declaration_test
-    } = use_test_game(players, game_mode, is_declaration_test);
+    } = controller;
 
     use_riichi_auto_discard({
         game: game,
@@ -1400,6 +1395,83 @@ export default function GameTable({
         [game.last_action]
     );
 
+    useLayoutEffect(
+        () => {
+            if (game.status !== "round_end" || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                return;
+            }
+
+            const context = gsap.context(
+                () => {
+                    const panel =
+                        table_ref.current?.querySelector(
+                            ".game_result_panel"
+                        );
+
+                    if (!panel) {
+                        return;
+                    }
+
+                    const timeline = gsap.timeline();
+
+                    timeline.from(panel, {
+                        opacity: 0,
+                        y: 12,
+                        duration: 0.32,
+                        ease: "power2.out"
+                    });
+
+                    timeline.from(panel.querySelectorAll(".game_result_header > strong, .game_result_hand_main, .game_result_yaku, .game_result_total"), {
+                        opacity: 0,
+                        y: 8,
+                        duration: 0.25,
+                        stagger: 0.07,
+                        ease: "power2.out"
+                    }, "-=0.12");
+
+                    timeline.from(panel.querySelectorAll(".game_result_score_player"), {
+                        opacity: 0,
+                        y: 5,
+                        duration: 0.22,
+                        stagger: 0.05,
+                        ease: "power2.out"
+                    }, "-=0.12");
+
+                    panel.querySelectorAll(".game_result_total > strong").forEach((element) => {
+                        const final_text = element.textContent;
+                        const points = Number(final_text.replace(/[^0-9]/g, ""));
+                        const counter = { value: 0 };
+
+                        if (!Number.isFinite(points) || points <= 0) {
+                            return;
+                        }
+
+                        timeline.to(counter, {
+                            value: points,
+                            duration: 0.45,
+                            ease: "power2.out",
+                            onUpdate: () => {
+                                element.textContent = `${format_score(Math.round(counter.value))}점`;
+                            },
+                            onComplete: () => {
+                                element.textContent = final_text;
+                            },
+                            onInterrupt: () => {
+                                element.textContent = final_text;
+                            }
+                        }, 0.45);
+                    });
+                },
+                table_ref
+            );
+
+            return () => {
+                context.revert();
+            };
+        },
+        [game.status]
+    );
+
     const declaration = game.round_result && game.status === "round_end"
         ? { type: game.round_result.type, player_index: game.round_result.winners?.[0]?.player_index }
         : game.last_action;
@@ -1501,7 +1573,7 @@ export default function GameTable({
                     <strong>{declaration_label}</strong>
                 </div>
             )}
-            {is_declaration_test && game.status !== "round_end" && game.status !== "match_end" && (
+            {is_declaration_test && (
                 <details className="game_declaration_tests">
                     <summary>DEV · 선언 테스트</summary>
                     <div className="game_declaration_test_buttons">
@@ -1543,11 +1615,8 @@ export default function GameTable({
                 on_reset={reset_game}
             />
 
-            <RoundResult
-                game={game}
-                on_next={reset_game}
-            />
-            <MatchResult game={game} />
+            {!server_mode && <RoundResult game={game} on_next={reset_game} />}
+            {!server_mode && <MatchResult game={game} />}
         </div>
     );
 }

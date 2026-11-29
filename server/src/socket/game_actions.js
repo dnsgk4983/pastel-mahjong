@@ -25,7 +25,7 @@ function settle(game) {
     }
 }
 
-function progress(game, members, limit = 300) {
+function progress(game, members, limit = 300, normal_step = false) {
     for (let step = 0; step < limit; step++) {
         settle(game);
         if (game.status !== "playing") {
@@ -40,7 +40,7 @@ function progress(game, members, limit = 300) {
             if (!participant) {
                 return;
             }
-            submit_reaction_flow(game, participant.player_id, limit !== 1 && participant.options.ron.length ? "ron" : "pass");
+            submit_reaction_flow(game, participant.player_id, (limit !== 1 || normal_step) && participant.options.ron.length ? "ron" : "pass");
             continue;
         }
         const player = game.players[game.current_player_index];
@@ -53,9 +53,9 @@ function progress(game, members, limit = 300) {
         })) {
             return;
         }
-        if (limit !== 1 && get_valid_tsumo(game, player.id)) {
+        if ((limit !== 1 || normal_step) && get_valid_tsumo(game, player.id)) {
             execute_tsumo(game, player.id);
-        } else if (limit !== 1) {
+        } else if ((limit !== 1 || normal_step)) {
             const action = choose_discard(game, player);
             if (action.type === "riichi") {
                 declare_riichi(game, player.id, action.tile_id);
@@ -119,8 +119,12 @@ function apply_action(room, id, payload) {
     } else {
         throw new Error("INVALID_ACTION");
     }
-    progress(game, room.players);
+    if (room.match_type === "practice") {
+        settle(game);
+    } else {
+        progress(game, room.players);
+    }
     room.game = game;
 }
 
-module.exports = { apply_action, progress };
+module.exports = { apply_action, progress, settle };

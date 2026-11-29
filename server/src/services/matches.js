@@ -5,9 +5,9 @@ function create_match_writer(rpc, on_error = console.error) {
         room.match_queue = (room.match_queue ?? Promise.resolve()).then(async function() {
             for (let attempt = 0; ; attempt++) {
                 try {
-                    const { error } = await rpc(name, args);
+                    const { error, data } = await rpc(name, args);
                     if (!error) {
-                        return;
+                        return data;
                     }
                     if (name === "create_match" && error.code === "23505") {
                         return;
@@ -33,7 +33,7 @@ function create_match_writer(rpc, on_error = console.error) {
             p_match_id: room.match_id,
             p_room_code: room.code,
             p_game_mode: room.game_mode,
-            p_match_type: "friend",
+            p_match_type: room.match_type === "practice" ? "practice" : "friend",
             p_players: room.players.map(function(player, seat) {
                 return {
                     seat,
@@ -50,17 +50,23 @@ function create_match_writer(rpc, on_error = console.error) {
             return;
         }
         room.match_terminal = true;
-        enqueue(room, "complete_match", {
+        return enqueue(room, "complete_match", {
             p_match_id: room.match_id,
             p_results: room.game.match_result.rankings.map(function(item) {
                 return {
-                    seat: room.game.players.findIndex(function(player) {
+                    seat: room.players.findIndex(function(player) {
                         return player.id === item.player_id;
                     }),
                     rank: item.rank,
                     score: item.score
                 };
             })
+        }).then(function(result) {
+            room.reward_confirmed = true;
+            room.reward_total = result?.total_reward ?? null;
+            for (const player of room.players) {
+                player.socket?.emit("match_saved", { room_id: room.room_id });
+            }
         });
     }
 

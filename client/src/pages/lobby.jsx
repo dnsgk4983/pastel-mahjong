@@ -2,7 +2,7 @@ import { RoundResult } from "../components/game_table";
 import OshiPicker from "../components/oshi_picker";
 import { subscribe_auth, get_player } from "../services/auth";
 import { useSyncExternalStore } from "react";
-import { get_equipped_skins, get_rewards, use_skin_revision } from "../services/skins";
+import { get_equipped_skins, get_rewards, use_skin_revision, refresh_skins } from "../services/skins";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
@@ -29,6 +29,10 @@ export default function Lobby() {
     const [is_paused, set_is_paused] = useState(() => !get_settings().character_auto);
     const character = lobby_characters[character_index];
 
+    useEffect(() => {
+        refresh_skins().catch(console.error);
+    }, []);
+
     function change_character(direction) {
         set_character_index((index) => (
             (index + direction + lobby_characters.length) % lobby_characters.length
@@ -48,11 +52,13 @@ export default function Lobby() {
             return;
         }
         const context = gsap.context(() => {
-            gsap.from(".lobby_header, .lobby_primary, .lobby_menu, .lobby_notice, .lobby_settings", {
+            gsap.from(".lobby_header, .lobby_primary, .lobby_menu, .lobby_notice", {
                 opacity: 0,
-                duration: 0.35,
+                y: 12,
+                stagger: 0.065,
+                duration: 0.55,
                 ease: "power2.out",
-                clearProps: "opacity"
+                clearProps: "opacity,transform"
             });
         }, lobby_ref);
         return () => context.revert();
@@ -63,7 +69,13 @@ export default function Lobby() {
             
             <header className="lobby_header">
                 <button className="lobby_profile" onClick={() => navigate("/mypage")}>
-                    <span className="lobby_avatar" style={{ background: profile_skin.color }} aria-hidden="true">{profile_skin.symbol}</span>
+                    <span className="lobby_avatar" style={{ background: profile_skin?.color, overflow: "hidden" }} aria-hidden="true">
+                        {profile_skin?.image ? (
+                            <img src={profile_skin.image} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
+                        ) : (
+                            profile_skin?.symbol || "✦"
+                        )}
+                    </span>
                     <span className="lobby_identity">
                         <span className="lobby_identity_name">
                             {profile.oshi?.oshi_mark && <span className="lobby_oshi">{profile.oshi.oshi_mark}</span>}
@@ -79,11 +91,11 @@ export default function Lobby() {
                 <button className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
                     <span className="lobby_currency_icon" aria-hidden="true">✦</span>
                     <span className="lobby_currency_value">
-                        <small>보유 재화</small>
+                        <small>별빛</small>
                         <strong>{get_rewards().balance.toLocaleString()}</strong>
                     </span>
                 </button>
-                <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}>⚙</button>
+                <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </header>
             {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
             <div className="lobby_stage" ref={character_ref}
@@ -101,7 +113,7 @@ export default function Lobby() {
                 onTouchCancel={() => { touch_ref.current = null; }}>
                 <div className="lobby_orbit" aria-hidden="true" />
                 {lobby_characters.map((item, index) => (
-                    <div className="lobby_character_visual" key={item.id} aria-hidden={index !== character_index} style={{ opacity: index === character_index ? 1 : 0 }}>
+                    <div className={`lobby_character_visual ${index === character_index ? "lobby_character_active" : ""}`} key={item.id} aria-hidden={index !== character_index}>
                         <div className="lobby_character_float">
                             {item.image ? <img src={item.image} alt="로비 캐릭터" draggable="false" /> : <div className="lobby_placeholder"><span>✧</span><small>STARLIGHT LOUNGE</small></div>}
                         </div>
@@ -117,13 +129,13 @@ export default function Lobby() {
             <button className="lobby_menu_button lobby_primary" disabled><small>ONLINE MATCH · 준비 중</small><strong>대국 시작</strong><span aria-hidden="true">東</span></button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
                 <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
-                <button className="lobby_menu_button" onClick={() => navigate("/game/demo")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
+                <button className="lobby_menu_button" onClick={() => navigate("/game/practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
                 </nav>
             <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
                 <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
                 <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
             </nav>
-            <aside className="lobby_notice"><small>NOTICE &amp; EVENT</small><strong>PASTEL MAHJONG</strong><span>공지사항 및 업데이트 · 준비 중</span></aside>
+            <aside className="lobby_notice"><span className="lobby_notice_mark" aria-hidden="true">✦</span><strong>공지사항</strong><span>공지사항 및 업데이트 준비 중</span></aside>
             
             {import.meta.env.DEV && (
                 <div className="lobby_result_preview_group">

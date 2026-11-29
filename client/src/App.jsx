@@ -32,18 +32,14 @@ export default function App() {
         }
     }, [player?.id, player?.must_change_password]);
 
-    if (!ready) {
-        return <main className="app" role="status">계정 확인 중...</main>;
-    }
-    if (error) {
-        return <main className="app">{error}<button onClick={() => window.location.reload()}>재시도</button></main>;
-    }
-    const protect = (element) => player && !player.must_change_password ? element : <Navigate to="/" replace />;
-    const entry = player && !player.must_change_password ? <Navigate to="/lobby" replace /> : <Entry />;
+    const pending = !ready || Boolean(error);
+    const loading_screen = <Entry loading={!ready} error={error} />;
+    const protect = (element) => pending ? loading_screen : player && !player.must_change_password ? element : <Navigate to="/" replace />;
+    const entry = pending ? loading_screen : player && !player.must_change_password ? <Navigate to="/lobby" replace /> : <Entry />;
     return (
         <main className="app">
             <Routes>
-                <Route path="/" element={<Entry />} />
+                <Route path="/" element={<Entry loading={!ready} error={error} />} />
                 <Route path="/login" element={entry} />
                 <Route path="/register" element={entry} />
                 <Route path="/gacha" element={protect(<Gacha />)} />
@@ -53,7 +49,7 @@ export default function App() {
                 <Route path="/lobby" element={protect(<Lobby />)} />
                 <Route path="/room/:room_id" element={protect(<Room />)} />
                 <Route path="/game/:room_id" element={protect(<Game />)} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={pending ? loading_screen : <Navigate to="/" replace />} />
             </Routes>
         </main>
     );

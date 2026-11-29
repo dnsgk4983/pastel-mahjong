@@ -43,7 +43,9 @@ export async function request(path, body, authenticated = true, namespace = "aut
         if (response.status === 401 && authenticated && path !== "change-password" && token === get_token()) {
             clear_auth();
         }
-        throw new Error(result.message || "요청에 실패했습니다.");
+        throw Object.assign(new Error(result.message || "요청에 실패했습니다."), {
+            status: response.status
+        });
     }
     return result;
 }

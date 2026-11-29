@@ -2,33 +2,109 @@ const supabase = require("../config/supabase");
 
 function rpc_error(error) {
     const errors = {
-        INVALID_PLAYER: [401, "다시 로그인해주세요."],
-        SKIN_NOT_OWNED_OR_INACTIVE: [400, "장착할 수 없는 스킨입니다."],
-        INSUFFICIENT_BALANCE: [400, "재화가 부족합니다."],
-        INVALID_DRAW_COUNT: [400, "잘못된 뽑기 횟수입니다."],
-        INVALID_REQUEST_ID: [400, "잘못된 요청입니다."],
-        REQUEST_CONFLICT: [409, "이미 사용된 요청 ID입니다."],
-        NO_AVAILABLE_SKINS: [503, "뽑기 가능한 스킨이 없습니다."]
+        INVALID_PLAYER: [
+            401,
+            "유효하지 않은 사용자입니다."
+        ],
+        SKIN_NOT_OWNED_OR_INACTIVE: [
+            400,
+            "보유하지 않았거나 사용할 수 없는 스킨입니다."
+        ],
+        INSUFFICIENT_BALANCE: [
+            400,
+            "보유 포인트가 부족합니다."
+        ],
+        INVALID_DRAW_COUNT: [
+            400,
+            "올바르지 않은 뽑기 횟수입니다."
+        ],
+        INVALID_CATEGORY: [
+            400,
+            "올바르지 않은 스킨 카테고리입니다."
+        ],
+        INVALID_REQUEST_ID: [
+            400,
+            "올바르지 않은 요청입니다."
+        ],
+        REQUEST_CONFLICT: [
+            409,
+            "기존 요청 정보와 일치하지 않습니다."
+        ],
+        INVALID_REQUEST_STATE: [
+            409,
+            "이전 요청의 처리 상태를 확인할 수 없습니다."
+        ],
+        GACHA_HISTORY_NOT_FOUND: [
+            500,
+            "뽑기 기록을 찾을 수 없습니다."
+        ],
+        NO_AVAILABLE_SKINS: [
+            503,
+            "현재 획득할 수 있는 스킨이 없습니다."
+        ]
     };
-    const entry = errors[error.message] || [500, "스킨 처리 중 오류가 발생했습니다."];
-    return Object.assign(new Error(entry[1]), { status: entry[0] });
+
+    const entry = errors[error.message] || [
+        500,
+        "스킨 처리 중 오류가 발생했습니다."
+    ];
+
+    return Object.assign(
+        new Error(entry[1]),
+        {
+            status: entry[0]
+        }
+    );
 }
 
 async function get_skins(player) {
     const results = await Promise.all([
-        supabase.from("players").select("balance").eq("id", player.id).eq("token_version", player.token_version).eq("is_active", true).eq("must_change_password", false).maybeSingle(),
-        supabase.from("skins").select("id,name,category,rarity,image_path,is_default,is_active").eq("is_active", true).order("id"),
-        supabase.from("player_skins").select("skin_id,acquired_at").eq("player_id", player.id),
-        supabase.from("equipped_skins").select("skin_id,category,equipped_at").eq("player_id", player.id)
+        supabase
+            .from("players")
+            .select("balance")
+            .eq("id", player.id)
+            .eq("token_version", player.token_version)
+            .eq("is_active", true)
+            .eq("must_change_password", false)
+            .maybeSingle(),
+
+        supabase
+            .from("skins")
+            .select(`
+                id,
+                name,
+                category,
+                rarity,
+                image_path,
+                is_default,
+                is_active
+            `)
+            .eq("is_active", true)
+            .order("id"),
+
+        supabase
+            .from("player_skins")
+            .select("skin_id,acquired_at")
+            .eq("player_id", player.id),
+
+        supabase
+            .from("equipped_skins")
+            .select("skin_id,category,equipped_at")
+            .eq("player_id", player.id)
     ]);
+
     for (const result of results) {
         if (result.error) {
             throw rpc_error(result.error);
         }
     }
+
     if (!results[0].data) {
-        throw rpc_error({ message: "INVALID_PLAYER" });
+        throw rpc_error({
+            message: "INVALID_PLAYER"
+        });
     }
+
     return {
         success: true,
         balance: results[0].data.balance,
@@ -39,18 +115,34 @@ async function get_skins(player) {
 }
 
 async function equip_skin(player, skin_id) {
-    if (typeof skin_id !== "string" || !skin_id || skin_id.length > 128) {
-        throw rpc_error({ message: "SKIN_NOT_OWNED_OR_INACTIVE" });
+    if (
+        typeof skin_id !== "string" ||
+        !skin_id ||
+        skin_id.length > 128
+    ) {
+        throw rpc_error({
+            message: "SKIN_NOT_OWNED_OR_INACTIVE"
+        });
     }
-    const { data, error } = await supabase.rpc("equip_skin", {
-        p_player_id: player.id,
-        p_skin_id: skin_id,
-        p_token_version: player.token_version
-    });
+
+    const { data, error } = await supabase.rpc(
+        "equip_skin",
+        {
+            p_player_id: player.id,
+            p_skin_id: skin_id,
+            p_token_version: player.token_version
+        }
+    );
+
     if (error) {
         throw rpc_error(error);
     }
+
     return data;
 }
 
-module.exports = { get_skins, equip_skin, rpc_error };
+module.exports = {
+    get_skins,
+    equip_skin,
+    rpc_error
+};

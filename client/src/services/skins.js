@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 export const skin_categories = [
     { id: "profile", name: "프로필", symbol: "✦" },
-    { id: "table", name: "마작판", symbol: "東" },
+    { id: "table", name: "프레임", symbol: "東" },
     { id: "tile_back", name: "패 뒷면", symbol: "◇" }
 ];
 
@@ -43,12 +43,32 @@ export function get_rewards() {
     return { balance: state?.balance ?? get_player()?.balance ?? 0, owned: state?.owned_skins.map((item) => item.skin_id) ?? [], ready: Boolean(state) };
 }
 
-export const skin_catalog = base_catalog.map((skin) => ({
-    ...skin,
-    get owned() {
-        return get_rewards().owned.includes(skin.id);
-    }
-}));
+const images = import.meta.glob("../assets/images/skins/**/*.{png,jpg,jpeg,webp}", {
+    eager: true,
+    query: "?url",
+    import: "default"
+});
+
+export function get_skin_image(path) {
+    return path ? images[`../assets/images/${path.replace(/^\/+/, "")}`] || null : null;
+}
+
+function normalize_skin(skin) {
+    return {
+        color: "#c5b6e1",
+        surface: "#746b94",
+        edge: "#a79ac8",
+        symbol: "✦",
+        ...base_catalog.find((item) => item.id === skin.id),
+        ...skin,
+        image: get_skin_image(skin.image_path),
+        get owned() {
+            return get_rewards().owned.includes(skin.id);
+        }
+    };
+}
+
+export const skin_catalog = base_catalog.map(normalize_skin);
 
 function serial(action) {
     const token = get_token();
@@ -70,6 +90,7 @@ async function refresh(token, player_id) {
     }
     inventory = result;
     owner = player_id;
+    skin_catalog.splice(0, skin_catalog.length, ...result.skins.map(normalize_skin));
     revision += 1;
     listeners.forEach((listener) => listener());
     return result;
@@ -79,13 +100,38 @@ export function refresh_skins() {
     return serial(refresh);
 }
 
-export function draw_skins(count, request_id) {
+export function get_gacha_rates(category) {
+    return serial(async () => {
+        const result = await request(`rates?category=${encodeURIComponent(category)}`, undefined, true, "gacha");
+        return {
+            ...result,
+            items: result.items.map((item) => ({ ...item, image: get_skin_image(item.image_path) }))
+        };
+    });
+}
+
+export function draw_skins(count, request_id, category) {
     return serial(async (token, player_id) => {
-        const result = await request("draw", { draw_count: count, request_id }, true, "gacha");
-        await refresh(token, player_id);
+        const result = await request("draw", { draw_count: count, request_id, category }, true, "gacha");
+        if (token !== get_token() || player_id !== get_player()?.id) {
+            throw new Error("계정이 변경되었습니다.");
+        }
+        if (current_inventory()) {
+            inventory.balance = result.balance;
+            const owned = new Set(inventory.owned_skins.map((item) => item.skin_id));
+            for (const item of result.results) {
+                if (!owned.has(item.skin_id)) {
+                    inventory.owned_skins.push({ skin_id: item.skin_id });
+                    owned.add(item.skin_id);
+                }
+            }
+            revision += 1;
+            listeners.forEach((listener) => listener());
+        }
         return result.results.map((item) => ({
-            skin: skin_catalog.find((skin) => skin.id === item.skin_id) || { ...item, id: item.skin_id, color: "#c5b6e1", surface: "#746b94", symbol: "✦" },
-            duplicate: item.is_duplicate
+            skin: skin_catalog.find((skin) => skin.id === item.skin_id) || normalize_skin({ ...item, id: item.skin_id }),
+            duplicate: item.is_duplicate,
+            refund: item.refund
         }));
     });
 }

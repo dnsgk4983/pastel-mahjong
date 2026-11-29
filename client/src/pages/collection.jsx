@@ -1,76 +1,76 @@
-import PageHeader from "../components/page_header";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { use_page_motion } from "../hooks/use_page_motion";
-import { skin_categories, skin_catalog, get_equipped_skins, equip_skin, refresh_skins, use_skin_revision, get_rewards } from "../services/skins";
-
-function SkinPreview({ skin }) {
-    return (
-        <div className={`collection_art collection_art_${skin.category}`} style={{ "--skin_color": skin.color, "--skin_surface": skin.surface, "--skin_edge": skin.edge }} aria-hidden="true">
-            <span>{skin.category === "table" ? "東" : skin.symbol}</span>
-        </div>
-    );
-}
+import PageHeader from "../components/page_header";
+import { group_skins, skin_display_name } from "../config/skin_generations";
+import SkinArt from "../components/skin_art";
+import { skin_catalog, skin_categories, get_equipped_skins, get_rewards, refresh_skins, equip_skin, use_skin_revision } from "../services/skins";
 
 export default function Collection() {
     const navigate = useNavigate();
-    const page_ref = useRef(null);
+    const [category, set_category] = useState("profile");
+    const [selected_id, set_selected_id] = useState(null);
+    const [owned_only, set_owned_only] = useState(false);
+    const [busy, set_busy] = useState(false);
+    const [notice, set_notice] = useState("");
+    const lock = useRef(false);
     use_skin_revision();
     const equipped = get_equipped_skins();
-    const [busy, set_busy] = useState(false);
-    const [category, set_category] = useState("profile");
-    const [selected_id, set_selected_id] = useState(equipped.profile.id);
-    const [notice, set_notice] = useState("");
-    const selected = skin_catalog.find((skin) => skin.id === selected_id);
-    const is_equipped = equipped[category].id === selected_id;
-    use_page_motion(page_ref, ".page_header, .collection_tabs, .collection_list, .collection_preview");
-
-    function change_category(id) {
-        set_category(id);
-        set_selected_id(equipped[id].id);
-        set_notice("");
-    }
-
-    useEffect(() => {
-        refresh_skins().catch((error) => set_notice(error.message));
-    }, []);
-
-    async function apply_skin() {
+    const all = skin_catalog.filter((skin) => skin.category === category && skin.is_active !== false && (!/_(toa|rang|hiyori|mary)$/.test(skin.id)) && (!/_(mint|sakura)$/.test(skin.id) || skin.owned));
+    const items = group_skins(all.filter((skin) => !owned_only || skin.owned)).flatMap((group) => group.items);
+    const selected = items.find((skin) => skin.id === selected_id) || items.find((skin) => skin.id === equipped[category]?.id) || items[0];
+    const active = selected?.id === equipped[category]?.id;
+    useEffect(() => { refresh_skins().catch((error) => set_notice(error.message)); }, []);
+    async function apply() {
+        if (lock.current || !selected?.owned || active) return;
+        lock.current = true;
         set_busy(true);
         try {
-            await equip_skin(selected_id);
-            set_notice("스킨을 장착했습니다.");
-        } catch {
-            set_notice("스킨을 저장하지 못했습니다.");
+            await equip_skin(selected.id);
+            set_notice("장착 완료");
+        } catch (error) {
+            set_notice(error.message);
         } finally {
+            lock.current = false;
             set_busy(false);
         }
     }
-
     return (
-        <section className="collection" ref={page_ref}>
+        <section className="collection skin_workspace collection_book_v2">
             <PageHeader title="스킨 보관함" subtitle="COLLECTION" on_back={() => navigate("/lobby")} />
-            <nav className="collection_tabs" aria-label="스킨 종류">
-                {skin_categories.map((item) => <button key={item.id} aria-pressed={category === item.id} onClick={() => change_category(item.id)}>{item.name}</button>)}
-            </nav>
-            <div className="collection_content">
-                <div className="collection_list">
-                    {skin_catalog.filter((skin) => skin.category === category).map((skin) => (
-                        <button key={skin.id} className="collection_card" aria-pressed={selected_id === skin.id} onClick={() => { set_selected_id(skin.id); set_notice(""); }}>
-                            <SkinPreview skin={skin} />
-                            <strong>{skin.name}</strong>
-                            <small>{equipped[category].id === skin.id ? "장착 중" : skin.owned ? "보유" : "미보유 · 잠금"}</small>
-                        </button>
-                    ))}
-                </div>
-                <aside className="collection_preview">
-                    <small>SKIN PREVIEW</small>
-                    <SkinPreview skin={selected} />
-                    <h2>{selected.name}</h2>
-                    <p>{skin_categories.find((item) => item.id === category).name}</p>
-                    <button className="collection_equip" disabled={busy || !get_rewards().ready || !selected.owned || is_equipped} onClick={apply_skin}>{is_equipped ? "장착 중" : selected.owned ? "장착하기" : "미보유 스킨"}</button>
-                    <p role="status">{notice}</p>
+            <nav className="atelier_tabs">{skin_categories.map((item) => <button key={item.id} disabled={busy} aria-pressed={category === item.id} onClick={() => { set_category(item.id); set_selected_id(null); set_notice(""); }}><span className="collection_tab_symbol" aria-hidden="true">{item.symbol}</span><strong>{item.name}</strong></button>)}</nav>
+            <div className="atelier_body">
+                <aside className="atelier_showcase">
+                    
+                    {selected && (
+                        <>
+                            <div className={`atelier_hero ${selected.owned ? "" : "atelier_hero_locked"}`} key={selected.id}>
+                                <SkinArt skin={selected} />
+                                {!selected.owned && (
+                                    <span className="atelier_preview_lock" aria-label="미보유">
+                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                                            <rect x="5" y="10" width="14" height="11" rx="3" />
+                                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                                        </svg>
+                                    </span>
+                                )}
+                            </div>
+                            <h2>{skin_display_name(selected)}</h2>
+                            {active ? (
+                                <span className="atelier_equipped_status">✓ 장착 완료</span>
+                            ) : (
+                                <button className="atelier_preview_action" type="button" disabled={busy || (selected.owned && !get_rewards().ready)} onClick={() => selected.owned ? apply() : navigate("/gacha")}>
+                                    {selected.owned ? "장착하기" : "별빛공방 바로가기"}
+                                    <span aria-hidden="true">›</span>
+                                </button>
+                            )}
+                        </>
+                    )}
+                    {notice && <p role="status">{notice}</p>}
                 </aside>
+                <div className="atelier_gallery">
+                    <div className="atelier_heading"><h2>{all.filter((skin) => skin.owned).length} / {all.length} 보유</h2><label className="collection_filter"><input type="checkbox" checked={owned_only} onChange={(event) => set_owned_only(event.target.checked)} /><span className="collection_switch" aria-hidden="true" /><span>보유만 보기</span></label></div>
+                    <div className="atelier_book">{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{all.filter((skin) => skin.owned && group_skins([skin])[0]?.name === group.name).length} / {all.filter((skin) => group_skins([skin])[0]?.name === group.name).length} 보유</small></header><div className="atelier_grid">{group.items.map((skin) => <button className={skin.owned ? "atelier_owned" : "atelier_locked"} key={skin.id} disabled={busy} aria-pressed={selected?.id === skin.id} onClick={() => { set_selected_id(skin.id); set_notice(""); }}><div className="atelier_card_art"><SkinArt skin={skin} />{!skin.owned && <span className="atelier_lock" aria-label="미보유"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>}</div><strong>{skin_display_name(skin)}</strong><small>{equipped[category]?.id === skin.id ? "장착 중" : skin.owned ? "보유" : "미보유"}</small></button>)}</div></section>)}</div>
+                </div>
             </div>
         </section>
     );

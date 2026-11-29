@@ -43,16 +43,15 @@ export default function Mypage() {
             <PageHeader title="마이페이지" subtitle="MY PROFILE" on_back={() => navigate("/lobby")} />
             <div className="mypage_content">
                 <aside className="mypage_card mypage_identity">
-                    <span className="mypage_avatar" style={{ background: profile_skin.color }} aria-hidden="true">{profile_skin.symbol}</span>
+                    <span className="mypage_avatar" style={{ background: profile_skin?.image ? "transparent" : profile_skin?.color }} aria-hidden="true">{profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : profile_skin?.symbol || "✦"}</span>
                     <h2 className="player_display_name">{profile.oshi?.oshi_mark && <span className="player_display_oshi">{profile.oshi.oshi_mark}</span>}<span>{profile.nickname || "플레이어"}</span></h2>
-                    <button onClick={() => navigate("/collection")}>프로필 스킨 변경</button>
+                    <span className="mypage_account">{profile.account_id}</span>
+                    <div className="mypage_identity_actions">
+                        <button className="mypage_profile_action" onClick={() => navigate("/collection")}>스킨 보관함 <span>›</span></button>
+                        <button className="mypage_profile_action" onClick={() => set_oshi_open(true)}>오시 변경 <span>›</span></button>
+                    </div>
                 </aside>
                 <div className="mypage_card">
-                    <h2>프로필 설정</h2>
-                    <div className="profile_detail"><small>닉네임</small><strong>{profile.nickname}</strong></div>
-                    <button className="profile_link" onClick={() => set_oshi_open(true)}>오시 변경 <span>›</span></button>
-                    <button className="profile_link" onClick={() => navigate("/collection")}>보유 스킨 <span>›</span></button>
-                    <div className="profile_detail"><small>계정 ID</small><strong>{profile.account_id}</strong></div>
                     <section className="mypage_statistics" aria-label="대국 전적">
                         <h2>대국 전적</h2>
                         {match_error ? <p role="alert">{match_error}</p> : !statistics ? <p>전적 불러오는 중...</p> : (
@@ -64,17 +63,18 @@ export default function Mypage() {
                                 </div>
                                 <div className="mypage_ranks">
                                     {[statistics.first_place, statistics.second_place, statistics.third_place, statistics.fourth_place].map((count, index) => (
-                                        <span key={index}><strong>{index + 1}위</strong><span>{count}회</span><meter min={0} max={Math.max(1, statistics.total_matches)} value={count} /></span>
+                                        <span key={index}><strong>{index + 1}위</strong><span>{count}회</span><span className="mypage_rank_track" role="meter" aria-label={`${index + 1}위 비율`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={statistics.total_matches ? Math.round(count / statistics.total_matches * 100) : 0}><span style={{ width: `${statistics.total_matches ? count / statistics.total_matches * 100 : 0}%` }} /></span></span>
                                     ))}
                                 </div>
                                 <h3>최근 대국</h3>
+                                <div className="mypage_history_heading" aria-hidden="true"><span>대국 유형</span><span>순위</span><span>최종 점수</span><span>획득 재화</span></div>
                                 <div className="mypage_history">
                                     {match_data.history.length === 0 ? <p>대국 기록이 없습니다.</p> : match_data.history.map((match) => (
                                         <div className="mypage_history_row" key={match.match_id}>
-                                            <span>{match.matches.game_mode === "tonpuu" ? "동풍전" : "반장전"}</span>
+                                            <span>{match.matches?.game_mode === "tonpuu" ? "동풍전" : "반장전"}</span>
                                             <span>{match.is_abandoned ? "이탈" : `${match.final_rank}위`}</span>
                                             <span>{match.final_score?.toLocaleString() ?? "—"}점</span>
-                                            <span>+{match.reward} 코인</span>
+                                            <span>+{match.reward} P</span>
                                         </div>
                                     ))}
                                 </div>

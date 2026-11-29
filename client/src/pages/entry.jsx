@@ -4,7 +4,7 @@ import gsap from "gsap";
 import Auth from "./auth";
 import { get_player } from "../services/auth";
 
-export default function Entry() {
+export default function Entry({ loading = false, error = "" }) {
     const [meteors] = useState(() => Array.from({ length: 24 }, (_, index) => ({
         id: index,
         x: Math.random() * 180,
@@ -16,7 +16,7 @@ export default function Entry() {
     const entry_ref = useRef(null);
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const mode = pathname === "/" ? null : get_player()?.must_change_password ? "change" : pathname === "/register" ? "register" : pathname === "/login" ? "login" : null;
+    const mode = loading || error ? null : pathname === "/" ? null : get_player()?.must_change_password ? "change" : pathname === "/register" ? "register" : pathname === "/login" ? "login" : null;
 
     useLayoutEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -75,11 +75,26 @@ export default function Entry() {
                 <h1>PASTEL <span>MAHJONG</span></h1>
                 <p>별빛과 함께하는 한 판</p>
                 <div className="entry_actions">
-                    <button className="entry_button" onClick={() => navigate(get_player() && !get_player().must_change_password ? "/lobby" : "/login")}>
-                        <span className="entry_button_shine" aria-hidden="true" />
-                        <span className="entry_button_label">별빛 대국 시작하기</span>
-                    </button>
-                    
+                    {loading ? (
+                        <div className="entry_loading" role="status">
+                            <span className="entry_loading_label">게임 접속을 준비하고 있습니다...</span>
+                            <div className="entry_loading_track" aria-hidden="true">
+                                <span className="entry_loading_fill" />
+                            </div>
+                        </div>
+                    ) : error ? (
+                        <div className="entry_loading" role="alert">
+                            <span className="entry_loading_label">{error}</span>
+                            <button className="entry_button" onClick={() => window.location.reload()}>
+                                <span className="entry_button_label">재시도</span>
+                            </button>
+                        </div>
+                    ) : (
+                        <button className="entry_button" onClick={() => navigate(get_player() && !get_player().must_change_password ? "/lobby" : "/login")}>
+                                <span className="entry_button_shine" aria-hidden="true" />
+                                <span className="entry_button_label">별빛 대국 시작하기</span>
+                            </button>
+                    )}
                 </div>
             </div>
             <footer className="entry_footer">

@@ -1,4 +1,4 @@
-import { get_equipped_skins } from "../services/skins";
+import { use_game_skins } from "../hooks/use_game_skins";
 import {
     useLayoutEffect,
     useRef,
@@ -13,6 +13,7 @@ import {
 
 import gsap from "gsap";
 
+import PracticeGame from "../components/practice_game";
 import GameTable from "../components/game_table";
 import RoomCode from "../components/room_code";
 
@@ -20,8 +21,13 @@ import { get_settings, save_settings } from "../services/settings";
 import { get_profile } from "../services/profile";
 
 export default function Game() {
+    const { room_id } = useParams();
+    return room_id === "practice" ? <PracticeGame /> : <LocalGame />;
+}
+
+function LocalGame() {
     const game_ref = useRef(null);
-    const [skins] = useState(get_equipped_skins);
+    const skin_style = use_game_skins();
     const dialog_ref = useRef(null);
     const [dialog_mode, set_dialog_mode] = useState("settings");
     const [settings, set_settings] = useState(get_settings);
@@ -120,7 +126,7 @@ export default function Game() {
     }
 
     return (
-        <section className="game" ref={game_ref} style={{ "--table_surface": skins.table.surface, "--table_edge": skins.table.color, "--tile_back": skins.tile_back.color, "--tile_back_edge": skins.tile_back.edge }}>
+        <section className="game" ref={game_ref} style={skin_style}>
             <div className="game_orientation_notice" role="status">
                 <span aria-hidden="true">↻</span>
                 <strong>기기를 가로로 돌려주세요.</strong>
