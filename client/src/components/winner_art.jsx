@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+﻿import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { get_settings } from "../services/settings";
-import winner_image from "../assets/images/character_001.png";
+import winner_image from "../assets/images/skin/yuni/lobby_character_yuni.png";
 import "../styles/components/_winner_art.scss";
 
 export default function WinnerArt() {
@@ -44,3 +44,4 @@ export default function WinnerArt() {
         </div>
     );
 }
+
