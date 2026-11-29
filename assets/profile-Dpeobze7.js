@@ -1,0 +1,1 @@
+import{v as e}from"./index-DdFLziCv.js";function t(){return e()||{nickname:``}}export{t};

@@ -1,1 +1,0 @@
-import{_ as e}from"./index-CeqA3zyP.js";function t(){return e()||{nickname:``}}export{t};
