@@ -12,6 +12,86 @@ import { get_settings } from "../services/settings";
 import { get_profile } from "../services/profile";
 import { lobby_characters } from "../config/lobby_characters";
 
+const notices = [
+    {
+        id: "2026-11-29-gameplay",
+        date: "2026.11.29",
+        title: "대국 시스템 업데이트",
+        items: [
+            "AI 연습 대국 및 완주 보상 200포인트",
+            "대국 UI 및 현재 턴 표시 개선",
+            "5+15초 대국 타이머 및 가독성 개선",
+            "대국 시작·국 전환 배패 연출 추가",
+            "치·퐁·깡 손패 및 상대 버림패 강조",
+            "AI 행동 속도 및 화료 판단 개선",
+            "화료·유국 결과 및 다음 국 확인",
+        ]
+    },
+    {
+        id: "2026-11-29-lobby",
+        date: "2026.11.29",
+        title: "스킨 및 로비 업데이트",
+        items: [
+            "캐릭터 프로필·마작패·프레임 스킨",
+            "다크모드·로딩 화면 가독성 개선",
+            "대량 뽑기 처리 개선",
+        ]
+    }
+];
+
+const notice_version = notices.map((notice) => notice.id).join("|");
+
+function NoticeDialog({ on_close }) {
+    const [selected_id, set_selected_id] = useState(notices[0].id);
+    const dialog_ref = useRef(null);
+    const [hide_notice, set_hide_notice] = useState(false);
+    const selected = notices.find((notice) => notice.id === selected_id) || notices[0];
+
+    useEffect(() => {
+        const dialog = dialog_ref.current;
+        dialog.showModal();
+        return () => dialog.close();
+    }, []);
+
+    return (
+        <dialog className="lobby_notice_v2" ref={dialog_ref} onCancel={(event) => {
+            event.preventDefault();
+            on_close(false);
+        }} aria-labelledby="notice_title">
+            <header className="notice_header">
+                <div>
+                    <span className="notice_eyebrow">PASTEL MAHJONG / NEWS</span>
+                    <h2 id="notice_title">공지사항</h2>
+                </div>
+            </header>
+            <div className="notice_body">
+                <nav className="notice_list" aria-label="공지 목록">
+                    {notices.map((notice) => (
+                        <button type="button" key={notice.id} aria-pressed={selected_id === notice.id} onClick={() => set_selected_id(notice.id)}>
+                            <small>{notice.date}</small>
+                            <strong>{notice.title}</strong>
+                        </button>
+                    ))}
+                </nav>
+                <article className="notice_detail">
+                    <small>{selected.date}</small>
+                    <h3>{selected.title}</h3>
+                    <ul>
+                        {selected.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                </article>
+            </div>
+            <footer className="notice_footer">
+                <label className="notice_check">
+                    <input type="checkbox" checked={hide_notice} onChange={(event) => set_hide_notice(event.target.checked)} />
+                    다시 보지 않기
+                </label>
+                <button type="button" className="notice_confirm" onClick={() => on_close(hide_notice)}>확인</button>
+            </footer>
+        </dialog>
+    );
+}
+
 export default function Lobby() {
     const lobby_ref = useRef(null);
     const character_ref = useRef(null);
@@ -23,6 +103,26 @@ export default function Lobby() {
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
+    const [notice_open, set_notice_open] = useState(() => {
+        try {
+            return localStorage.getItem("pastel_notice_hidden") !== notice_version && sessionStorage.getItem("pastel_notice_seen") !== notice_version;
+        } catch {
+            return true;
+        }
+    });
+
+    function close_notice(hide) {
+        try {
+            sessionStorage.setItem("pastel_notice_seen", notice_version);
+            if (hide) {
+                localStorage.setItem("pastel_notice_hidden", notice_version);
+            }
+        } catch {
+            // Storage may be disabled.
+        }
+        set_notice_open(false);
+    }
+
     const [character_index, set_character_index] = useState(
         () => Math.floor(Math.random() * lobby_characters.length)
     );
@@ -65,7 +165,7 @@ export default function Lobby() {
     }, []);
 
     return (
-        <section className={`lobby ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
+        <section className={`lobby lobby_news_v2 ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
             
             <header className="lobby_header">
                 <button className="lobby_profile" onClick={() => navigate("/mypage")}>
@@ -94,6 +194,9 @@ export default function Lobby() {
                         <small>별빛</small>
                         <strong>{get_rewards().balance.toLocaleString()}</strong>
                     </span>
+                </button>
+                <button type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
+                    <span aria-hidden="true">✦</span> 공지사항
                 </button>
                 <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </header>
@@ -153,22 +256,7 @@ export default function Lobby() {
                 <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
                 <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
             </nav>
-            <aside className="lobby_notice" aria-label="업데이트 내역">
-                <span className="lobby_notice_mark" aria-hidden="true">✦</span>
-                <strong>2026.11.29 UPDATE</strong>
-                <div className="lobby_update_list" tabIndex={0}>
-                    <ul>
-                        <li>AI 연습 대국 및 완주 보상 200포인트</li>
-                        <li>캐릭터 프로필·마작패·프레임 스킨</li>
-                        <li>대국 UI 및 현재 턴 표시 개선</li>
-                        <li>5+15초 대국 타이머</li>
-                        <li>치·퐁·깡 대상 패 강조</li>
-                        <li>AI 행동 속도 및 화료 판단 개선</li>
-                        <li>화료·유국 결과 및 다음 국 확인</li>
-                        <li>다크모드·로딩 화면 가독성 개선</li>
-                    </ul>
-                </div>
-            </aside>
+            {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
             
             {import.meta.env.DEV && (
                 <div className="lobby_result_preview_group">

@@ -39,3 +39,554 @@
     opacity: 1;
     transition: translate 160ms ease;
 }
+
+.game_table .game_clock_local {
+    position: absolute;
+    z-index: 12;
+    @include vw(bottom, 104);
+    @include vw(left, 96);
+    display: flex;
+    align-items: center;
+    @include vw(gap, 12);
+    @include vw(padding, 10);
+    border: 1px solid #a8bce6;
+    box-shadow: 0 4px 16px #0005;
+    pointer-events: none;
+
+    &.is_extra {
+        background: #754719;
+        color: #fff;
+    }
+
+    &.is_urgent {
+        background: #a32e40;
+        color: #fff;
+    }
+
+    .game_clock_label {
+        @include vw(font-size, 15);
+        font-weight: 700;
+    }
+
+    .game_clock_values {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 8);
+
+        > span:not(.game_clock_plus) {
+            display: grid;
+            text-align: center;
+            @include vw(min-width, 40);
+        }
+
+        small {
+            @include vw(font-size, 12);
+        }
+
+        strong {
+            @include vw(font-size, 30);
+            line-height: 1;
+        }
+    }
+}
+
+.game_round_entry,
+.game_deal_guard {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: auto;
+}
+
+.game_round_entry {
+    overflow: hidden;
+}
+
+.game_table .game_discard_slot.is_call_target {
+    position: relative;
+    z-index: 2;
+
+    .mahjong_tile {
+        outline: 2px solid #ffda83;
+        box-shadow: 0 0 8px #ffd478, 0 0 16px #e8b85b99;
+    }
+}
+
+.game_result_panel .game_result_footer .game_result_ready_controls {
+    display: flex;
+    align-items: center;
+    @include vw(gap, 18);
+}
+
+.game_result_ready_status {
+    display: grid;
+    justify-items: end;
+    @include vw(gap, 6);
+    @include vw(font-size, 15);
+    color: inherit;
+}
+
+.game_result_ready_dots {
+    display: flex;
+    @include vw(gap, 6);
+
+    i {
+        @include vw(width, 9);
+        @include vw(height, 9);
+        @include vw(border-radius, 8);
+        background: #8190a5;
+
+        &.is_ready {
+            background: #65c7a1;
+        }
+    }
+}
+
+.game_result_panel .game_result_footer .game_result_next_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include vw(gap, 12);
+    @include vw(min-width, 270);
+    @include vw(min-height, 56);
+    @include vw(padding-left, 22);
+    @include vw(padding-right, 22);
+    @include vw(border-radius, 12);
+    @include vw(font-size, 18);
+    font-weight: 700;
+    white-space: nowrap;
+    color: #203653;
+    background: linear-gradient(135deg, #e1ecff, #a8c4f5);
+    border: 1px solid #a8c4f5;
+    box-shadow: 0 4px 12px #0002;
+    cursor: pointer;
+    transition: filter 160ms ease, transform 160ms ease;
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #80a9ff;
+        outline-offset: 3px;
+    }
+
+    &:disabled {
+        color: #e2eaf8;
+        background: #435675;
+        border-color: #7186a5;
+        cursor: default;
+        box-shadow: none;
+    }
+}
+
+.game_result_wait_spinner {
+    @include vw(width, 16);
+    @include vw(height, 16);
+    flex-shrink: 0;
+    border: 2px solid #ffffff55;
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: game_result_wait_spin 900ms linear infinite;
+}
+
+@keyframes game_result_wait_spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_result_wait_spinner {
+        animation: none;
+    }
+}
+
+.game_table .game_seat_row_bottom .game_clock_local {
+    bottom: auto;
+    @include vw(top, -68);
+    left: auto;
+    @include vw(right, 0);
+    @include vw(padding-top, 6);
+    @include vw(padding-bottom, 6);
+    background: #203653;
+    color: #eef4ff;
+    white-space: nowrap;
+
+    &.is_active { background: #405b91; }
+    &.is_extra { background: #754719; }
+    &.is_urgent { background: #a32e40; }
+}
+
+.game_round_entry {
+    background: #17243a;
+    isolation: isolate;
+
+    > .entry {
+        box-sizing: border-box;
+        min-height: 100dvh;
+    }
+}
+
+.game_table .game_seat_row_bottom .game_clock_local {
+    @include vw(gap, 6);
+
+    .game_clock_label {
+        @include vw(font-size, 12);
+    }
+
+    .game_clock_values {
+        @include vw(gap, 4);
+
+        > span:not(.game_clock_plus) {
+            @include vw(min-width, 26);
+        }
+
+        strong {
+            @include vw(font-size, 24);
+        }
+    }
+}
+
+.game_result_panel {
+    .game_draw_summary {
+        @include vw(font-size, 14);
+        @include vw(margin-bottom, 10);
+        font-weight: 700;
+    }
+
+    .game_result_draw_player {
+        border: 1px solid #8490a0;
+        @include vw(border-radius, 8);
+        @include vw(padding, 10);
+
+        .game_draw_status {
+            color: #ffffff;
+            background: #596579;
+            @include vw(padding-top, 4);
+            @include vw(padding-bottom, 4);
+            @include vw(padding-left, 10);
+            @include vw(padding-right, 10);
+            @include vw(border-radius, 5);
+        }
+
+        &.is_tenpai {
+            border-color: #8daee7;
+
+            .game_draw_status {
+                background: #345d99;
+            }
+        }
+    }
+
+    .game_draw_waits {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        @include vw(gap, 6);
+        @include vw(margin-top, 8);
+        @include vw(font-size, 13);
+    }
+
+    .game_result_score_change.is_positive {
+        color: #4778bc;
+    }
+
+    .game_result_score_change.is_negative {
+        color: #d65c70;
+    }
+}
+
+
+// Player profile: compact identity card and a separate statistics section.
+.battle_profile_panel {
+    box-sizing: border-box;
+    @include vw(width, 500);
+    max-width: 92vw;
+    max-height: 90dvh;
+    overflow: auto;
+    @include vw(padding, 28);
+    @include vw(border-radius, 24);
+    display: grid;
+    @include vw(gap, 20);
+    background: linear-gradient(145deg, #ffffff, #edf2fc);
+    color: #344664;
+    border: 1px solid #b8c9e3;
+    box-shadow: 0 20px 64px #101c4055;
+    outline: none;
+
+    h2, h3, p {
+        margin: 0;
+    }
+
+    button {
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        transition: background 180ms ease, box-shadow 180ms ease;
+
+        &:focus-visible {
+            outline: 2px solid #91b5ec;
+            outline-offset: 3px;
+        }
+    }
+
+    h3 {
+        @include vw(font-size, 15);
+        @include vw(padding-top, 16);
+        border-top: 1px solid #a4b7d44d;
+        letter-spacing: 0.04em;
+    }
+}
+
+.battle_profile_header, .battle_profile_identity {
+    display: flex;
+    align-items: center;
+    @include vw(gap, 18);
+}
+
+.battle_profile_header {
+    justify-content: space-between;
+
+    small {
+        @include vw(font-size, 11);
+        letter-spacing: 0.2em;
+        color: #637da5;
+        font-weight: 700;
+    }
+
+    button {
+        @include vw(width, 32);
+        @include vw(height, 32);
+        @include vw(border-radius, 16);
+        border: 0;
+        background: #dce6f5;
+        display: grid;
+        place-items: center;
+
+        &:hover {
+            background: #c4d6ef;
+        }
+    }
+}
+
+.battle_profile_identity {
+    @include vw(padding, 18);
+    @include vw(border-radius, 16);
+    background: linear-gradient(115deg, #dbe8fc, #e9e4f8);
+
+    > div:last-child {
+        min-width: 0;
+    }
+
+    h2 {
+        @include vw(font-size, 24);
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        @include vw(font-size, 13);
+        color: #52698c;
+    }
+}
+
+.battle_profile_avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    @include vw(width, 86);
+    @include vw(height, 86);
+    @include vw(border-radius, 43);
+    @include vw(font-size, 28);
+    overflow: hidden;
+    background: #aabfe7;
+    color: #25395a;
+    border: 2px solid #eaf1ff;
+    box-shadow: 0 0 0 3px #9eb6dc66;
+}
+
+.battle_profile_metrics {
+    display: flex;
+    @include vw(gap, 8);
+
+    > div {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        @include vw(gap, 8);
+        @include vw(padding, 12);
+        @include vw(border-radius, 12);
+        background: #e4ecf9;
+        text-align: center;
+    }
+
+    small {
+        @include vw(font-size, 12);
+        color: #536b91;
+    }
+
+    strong {
+        @include vw(font-size, 23);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.battle_profile_empty {
+    @include vw(font-size, 14);
+    color: #637da5;
+}
+
+.battle_profile_panel .battle_profile_close {
+    @include vw(min-height, 44);
+    @include vw(border-radius, 12);
+    border: 0;
+    background: linear-gradient(110deg, #c6d8f7, #d9cbed);
+    color: #25395a;
+    font-weight: 700;
+
+    &:hover {
+        box-shadow: 0 4px 16px #8ba6d555;
+    }
+}
+
+html[data-theme="dark"] .battle_profile_panel {
+    background: linear-gradient(145deg, #233451, #151f35);
+    color: #edf3ff;
+    border-color: #526c95;
+
+    .battle_profile_header small,
+    .battle_profile_metrics small,
+    .battle_profile_identity span,
+    .battle_profile_empty {
+        color: #b9cbe9;
+    }
+
+    .battle_profile_header button {
+        background: #344866;
+
+        &:hover {
+            background: #435d81;
+        }
+    }
+
+    .battle_profile_identity {
+        background: linear-gradient(115deg, #314969, #393b60);
+    }
+
+    .battle_profile_metrics > div {
+        background: #101d3380;
+    }
+
+    .battle_profile_close {
+        background: linear-gradient(110deg, #b8cff4, #cbbce9);
+        color: #202e49;
+    }
+}
+
+// Local player card: restrained outline and a clear turn indicator.
+html body .game_table .game_player.game_player_bottom {
+    @include vw(border-radius, 12);
+    border: 1px solid #9baed0;
+    outline: none;
+    box-shadow: 0 3px 12px #17243b24;
+
+    &.is_current {
+        border-color: #8daee0;
+        box-shadow: 0 0 0 1px #8daee066, 0 3px 12px #7198d233;
+    }
+
+    &.is_riichi {
+        border-color: #d9a46b;
+    }
+
+    .game_player_avatar {
+        border: 0;
+        outline: none;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+
+    .game_player_turn_label {
+        @include vw(border-radius, 6);
+        @include vw(padding-left, 8);
+        @include vw(padding-right, 8);
+        background: #c8dbf8;
+        color: #263c60;
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #8daee0;
+        outline-offset: 3px;
+    }
+}
+
+html[data-theme="dark"] body .game_table .game_player.game_player_bottom {
+    border-color: #60799e;
+
+    &.is_current {
+        border-color: #a4c8f2;
+        box-shadow: 0 0 0 1px #a4c8f244, 0 0 10px #8eb8ed44;
+    }
+
+    &.is_riichi {
+        border-color: #e3b47c;
+    }
+}
+
+// Profile dialog close control.
+.battle_profile_panel .battle_profile_header button {
+    @include vw(width, 40);
+    @include vw(height, 40);
+    @include vw(border-radius, 20);
+    flex-shrink: 0;
+    position: relative;
+    padding: 0;
+    font-size: 0;
+    color: #435d84;
+    background: #e7eefb;
+    border: 1px solid #b5c7e2;
+    cursor: pointer;
+    transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        @include vw(width, 15);
+        @include vw(height, 2);
+        border-radius: 2px;
+        background: currentColor;
+        transform: rotate(45deg);
+    }
+
+    &::after {
+        transform: rotate(-45deg);
+    }
+
+    &:hover {
+        background: #d5e3fa;
+        box-shadow: 0 0 12px #9eb9e66b;
+    }
+
+    &:active {
+        transform: scale(0.92);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #8caee4;
+        outline-offset: 3px;
+    }
+}
+
+html[data-theme="dark"] .battle_profile_panel .battle_profile_header button {
+    color: #e1ecff;
+    background: #283a56;
+    border-color: #607b9f;
+
+    &:hover {
+        background: #435c80;
+        box-shadow: 0 0 12px #9eb9e64d;
+    }
+}

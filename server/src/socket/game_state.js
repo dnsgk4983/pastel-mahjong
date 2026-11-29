@@ -54,6 +54,8 @@ function game_snapshot(room, viewer_id) {
         match_type: room.match_type ?? "friend",
         reward_confirmed: Boolean(room.reward_confirmed),
         round_result: result,
+        last_action: game.last_action ?? null,
+        last_discard: game.last_discard ?? null,
         round_ready_ids: [...(room.round_ready ?? [])],
         round_loading: (room.round_start_at ?? 0) > Date.now(),
         legal_actions: legal_actions(room, viewer_id),

@@ -4,8 +4,11 @@ html body .app .winner_art {
     display: none;
 }
 
-@media (min-width: 1000px) and (orientation: landscape) {
+@media (min-width: 600px) and (orientation: landscape) {
     html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
+        flex-direction: row;
+        @include vw(gap, 24);
+
         .winner_art {
             position: relative;
             display: flex;
@@ -23,6 +26,7 @@ html body .app .winner_art {
             @include vw(width, 540);
             @include vw(height, 740);
             max-height: 85vh;
+            max-width: 100%;
             object-fit: contain;
             filter: drop-shadow(0 8px 24px #111b3566);
         }

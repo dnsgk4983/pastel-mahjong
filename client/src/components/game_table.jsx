@@ -1,3 +1,6 @@
+import { get_matches } from "../services/matches";
+import Entry from "../pages/entry";
+import { get_waiting_tiles } from "../services/game_hand";
 import WinnerArt from "./winner_art";
 import { get_settings } from "../services/settings";
 import { get_equipped_skins, skin_catalog } from "../services/skins";
@@ -164,7 +167,7 @@ function PlayerInformation({
 
                     {is_dealer && (
                         <span className="game_dealer_badge">
-                            친
+                            선
                         </span>
                     )}
                 </div>
@@ -244,7 +247,7 @@ function PlayerHand({
                         <MahjongTile
                             key={tile.id}
                             tile={tile}
-                            is_call_candidate={call_tile_ids.includes(tile.id)}
+                            is_call_candidate={call_tile_ids.includes(tile.id) || (is_riichi_selecting && riichi_discard_ids.includes(tile.id))}
                             is_dora={is_dora_tile(tile, dora_indicators)}
                             is_selected={
                                 selected_tile_id === tile.id
@@ -261,7 +264,7 @@ function PlayerHand({
                     <MahjongTile
                         key={player.drawn_tile.id}
                         tile={player.drawn_tile}
-                        is_call_candidate={call_tile_ids.includes(player.drawn_tile.id)}
+                        is_call_candidate={call_tile_ids.includes(player.drawn_tile.id) || (is_riichi_selecting && riichi_discard_ids.includes(player.drawn_tile.id))}
                         is_dora={is_dora_tile(player.drawn_tile, dora_indicators)}
                         is_drawn={true}
                         is_selected={
@@ -425,7 +428,8 @@ function PlayerMelds({
 function DiscardArea({
     player,
     position,
-    last_discard
+    last_discard,
+    call_target_id
 }) {
     const visible_discards = player.discards.filter(
         (discard) => !discard.is_called
@@ -484,6 +488,7 @@ function DiscardArea({
                         "game_discard_slot",
                         discard ? "is_filled" : "",
                         is_latest ? "is_latest" : "",
+                        discard && call_target_id != null && discard.tile.id === call_target_id ? "is_call_target" : "",
                         is_riichi_declaration
                             ? "is_riichi_declaration"
                             : ""
@@ -537,7 +542,7 @@ function TableCenter({ game }) {
                 const is_pending = game.pending_riichi?.player_index === index;
                 return (
                     <div key={player.id} className={`game_center_seat game_center_seat_${position}${is_current ? " is_current" : ""}`}>
-                        <span className={`game_center_seat_wind${player.seat_wind === "east" ? " is_dealer" : ""}`} aria-label={player.seat_wind === "east" ? "동 · 친" : wind_characters[player.seat_wind]}>
+                        <span className={`game_center_seat_wind${player.seat_wind === "east" ? " is_dealer" : ""}`} aria-label={player.seat_wind === "east" ? "동 · 선" : wind_characters[player.seat_wind]}>
                             {wind_characters[player.seat_wind]}
                         </span>
                         <strong>{format_score(player.score)}</strong>
@@ -754,7 +759,7 @@ function GameControls({
 
         description =
             game.round_result?.dealer_continues
-                ? "친이 연장됩니다."
+                ? "선이 연장됩니다."
                 : "다음 국으로 진행합니다.";
     } else if (is_riichi_selecting) {
         status = "리치 선언";
@@ -915,7 +920,7 @@ function WinnerIdentity({ player }) {
 
                     {player.seat_wind === "east" && (
                         <span className="game_dealer_badge">
-                            친
+                            선
                         </span>
                     )}
                 </div>
@@ -1058,6 +1063,9 @@ function DrawResult({
                 (player, index) => {
                     const is_tenpai =
                         tenpai_indices.includes(index);
+                    const waiting_tiles = is_tenpai
+                        ? get_waiting_tiles(player.hand || [], player.melds || [])
+                        : [];
 
                     return (
                         <div
@@ -1072,7 +1080,7 @@ function DrawResult({
                                     <span className="player_display_name">{player.oshi_mark && <span className="player_display_oshi">{player.oshi_mark}</span>}<span>{player.nickname}</span></span>
                                 </strong>
 
-                                <span>
+                                <span className="game_draw_status">
                                     {is_tenpai
                                         ? "텐파이"
                                         : "노텐"}
@@ -1106,6 +1114,14 @@ function DrawResult({
                                     </div>
                                 </div>
                             )}
+                            {is_tenpai && waiting_tiles.length > 0 && (
+                                <div className="game_draw_waits">
+                                    <span>대기패</span>
+                                    {waiting_tiles.map((tile, tile_index) => (
+                                        <MahjongTile key={tile_index} tile={tile} size="small" />
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     );
                 }
@@ -1125,8 +1141,13 @@ function ScoreChanges({
         <div className="game_result_scores">
             {game.players.map(
                 (player, index) => {
-                    const change =
-                        changes[index] || 0;
+                    const raw = Array.isArray(changes)
+                        ? (changes.find((item) => item?.player_id === player.id) ?? changes[index])
+                        : changes[player.id];
+                    const value = typeof raw === "object" && raw !== null
+                        ? raw.delta ?? raw.change ?? raw.score_change ?? raw.points_change
+                        : raw;
+                    const change = value == null || !Number.isFinite(Number(value)) ? null : Number(value);
 
                     const class_name = [
                         "game_result_score_change",
@@ -1149,7 +1170,7 @@ function ScoreChanges({
 
                             <span className={class_name}>
                                 {change > 0 ? "+" : ""}
-                                {format_score(change)}
+                                {change === null ? "—" : change === 0 ? "±0" : format_score(change)}
                             </span>
 
                             <strong>
@@ -1186,6 +1207,11 @@ export function RoundResult({
     const result_name = is_abortive_draw
         ? get_abortive_draw_name(result.reason)
         : result_names[result.type] || "대국 종료";
+
+    const ready_ids = game.round_ready_ids ?? [];
+    const humans = game.players.filter((player) => !player.is_bot && !player.is_ai);
+    const ready_count = humans.filter((player) => ready_ids.includes(player.id)).length;
+    const is_waiting = ready_ids.includes(game.players.find((player) => player.is_local)?.id);
 
     return (
         <div className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
@@ -1224,7 +1250,12 @@ export function RoundResult({
                     )}
 
                     {result.type === "exhaustive_draw" && (
-                        <DrawResult game={game} />
+                        <>
+                            <p className="game_draw_summary">
+                                일반 유국 · 텐파이 {(result.tenpai_indices || []).length}명 / 노텐 {game.players.length - (result.tenpai_indices || []).length}명
+                            </p>
+                            <DrawResult game={game} />
+                        </>
                     )}
 
                     {is_abortive_draw && (
@@ -1234,7 +1265,7 @@ export function RoundResult({
                             </strong>
 
                             <p>
-                                노텐 벌부 없이 친이 연장됩니다.
+                                노텐 벌부 없이 선이 연장됩니다.
                             </p>
 
                             <p>
@@ -1249,17 +1280,32 @@ export function RoundResult({
                 <div className="game_result_footer">
                     <span>
                         {result.dealer_continues
-                            ? "친 연장"
-                            : "친 교대"}
+                            ? "선 연장"
+                            : "선 교대"}
                     </span>
 
-                    <button
-                        type="button"
-                        onClick={on_next}
-                        disabled={game.round_ready_ids?.includes(game.players.find((player) => player.is_local)?.id)}
-                    >
-                        {game.round_ready_ids?.includes(game.players.find((player) => player.is_local)?.id) ? "다른 플레이어 확인 대기 중" : "확인 · 다음 국"}
-                    </button>
+                    <div className="game_result_ready_controls">
+                        {Array.isArray(game.round_ready_ids) && (
+                            <div className="game_result_ready_status" role="status">
+                                <span className="game_result_ready_dots" aria-hidden="true">
+                                    {humans.map((player) => (
+                                        <i key={player.id} className={ready_ids.includes(player.id) ? "is_ready" : ""} />
+                                    ))}
+                                </span>
+                                <span>{ready_count} / {humans.length}명 확인 완료</span>
+                            </div>
+                        )}
+                        <button
+                            className="game_result_next_button"
+                            type="button"
+                            onClick={on_next}
+                            disabled={is_waiting}
+                        >
+                            {is_waiting && <span className="game_result_wait_spinner" aria-hidden="true" />}
+                            <span>{is_waiting ? "다른 플레이어 확인 대기 중" : "다음 국 진행"}</span>
+                            {!is_waiting && <span aria-hidden="true">›</span>}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1285,6 +1331,7 @@ export function GameTableView({
     const table_ref = useRef(null);
     const [profile_id, set_profile_id] = useState(null);
     const [clock_now, set_clock_now] = useState(Date.now);
+    const [server_offset, set_server_offset] = useState(0);
     useEffect(() => {
         const timer = window.setInterval(() => set_clock_now(Date.now()), 100);
         return () => window.clearInterval(timer);
@@ -1315,6 +1362,36 @@ export function GameTableView({
         load_declaration_test
     } = controller;
 
+    useLayoutEffect(() => {
+        if (Number.isFinite(game.server_now)) {
+            set_server_offset(game.server_now - Date.now());
+        }
+    }, [game.server_now]);
+    const round_remaining = Math.max(0, (game.round_start_at ?? 0) - clock_now - server_offset);
+    const show_round_entry = server_mode && game.round_loading && round_remaining > 1200;
+    const deal_key = `${game.round_wind}_${game.round_number}_${game.honba}`;
+    useLayoutEffect(() => {
+        if (!server_mode || !game.round_loading || show_round_entry || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        const context = gsap.context(() => {
+            table_ref.current?.querySelectorAll(".game_hand").forEach((hand) => {
+                gsap.fromTo(Array.from(hand.children), {
+                    opacity: 0,
+                    y: -24
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.24,
+                    stagger: 0.045,
+                    ease: "power2.out",
+                    clearProps: "opacity,transform"
+                });
+            });
+        }, table_ref);
+        return () => context.revert();
+    }, [server_mode, deal_key, game.round_loading, show_round_entry]);
+
     const [preview_candidate, set_preview_candidate] = useState(null);
     useEffect(() => {
         set_preview_candidate(null);
@@ -1322,9 +1399,20 @@ export function GameTableView({
     const call_candidates = selected_action ? action_candidates : ["chi", "pon", "daiminkan", "ankan", "kakan"].flatMap((type) => actions[type] || []);
     const call_tile_ids = (preview_candidate ? [preview_candidate] : call_candidates).flatMap((candidate) => candidate.tile_ids || (candidate.tiles || []).map((tile) => tile.id));
 
+    const local_player = game.players.find((player) => player.is_local);
+    const waiting_tiles = local_player && (local_player.is_riichi || is_riichi_selecting)
+        ? get_waiting_tiles(
+            is_riichi_selecting && selected_tile_id != null
+                ? [...local_player.hand, local_player.drawn_tile].filter((tile) => tile && tile.id !== selected_tile_id)
+                : local_player.hand,
+            local_player.melds || []
+        ) : [];
+    const last_action_index = game.last_action?.player_id
+        ? game.players.findIndex((player) => player.id === game.last_action.player_id)
+        : game.last_action?.player_index;
     const profile_player = game.players.find((player) => player.id === profile_id);
     const clock_active = game.clock_id === game.players.find((player) => player.is_local)?.id && Boolean(game.action_deadline);
-    const clock_left = Math.max(0, (game.action_deadline ?? clock_now) - clock_now);
+    const clock_left = Math.max(0, (game.action_deadline ?? (clock_now + server_offset)) - clock_now - server_offset);
     const clock_bank = clock_active ? game.clock_bank ?? 15000 : game.clock_remaining ?? 15000;
     const basic_time = clock_active ? Math.max(0, clock_left - clock_bank) : 5000;
     const extra_time = clock_active ? Math.min(clock_bank, clock_left) : clock_bank;
@@ -1338,6 +1426,10 @@ export function GameTableView({
     });
 
     const last_discard_id = game.last_discard?.tile?.id;
+    const call_target_id = game.turn_phase === "reaction" && is_reaction_waiting &&
+        ["chi", "pon", "daiminkan"].some((type) => actions[type]?.length > 0)
+        ? last_discard_id
+        : null;
     const previous_discard_ref = useRef(last_discard_id);
 
     useLayoutEffect(
@@ -1353,7 +1445,7 @@ export function GameTableView({
             const discard_area = latest_slot?.closest(".game_discards");
             const position = seat_positions.find((seat) => discard_area?.classList.contains(`game_discards_${seat}`));
             const hand = table_ref.current?.querySelector(`.game_hand_${position}`);
-            const tile = latest_slot?.firstElementChild;
+            const tile = latest_slot;
 
             if (!tile || !hand) {
                 return;
@@ -1361,13 +1453,16 @@ export function GameTableView({
 
             const origin = hand.getBoundingClientRect();
             const destination = tile.getBoundingClientRect();
-            const offset_x = origin.left + origin.width / 2 - destination.left - destination.width / 2;
-            const offset_y = origin.top + origin.height / 2 - destination.top - destination.height / 2;
+            const is_side = position === "left" || position === "right";
+            const distance = is_side
+                ? Math.abs(origin.left + origin.width / 2 - destination.left - destination.width / 2)
+                : Math.abs(origin.top + origin.height / 2 - destination.top - destination.height / 2);
+            const offset = Math.max(distance * 0.45, (is_side ? destination.width : destination.height) * 0.6);
             const context = gsap.context(() => {
                 gsap.timeline()
                     .fromTo(tile, {
-                        x: offset_x * 0.45,
-                        y: offset_y * 0.45,
+                        x: 0,
+                        y: offset,
                         scale: 1.15,
                         opacity: 0.65
                     }, {
@@ -1399,7 +1494,7 @@ export function GameTableView({
             }
 
             const position = seat_positions[
-                game.last_action.player_index
+                last_action_index
             ];
 
             const context = gsap.context(
@@ -1464,7 +1559,7 @@ export function GameTableView({
                 context.revert();
             };
         },
-        [game.last_action]
+        [game.last_action?.type, game.last_action?.turn_number, last_action_index]
     );
 
     useLayoutEffect(
@@ -1546,7 +1641,7 @@ export function GameTableView({
 
     const declaration = game.round_result && game.status === "round_end"
         ? { type: game.round_result.type, player_index: game.round_result.winners?.[0]?.player_index }
-        : game.last_action;
+        : game.last_action ? { ...game.last_action, player_index: last_action_index } : null;
     const declaration_type = declaration?.type === "riichi" && (game.pending_riichi?.is_double_riichi || game.players[declaration.player_index]?.is_double_riichi)
         ? "double_riichi"
         : declaration?.type;
@@ -1570,6 +1665,7 @@ export function GameTableView({
                             player={player}
                             position={seat_positions[index]}
                             last_discard={game.last_discard}
+                            call_target_id={player.is_local ? null : call_target_id}
                         />
                     )
                 )}
@@ -1577,6 +1673,16 @@ export function GameTableView({
                 {game.players.map(
                     (player, index) => (
                         <div key={player.id} className={`game_seat_row game_seat_row_${seat_positions[index]}`}>
+                            {player.is_local && server_mode && game.status === "playing" && !game.round_loading && (
+                                <div className={`game_clock game_clock_local${clock_active ? " is_active" : ""}${clock_active && basic_time === 0 ? " is_extra" : ""}${clock_active && clock_left <= 3000 ? " is_urgent" : ""}`}>
+                                    <span className="game_clock_label">{clock_active ? "내 행동 시간" : "상대 턴"}</span>
+                                    <div className="game_clock_values">
+                                        <span><small>기본</small><strong>{clock_active ? Math.ceil(basic_time / 1000) : "—"}</strong></span>
+                                        <span className="game_clock_plus">+</span>
+                                        <span><small>추가</small><strong>{Math.ceil(extra_time / 1000)}</strong></span>
+                                    </div>
+                                </div>
+                            )}
                             <PlayerHand
                                 player={player}
                                 position={seat_positions[index]}
@@ -1617,7 +1723,16 @@ export function GameTableView({
 
             <div className="game_dora">
                 <RoundStatus game={game} />
-                {server_mode && <div className={`game_clock${clock_active ? " is_active" : ""}`}><strong>{Math.ceil(basic_time / 1000)}</strong><span> + {Math.ceil(extra_time / 1000)}초</span></div>}
+
+                {(is_riichi_selecting || local_player?.is_riichi) && (
+                    <div className="game_waiting_preview">
+                        <span>{local_player?.is_riichi ? "리치 · 대기패" : "리치 대기패"}</span>
+                        <div className="game_dora_preview_tiles">
+                            {waiting_tiles.map((tile, index) => <MahjongTile key={index} tile={tile} size="small" />)}
+                            {!waiting_tiles.length && <span>선언패를 선택하세요</span>}
+                        </div>
+                    </div>
+                )}
                 <span>도라 표시패</span>
 
                 <div className="game_dora_tiles">
@@ -1692,26 +1807,65 @@ export function GameTableView({
             />
 
             <RoundResult game={game} on_next={reset_game} />
-            {profile_player && <div className="game_result_overlay" onClick={() => set_profile_id(null)}>
-                <div className="game_result_panel" role="dialog" aria-modal="true" aria-label="플레이어 프로필" onClick={(event) => event.stopPropagation()}>
-                    <div className="game_result_header"><strong>{profile_player.nickname}</strong></div>
-                    <div className="game_profile_details">
-                        {get_player_profile_skin(profile_player) && <div className="game_profile_portrait"><ProfileSkinImage skin={get_player_profile_skin(profile_player)} /></div>}
-                        <span>{profile_player.is_bot ? "AI 플레이어" : "플레이어"} · {wind_characters[profile_player.seat_wind]}가</span>
-                        <strong>{format_score(profile_player.score)}점</strong>
-                        <span>{profile_player.is_riichi ? "리치" : "대국 중"}</span>
+            {profile_player && <BattleProfile key={profile_player.id} player={profile_player} on_close={() => set_profile_id(null)} />}
+            {server_mode && game.round_loading && (
+                show_round_entry ? (
+                    <div className="game_round_entry">
+                        <Entry loading loading_message="대국을 준비하고 있습니다..." />
                     </div>
-                    <div className="game_result_footer"><button type="button" onClick={() => set_profile_id(null)}>닫기</button></div>
-                </div>
-            </div>}
-            {game.round_loading && (
-                <div className="game_result_overlay" role="status">
-                    <div className="game_result_panel">
-                        <div className="game_result_header"><strong>다음 국 준비 중...</strong></div>
-                    </div>
-                </div>
+                ) : (
+                    <div className="game_deal_guard" role="status" aria-label="배패 중" />
+                )
             )}
             {!server_mode && <MatchResult game={game} />}
+        </div>
+    );
+}
+
+function BattleProfile({ player, on_close }) {
+    const skin = get_player_profile_skin(player);
+    const [statistics, set_statistics] = useState(null);
+    const [failed, set_failed] = useState(false);
+    const dialog_ref = useRef(null);
+    const is_ai = player.is_bot || player.is_ai;
+
+    useEffect(() => {
+        dialog_ref.current?.focus();
+        if (is_ai || !player.is_local) return;
+        let active = true;
+        get_matches().then((result) => {
+            if (active) set_statistics(result.statistics);
+        }).catch(() => {
+            if (active) set_failed(true);
+        });
+        return () => { active = false; };
+    }, [player.id, player.is_local, is_ai]);
+
+    const total = statistics?.total_matches ?? 0;
+    const ranks = statistics ? [statistics.first_place, statistics.second_place, statistics.third_place, statistics.fourth_place] : [];
+    return (
+        <div className="game_result_overlay" onClick={on_close}>
+            <section className="battle_profile_panel" ref={dialog_ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="플레이어 프로필" onClick={(event) => event.stopPropagation()}>
+                <header className="battle_profile_header">
+                    <small>PLAYER PROFILE</small>
+                    <button type="button" aria-label="닫기" onClick={on_close}>×</button>
+                </header>
+                <div className="battle_profile_identity">
+                    <div className="battle_profile_avatar">{skin ? <ProfileSkinImage skin={skin} /> : is_ai ? "AI" : player.nickname?.slice(0, 1)}</div>
+                    <div><h2>{player.oshi_mark} {player.nickname}</h2><span>{is_ai ? "AI 플레이어" : "플레이어"} · {wind_characters[player.seat_wind]}가 {player.seat_wind === "east" ? "· 선" : ""}</span></div>
+                </div>
+                <div className="battle_profile_metrics">
+                    <div><small>현재 점수</small><strong>{format_score(player.score)}</strong></div>
+                    <div><small>대국 상태</small><strong>{player.is_riichi ? "리치" : "대국 중"}</strong></div>
+                </div>
+                <h3>대국 전적</h3>
+                {statistics ? <div className="battle_profile_metrics">
+                    <div><small>총 대국</small><strong>{total}전</strong></div>
+                    <div><small>평균 순위</small><strong>{total ? (ranks.reduce((sum, count, index) => sum + count * (index + 1), 0) / total).toFixed(2) : "—"}</strong></div>
+                    <div><small>1위 비율</small><strong>{total ? Math.round(ranks[0] / total * 100) : 0}%</strong></div>
+                </div> : <p className="battle_profile_empty">{is_ai ? "AI 연습 전적은 기록되지 않습니다." : !player.is_local ? "상대방 누적 전적은 아직 제공되지 않습니다." : failed ? "전적을 불러오지 못했습니다." : "전적을 불러오는 중..."}</p>}
+                <button className="battle_profile_close" type="button" onClick={on_close}>닫기</button>
+            </section>
         </div>
     );
 }

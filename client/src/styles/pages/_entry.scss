@@ -536,3 +536,20 @@ html[data-theme="dark"] body .app .entry.entry {
         color: #ffffff;
     }
 }
+
+
+html[data-theme="dark"] .entry {
+    .entry_content h1,
+    .entry_content h1 span,
+    .entry_emblem {
+        color: #dce9ff !important;
+        -webkit-text-fill-color: #dce9ff !important;
+    }
+    .entry_eyebrow,
+    .entry_content p,
+    .entry_footer,
+    .entry_loading_label {
+        color: #f1f5ff !important;
+        -webkit-text-fill-color: #f1f5ff !important;
+    }
+}

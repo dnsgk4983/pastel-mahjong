@@ -467,7 +467,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             }
             const game = structuredClone(room.game);
             room.game = game;
-            room.round_start_at = Date.now() + 1500;
+            room.round_start_at = Date.now() + 3700;
             room.begun = true;
             schedule_action(room);
             publish(room);
@@ -485,7 +485,6 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             if (payload.revision !== undefined && payload.revision !== get_revision(room.game)) {
                 fail("STALE_ACTION");
             }
-            if ((room.round_start_at ?? 0) > Date.now()) fail("ROUND_LOADING");
             if ((room.round_start_at ?? 0) > Date.now()) fail("ROUND_LOADING");
             const previous_game = room.game;
             apply_action(room, id, payload);

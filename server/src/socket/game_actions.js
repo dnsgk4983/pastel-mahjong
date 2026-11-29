@@ -8,10 +8,28 @@ const { execute_tsumo, get_valid_tsumo } = require("../engine/win");
 const { declare_riichi } = require("../engine/riichi");
 const { advance_round } = require("../engine/round");
 
+function record_score_changes(game, before) {
+    if (game.status === "round_end" && game.round_result) {
+        game.round_result.score_changes = game.players.map((player, index) => player.score - before[index]);
+    }
+}
+
+function finish_tsumo(game, id) {
+    const before = game.players.map((player) => player.score);
+    execute_tsumo(game, id);
+    record_score_changes(game, before);
+}
+
+function mark_riichi(game, id, tile_id) {
+    declare_riichi(game, id, tile_id);
+    game.last_action = { type: "riichi", player_id: id, turn_number: game.turn_number };
+}
+
 function settle(game) {
     if (game.status !== "round_end" || game.is_settled) {
         return;
     }
+    const before = game.players.map((player) => player.score);
     if (game.round_result.type === "exhaustive_draw") {
         settle_exhaustive_draw(game);
     } else if (game.round_result.type === "abortive_draw") {
@@ -22,7 +40,12 @@ function settle(game) {
             return evaluate_win(game, candidate);
         });
         settle_win(game, evaluations, result.from_player_id);
+        for (const winner of game.round_result.winners || []) {
+            const evaluation = evaluations.find((item) => item.player_id === winner.player_id);
+            if (evaluation && !winner.evaluation) winner.evaluation = evaluation.evaluation ?? evaluation;
+        }
     }
+    record_score_changes(game, before);
 }
 
 function progress(game, members, limit = 300, normal_step = false) {
@@ -45,6 +68,7 @@ function progress(game, members, limit = 300, normal_step = false) {
         }
         const player = game.players[game.current_player_index];
         if (game.turn_phase === "draw") {
+            game.last_action = null;
             draw_tile(game, player.id);
             continue;
         }
@@ -54,11 +78,11 @@ function progress(game, members, limit = 300, normal_step = false) {
             return;
         }
         if ((limit !== 1 || normal_step || members.find((member) => member.id === player.id)?.original_ai) && get_valid_tsumo(game, player.id)) {
-            execute_tsumo(game, player.id);
+            finish_tsumo(game, player.id);
         } else if ((limit !== 1 || normal_step)) {
             const action = choose_discard(game, player);
             if (action.type === "riichi") {
-                declare_riichi(game, player.id, action.tile_id);
+                mark_riichi(game, player.id, action.tile_id);
             } else {
                 discard_tile(game, player.id, action.tile_id);
             }
@@ -98,6 +122,7 @@ function apply_action(room, id, payload) {
             return;
         }
         advance_round(game);
+        game.last_action = null;
         room.round_ready.clear();
         room.round_start_at = Date.now() + 1500;
     } else if (payload.type === "discard" || payload.type === "riichi") {
@@ -105,7 +130,7 @@ function apply_action(room, id, payload) {
             throw new Error("INVALID_TILE");
         }
         if (payload.type === "riichi") {
-            declare_riichi(game, id, payload.tile_id);
+            mark_riichi(game, id, payload.tile_id);
         } else {
             discard_tile(game, id, payload.tile_id);
         }
@@ -120,7 +145,7 @@ function apply_action(room, id, payload) {
             open_kakan_flow(game, id, payload.tile_ids, can_win);
         }
     } else if (payload.type === "tsumo") {
-        execute_tsumo(game, id);
+        finish_tsumo(game, id);
     } else if (["pass", "ron", "chi", "pon", "daiminkan"].includes(payload.type)) {
         submit_reaction_flow(game, id, payload.type, payload.tile_ids ?? []);
     } else {
