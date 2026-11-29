@@ -216,7 +216,7 @@ export default function Room() {
                     <Entry loading loading_message="대국을 준비하고 있습니다..." />
                 </div>, document.body
             )}
-            <PageHeader title="친선대국" on_back={() => leave_dialog_ref.current?.showModal()} />
+            <PageHeader title="친선대국" hide_back />
             <div className="room_header">
                 <div className="room_heading">
                     <h2>대국 대기실</h2>

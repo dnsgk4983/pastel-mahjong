@@ -123,6 +123,28 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         rooms.delete(room.code);
     }
 
+    function release_finished_membership(id) {
+        const room = memberships.get(id);
+        if (!room || room.game?.status !== "match_end") {
+            return;
+        }
+        writer.finish(room);
+        if (room.match_type === "practice" && !room.reward_confirmed) {
+            fail("REWARD_PENDING");
+        }
+        const player = room.players.find((item) => item.id === id);
+        if (player) {
+            clearTimeout(player.timer);
+            player.socket = null;
+            player.connected = false;
+        }
+        memberships.delete(id);
+        if (!room.players.some((item) => memberships.get(item.id) === room)) {
+            clearTimeout(room.action_timer);
+            rooms.delete(room.code);
+        }
+    }
+
     function require_waiting(room) {
         if (room.game) {
             fail("GAME_IN_PROGRESS");
@@ -257,6 +279,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         }
 
         handle("room_create", function(payload) {
+            release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
             }
@@ -278,6 +301,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("practice_create", function(payload) {
+            release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
             }
@@ -324,6 +348,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("room_join", function(payload) {
+            release_finished_membership(id);
             if (memberships.has(id)) {
                 fail("ALREADY_IN_ROOM");
             }
@@ -377,7 +402,12 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         });
 
         handle("room_leave", function() {
+            if (!memberships.has(id)) return {};
             const room = current_room();
+            if (room.game?.status === "match_end") {
+                release_finished_membership(id);
+                return {};
+            }
             remove_player(room, room.players.find(function(item) {
                 return item.id === id;
             }));

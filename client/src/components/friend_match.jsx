@@ -58,7 +58,25 @@ export default function FriendMatch({ on_close }) {
             }
             navigate(`/room/${room.room_id}`, { state: { room } });
         } catch (failure) {
-            set_error(failure.message);
+            if (failure.message === "ALREADY_IN_ROOM") {
+                try {
+                    const { room } = await room_request("room_get");
+                    if (window.confirm("이미 참가 중인 방이 있습니다. 기존 방으로 돌아가시겠습니까?")) {
+                        const path = room.match_type === "practice"
+                            ? "/game/practice"
+                            : `/room/${room.room_id}`;
+                        navigate(path, { state: { room } });
+                    } else {
+                        set_error("기존 방에서 나간 후 다시 시도해주세요.");
+                    }
+                } catch {
+                    set_error("기존 방 정보를 확인하지 못했습니다. 다시 시도해주세요.");
+                }
+            } else if (failure.message === "REWARD_PENDING") {
+                set_error("이전 대국 보상 지급 확인 중입니다. 잠시 후 다시 시도해주세요.");
+            } else {
+                set_error(failure.message);
+            }
         } finally {
             pending_ref.current = false;
             set_busy(false);
