@@ -1,0 +1,1 @@
+import{_ as e}from"./index-LztMLKYt.js";function t(){return e()||{nickname:``}}export{t};
