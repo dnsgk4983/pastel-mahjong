@@ -1,0 +1,1 @@
+import{_ as e}from"./index-Ht6l1GWd.js";function t(){return e()||{nickname:``}}export{t};
