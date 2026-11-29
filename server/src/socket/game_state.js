@@ -16,7 +16,7 @@ function get_revision(game) {
 function legal_actions(room, viewer_id) {
     const game = room.game;
     const player = game.players[game.current_player_index];
-    if (!room.begun || game.status !== "playing" || game.turn_phase !== "discard" || player.id !== viewer_id) {
+    if ((room.round_start_at ?? 0) > Date.now() || !room.begun || game.status !== "playing" || game.turn_phase !== "discard" || player.id !== viewer_id) {
         return null;
     }
     const tiles = player.is_riichi ? [player.drawn_tile] : [...player.hand, player.drawn_tile];
@@ -54,9 +54,15 @@ function game_snapshot(room, viewer_id) {
         match_type: room.match_type ?? "friend",
         reward_confirmed: Boolean(room.reward_confirmed),
         round_result: result,
+        round_ready_ids: [...(room.round_ready ?? [])],
+        round_loading: (room.round_start_at ?? 0) > Date.now(),
         legal_actions: legal_actions(room, viewer_id),
         match_result: game.match_result ?? null,
         action_deadline: room.action_deadline ?? null,
+        clock_id: room.action_deadline ? room.clock_id : null,
+        clock_started: room.action_deadline ? room.clock_started : null,
+        clock_bank: room.action_deadline ? room.clock_bank : null,
+        clock_remaining: room.clock_banks?.[viewer_id] ?? 15000,
         status: game.status,
         game_mode: game.game_mode,
         round_wind: game.round_wind,

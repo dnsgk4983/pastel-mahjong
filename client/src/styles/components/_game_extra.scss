@@ -1,0 +1,41 @@
+@use "../abstracts/mixins" as *;
+
+.game_clock {
+    @include vw(font-size, 18);
+    @include vw(padding-top, 6);
+    @include vw(padding-bottom, 6);
+    @include vw(padding-left, 10);
+    @include vw(padding-right, 10);
+    @include vw(border-radius, 8);
+    background: #26344c;
+    color: #dce5ff;
+    font-variant-numeric: tabular-nums;
+    &.is_active {
+        color: #fff;
+        background: #5367a2;
+    }
+}
+.game_player[role="button"] {
+    cursor: pointer;
+    &.is_current {
+        box-shadow: 0 0 12px #aabaff;
+    }
+}
+.game_profile_details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    @include vw(gap, 12);
+    @include vw(padding, 20);
+}
+.game_profile_portrait {
+    @include vw(width, 96);
+    @include vw(height, 96);
+}
+
+.game_hand .mahjong_tile.is_call_candidate {
+    translate: 0 -0.45rem;
+    outline: 2px solid #e8b85b;
+    opacity: 1;
+    transition: translate 160ms ease;
+}

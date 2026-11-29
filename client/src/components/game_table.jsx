@@ -9,6 +9,8 @@ import RoundStatus from "./round_status";
 
 import {
     useLayoutEffect,
+    useEffect,
+    useState,
     useRef
 } from "react";
 
@@ -63,6 +65,7 @@ import "../styles/components/_game_interaction.scss";
 import "../styles/components/_game_position.scss";
 import "../styles/components/_game_dealer.scss";
 import "../styles/components/_game_skin_display.scss";
+import "../styles/components/_game_extra.scss";
 
 const seat_positions = [
     "bottom",
@@ -127,7 +130,8 @@ function ProfileSkinImage({ skin }) {
 function PlayerInformation({
     player,
     position,
-    is_current
+    is_current,
+    on_profile
 }) {
     const profile_skin = get_player_profile_skin(player);
     const is_dealer =
@@ -142,7 +146,7 @@ function PlayerInformation({
     ].filter(Boolean).join(" ");
 
     return (
-        <div className={class_name}>
+        <div className={class_name} role="button" tabIndex={0} onClick={() => on_profile(player.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); on_profile(player.id); } }}>
             {is_current && <span className="game_player_turn_label">{player.is_local ? "내 차례" : "진행 중"}</span>}
             <div className="game_player_avatar" style={profile_skin ? { background: profile_skin.color } : undefined}>
                 {player.is_bot
@@ -198,6 +202,7 @@ function PlayerHand({
     selected_action,
     is_riichi_selecting,
     riichi_discard_ids,
+    call_tile_ids = [],
     dora_indicators = [],
     on_select
 }) {
@@ -239,6 +244,7 @@ function PlayerHand({
                         <MahjongTile
                             key={tile.id}
                             tile={tile}
+                            is_call_candidate={call_tile_ids.includes(tile.id)}
                             is_dora={is_dora_tile(tile, dora_indicators)}
                             is_selected={
                                 selected_tile_id === tile.id
@@ -255,6 +261,7 @@ function PlayerHand({
                     <MahjongTile
                         key={player.drawn_tile.id}
                         tile={player.drawn_tile}
+                        is_call_candidate={call_tile_ids.includes(player.drawn_tile.id)}
                         is_dora={is_dora_tile(player.drawn_tile, dora_indicators)}
                         is_drawn={true}
                         is_selected={
@@ -554,6 +561,7 @@ function ActionPanel({
     is_riichi_selecting,
     on_select,
     on_submit,
+    on_preview,
     on_cancel,
     on_pass
 }) {
@@ -605,6 +613,10 @@ function ActionPanel({
                                 key={index}
                                 type="button"
                                 className="game_action_candidate"
+                                onMouseEnter={() => on_preview(candidate)}
+                                onMouseLeave={() => on_preview(null)}
+                                onFocus={() => on_preview(candidate)}
+                                onBlur={() => on_preview(null)}
                                 onClick={() => {
                                     on_submit(candidate);
                                 }}
@@ -1177,7 +1189,7 @@ export function RoundResult({
 
     return (
         <div className={`game_result_overlay${winners.length ? " has_winner" : ""}`}>
-            {winners.length > 0 && <WinnerArt />}
+            {winners.length > 0 && <WinnerArt player={game.players[winners[0]?.player_index]} />}
             <div
                 className="game_result_panel"
                 role="dialog"
@@ -1244,8 +1256,9 @@ export function RoundResult({
                     <button
                         type="button"
                         onClick={on_next}
+                        disabled={game.round_ready_ids?.includes(game.players.find((player) => player.is_local)?.id)}
                     >
-                        다음 국
+                        {game.round_ready_ids?.includes(game.players.find((player) => player.is_local)?.id) ? "다른 플레이어 확인 대기 중" : "확인 · 다음 국"}
                     </button>
                 </div>
             </div>
@@ -1270,6 +1283,17 @@ export function GameTableView({
     is_declaration_test = false
 }) {
     const table_ref = useRef(null);
+    const [profile_id, set_profile_id] = useState(null);
+    const [clock_now, set_clock_now] = useState(Date.now);
+    useEffect(() => {
+        const timer = window.setInterval(() => set_clock_now(Date.now()), 100);
+        return () => window.clearInterval(timer);
+    }, []);
+    useEffect(() => {
+        const close = (event) => { if (event.key === "Escape") set_profile_id(null); };
+        window.addEventListener("keydown", close);
+        return () => window.removeEventListener("keydown", close);
+    }, []);
 
     const {
         game,
@@ -1290,6 +1314,20 @@ export function GameTableView({
         reset_game,
         load_declaration_test
     } = controller;
+
+    const [preview_candidate, set_preview_candidate] = useState(null);
+    useEffect(() => {
+        set_preview_candidate(null);
+    }, [selected_action, game.turn_number, game.turn_phase]);
+    const call_candidates = selected_action ? action_candidates : ["chi", "pon", "daiminkan", "ankan", "kakan"].flatMap((type) => actions[type] || []);
+    const call_tile_ids = (preview_candidate ? [preview_candidate] : call_candidates).flatMap((candidate) => candidate.tile_ids || (candidate.tiles || []).map((tile) => tile.id));
+
+    const profile_player = game.players.find((player) => player.id === profile_id);
+    const clock_active = game.clock_id === game.players.find((player) => player.is_local)?.id && Boolean(game.action_deadline);
+    const clock_left = Math.max(0, (game.action_deadline ?? clock_now) - clock_now);
+    const clock_bank = clock_active ? game.clock_bank ?? 15000 : game.clock_remaining ?? 15000;
+    const basic_time = clock_active ? Math.max(0, clock_left - clock_bank) : 5000;
+    const extra_time = clock_active ? Math.min(clock_bank, clock_left) : clock_bank;
 
     use_riichi_auto_discard({
         game: game,
@@ -1547,6 +1585,7 @@ export function GameTableView({
                                 selected_action={selected_action}
                                 is_riichi_selecting={is_riichi_selecting}
                                 riichi_discard_ids={riichi_discard_ids}
+                                call_tile_ids={player.is_local ? call_tile_ids : []}
                                 dora_indicators={game.dora_indicators}
                                 on_select={select_tile}
                             />
@@ -1567,6 +1606,7 @@ export function GameTableView({
                         key={player.id}
                         player={player}
                         position={seat_positions[index]}
+                        on_profile={set_profile_id}
                         is_current={
                             game.status === "playing" &&
                             game.current_player_index === index
@@ -1577,6 +1617,7 @@ export function GameTableView({
 
             <div className="game_dora">
                 <RoundStatus game={game} />
+                {server_mode && <div className={`game_clock${clock_active ? " is_active" : ""}`}><strong>{Math.ceil(basic_time / 1000)}</strong><span> + {Math.ceil(extra_time / 1000)}초</span></div>}
                 <span>도라 표시패</span>
 
                 <div className="game_dora_tiles">
@@ -1626,6 +1667,7 @@ export function GameTableView({
                 is_riichi_selecting={is_riichi_selecting}
                 on_select={select_action}
                 on_submit={submit_action}
+                on_preview={set_preview_candidate}
                 on_cancel={cancel_action}
                 on_pass={pass_action}
             />
@@ -1649,7 +1691,26 @@ export function GameTableView({
                 on_reset={reset_game}
             />
 
-            {(!server_mode || game.match_type === "practice") && <RoundResult game={game} on_next={reset_game} />}
+            <RoundResult game={game} on_next={reset_game} />
+            {profile_player && <div className="game_result_overlay" onClick={() => set_profile_id(null)}>
+                <div className="game_result_panel" role="dialog" aria-modal="true" aria-label="플레이어 프로필" onClick={(event) => event.stopPropagation()}>
+                    <div className="game_result_header"><strong>{profile_player.nickname}</strong></div>
+                    <div className="game_profile_details">
+                        {get_player_profile_skin(profile_player) && <div className="game_profile_portrait"><ProfileSkinImage skin={get_player_profile_skin(profile_player)} /></div>}
+                        <span>{profile_player.is_bot ? "AI 플레이어" : "플레이어"} · {wind_characters[profile_player.seat_wind]}가</span>
+                        <strong>{format_score(profile_player.score)}점</strong>
+                        <span>{profile_player.is_riichi ? "리치" : "대국 중"}</span>
+                    </div>
+                    <div className="game_result_footer"><button type="button" onClick={() => set_profile_id(null)}>닫기</button></div>
+                </div>
+            </div>}
+            {game.round_loading && (
+                <div className="game_result_overlay" role="status">
+                    <div className="game_result_panel">
+                        <div className="game_result_header"><strong>다음 국 준비 중...</strong></div>
+                    </div>
+                </div>
+            )}
             {!server_mode && <MatchResult game={game} />}
         </div>
     );

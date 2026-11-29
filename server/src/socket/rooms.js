@@ -60,25 +60,51 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         if (!room.begun || room.game?.status !== "playing") {
             return;
         }
-        room.action_deadline = Date.now() + action_ms;
+        const game = room.game;
+        const loading = Math.max(0, (room.round_start_at ?? 0) - Date.now());
+        const ai_step = game.turn_phase === "draw" || (game.turn_phase === "reaction"
+            ? game.reaction_window.participants.some((item) => !item.response && room.players.some((player) => player.id === item.player_id && player.is_ai))
+            : room.players.some((player) => player.id === game.players[game.current_player_index].id && player.is_ai));
+        const round_key = `${game.round_wind}_${game.round_number}_${game.honba}`;
+        if (room.clock_round !== round_key) {
+            room.clock_round = round_key;
+            room.clock_banks = {};
+        }
+        const human_ids = game.turn_phase === "reaction"
+            ? game.reaction_window.participants.filter((item) => !item.response).map((item) => item.player_id)
+            : [game.players[game.current_player_index].id];
+        const clock_id = human_ids.find((id) => room.players.some((player) => player.id === id && !player.is_ai));
+        const clock_key = `${round_key}_${game.turn_number}_${game.turn_phase}_${clock_id}`;
+        if (!loading && !ai_step && room.clock_key !== clock_key) {
+            room.clock_key = clock_key;
+            room.clock_started = Date.now();
+            room.clock_bank = room.clock_banks[clock_id] ?? 15000;
+            room.clock_id = clock_id;
+        }
+        const delay = loading || (ai_step ? randomInt(1000, 2001) : Math.max(1, room.clock_started + 5000 + room.clock_bank - Date.now()));
+        if (!loading && !ai_step) room.action_deadline = Date.now() + delay;
         room.action_timer = setTimeout(function() {
-            if (rooms.get(room.code) !== room) {
-                return;
-            }
+            if (rooms.get(room.code) !== room || room.game !== game) return;
             try {
-                const game = structuredClone(room.game);
-                progress(game, room.players.map(function(player) {
-                    return { ...player, is_ai: true };
-                }), 1);
-                progress(game, room.players);
-                room.game = game;
+                if (loading) {
+                    room.round_start_at = null;
+                } else {
+                    if (!ai_step && room.clock_id) {
+                        room.clock_banks[room.clock_id] = 0;
+                        room.clock_key = null;
+                    }
+                    const next = structuredClone(game);
+                    progress(next, ai_step ? room.players : room.players.map((player) => ({ ...player, original_ai: player.is_ai, is_ai: true })), 1, ai_step);
+                    require("./game_actions").settle(next);
+                    room.game = next;
+                }
                 schedule_action(room);
                 publish(room);
             } catch (error) {
                 console.error("GAME_TIMEOUT_ERROR", error);
                 cancel_game(room);
             }
-        }, action_ms);
+        }, delay);
         room.action_timer.unref();
     }
 
@@ -128,8 +154,9 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             try {
                 if (room.begun) {
                     const game = structuredClone(room.game);
-                    progress(game, room.players);
-                    room.game = game;
+                    if (game.status === "round_end" && room.round_ready?.size && humans.every((item) => room.round_ready.has(item.id))) {
+                        apply_action(room, humans[0].id, { type: "next_round" });
+                    }
                     schedule_action(room);
                 }
                 publish(room);
@@ -439,8 +466,8 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                 fail("GAME_ALREADY_BEGUN");
             }
             const game = structuredClone(room.game);
-            progress(game, room.players);
             room.game = game;
+            room.round_start_at = Date.now() + 1500;
             room.begun = true;
             schedule_action(room);
             publish(room);
@@ -458,7 +485,14 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             if (payload.revision !== undefined && payload.revision !== get_revision(room.game)) {
                 fail("STALE_ACTION");
             }
+            if ((room.round_start_at ?? 0) > Date.now()) fail("ROUND_LOADING");
+            if ((room.round_start_at ?? 0) > Date.now()) fail("ROUND_LOADING");
+            const previous_game = room.game;
             apply_action(room, id, payload);
+            if (room.game !== previous_game && room.clock_id === id && room.action_deadline) {
+                room.clock_banks[id] = Math.max(0, room.clock_bank - Math.max(0, Date.now() - room.clock_started - 5000));
+                room.clock_key = null;
+            }
             schedule_action(room);
             publish(room);
             return { game: game_snapshot(room, id) };

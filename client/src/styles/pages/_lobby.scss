@@ -292,3 +292,24 @@
         }
     }
 }
+
+.lobby .lobby_update_list {
+    min-height: 0;
+    min-width: 0;
+    @include vw(max-height, 100);
+    @include vw(font-size, 18);
+    line-height: 1.55;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    color: inherit;
+
+    ul {
+        margin: 0;
+        @include vw(padding-left, 22);
+    }
+
+    li + li {
+        @include vw(margin-top, 4);
+    }
+}

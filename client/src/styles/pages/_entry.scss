@@ -513,3 +513,26 @@ html[data-motion="off"] body .app .entry .entry_loading,
 html[data-motion="off"] body .app .entry .entry_loading_fill {
     animation: none;
 }
+
+
+// Keep the entry typography readable against the dark background.
+html[data-theme="dark"] body .app .entry.entry {
+    .entry_content h1,
+    .entry_content h1 span,
+    .entry_emblem {
+        color: #c8dcff;
+    }
+
+    .entry_eyebrow {
+        color: #c5d2e8;
+    }
+
+    .entry_content p,
+    .entry_footer {
+        color: #e1e8f5;
+    }
+
+    .entry_loading_label {
+        color: #ffffff;
+    }
+}

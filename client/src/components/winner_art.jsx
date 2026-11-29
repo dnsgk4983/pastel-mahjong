@@ -1,10 +1,15 @@
-﻿import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { get_settings } from "../services/settings";
-import winner_image from "../assets/images/skin/yuni/lobby_character_yuni.png";
+import { lobby_characters } from "../config/lobby_characters";
+import { get_equipped_skins } from "../services/skins";
 import "../styles/components/_winner_art.scss";
 
-export default function WinnerArt() {
+export default function WinnerArt({ player }) {
+    const skin_id = player?.is_local ? get_equipped_skins().profile?.id : player?.profile_skin_id;
+    const member = skin_id?.replace(/^profile_/, "");
+    const winner_image = lobby_characters.find((item) => item.id === member)?.image;
+
     const art_ref = useRef(null);
 
     useLayoutEffect(() => {
@@ -35,6 +40,8 @@ export default function WinnerArt() {
         return () => context.revert();
     }, []);
 
+    if (!winner_image) return null;
+
     return (
         <div className="winner_art" ref={art_ref} aria-hidden="true">
             <img className="winner_art_image" src={winner_image} alt="" />
@@ -44,4 +51,3 @@ export default function WinnerArt() {
         </div>
     );
 }
-

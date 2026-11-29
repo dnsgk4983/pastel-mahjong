@@ -22,6 +22,19 @@ export default function Gacha() {
     const [busy, set_busy] = useState(false);
     const [notice, set_notice] = useState("");
     const [results, set_results] = useState([]);
+    const [draw_progress, set_draw_progress] = useState(null);
+    function summarize_results(drawn) {
+        const grouped = new Map();
+        for (const item of drawn) {
+            const id = item.skin.skin_id ?? item.skin.id;
+            const row = grouped.get(id) || { skin: item.skin, count: 0, fresh: 0, refund: 0 };
+            row.count += 1;
+            row.fresh += item.duplicate ? 0 : 1;
+            row.refund += Number(item.refund || 0);
+            grouped.set(id, row);
+        }
+        return [...grouped.values()];
+    }
     const [history, set_history] = useState([]);
     const [history_status, set_history_status] = useState("");
     const history_dialog = useRef(null);
@@ -89,7 +102,7 @@ export default function Gacha() {
             }
             set_test_balance(balance - amount * 100 + refund);
             test_history.current.unshift({ id: crypto.randomUUID(), created_at: new Date().toISOString(), draw_count: amount, total_cost: amount * 100, total_refund: refund, gacha_results: drawn.map((item) => ({ skin_id: item.skin.skin_id, is_duplicate: item.duplicate, refund: item.refund })) });
-            set_results(drawn);
+            set_results(summarize_results(drawn));
             result_dialog.current?.showModal();
             return;
         }
@@ -97,17 +110,38 @@ export default function Gacha() {
         set_busy(true);
         set_notice("");
         try {
-            const next = pending || { count, category, id: crypto.randomUUID() };
-            sessionStorage.setItem(key, JSON.stringify(next));
-            set_pending(next);
-            const result = await draw_skins(next.count, next.id, next.category);
+            let next = JSON.parse(sessionStorage.getItem(key) || "null") || pending || { count: count || Math.floor(balance / 100), category, id: crypto.randomUUID() };
+            if (!next.total && pending) {
+                throw new Error("기존 요청은 이전 버전에서 먼저 확인해주세요.");
+            }
+            if (!next.total) {
+                next = { ...next, total: next.count || Math.floor(balance / 100), done: 0, summary: [] };
+            }
+            while (next.done < next.total) {
+                const amount = next.batch_count || Math.min(100, next.total - next.done);
+                next = { ...next, batch_count: amount };
+                sessionStorage.setItem(key, JSON.stringify(next));
+                set_pending(next);
+                set_draw_progress({ done: next.done, total: next.total });
+                const result = await draw_skins(amount, next.id, next.category);
+                const grouped = new Map(next.summary.map((row) => [row.skin.skin_id ?? row.skin.id, row]));
+                for (const row of summarize_results(result)) {
+                    const id = row.skin.skin_id ?? row.skin.id;
+                    const old = grouped.get(id);
+                    grouped.set(id, old ? { ...old, count: old.count + row.count, fresh: old.fresh + row.fresh, refund: old.refund + row.refund } : row);
+                }
+                next = { ...next, done: next.done + amount, summary: [...grouped.values()], id: crypto.randomUUID(), batch_count: null };
+                sessionStorage.setItem(key, JSON.stringify(next));
+                set_pending(next);
+                set_draw_progress({ done: next.done, total: next.total });
+            }
             sessionStorage.removeItem(key);
             set_pending(null);
-            set_results(result);
+            set_results(next.summary);
             recovery_dialog.current?.close();
             result_dialog.current?.showModal();
         } catch (error) {
-            const rejected_before_commit = !pending && error.status === 400 && [
+            const rejected_before_commit = !sessionStorage.getItem(key) && error.status === 400 && [
                 "보유 포인트가 부족합니다.",
                 "올바르지 않은 뽑기 횟수입니다.",
                 "올바르지 않은 스킨 카테고리입니다.",
@@ -123,6 +157,7 @@ export default function Gacha() {
         } finally {
             lock.current = false;
             set_busy(false);
+            set_draw_progress(null);
         }
     }
     return (
@@ -169,6 +204,7 @@ export default function Gacha() {
                     </div>
                     <footer className="atelier_footer">
                         <p>1회 100 · 중복 20 반환</p>
+                        {draw_progress && <div role="status"><progress value={draw_progress.done} max={draw_progress.total} /><p>{draw_progress.done.toLocaleString()} / {draw_progress.total.toLocaleString()}회 처리 중</p></div>}
                         
                         { (
                             <div className="atelier_draws">
@@ -240,7 +276,7 @@ export default function Gacha() {
                 <button onClick={() => history_dialog.current?.close()}>닫기</button>
             </dialog>
             <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()}>닫기</button></dialog>
-            <dialog className="atelier_modal" ref={result_dialog}><h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2><div className="atelier_modal_list atelier_grid">{results.map((item, i) => <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}><SkinArt skin={item.skin} /><strong>{skin_display_name(item.skin)}</strong><small>{item.duplicate ? `중복 +${item.refund}P` : "신규"}</small></div>)}</div><button onClick={() => result_dialog.current?.close()}>확인</button></dialog>
+            <dialog className="atelier_modal" ref={result_dialog}><h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2><div className="atelier_modal_list atelier_grid">{results.map((item, i) => <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}><SkinArt skin={item.skin} /><strong>{skin_display_name(item.skin)}</strong><small>{`×${item.count} · 신규 ${item.fresh} · 반환 ${item.refund.toLocaleString()}P`}</small></div>)}</div><button onClick={() => result_dialog.current?.close()}>확인</button></dialog>
         </section>
     );
 }

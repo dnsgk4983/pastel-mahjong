@@ -117,7 +117,7 @@ export default function MatchResult({
 
     return (
         <div className="match_result has_winner">
-            <WinnerArt />
+            <WinnerArt player={game.players?.find((player) => player.id === result.rankings[0]?.player_id) || result.rankings[0]} />
             <div
                 className="match_result_panel"
                 ref={panel_ref}

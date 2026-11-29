@@ -470,6 +470,7 @@ export default function MahjongTile({
     is_dora = false,
     is_drawn = false,
     is_selected = false,
+    is_call_candidate = false,
     is_disabled = false,
     size = "normal",
     on_click
@@ -483,6 +484,7 @@ export default function MahjongTile({
         is_hidden ? "is_back" : "is_front",
         is_drawn ? "is_drawn" : "",
         is_selected ? "is_selected" : "",
+        is_call_candidate ? "is_call_candidate" : "",
         !is_hidden && is_dora ? "is_dora" : "",
         !is_hidden && tile.is_red ? "is_red" : "",
         on_click ? "is_interactive" : ""

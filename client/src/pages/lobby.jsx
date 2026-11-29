@@ -153,7 +153,22 @@ export default function Lobby() {
                 <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
                 <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
             </nav>
-            <aside className="lobby_notice"><span className="lobby_notice_mark" aria-hidden="true">✦</span><strong>공지사항</strong><span>공지사항 및 업데이트 준비 중</span></aside>
+            <aside className="lobby_notice" aria-label="업데이트 내역">
+                <span className="lobby_notice_mark" aria-hidden="true">✦</span>
+                <strong>2026.11.29 UPDATE</strong>
+                <div className="lobby_update_list" tabIndex={0}>
+                    <ul>
+                        <li>AI 연습 대국 및 완주 보상 200포인트</li>
+                        <li>캐릭터 프로필·마작패·프레임 스킨</li>
+                        <li>대국 UI 및 현재 턴 표시 개선</li>
+                        <li>5+15초 대국 타이머</li>
+                        <li>치·퐁·깡 대상 패 강조</li>
+                        <li>AI 행동 속도 및 화료 판단 개선</li>
+                        <li>화료·유국 결과 및 다음 국 확인</li>
+                        <li>다크모드·로딩 화면 가독성 개선</li>
+                    </ul>
+                </div>
+            </aside>
             
             {import.meta.env.DEV && (
                 <div className="lobby_result_preview_group">

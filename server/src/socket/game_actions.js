@@ -40,7 +40,7 @@ function progress(game, members, limit = 300, normal_step = false) {
             if (!participant) {
                 return;
             }
-            submit_reaction_flow(game, participant.player_id, (limit !== 1 || normal_step) && participant.options.ron.length ? "ron" : "pass");
+            submit_reaction_flow(game, participant.player_id, participant.options.ron.length && (limit !== 1 || normal_step || members.find((member) => member.id === participant.player_id)?.original_ai) ? "ron" : "pass");
             continue;
         }
         const player = game.players[game.current_player_index];
@@ -53,7 +53,7 @@ function progress(game, members, limit = 300, normal_step = false) {
         })) {
             return;
         }
-        if ((limit !== 1 || normal_step) && get_valid_tsumo(game, player.id)) {
+        if ((limit !== 1 || normal_step || members.find((member) => member.id === player.id)?.original_ai) && get_valid_tsumo(game, player.id)) {
             execute_tsumo(game, player.id);
         } else if ((limit !== 1 || normal_step)) {
             const action = choose_discard(game, player);
@@ -89,10 +89,17 @@ function apply_action(room, id, payload) {
     }
     const game = structuredClone(room.game);
     if (payload.type === "next_round") {
-        if (id !== room.host_id) {
-            throw new Error("HOST_ONLY");
+        if (game.status !== "round_end" || !game.is_settled) {
+            throw new Error("ROUND_NOT_ENDED");
+        }
+        room.round_ready ??= new Set();
+        room.round_ready.add(id);
+        if (!room.players.filter((player) => !player.is_ai).every((player) => room.round_ready.has(player.id))) {
+            return;
         }
         advance_round(game);
+        room.round_ready.clear();
+        room.round_start_at = Date.now() + 1500;
     } else if (payload.type === "discard" || payload.type === "riichi") {
         if (!Number.isInteger(payload.tile_id)) {
             throw new Error("INVALID_TILE");
@@ -119,11 +126,7 @@ function apply_action(room, id, payload) {
     } else {
         throw new Error("INVALID_ACTION");
     }
-    if (room.match_type === "practice") {
-        settle(game);
-    } else {
-        progress(game, room.players);
-    }
+    settle(game);
     room.game = game;
 }
 
