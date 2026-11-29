@@ -17,6 +17,33 @@ import { lobby_characters } from "../config/lobby_characters";
 
 const notices = [
     {
+        id: "2026-11-30-v0.1.2-final",
+        date: "2026.11.30",
+        title: "Ver. 0.1.2 업데이트",
+        items: [
+            "온라인: 백그라운드 매칭 및 매칭 상태 표시 추가",
+            "온라인: 매칭 대기 중 프로필 변경 및 별빛공방 이용 지원",
+            "온라인: 대국 선택창 및 탐색 인터페이스·애니메이션 개선",
+            "별빛공방: 개발 초기 테스트 지원금 100,000 별빛 지급",
+            "별빛공방: 최대 뽑기 제거 및 보유 스킨 체크 표시 추가",
+            "별빛공방: 중복 획득 반환 포인트 합산 표시",
+            "별빛공방: 이전 뽑기 요청 복구 및 취소 UI 개선",
+            "별빛공방: 전용 로딩 화면 추가",
+            "로비: 캐릭터별 고유 터치 모션 및 파티클 효과 강화",
+            "로비: 이펙트 잘림 및 원형 궤도 비율 개선",
+            "모바일: 강제 가로모드 적용",
+            "관리자 전용 접속 관리 기능 추가",
+            "로비: 온라인 매칭 테마 기반 메뉴 디자인 개선",
+            "공통: 게임 전용 팝업 디자인 및 등장 모션 통일",
+            "인증: 로그인·회원가입 인터페이스 개선",
+            "대국: 환경설정 및 나가기 확인 팝업 개선",
+            "별빛공방: 뽑기 버튼 디자인 및 가독성 개선",
+            "공지사항: 하단 버튼 고정 및 호버 효과 추가",
+            "공지사항: 하루 동안 보지 않기 기능 적용",
+            "전반적인 UI 및 가독성 개선",
+        ]
+    },
+    {
         id: "2026-11-30-v0.1.1",
         date: "2026.11.30",
         title: "Ver. 0.1.1 업데이트",
@@ -103,7 +130,7 @@ function NoticeDialog({ on_close }) {
             <footer className="notice_footer">
                 <label className="notice_check">
                     <input type="checkbox" checked={hide_notice} onChange={(event) => set_hide_notice(event.target.checked)} />
-                    다시 보지 않기
+                    하루 동안 보지 않기
                 </label>
                 <button type="button" className="notice_confirm" onClick={() => on_close(hide_notice)}>확인</button>
             </footer>
@@ -111,8 +138,33 @@ function NoticeDialog({ on_close }) {
     );
 }
 
-export default function Lobby() {
+export default function Lobby({ on_online_open, online_waiting = false }) {
     const [online_count, set_online_count] = useState(null);
+    const [admin_players, set_admin_players] = useState(null);
+    const [admin_open, set_admin_open] = useState(false);
+    useEffect(() => {
+        let active = true;
+        function refresh_admin() {
+            if (!socket.connected) return;
+            socket.timeout(5000).emit("admin_presence", (error, result) => {
+                if (active) set_admin_players(!error && result?.success ? result.players : null);
+            });
+        }
+        function clear_admin() {
+            set_admin_players(null);
+            set_admin_open(false);
+        }
+        socket.on("connect", refresh_admin);
+        socket.on("disconnect", clear_admin);
+        refresh_admin();
+        const timer = window.setInterval(refresh_admin, admin_open ? 3000 : 15000);
+        return () => {
+            active = false;
+            window.clearInterval(timer);
+            socket.off("connect", refresh_admin);
+            socket.off("disconnect", clear_admin);
+        };
+    }, [admin_open]);
     useEffect(() => {
         function update_count(count) {
             if (Number.isInteger(count) && count >= 0) set_online_count(count);
@@ -139,10 +191,10 @@ export default function Lobby() {
     const character_ref = useRef(null);
     const drag_ref = useRef(null);
     const navigate = useNavigate();
-    const [online_open, set_online_open] = useState(false);
     useEffect(() => {
         let active = true;
         function recover_online() {
+            if (online_waiting) return;
             socket.timeout(8000).emit("online_status", {}, (error, result) => {
                 if (active && !error && result?.success && result.room?.match_type === "online") {
                     navigate(`/game/${result.room.room_id}`, { replace: true });
@@ -155,7 +207,7 @@ export default function Lobby() {
             active = false;
             socket.off("connect", recover_online);
         };
-    }, [navigate]);
+    }, [navigate, online_waiting]);
     use_skin_revision();
     const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
@@ -165,7 +217,12 @@ export default function Lobby() {
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [notice_open, set_notice_open] = useState(() => {
         try {
-            return localStorage.getItem("pastel_notice_hidden") !== notice_version && sessionStorage.getItem("pastel_notice_seen") !== notice_version;
+            const hidden = JSON.parse(localStorage.getItem("pastel_notice_hidden_24h") || "null");
+
+            return !(
+                hidden?.version === notice_version &&
+                Number(hidden?.expires_at) > Date.now()
+            ) && sessionStorage.getItem("pastel_notice_seen") !== notice_version;
         } catch {
             return true;
         }
@@ -175,7 +232,13 @@ export default function Lobby() {
         try {
             sessionStorage.setItem("pastel_notice_seen", notice_version);
             if (hide) {
-                localStorage.setItem("pastel_notice_hidden", notice_version);
+                localStorage.setItem(
+                    "pastel_notice_hidden_24h",
+                    JSON.stringify({
+                        version: notice_version,
+                        expires_at: Date.now() + 24 * 60 * 60 * 1000
+                    })
+                );
             }
         } catch {
             // Storage may be disabled.
@@ -198,10 +261,11 @@ export default function Lobby() {
             return;
         }
         const stage = character_ref.current;
-        if (!stage) {
+        const lobby = lobby_ref.current;
+        if (!stage || !lobby) {
             return;
         }
-        stage.querySelectorAll(".lobby_reaction_layer").forEach((layer) => layer.remove());
+        lobby.querySelectorAll(".lobby_reaction_layer").forEach((layer) => layer.remove());
         image.getAnimations().filter((animation) => animation.id === "character_reaction").forEach((animation) => animation.cancel());
         const themes = {
             yuni: ["#ffb9db", "♡", "✦", "hop", [[0, 0, 0, 1], [0, -45, 0, 1.02], [0, 0, 0, 1], [0, -24, 0, 1], [0, 0, 0, 1]]],
@@ -228,15 +292,16 @@ export default function Lobby() {
         })), { duration: style === "float" || style === "orbit" ? 1500 : 1050, easing: "ease-in-out" });
         reaction.id = "character_reaction";
         const rect = stage.getBoundingClientRect();
+        const lobby_rect = lobby.getBoundingClientRect();
         const layer = document.createElement("div");
         layer.className = "lobby_reaction_layer";
         layer.setAttribute("aria-hidden", "true");
         Object.assign(layer.style, {
-            position: "absolute", inset: "0", pointerEvents: "none", zIndex: "5", overflow: "hidden"
+            position: "absolute", inset: "0", pointerEvents: "none", zIndex: "5", overflow: "visible"
         });
-        stage.appendChild(layer);
-        const x = client_x - rect.left;
-        const y = client_y - rect.top;
+        lobby.appendChild(layer);
+        const x = client_x - lobby_rect.left - lobby.clientLeft;
+        const y = client_y - lobby_rect.top - lobby.clientTop;
         const radius = Math.min(rect.width, rect.height) * 0.42;
         function create_effect(text, size) {
             const element = document.createElement("span");
@@ -257,6 +322,7 @@ export default function Lobby() {
             });
             ring.animate([
                 { transform: "translate(-50%, -50%) scale(0.25)", opacity: 0.95 },
+                { transform: `translate(-50%, -50%) scale(${Math.max(3, radius / 24) * 0.65})`, opacity: 0.3, offset: 0.55 },
                 { transform: `translate(-50%, -50%) scale(${Math.max(3, radius / 24)})`, opacity: 0 }
             ], { duration: 950, delay: index * 130, easing: "ease-out", fill: "both" });
         }
@@ -338,11 +404,22 @@ export default function Lobby() {
                         <strong>{get_rewards().balance.toLocaleString()}</strong>
                     </span>
                 </button>
+                {admin_players !== null && <button type="button" className="lobby_news_button" onClick={() => set_admin_open(true)}>접속 관리</button>}
                 <button type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
                     <span aria-hidden="true">✦</span> 공지사항
                 </button>
                 <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </header>
+            {admin_open && admin_players !== null && (
+                <div className="lobby_admin_overlay" role="dialog" aria-modal="true" aria-label="접속 관리">
+                    <section className="lobby_admin_panel">
+                        <header><strong>접속 관리 · {admin_players.length}명</strong><button type="button" onClick={() => set_admin_open(false)}>닫기</button></header>
+                        <div className="lobby_admin_list">
+                            {admin_players.map((player, index) => <div key={index}><strong>{player.nickname}</strong><span>{player.status}</span></div>)}
+                        </div>
+                    </section>
+                </div>
+            )}
             {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
             <div className="lobby_stage" ref={character_ref}
                 style={{ touchAction: "pan-y", userSelect: "none", pointerEvents: "auto", cursor: "pointer" }}
@@ -394,7 +471,7 @@ export default function Lobby() {
                     <button aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</button>
                 </div>
             </div>
-            <button className="lobby_menu_button lobby_primary online_match_launch" onClick={() => set_online_open(true)}>
+            <button className="lobby_menu_button lobby_primary online_match_launch" onClick={on_online_open}>
                 <div className="online_launch_copy">
                     <small>ONLINE MATCH</small>
                     <strong>온라인 대국</strong>
@@ -403,8 +480,8 @@ export default function Lobby() {
                 </div>
             </button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
-                <button className="lobby_menu_button" onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
-                <button className="lobby_menu_button" onClick={() => navigate("/game/practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
+                <button className="lobby_menu_button" disabled={online_waiting} onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
+                <button className="lobby_menu_button" disabled={online_waiting} onClick={() => navigate("/game/practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
                 </nav>
             <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
                 <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
@@ -442,8 +519,7 @@ export default function Lobby() {
                     on_close={() => set_is_result_preview_open(false)}
                 />
             )}
-            {online_open && <OnlineMatch on_close={() => set_online_open(false)} />}
-            {import.meta.env.DEV && is_online_preview_open && !online_open && (
+            {import.meta.env.DEV && is_online_preview_open && !online_waiting && (
                 <OnlineMatch preview on_close={() => set_is_online_preview_open(false)} />
             )}
             {is_friend_match_open && <FriendMatch on_close={() => {

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react
 import { get_player, subscribe_auth, restore_auth, get_token } from "./services/auth";
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import OnlineMatch from "./components/online_match";
 import LobbyBgm from "./components/lobby_bgm";
 import Entry from "./pages/entry";
 
@@ -17,6 +18,8 @@ const Game = lazy(() => import("./pages/game"));
 export default function App() {
     const player = useSyncExternalStore(subscribe_auth, get_player);
     use_skin_revision();
+    const [online_open, set_online_open] = useState(false);
+    const [online_waiting, set_online_waiting] = useState(false);
     const [ready, set_ready] = useState(false);
     const [error, set_error] = useState("");
 
@@ -34,6 +37,11 @@ export default function App() {
         }
     }, [player?.id, player?.must_change_password]);
 
+    useEffect(() => {
+        set_online_open(false);
+        set_online_waiting(false);
+    }, [player?.id]);
+
     const pending = !ready || Boolean(error);
     const loading_screen = <Entry loading={!ready} error={error} />;
     const protect = (element) => pending ? loading_screen : player && !player.must_change_password ? element : <Navigate to="/" replace />;
@@ -50,12 +58,15 @@ export default function App() {
                     <Route path="/collection" element={protect(<Collection />)} />
                     <Route path="/settings" element={protect(<Settings />)} />
                     <Route path="/mypage" element={protect(<Mypage />)} />
-                    <Route path="/lobby" element={protect(<Lobby />)} />
+                    <Route path="/lobby" element={protect(<Lobby on_online_open={() => set_online_open(true)} online_waiting={online_waiting} />)} />
                     <Route path="/room/:room_id" element={protect(<Room />)} />
                     <Route path="/game/:room_id" element={protect(<Game />)} />
                     <Route path="*" element={pending ? loading_screen : <Navigate to="/" replace />} />
                 </Routes>
             </Suspense>
+            {!pending && player && !player.must_change_password && (online_open || online_waiting) && (
+                <OnlineMatch key={player.id} visible={online_open} on_expand={() => set_online_open(true)} on_minimize={() => set_online_open(false)} on_waiting={set_online_waiting} on_close={() => { set_online_open(false); set_online_waiting(false); }} />
+            )}
         </main>
     );
 }

@@ -67,6 +67,9 @@ html body .app .lobby_orbit {
     outline: 0;
     max-height: none;
     width: min(70%, 52dvh);
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
     aspect-ratio: 1;
     background: none;
 
@@ -6572,5 +6575,657 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .banner
     }
     &::backdrop {
         background: rgba(10, 18, 35, 0.55);
+    }
+}
+
+
+.lobby_admin_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    background: #071127b8;
+}
+
+.lobby_admin_panel {
+    @include vw(width, 560);
+    @include vw(max-height, 650);
+    @include vw(padding, 24);
+    @include vw(border-radius, 16);
+    background: var(--ui_surface);
+    color: var(--ui_text);
+    border: 1px solid var(--ui_border);
+    overflow: auto;
+
+    header,
+    .lobby_admin_list > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        @include vw(gap, 16);
+        @include vw(padding, 12);
+    }
+
+    button {
+        color: inherit;
+        background: var(--ui_field);
+        @include vw(padding, 10);
+        @include vw(border-radius, 8);
+    }
+
+    .lobby_admin_list > div {
+        border-bottom: 1px solid var(--ui_border);
+    }
+}
+
+
+/* Lobby and matchmaking share the same celestial visual language. */
+html body .app > .lobby.lobby_news_v2 {
+    --lobby_card_bg: radial-gradient(ellipse at top right, #e0def8, transparent 72%), linear-gradient(145deg, #f5f8ff, #dce6f8);
+    --lobby_card_text: #23375f;
+    --lobby_card_muted: #52688d;
+    --lobby_card_line: #9eb4d5;
+    --lobby_card_active: linear-gradient(120deg, #d3eee9, #d9d5f5);
+    --lobby_card_glow: #72b9ad55;
+    background: radial-gradient(ellipse at 28% 24%, #f3f5ff, transparent 65%), linear-gradient(145deg, #dbe6f8, #c8d4ed);
+
+    button.lobby_menu_button {
+        background: var(--lobby_card_bg);
+        color: var(--lobby_card_text);
+        border: 1px solid var(--lobby_card_line);
+        @include vw(border-radius, 20);
+        box-shadow: inset 0 0 20px #a9b9e012;
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+
+        small,
+        .lobby_menu_symbol {
+            color: var(--lobby_card_muted);
+        }
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            border-color: #8ed9ce;
+            box-shadow: inset 0 0 24px var(--lobby_card_glow), 0 0 18px var(--lobby_card_glow);
+            transform: translateY(-2px);
+        }
+    }
+
+    button.lobby_menu_button.online_match_launch {
+        background: var(--lobby_card_active);
+        border-color: #8acdc4;
+        color: var(--lobby_card_text);
+        box-shadow: inset 0 0 24px var(--lobby_card_glow), 0 0 16px var(--lobby_card_glow);
+
+        .online_launch_copy :is(small, strong, span) {
+            color: var(--lobby_card_text);
+        }
+
+        .online_launch_presence {
+            background: #8ed9ce26;
+            border: 1px solid #8ed9ce80;
+        }
+    }
+
+    .lobby_skins > button.lobby_menu_button:last-child {
+        background: radial-gradient(ellipse at top right, #b9a8e64d, transparent 80%), var(--lobby_card_bg);
+        color: var(--lobby_card_text);
+        border-color: #a99bd5;
+
+        small,
+        .lobby_menu_symbol {
+            color: var(--lobby_card_muted);
+        }
+    }
+}
+
+html[data-theme="dark"] body .app > .lobby.lobby_news_v2 {
+    --lobby_card_bg: radial-gradient(ellipse at top right, #354665, transparent 78%), linear-gradient(145deg, #23334f, #17243b);
+    --lobby_card_text: #edf3ff;
+    --lobby_card_muted: #b8c8e4;
+    --lobby_card_line: #8199be;
+    --lobby_card_active: linear-gradient(120deg, #34565e, #3c426c);
+    --lobby_card_glow: #9de5d83b;
+    background: radial-gradient(ellipse at 30% 18%, #35476d, transparent 68%), linear-gradient(145deg, #202e49, #111b30);
+}
+
+html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: 88dvh;
+    overflow: hidden;
+
+    .notice_header,
+    .notice_footer {
+        flex: 0 0 auto;
+    }
+
+    .notice_body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--news_accent) transparent;
+        @include vw(padding-right, 8);
+    }
+
+    .notice_footer {
+        background: transparent;
+        position: relative;
+        z-index: 1;
+    }
+}
+
+html body .app > .lobby.lobby_news_v2.is_motion_disabled button.lobby_menu_button,
+html[data-motion="off"] body .app > .lobby.lobby_news_v2 button.lobby_menu_button {
+    transition: none;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .app > .lobby.lobby_news_v2 button.lobby_menu_button {
+        transition: none;
+        transform: none;
+    }
+}
+
+
+/* Shared matchmaking-inspired dialog palette. */
+html {
+    --popup_surface: radial-gradient(ellipse at top, #e2e5fa, #f4f7ff);
+    --popup_text: #23375f;
+    --popup_muted: #53688e;
+    --popup_field: #e3eaf8;
+    --popup_line: #9eb4d5;
+    --popup_selected: linear-gradient(120deg, #d3eee9, #d9d5f5);
+    --popup_primary: linear-gradient(120deg, #dbe8ff, #bcb9eb);
+    --popup_primary_text: #203454;
+    --popup_glow: #72b9ad55;
+}
+
+html[data-theme="dark"] {
+    --popup_surface: radial-gradient(ellipse at top, #304362, #17243b);
+    --popup_text: #edf3ff;
+    --popup_muted: #bdcce5;
+    --popup_field: #263650;
+    --popup_line: #8199be;
+    --popup_selected: linear-gradient(120deg, #34565e, #3c426c);
+    --popup_primary: linear-gradient(120deg, #c8d9fa, #bbb8ed);
+    --popup_glow: #9de5d83b;
+}
+
+html body .app .friend_match_panel,
+html body .app :is(.battle_profile_panel, .lobby_admin_panel),
+html body dialog:is(.game_confirm_dialog, .room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog, .oshi_v41_picker, .auth_policy_dialog),
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal[open],
+html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] {
+    background: var(--popup_surface) !important;
+    color: var(--popup_text) !important;
+    border: 1px solid var(--popup_line) !important;
+    @include vw(border-radius, 24);
+    box-shadow: 0 16px 60px #08152d55, inset 0 0 32px #a6b9e014;
+    scrollbar-width: thin;
+    scrollbar-color: var(--popup_line) transparent;
+    max-height: 88dvh;
+    overscroll-behavior: contain;
+
+    &::backdrop {
+        background: #101a3299;
+        backdrop-filter: blur(5px);
+    }
+}
+
+html body .app .friend_match_panel {
+    overflow-y: auto;
+    @include vw(padding, 32);
+
+    .friend_match_header {
+        @include vw(padding-bottom, 20);
+        border-bottom: 1px solid var(--popup_line);
+    }
+
+    .friend_match_header h2 {
+        color: var(--popup_text);
+    }
+
+    .friend_match_section {
+        @include vw(padding-top, 20);
+        @include vw(padding-bottom, 20);
+    }
+
+    .friend_match_section h3 {
+        color: var(--popup_muted);
+    }
+
+    .friend_match_modes {
+        @include vw(gap, 14);
+    }
+
+    .friend_match_modes button {
+        @include vw(min-height, 72);
+        @include vw(border-radius, 14);
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border: 1px solid var(--popup_line);
+        transition: background 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+
+        &.is_active {
+            background: var(--popup_selected);
+            border-color: #9de5d8;
+            box-shadow: 0 0 18px var(--popup_glow), inset 0 0 18px var(--popup_glow);
+            color: var(--popup_text);
+        }
+    }
+
+    .friend_match_join input {
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border: 1px solid var(--popup_line);
+        @include vw(border-radius, 12);
+
+        &::placeholder {
+            color: var(--popup_muted);
+        }
+    }
+
+    :is(.friend_match_primary, .friend_match_join button) {
+        background: var(--popup_primary);
+        color: var(--popup_primary_text);
+        @include vw(border-radius, 12);
+        border: 1px solid var(--popup_line);
+    }
+}
+
+html body dialog.game_confirm_dialog button,
+html body .app :is(.battle_profile_close, .lobby_admin_panel button),
+html body dialog:is(.room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:not(.settings_switch),
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button {
+    background: var(--popup_field) !important;
+    color: var(--popup_text) !important;
+    border: 1px solid var(--popup_line) !important;
+    @include vw(border-radius, 12);
+    transition: box-shadow 200ms ease, border-color 200ms ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        border-color: #9de5d8 !important;
+        box-shadow: 0 0 14px var(--popup_glow);
+    }
+}
+
+html body dialog.game_confirm_dialog .game_confirm_accept,
+html body dialog.game_dialog button.game_dialog_primary {
+    background: var(--popup_primary) !important;
+    color: var(--popup_primary_text) !important;
+}
+
+@keyframes shared_popup_enter {
+    from {
+        opacity: 0;
+        scale: .97;
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+html:not([data-motion="off"]) body dialog:is(.game_confirm_dialog, .room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog, .oshi_v41_picker, .auth_policy_dialog, .atelier_modal)[open],
+html:not([data-motion="off"]) body .app :is(.battle_profile_panel, .lobby_admin_panel) {
+    animation: shared_popup_enter 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body dialog[open],
+    html body .app :is(.battle_profile_panel, .lobby_admin_panel, .friend_match_panel) {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Authentication: shared matchmaking visual language. */
+html[data-theme] body .app dialog.auth.auth_compact[open] {
+    background: var(--popup_surface);
+    color: var(--popup_text);
+    border: 1px solid var(--popup_line);
+    @include vw(border-radius, 24);
+    box-shadow: 0 20px 80px #080f3060, inset 0 0 28px var(--popup_glow);
+    scrollbar-color: var(--popup_line) transparent;
+
+    .auth_panel {
+        background: transparent;
+        color: var(--popup_text);
+    }
+
+    .auth_tabs {
+        background: var(--popup_field);
+        @include vw(gap, 10);
+        @include vw(padding, 6);
+        a {
+            color: var(--popup_text);
+            border: 1px solid transparent;
+            transition: background 200ms ease, box-shadow 200ms ease;
+            &[aria-current="page"] {
+                background: var(--popup_selected);
+                color: var(--popup_text);
+                border-color: #9de5d8;
+                box-shadow: 0 0 16px var(--popup_glow);
+            }
+        }
+    }
+
+    :is(.auth_brand, .auth_header p, .auth_alternative, .auth_password_rules) {
+        color: var(--popup_muted);
+    }
+
+    .auth_form input:not([type="checkbox"]) {
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border-color: var(--popup_line);
+        &:focus {
+            border-color: #9de5d8;
+            box-shadow: 0 0 0 2px var(--popup_glow), 0 0 14px var(--popup_glow);
+        }
+        &[aria-invalid="true"] {
+            border-color: #ff9da9;
+        }
+    }
+
+    .auth_form input[type="checkbox"] {
+        accent-color: #80cfc0;
+        cursor: pointer;
+    }
+
+    :is(.auth_switch, .auth_password button, .auth_check_row button) {
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border: 1px solid var(--popup_line);
+        @include vw(border-radius, 12);
+    }
+
+    .auth_submit:not(:disabled) {
+        background: var(--popup_primary);
+        color: var(--popup_primary_text);
+        @include vw(border-radius, 12);
+        border: 1px solid var(--popup_line);
+        box-shadow: 0 0 18px var(--popup_glow);
+    }
+
+    :is(a, button, input):focus-visible {
+        outline: 2px solid #80cfc0;
+        outline-offset: 2px;
+    }
+}
+
+@keyframes auth_panel_enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes auth_button_glow {
+    0%, 100% {
+        box-shadow: 0 0 10px var(--popup_glow);
+    }
+    50% {
+        box-shadow: 0 0 24px var(--popup_glow);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme]:not([data-motion="off"]) body .app dialog.auth.auth_compact[open] {
+        .auth_form {
+            animation: auth_panel_enter 240ms ease-out;
+        }
+        .auth_submit:not(:disabled) {
+            animation: auth_button_glow 2.8s ease-in-out infinite;
+        }
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    html[data-theme] body .app dialog.auth.auth_compact[open] {
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+        .auth_panel {
+            @include vw(gap, 12);
+            @include vw(padding, 24);
+        }
+    }
+}
+
+
+html[data-theme] body .app dialog.battle_settings_dialog[open] {
+    background: var(--popup_surface);
+    color: var(--popup_text);
+    border: 1px solid var(--popup_line);
+    @include vw(width, 620);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    @include vw(padding, 28);
+    @include vw(border-radius, 22);
+    box-shadow: 0 16px 60px #080f3055, inset 0 0 24px var(--popup_glow);
+
+    .battle_settings_brand {
+        color: var(--popup_muted);
+        @include vw(font-size, 14);
+        letter-spacing: .1em;
+        text-align: center;
+    }
+    h2 {
+        text-align: center;
+        @include vw(margin-top, 10);
+        @include vw(margin-bottom, 20);
+    }
+    .battle_settings_group {
+        background: var(--popup_field);
+        border: 1px solid var(--popup_line);
+        @include vw(border-radius, 14);
+        @include vw(padding, 16);
+        @include vw(margin-bottom, 12);
+        h3 {
+            color: var(--popup_muted);
+            @include vw(font-size, 14);
+            @include vw(margin-bottom, 8);
+        }
+        .game_dialog_row {
+            @include vw(min-height, 42);
+            @include vw(margin-bottom, 6);
+        }
+        button.settings_switch[aria-checked="true"] {
+            background: var(--popup_selected);
+            border: 1px solid #9de5d8;
+            box-shadow: 0 0 12px var(--popup_glow);
+        }
+        input[type="range"] {
+            accent-color: #80cfc0;
+            @include vw(width, 200);
+            cursor: pointer;
+        }
+    }
+    .game_dialog_actions {
+        position: sticky;
+        bottom: 0;
+        background: var(--popup_surface);
+        @include vw(padding-top, 8);
+    }
+}
+
+/* Primary actions: mint and navy, matching the online selection cards. */
+html {
+    --popup_primary: linear-gradient(120deg, #ccece5, #dce8fa);
+    --popup_primary_text: #203b50;
+    --action_edge: #77b9b1;
+}
+
+html[data-theme="dark"] {
+    --popup_primary: linear-gradient(120deg, #34565e, #344765);
+    --popup_primary_text: #f0faff;
+    --action_edge: #9de5d8;
+}
+
+html[data-theme] body .app dialog.auth.auth_compact[open] .auth_submit:not(:disabled) {
+    background: var(--popup_primary) !important;
+    color: var(--popup_primary_text) !important;
+    border: 1px solid var(--action_edge) !important;
+    @include vw(min-height, 60);
+    @include vw(border-radius, 14);
+}
+
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_footer .atelier_draws {
+    @include vw(gap, 14);
+    > button {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        @include vw(min-height, 84);
+        @include vw(padding-top, 12);
+        @include vw(padding-bottom, 12);
+        @include vw(gap, 6);
+        @include vw(border-radius, 14);
+        background: var(--popup_field) !important;
+        color: var(--popup_text) !important;
+        border: 1px solid var(--popup_line) !important;
+        transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
+        > strong {
+            @include vw(font-size, 20);
+            color: inherit;
+        }
+        > span {
+            @include vw(font-size, 16);
+            color: inherit;
+            font-variant-numeric: tabular-nums;
+        }
+        &:nth-child(2) {
+            background: var(--popup_primary) !important;
+            color: var(--popup_primary_text) !important;
+            border-color: var(--action_edge) !important;
+            box-shadow: 0 0 16px var(--popup_glow);
+        }
+        &:hover:not(:disabled), &:focus-visible {
+            border-color: var(--action_edge) !important;
+            box-shadow: 0 0 20px var(--popup_glow);
+        }
+        &:disabled {
+            opacity: .48;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_footer .atelier_draws > button {
+        @include vw(min-height, 66);
+        @include vw(padding-top, 6);
+        @include vw(padding-bottom, 6);
+    }
+}
+
+/* Authentication actions: consistent shape in every state. */
+html[data-theme] body .app dialog.auth.auth_compact[open] {
+    .auth_form .auth_submit,
+    .auth_form .auth_submit:disabled {
+        @include vw(border-radius, 14);
+        @include vw(min-height, 60);
+        border: 1px solid var(--action_edge) !important;
+        font-weight: 700;
+    }
+    .auth_form .auth_submit:disabled {
+        background: var(--popup_field) !important;
+        color: var(--popup_muted) !important;
+        border-color: var(--popup_line) !important;
+        box-shadow: none !important;
+        animation: none;
+        opacity: .75;
+        cursor: not-allowed;
+    }
+    .auth_check_row > button,
+    .auth_password > button,
+    .auth_switch {
+        @include vw(border-radius, 12);
+        @include vw(min-height, 48);
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border: 1px solid var(--popup_line);
+        transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        &:hover:not(:disabled) {
+            background: var(--popup_selected);
+            border-color: var(--action_edge);
+            box-shadow: 0 0 12px var(--popup_glow);
+        }
+        &:disabled {
+            opacity: .65;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    }
+}
+
+
+/* Notice footer and interactive states. */
+html body .app > .lobby.lobby_news_v2 {
+    button.lobby_news_button {
+        transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: var(--popup_selected);
+            color: var(--popup_text);
+            border-color: #8ed9ce;
+            box-shadow: 0 0 14px var(--popup_glow);
+        }
+    }
+
+    dialog.lobby_notice_v2[open] {
+        .notice_footer {
+            background: transparent;
+            border-top: 1px solid var(--news_line);
+            flex-shrink: 0;
+        }
+
+        .notice_body {
+            @include vw(padding-bottom, 20);
+        }
+
+        .notice_list > button,
+        button.notice_confirm {
+            transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+
+            &:hover:not(:disabled),
+            &:focus-visible {
+                background: var(--popup_selected);
+                color: var(--popup_text);
+                border-color: #8ed9ce;
+                box-shadow: 0 0 12px var(--popup_glow);
+            }
+        }
+
+        .notice_list > button[aria-pressed="true"] {
+            background: var(--popup_selected);
+            border-color: #8ed9ce;
+            box-shadow: inset 3px 0 #8ed9ce;
+        }
+
+        button.notice_confirm {
+            background: var(--popup_selected);
+            color: var(--popup_text);
+            border: 1px solid var(--popup_line);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .app > .lobby.lobby_news_v2 :is(button.lobby_news_button, .notice_list > button, button.notice_confirm) {
+        transition: none;
     }
 }

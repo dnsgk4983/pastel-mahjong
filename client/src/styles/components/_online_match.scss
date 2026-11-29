@@ -215,3 +215,485 @@ button.lobby_menu_button.online_match_launch {
     border-radius: 0;
     overflow: hidden;
 }
+
+/* Matchmaking arena: independent from the full-screen entry splash. */
+.online_match_panel:not(.online_match_fullscreen) {
+    width: min(38rem, 92vw);
+    max-height: 92dvh;
+    overflow: auto;
+    padding: clamp(12px, 2vw, 28px);
+    border: 1px solid #a5b9e1;
+    background: radial-gradient(ellipse at top, #35476b, #17243c 72%);
+    box-shadow: 0 0 40px #8da9e329, inset 0 0 24px #a9c1ff0d;
+}
+
+.online_match_arena {
+    .online_match_modes button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        @include vw(gap, 12);
+        font-weight: 700;
+        &[aria-pressed="true"] {
+            opacity: 1;
+            background: linear-gradient(120deg, #dbe5ff, #b8b4e8);
+            box-shadow: 0 0 14px #c5caff40;
+        }
+    }
+}
+
+.online_match_stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    @include vw(gap, 28);
+    @include vw(padding-top, 12);
+    padding-right: 0;
+    @include vw(padding-bottom, 8);
+    padding-left: 0;
+    isolation: isolate;
+}
+
+.online_match_ring {
+    position: absolute;
+    @include vw(top, 12);
+    left: 50%;
+    @include vw(width, 144);
+    aspect-ratio: 1;
+    border: 1px solid #9eb6e54d;
+    border-top: 2px solid #d9c8ff;
+    border-bottom: 2px solid #a1e9e0;
+    border-radius: 50%;
+    animation: online_match_ring_spin 5s linear infinite;
+    pointer-events: none;
+}
+
+.online_match_counter {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    @include vw(min-height, 144);
+    small {
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        color: #b9c9e7;
+    }
+    strong {
+        font-size: 2.5rem;
+        font-variant-numeric: tabular-nums;
+        span {
+            font-size: 1rem;
+            color: #b9c9e7;
+        }
+    }
+    p {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.online_match_seats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-self: stretch;
+    justify-self: stretch;
+    gap: 0.6rem;
+}
+
+.online_match_seat {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0;
+    border: 1px dashed #8096bd80;
+    border-radius: 0.7rem;
+    color: #b9c9e7;
+    span {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #ffffff0a;
+        font-size: 1.2rem;
+        animation: online_match_search 1.6s ease-in-out infinite alternate;
+    }
+    &.is_ready {
+        border: 1px solid #a3e7d7;
+        background: #82d8c415;
+        color: #b5f4e4;
+        span {
+            animation: none;
+            box-shadow: 0 0 15px #a3e7d755;
+        }
+    }
+}
+
+@keyframes online_match_ring_spin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+}
+
+@keyframes online_match_search {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}
+
+@media (max-height: 480px) {
+    .online_match_stage {
+        padding: 0.25rem 0;
+        gap: 0.65rem;
+    }
+    .online_match_ring {
+        top: 0.25rem;
+        width: 5rem;
+    }
+    .online_match_counter {
+        min-height: 5rem;
+        strong { font-size: 1.6rem; }
+    }
+    .online_match_seat {
+        padding: 0.25rem 0;
+        span { width: 1.5rem; }
+    }
+    .online_match_arena .online_match_modes {
+        margin: 0.4rem 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .online_match_ring {
+        animation: none;
+        transform: translateX(-50%);
+    }
+    .online_match_seat span {
+        animation: none;
+    }
+}
+
+/* Game mode selection */
+.online_match_arena .online_match_modes button {
+    .online_mode_index {
+        display: none;
+    }
+    &::before,
+    &::after {
+        content: none;
+    }
+}
+
+.online_match_selection {
+    .online_match_modes:not(.online_match_actions) {
+        @include vw(gap, 16);
+        @include vw(margin-top, 24);
+        @include vw(margin-bottom, 20);
+        button {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            @include vw(min-height, 128);
+            @include vw(padding, 20);
+            @include vw(gap, 8);
+            text-align: left;
+            background: linear-gradient(145deg, #30415f, #202e48);
+            color: #eaf0ff;
+            .online_mode_index {
+                display: block;
+                @include vw(font-size, 13);
+                letter-spacing: 0.15em;
+                opacity: 0.8;
+            }
+            .online_mode_name {
+                @include vw(font-size, 26);
+                font-weight: 800;
+            }
+            .online_mode_description {
+                @include vw(font-size, 13);
+                font-weight: 500;
+            }
+            &[aria-pressed="true"] {
+                background: linear-gradient(135deg, #e0eaff, #b9b3ec);
+                color: #202e48;
+                border-color: #e1eaff;
+                box-shadow: 0 0 18px #b9b3ec55;
+            }
+        }
+    }
+    .online_match_actions button:first-child {
+        flex: 2;
+        background: linear-gradient(110deg, #c9ddff, #c7b9f3);
+        color: #19263e;
+        font-weight: 800;
+    }
+}
+
+@media (max-height: 480px) {
+    .online_match_selection .online_match_modes:not(.online_match_actions) {
+        @include vw(margin-top, 8);
+        @include vw(margin-bottom, 8);
+        button {
+            @include vw(min-height, 72);
+            @include vw(padding, 10);
+            @include vw(gap, 4);
+        }
+    }
+}
+
+/* Layered matchmaking radar. All vw arguments are scalar. */
+.online_match_panel:not(.online_match_fullscreen) {
+    box-sizing: border-box;
+    max-height: 94dvh;
+    background: radial-gradient(ellipse at 50% 35%, #34466b, #17243c 75%);
+}
+.online_match_arena:not(.online_match_selection) {
+    .online_match_modes:not(.online_match_actions) button {
+        &::before, &::after, .online_mode_index {
+            display: none;
+            content: none;
+        }
+    }
+    .online_match_stage {
+        @include vw(gap, 24);
+    }
+    .online_match_radar {
+        position: relative;
+        display: grid;
+        place-items: center;
+        @include vw(width, 180);
+        aspect-ratio: 1;
+        isolation: isolate;
+    }
+    .online_match_ring, .online_match_inner_ring, .online_match_sweep {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .online_match_ring {
+        border: 2px solid #a7bce43b;
+        border-top-color: #d9c8ff;
+        border-bottom-color: #9ef2df;
+        box-shadow: 0 0 18px #a8c5ff24;
+        animation: online_radar_spin 2.8s linear infinite;
+    }
+    .online_match_inner_ring {
+        inset: 9%;
+        border: 1px dashed #b8c9f17a;
+        animation: online_radar_spin 12s linear infinite reverse;
+    }
+    .online_match_sweep {
+        inset: 12%;
+        background: conic-gradient(from 0deg, transparent 65%, #9ce8e02b 98%, transparent);
+        animation: online_radar_spin 3.5s linear infinite;
+    }
+    .online_match_counter {
+        position: relative;
+        min-height: 0;
+        z-index: 1;
+    }
+    .online_match_count {
+        animation: online_count_pop 450ms ease-out both;
+    }
+    .online_match_seat {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(145deg, #34466388, #18263f);
+        @include vw(min-height, 82);
+        align-content: center;
+        &.is_ready {
+            background: linear-gradient(145deg, #36616d, #203c50);
+            animation: online_seat_ready 650ms ease-out both;
+        }
+        &:not(.is_ready) .online_seat_emblem {
+            animation: online_match_search 1.2s ease-in-out infinite alternate;
+        }
+        &:nth-child(2) .online_seat_emblem { animation-delay: 150ms; }
+        &:nth-child(3) .online_seat_emblem { animation-delay: 300ms; }
+        &:nth-child(4) .online_seat_emblem { animation-delay: 450ms; }
+    }
+}
+@keyframes online_radar_spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes online_count_pop {
+    0% { transform: scale(0.85); opacity: 0.65; }
+    45% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes online_seat_ready {
+    0% { box-shadow: inset 0 0 0 #a1f2df00; }
+    45% { box-shadow: inset 0 0 24px #a1f2df88; }
+    100% { box-shadow: inset 0 0 12px #a1f2df20; }
+}
+@media (max-height: 480px) {
+    .online_match_arena:not(.online_match_selection) {
+        .online_match_radar { width: 5rem; }
+        .online_match_stage { gap: 0.6rem; }
+        .online_match_seat { min-height: 0; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .online_match_arena:not(.online_match_selection) {
+        .online_match_ring, .online_match_inner_ring, .online_match_sweep,
+        .online_match_count, .online_match_seat, .online_seat_emblem {
+            animation: none !important;
+            transform: none;
+        }
+    }
+}
+
+/* Mode selection shares the matchmaking radar visual language. */
+.online_match_selection {
+    .online_selection_emblem {
+        position: relative;
+        display: grid;
+        place-items: center;
+        @include vw(width, 92);
+        aspect-ratio: 1;
+        margin-inline: auto;
+        color: #e4dcff;
+    }
+    .online_selection_orbit,
+    .online_selection_orbit_inner {
+        position: absolute;
+        inset: 0;
+        border: 1px solid #a7bce455;
+        border-top-color: #d9c8ff;
+        border-bottom-color: #9ef2df;
+        border-radius: 50%;
+        animation: online_radar_spin 4s linear infinite;
+    }
+    .online_selection_orbit_inner {
+        @include vw(inset, 9);
+        border-style: dashed;
+        animation-direction: reverse;
+        animation-duration: 10s;
+    }
+    .online_selection_star {
+        @include vw(font-size, 38);
+        text-shadow: 0 0 20px #c9baff;
+        animation: online_selection_pulse 2s ease-in-out infinite alternate;
+    }
+    .online_match_modes:not(.online_match_actions) button {
+        overflow: hidden;
+        align-items: center;
+        text-align: center;
+        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        .online_mode_description {
+            color: #cbd9f0;
+            opacity: 1;
+        }
+        &[aria-pressed="true"] {
+            transform: scale(1.025);
+            background: linear-gradient(145deg, #385568, #393d70);
+            color: #f4f2ff;
+            border-color: #a5e9df;
+            box-shadow: inset 0 0 20px #a5e9df22, 0 0 18px #a5e9df33;
+            .online_mode_description {
+                color: #e0f0ff;
+            }
+        }
+    }
+    .online_match_actions button:first-child {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(110deg, transparent 35%, #ffffff55 50%, transparent 65%);
+            animation: online_selection_shine 3s ease-in-out infinite;
+        }
+    }
+}
+@keyframes online_selection_pulse {
+    from { transform: scale(0.9); opacity: 0.75; }
+    to { transform: scale(1.1); opacity: 1; }
+}
+@keyframes online_selection_shine {
+    0%, 30% { transform: translateX(-110%); }
+    70%, 100% { transform: translateX(110%); }
+}
+@media (max-height: 480px) {
+    .online_match_selection .online_selection_emblem {
+        width: 2.5rem;
+    }
+    .online_match_selection .online_selection_star {
+        font-size: 1.25rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .online_match_selection {
+        .online_selection_orbit,
+        .online_selection_orbit_inner,
+        .online_selection_star,
+        .online_match_actions button:first-child::after {
+            animation: none;
+        }
+    }
+}
+
+/* Keep the selected mode visually consistent while matchmaking. */
+.online_match_panel .online_match_arena:not(.online_match_selection) {
+    .online_match_modes:not(.online_match_actions) {
+        @include vw(gap, 16);
+        button {
+            @include vw(min-height, 54);
+            @include vw(border-radius, 12);
+            @include vw(font-size, 17);
+            background: #263650;
+            border-color: #8198bd;
+            color: #cbd9f0;
+            opacity: 1;
+            cursor: default;
+            &[aria-pressed="true"] {
+                background: linear-gradient(145deg, #385568, #393d70);
+                color: #f4f2ff;
+                border-color: #a5e9df;
+                box-shadow: inset 0 0 20px #a5e9df22, 0 0 18px #a5e9df33;
+            }
+        }
+    }
+}
+@media (max-height: 480px) {
+    .online_match_panel .online_match_arena:not(.online_match_selection) {
+        .online_match_modes:not(.online_match_actions) button {
+            min-height: 2rem;
+            padding: 0.35rem;
+        }
+    }
+}
+
+.online_match_floating {
+    position: fixed;
+    top: 0.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #a5e9df;
+    border-radius: 2rem;
+    background: #243650;
+    color: #eef3ff;
+    box-shadow: 0 0 1rem #a5e9df44;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.online_match_floating_dot {
+    color: #a5e9df;
+    animation: online_selection_pulse 1.4s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+    .online_match_floating_dot {
+        animation: none;
+    }
+}

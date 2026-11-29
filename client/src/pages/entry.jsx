@@ -110,7 +110,7 @@ export default function Entry({ loading = false, error = "", loading_message = "
             </div>
             <footer className="entry_footer">
                 <span>스텔라이브 비공식 팬메이드 게임</span>
-                <span>Ver. 0.1.1</span>
+                <span>Ver. 0.1.2</span>
             </footer>
             {mode && <Auth key={mode} mode={mode} on_login_pending={set_login_pending} />}
         </section>

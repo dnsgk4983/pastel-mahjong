@@ -13,7 +13,7 @@ function request(event, payload = {}) {
     });
 }
 
-export default function OnlineMatch({ on_close, preview = false }) {
+export default function OnlineMatch({ on_close, preview = false, visible = true, on_expand, on_minimize, on_waiting }) {
     const navigate = useNavigate();
     const dialog = useRef(null);
     const close_ref = useRef(on_close);
@@ -38,9 +38,17 @@ export default function OnlineMatch({ on_close, preview = false }) {
     }
     useEffect(() => {
         const element = dialog.current;
-        element.showModal();
-        return () => element.close();
-    }, []);
+        if (visible || matched_room) {
+            if (!element.open) element.showModal();
+        } else if (element.open) {
+            element.close();
+        }
+        return () => { if (element.open) element.close(); };
+    }, [visible, matched_room]);
+    useEffect(() => {
+        on_waiting?.(waiting || Boolean(matched_room));
+        return () => on_waiting?.(false);
+    }, [waiting, matched_room]);
     useEffect(() => {
         if (!waiting) return;
         let active = true;
@@ -54,6 +62,7 @@ export default function OnlineMatch({ on_close, preview = false }) {
                 if (!active || enter(result)) return;
                 set_count(result.count);
                 if (!result.count) {
+                    on_expand?.();
                     set_waiting(false);
                     set_error("매칭이 종료되었습니다. 다시 시작해주세요.");
                 }
@@ -81,6 +90,7 @@ export default function OnlineMatch({ on_close, preview = false }) {
                     close_ref.current();
                 } else {
                     navigate(`/game/${matched_room}`, { replace: true });
+                    close_ref.current();
                 }
             }
         }, 100);
@@ -132,24 +142,63 @@ export default function OnlineMatch({ on_close, preview = false }) {
         }
     }
     return (
+        <>
+        {!visible && waiting && !matched_room && (
+            <button type="button" className="online_match_floating" onClick={on_expand}>
+                <span className="online_match_floating_dot" aria-hidden="true">✦</span>
+                <span>매칭 중 · {count}/4명 · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>
+            </button>
+        )}
         <dialog ref={dialog} className={matched_room ? "online_match_panel online_match_fullscreen app" : "online_match_panel"} onCancel={(event) => { event.preventDefault(); cancel(); }}>
             {matched_room ? (
                 <Entry loading loading_message="매칭 완료! 대국을 준비하고 있습니다." />
             ) : (<>
-            <small className="online_match_eyebrow">✦ PASTEL MAHJONG / ONLINE</small>
-            <h2>{waiting ? "상대방을 찾고 있습니다" : "온라인 대국"}</h2>
-            <div className="online_match_modes">
-                <button disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}>동풍전</button>
-                <button disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}>반장전</button>
-            </div>
-            {waiting && <><div className="online_match_slots">{[0, 1, 2, 3].map((index) => <span key={index} className={index < count ? "is_ready" : ""}>{index < count ? "✓" : "···"}</span>)}</div><strong role="status">{count} / 4명</strong><p>대기 시간 {Math.floor(elapsed / 60)}분 {elapsed % 60}초</p></>}
-            {error && <p role="alert">{error}</p>}
-            <div className="online_match_hint">실제 플레이어 4명이 모이면 자동으로 시작됩니다.</div>
-            <div className="online_match_modes online_match_actions">
-                {!waiting && <button disabled={busy} onClick={join}>매칭 시작</button>}
-                <button disabled={busy} onClick={cancel}>{waiting ? "매칭 취소" : "닫기"}</button>
+            <div className={waiting ? "online_match_arena" : "online_match_arena online_match_selection"}>
+                <small className="online_match_eyebrow">✦ PASTEL MAHJONG / ONLINE</small>
+                <h2>{waiting ? "상대방을 찾고 있습니다" : "온라인 대국"}</h2>
+                {!waiting && (
+                    <div className="online_selection_emblem" aria-hidden="true">
+                        <span className="online_selection_orbit" />
+                        <span className="online_selection_orbit_inner" />
+                        <span className="online_selection_star">✦</span>
+                    </div>
+                )}
+                <div className="online_match_modes">
+                    <button disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}><span className="online_mode_name">동풍전</span>{!waiting && <small className="online_mode_description">동장 · 짧고 경쾌한 대국</small>}</button>
+                    <button disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}><span className="online_mode_name">반장전</span>{!waiting && <small className="online_mode_description">동장 + 남장 · 여유로운 대국</small>}</button>
+                </div>
+                {waiting && (
+                    <div className="online_match_stage">
+                        <div className="online_match_radar">
+                            <div className="online_match_ring" aria-hidden="true" />
+                            <div className="online_match_inner_ring" aria-hidden="true" />
+                            <div className="online_match_sweep" aria-hidden="true" />
+                        <div className="online_match_counter" role="status">
+                            <small>MATCHMAKING</small>
+                            <strong key={count} className="online_match_count">{count}<span> / 4</span></strong>
+                            <p>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</p>
+                        </div>
+                        </div>
+                        <div className="online_match_seats">
+                            {[0, 1, 2, 3].map((index) => (
+                                <div key={index} className={index < count ? "online_match_seat is_ready" : "online_match_seat"}>
+                                    <span className="online_seat_emblem" aria-hidden="true">{index < count ? "✦" : "· · ·"}</span>
+                                    <small>{index < count ? "참가 완료" : "탐색 중"}</small>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                {error && <p role="alert">{error}</p>}
+                <div className="online_match_hint">{waiting ? "플레이어 4명이 모이면 자동으로 시작됩니다." : "4인 리치 마작 · 시작 점수 25,000점"}</div>
+                <div className="online_match_modes online_match_actions">
+                    {!waiting && <button disabled={busy} onClick={join}>매칭 시작 <span aria-hidden="true">›</span></button>}
+                    {waiting && on_minimize && <button disabled={busy} onClick={on_minimize}>최소화</button>}
+                    <button disabled={busy} onClick={cancel}>{waiting ? "매칭 취소" : "닫기"}</button>
+                </div>
             </div>
             </>)}
         </dialog>
+        </>
     );
 }

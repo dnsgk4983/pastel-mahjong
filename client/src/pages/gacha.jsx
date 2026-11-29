@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import Entry from "./entry";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/page_header";
@@ -18,11 +20,13 @@ export default function Gacha() {
     });
     const [category, set_category] = useState(pending?.category || "profile");
     const [rates, set_rates] = useState(null);
+    const [initial_loading, set_initial_loading] = useState(true);
+    const [initial_error, set_initial_error] = useState("");
+    const [load_attempt, set_load_attempt] = useState(0);
     const [index, set_index] = useState(0);
     const [busy, set_busy] = useState(false);
     const [notice, set_notice] = useState("");
     const [results, set_results] = useState([]);
-    const [draw_progress, set_draw_progress] = useState(null);
     function summarize_results(drawn) {
         const grouped = new Map();
         for (const item of drawn) {
@@ -49,7 +53,7 @@ export default function Gacha() {
         }
     }, [results]);
     use_skin_revision();
-    const { balance: server_balance, ready } = get_rewards();
+    const { balance: server_balance, owned, ready } = get_rewards();
     const local_dev = import.meta.env.DEV && ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
     const [test_balance, set_test_balance] = useState(null);
     const test_mode = local_dev && test_balance !== null;
@@ -59,21 +63,31 @@ export default function Gacha() {
     const items = rates?.category === category ? group_skins(rates.items).flatMap((group) => group.items) : [];
     const selected = items[index] || items[0];
     useEffect(() => {
-        refresh_skins().catch((error) => set_notice(error.message));
-    }, []);
-    useEffect(() => {
         let active = true;
         set_index(0);
         if (book_ref.current) {
             book_ref.current.scrollTop = 0;
         }
-        get_gacha_rates(category).then((data) => {
-            if (active) set_rates(data);
+        const first_load = initial_loading;
+        const delay = first_load ? new Promise((resolve) => window.setTimeout(resolve, 900)) : Promise.resolve();
+        Promise.all([
+            get_gacha_rates(category),
+            first_load ? refresh_skins() : Promise.resolve(),
+            delay
+        ]).then(([data]) => {
+            if (!active) return;
+            set_rates(data);
+            set_initial_loading(false);
         }).catch((error) => {
-            if (active) set_notice(error.message);
+            if (!active) return;
+            if (first_load) {
+                set_initial_error(error.message || "스킨 정보를 불러오지 못했습니다.");
+            } else {
+                set_notice(error.message);
+            }
         });
         return () => { active = false; };
-    }, [category]);
+    }, [category, load_attempt]);
     async function open_history() {
         history_dialog.current?.showModal();
         set_history_status("불러오는 중...");
@@ -91,7 +105,12 @@ export default function Gacha() {
             set_history_status(error.message);
         }
     }
-    async function draw(count, recover = false) {
+    async function cancel_pending_draw() {
+        if (lock.current || !pending) return;
+        if (!window.confirm("이전 뽑기 요청의 처리 결과를 확인하고 종료하시겠습니까?")) return;
+        await draw(pending.count, true, true);
+    }
+    async function draw(count, recover = false, stop_after_batch = false) {
         if (lock.current || (!recover && ![1, 10].includes(count))) return;
         if (test_mode && !recover) {
             const amount = count;
@@ -116,18 +135,18 @@ export default function Gacha() {
         set_notice("");
         try {
             let next = JSON.parse(sessionStorage.getItem(key) || "null") || pending || { count, category, id: crypto.randomUUID() };
-            if (!next.total && pending) {
-                throw new Error("기존 요청은 이전 버전에서 먼저 확인해주세요.");
+            if (!next.total && pending && ![1, 10].includes(next.count)) {
+                throw new Error("이전 요청의 처리 여부를 확인할 수 없습니다. 뽑기 내역을 확인해 주세요.");
             }
             if (!next.total) {
                 next = { ...next, total: next.count || Math.floor(balance / 100), done: 0, summary: [] };
             }
             while (next.done < next.total) {
+                if (stop_after_batch && !next.batch_count && next.done > 0) break;
                 const amount = next.batch_count || Math.min(100, next.total - next.done);
                 next = { ...next, batch_count: amount };
                 sessionStorage.setItem(key, JSON.stringify(next));
                 set_pending(next);
-                set_draw_progress({ done: next.done, total: next.total });
                 const result = await draw_skins(amount, next.id, next.category);
                 const grouped = new Map(next.summary.map((row) => [row.skin.skin_id ?? row.skin.id, row]));
                 for (const row of summarize_results(result)) {
@@ -138,7 +157,7 @@ export default function Gacha() {
                 next = { ...next, done: next.done + amount, summary: [...grouped.values()], id: crypto.randomUUID(), batch_count: null };
                 sessionStorage.setItem(key, JSON.stringify(next));
                 set_pending(next);
-                set_draw_progress({ done: next.done, total: next.total });
+                if (stop_after_batch) break;
             }
             sessionStorage.removeItem(key);
             set_pending(null);
@@ -151,7 +170,7 @@ export default function Gacha() {
                 "올바르지 않은 뽑기 횟수입니다.",
                 "올바르지 않은 스킨 카테고리입니다.",
                 "올바르지 않은 요청입니다."
-            ].includes(error.message) && (error.status === 400 || error.message === "올바르지 않은 뽑기 횟수입니다.");
+            ].includes(error.message) && error.status === 400 && !recover;
             if (rejected_before_commit) {
                 sessionStorage.removeItem(key);
                 set_pending(null);
@@ -162,8 +181,21 @@ export default function Gacha() {
         } finally {
             lock.current = false;
             set_busy(false);
-            set_draw_progress(null);
         }
+    }
+    if (initial_loading) {
+        return createPortal(
+            <div className="app room_loading_overlay" style={{ position: "fixed", inset: 0, zIndex: 2147483647, width: "100vw", height: "100dvh" }}>
+                <Entry loading={!initial_error} error={initial_error} loading_message="별빛공방을 준비하고 있습니다..." />
+                {initial_error && (
+                    <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 2, display: "flex", gap: "1rem" }}>
+                        <button onClick={() => { set_initial_error(""); set_load_attempt((value) => value + 1); }}>다시 시도</button>
+                        <button onClick={() => navigate("/lobby")}>로비로 돌아가기</button>
+                    </div>
+                )}
+            </div>,
+            document.body
+        );
     }
     return (
         <section className="gacha skin_workspace atelier_banner">
@@ -179,7 +211,7 @@ export default function Gacha() {
                 <div className="banner_links">
                     {local_dev && <button className="banner_dev" disabled={busy} onClick={() => set_test_balance((value) => (value ?? 0) + 10000)}>TEST +10,000</button>}
                     {test_mode && <button onClick={() => set_test_balance(null)}>테스트 종료</button>}
-                    {pending && <button onClick={() => recovery_dialog.current?.showModal()}>이전 요청 확인</button>}
+                    {pending && !busy && <button onClick={() => recovery_dialog.current?.showModal()}>이전 뽑기 확인</button>}
                     <button disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</button>
                     <button onClick={open_history}>뽑기 내역</button>
                 </div>
@@ -209,7 +241,6 @@ export default function Gacha() {
                     </div>
                     <footer className="atelier_footer">
                         <p>1회 100 · 중복 20 반환</p>
-                        {draw_progress && <div role="status"><progress value={draw_progress.done} max={draw_progress.total} /><p>{draw_progress.done.toLocaleString()} / {draw_progress.total.toLocaleString()}회 처리 중</p></div>}
                         
                         { (
                             <div className="atelier_draws">
@@ -228,15 +259,21 @@ export default function Gacha() {
                 </div>
                 <div className="atelier_gallery">
                     
-                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => set_index(items.indexOf(item))}><div className="atelier_card_art"><SkinArt skin={item} /></div><strong>{skin_display_name(item)}</strong></button>)}</div></section>)}</div>
+                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => set_index(items.indexOf(item))}><div className="atelier_card_art" style={{ position: "relative" }}>
+                                    <SkinArt skin={item} />
+                                    {(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) && (
+                                        <span aria-label="획득 완료" title="획득 완료" style={{ position: "absolute", top: 0, right: 0, display: "grid", placeItems: "center", width: "1.35em", height: "1.35em", borderRadius: "50%", background: "#a9e6d3", color: "#174b3c", fontWeight: 800, boxShadow: "0 0 0 1px #174b3c", pointerEvents: "none" }}>✓</span>
+                                    )}
+                                </div><strong>{skin_display_name(item)}</strong></button>)}</div></section>)}</div>
                 </div>
             </div>
 
-            <dialog className="atelier_modal banner_recovery_modal" ref={recovery_dialog}>
-                <h2>{pending ? "이전 요청 확인" : "안내"}</h2>
+            <dialog className="atelier_modal banner_recovery_modal" ref={recovery_dialog} style={{ position: "fixed", inset: 0, margin: "auto", maxWidth: "calc(100vw - 32px)", maxHeight: "calc(100dvh - 32px)", overflowY: "auto" }}>
+                <h2>{pending ? "이전 뽑기 확인" : "안내"}</h2>
                 <p role="status">{notice || "이전 뽑기 결과를 확인해주세요."}</p>
                 {pending && <button disabled={busy || !ready} onClick={() => draw(pending.count, true)}>동일 요청 다시 확인</button>}
-                <button onClick={() => recovery_dialog.current?.close()}>닫기</button>
+                {pending && <button type="button" disabled={busy} onClick={cancel_pending_draw}>처리 확인 후 종료</button>}
+                <button type="button" disabled={busy} onClick={() => recovery_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
             </dialog>
             <dialog className="atelier_modal" ref={history_dialog}>
                 <h2>뽑기 내역</h2>
@@ -278,10 +315,27 @@ export default function Gacha() {
                         );
                     })}
                 </div>
-                <button onClick={() => history_dialog.current?.close()}>닫기</button>
+                <button onClick={() => history_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
             </dialog>
-            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()}>닫기</button></dialog>
-            <dialog className="atelier_modal atelier_result_modal" ref={result_dialog}><h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2><div className="atelier_modal_list atelier_grid">{results.map((item, i) => <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}><SkinArt skin={item.skin} /><strong>{skin_display_name(item.skin)}</strong><small>{`×${item.count} · 신규 ${item.fresh} · 반환 ${item.refund.toLocaleString()}P`}</small></div>)}</div><button onClick={() => result_dialog.current?.close()}>확인</button></dialog>
+            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button></dialog>
+            <dialog className="atelier_modal atelier_result_modal" ref={result_dialog}>
+                <h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2>
+                <div className="atelier_modal_list atelier_grid">
+                    {results.map((item, i) => (
+                        <div className="atelier_reward" key={i} style={{ "--delay": `${Math.min(i, 15) * 45}ms` }}>
+                            <SkinArt skin={item.skin} />
+                            <strong>{skin_display_name(item.skin)}</strong>
+                            <small>×{item.count}{item.fresh > 0 && <strong style={{ color: "#16836d", background: "#d5f7e9", borderRadius: "0.35em", padding: "0.15em 0.4em", marginInlineStart: "0.5em" }}>NEW</strong>}</small>
+                        </div>
+                    ))}
+                </div>
+                {results.some((item) => item.refund > 0) && (
+                    <p style={{ textAlign: "center", marginBlock: "0.8em", fontWeight: 600 }}>
+                        중복 획득 반환 ✦ {results.reduce((total, item) => total + item.refund, 0).toLocaleString()}
+                    </p>
+                )}
+                <button onClick={() => result_dialog.current?.close()}>확인</button>
+            </dialog>
         </section>
     );
 }
