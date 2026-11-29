@@ -1,0 +1,1 @@
+import{_ as e}from"./index-BqL95Z14.js";function t(){return e()||{nickname:``}}export{t};
