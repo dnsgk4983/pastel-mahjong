@@ -7305,3 +7305,146 @@ html[data-theme] body .app .battle_profile_panel button.battle_profile_preview_b
         box-shadow: 0 0 12px #91ded166;
     }
 }
+
+// Keep authentication controls reachable on short mobile viewports.
+@media (pointer: coarse) and (max-height: 600px) {
+    html[data-theme] body .app dialog.auth.auth_compact[open],
+    html[data-theme] body .app .entry dialog.auth.auth_compact[open] {
+        --layout_unit: 12px;
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        height: fit-content;
+        max-height: calc(100dvh - 16px);
+        overflow: hidden;
+        touch-action: auto;
+
+        > .auth_layout {
+            max-height: calc(100dvh - 20px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            touch-action: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .auth_panel {
+            @include vw(padding, 24);
+            @include vw(gap, 12);
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .auth_form {
+            min-height: 0;
+            overflow: visible;
+            grid-template-rows: none;
+        }
+
+        .auth_tabs {
+            @include vw(margin-top, 16);
+        }
+
+        .auth_submit {
+            flex-shrink: 0;
+        }
+    }
+}
+
+
+// Short landscape viewports: readable controls without changing the game board geometry.
+@media (max-height: 600px) and (max-width: 1200px) {
+    html[data-theme] body .app :is(.mypage, .settings, .collection, .gacha, .room) {
+        line-height: 1.4;
+        :is(button, label, input, select) {
+            font-size: max(12px, 0.85em);
+        }
+        .page_header_heading h1 {
+            font-size: clamp(17px, 2.4vw, 24px);
+        }
+        .page_header_back {
+            min-height: 32px;
+        }
+    }
+    html[data-theme] body .app > .lobby.lobby_news_v2 {
+        .lobby_menu_button strong {
+            font-size: clamp(14px, 2.1vw, 22px);
+            line-height: 1.25;
+        }
+        .lobby_menu_button small,
+        .online_launch_copy span {
+            font-size: clamp(10px, 1.35vw, 14px);
+            line-height: 1.3;
+        }
+        .lobby_header button {
+            min-height: 32px;
+        }
+    }
+    html[data-theme] body .app dialog.auth.auth_compact[open],
+    html[data-theme] body .app .entry dialog.auth.auth_compact[open] {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: min(520px, calc(100vw - 24px));
+        height: fit-content;
+        max-height: calc(100dvh - 16px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        touch-action: auto;
+        overscroll-behavior: contain;
+        > .auth_layout {
+            max-height: none;
+            height: auto;
+            overflow: visible;
+        }
+        .auth_panel {
+            padding: 12px 16px;
+            gap: 8px;
+            height: auto;
+            min-height: 0;
+        }
+        .auth_header {
+            min-height: 0;
+            gap: 3px;
+            h1 {
+                font-size: 22px;
+            }
+            p {
+                font-size: 13px;
+            }
+        }
+        .auth_tabs {
+            margin-top: 8px;
+            margin-right: 32px;
+            a {
+                min-height: 32px;
+                font-size: 14px;
+            }
+        }
+        .auth_form {
+            height: auto;
+            min-height: 0;
+            gap: 6px;
+            grid-template-rows: none;
+            input:not([type="checkbox"]) {
+                min-height: 34px;
+                height: auto;
+                font-size: 16px;
+            }
+            label {
+                font-size: 13px;
+            }
+            .auth_submit {
+                min-height: 38px;
+                font-size: 14px;
+            }
+        }
+    }
+    html[data-theme] body dialog:is(.game_confirm_dialog, .room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .battle_settings_dialog, .auth_policy_dialog, .atelier_modal, .online_match_panel)[open] {
+        max-height: calc(100dvh - 16px);
+        max-width: calc(100vw - 16px);
+        overflow-y: auto;
+        touch-action: auto;
+        overscroll-behavior: contain;
+    }
+}
