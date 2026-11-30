@@ -1734,6 +1734,18 @@ export function GameTableView({
         <div
             ref={table_ref}
             className="game_table"
+            onPointerOver={(event) => {
+                const tile = event.target.closest(".game_hand_bottom .mahjong_tile[data-tile-kind]");
+                if (!tile) return;
+                table_ref.current?.querySelectorAll(".game_discards .mahjong_tile[data-tile-kind]").forEach((item) => {
+                    item.classList.toggle("is_matching_discard", item.dataset.tileKind === tile.dataset.tileKind);
+                });
+            }}
+            onPointerOut={(event) => {
+                const tile = event.target.closest(".game_hand_bottom .mahjong_tile[data-tile-kind]");
+                if (!tile || tile.contains(event.relatedTarget)) return;
+                table_ref.current?.querySelectorAll(".is_matching_discard").forEach((item) => item.classList.remove("is_matching_discard"));
+            }}
         >
             <div className="game_table_surface">
                 <div className="game_table_border" />
@@ -1895,7 +1907,7 @@ export function GameTableView({
 
             <RoundResult game={game} on_next={reset_game} />
             {profile_player && <BattleProfile key={profile_player.id} player={profile_player} on_close={() => set_profile_id(null)} />}
-            {server_mode && game.round_loading && (
+            {server_mode && game.status !== "match_end" && game.round_loading && (
                 show_round_entry ? (
                     <div className="game_round_entry">
                         <Entry loading loading_message="대국을 준비하고 있습니다..." />

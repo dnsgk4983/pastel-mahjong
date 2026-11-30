@@ -26,6 +26,15 @@ router.use(function(req, res, next) {
     next();
 });
 
+router.get("/announcements", async function(req, res, next) {
+    try {
+        const { refresh_announcements } = require("../services/announcements");
+        return res.json({ success: true, announcements: await refresh_announcements(), server_time: Date.now() });
+    } catch (error) {
+        return next(error);
+    }
+});
+
 router.post(
     "/register",
     register_rate_limit,

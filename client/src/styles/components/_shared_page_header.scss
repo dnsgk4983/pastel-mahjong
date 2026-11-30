@@ -7,13 +7,14 @@ html[data-theme] body .app > :is(.mypage, .collection, .gacha, .room, .settings)
     min-height: 56px;
     padding: 0 48px 12px;
     border: 0;
-    border-bottom: 1px solid var(--ui_border);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
 
     .page_header_heading {
         margin: 0;
+        flex: 0 1 auto;
+        align-items: center;
         text-align: center;
 
         h1 {

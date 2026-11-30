@@ -9,6 +9,7 @@ export default function Settings() {
     const navigate = useNavigate();
     const page_ref = useRef(null);
     const [settings, set_settings] = useState(get_settings);
+    const [tab, set_tab] = useState("display");
     const [notice, set_notice] = useState("");
     const logout_dialog_ref = useRef(null);
     const [logout_busy, set_logout_busy] = useState(false);
@@ -41,56 +42,61 @@ export default function Settings() {
         }
     }
 
+    function render_switch(key, title, description) {
+        return (
+            <div className="settings_row">
+                <div>
+                    <strong>{title}</strong>
+                    <p>{description}</p>
+                </div>
+                <button type="button" className="settings_switch" role="switch" aria-label={title} aria-checked={settings[key]} onClick={() => update_settings({ ...settings, [key]: !settings[key] })}>
+                    <span />
+                </button>
+            </div>
+        );
+    }
+
     return (
         <section className="mypage settings" ref={page_ref}>
             <PageHeader title="환경설정" subtitle="SETTINGS" on_back={() => navigate("/lobby")} />
-            <div className="mypage_content settings_content">
-                <div className="mypage_card">
-                    <h2>화면 및 연출</h2>
-                    <div className="settings_row">
-                        <div>
-                            <strong>다크 모드</strong>
-                            <p>게임 인터페이스를 어두운 테마로 변경</p>
-                        </div>
-                        <button type="button" className="settings_switch" role="switch" aria-label="다크 모드" aria-checked={settings.dark_mode} onClick={() => update_settings({ ...settings, dark_mode: !settings.dark_mode })}>
-                            <span />
-                        </button>
-                    </div>
-                    <div className="settings_row">
-                        <div><strong>화면 전환 효과</strong><p>로비 및 설정 화면의 애니메이션</p></div>
-                        <button type="button" className="settings_switch" role="switch" aria-label="화면 전환 효과" aria-checked={settings.motion} onClick={() => update_settings({ ...settings, motion: !settings.motion })}><span /></button>
-                    </div>
-                    <div className="settings_row">
-                        <div><strong>캐릭터 자동 전환</strong><p>로비 캐릭터를 15초마다 변경</p></div>
-                        <button type="button" className="settings_switch" role="switch" aria-label="캐릭터 자동 전환" aria-checked={settings.character_auto} onClick={() => update_settings({ ...settings, character_auto: !settings.character_auto })}><span /></button>
-                    </div>
-                </div>
-                <div className="mypage_card">
-                    <section className="settings_section">
+            <div className="settings_shell">
+                <nav className="settings_tabs" aria-label="설정 분류">
+                    {[["display", "화면 및 연출"], ["sound", "사운드"], ["game", "게임"], ["account", "계정 관리"]].map(([id, name]) => (
+                        <button key={id} type="button" aria-pressed={tab === id} onClick={() => set_tab(id)}>{name}</button>
+                    ))}
+                </nav>
+                <div className="mypage_card settings_panel">
+                    {tab === "display" && <>
+                        <h2>화면 및 연출</h2>
+                        {render_switch("dark_mode", "다크 모드", "어두운 테마로 변경")}
+                        {render_switch("motion", "화면 전환 효과", "로비 및 설정 화면 애니메이션")}
+                        {render_switch("character_auto", "캐릭터 자동 전환", "15초마다 로비 캐릭터 변경")}
+                    </>}
+                    {tab === "sound" && <>
                         <h2>사운드</h2>
-                        <div className="settings_row">
-                            <div>
-                                <strong>배경 음악</strong>
-                                <p>로비 BGM 재생</p>
-                            </div>
-                            <button type="button" className="settings_switch" role="switch" aria-label="배경 음악" aria-checked={settings.bgm_enabled} onClick={() => update_settings({ ...settings, bgm_enabled: !settings.bgm_enabled })}>
-                                <span />
-                            </button>
-                        </div>
+                        {render_switch("bgm_enabled", "배경 음악", "로비 BGM 재생")}
+                        {render_switch("game_bgm_enabled", "대국 음악", "대국 BGM 재생")}
                         <div className="settings_bgm_volume">
                             <label htmlFor="bgm_volume">배경 음악 음량 <span>{settings.bgm_volume}%</span></label>
                             <input id="bgm_volume" className="settings_volume_slider" style={{ "--volume_fill": `${settings.bgm_volume}%` }} type="range" min="0" max="100" step="1" value={settings.bgm_volume} onChange={(event) => update_settings({ ...settings, bgm_volume: Number(event.target.value) })} />
                         </div>
-                    </section>
-                    <section className="settings_section">
-                        <h2>설정 초기화</h2>
-                        <button type="button" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</button>
-                        {notice && <p role="status">{notice}</p>}
-                    </section>
-                    <section className="settings_section">
+                    </>}
+                    {tab === "game" && <>
+                        <h2>게임</h2>
+                        {render_switch("tile_labels", "마작패 문자 표시", "패 숫자 및 문자 표시")}
+                    </>}
+                    {tab === "account" && <>
                         <h2>계정 관리</h2>
-                        <button type="button" className="mypage_primary" onClick={() => logout_dialog_ref.current.showModal()}>로그아웃</button>
-                    </section>
+                        <div className="settings_row">
+                            <strong>설정 초기화</strong>
+                            <button type="button" className="settings_action" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</button>
+                        </div>
+                        <div className="settings_row">
+                            <strong>로그아웃</strong>
+                            <button type="button" className="settings_action" onClick={() => logout_dialog_ref.current.showModal()}>로그아웃</button>
+                        </div>
+                    </>}
+                    <p className="settings_status" role="status">{notice}</p>
                 </div>
             </div>
             <dialog className="settings_logout_dialog" ref={logout_dialog_ref} aria-labelledby="settings_logout_title" onCancel={(event) => {

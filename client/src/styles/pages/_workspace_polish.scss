@@ -1,0 +1,242 @@
+@use "../abstracts/mixins" as *;
+
+html[data-theme] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) {
+    --workspace_bg: #eeebf4;
+    --workspace_panel: #faf8fc;
+    --workspace_card: #e6e0ef;
+    --workspace_selected: #d9cce9;
+    --workspace_ink: #393342;
+    --workspace_muted: #655d73;
+    --workspace_accent: #8064ad;
+    --workspace_button: #655087;
+    --workspace_button_text: #fff;
+    --ux_ink: var(--workspace_ink);
+    --ux_muted: var(--workspace_muted);
+    --ux_selected: var(--workspace_selected);
+    --ux_accent: var(--workspace_accent);
+    --ux_primary: var(--workspace_button);
+    --ux_primary_text: var(--workspace_button_text);
+    background: var(--workspace_bg);
+    color: var(--workspace_ink);
+    min-height: 0;
+
+    > .page_header {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        color: inherit;
+    }
+
+    .atelier_body {
+        min-height: 0;
+        min-width: 0;
+        @include vw(gap, 20);
+    }
+
+    .atelier_gallery,
+    .atelier_showcase {
+        background: var(--workspace_panel);
+        color: inherit;
+        border: 0;
+        box-shadow: none;
+        @include vw(border-radius, 18);
+        @include vw(padding, 16);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .atelier_gallery {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .atelier_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        @include vw(gap, 12);
+        @include vw(padding-bottom, 12);
+        border: 0;
+        color: inherit;
+    }
+
+    .atelier_book {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        scrollbar-width: thin;
+        scrollbar-color: var(--workspace_accent) transparent;
+        @include vw(padding, 6);
+    }
+
+    .atelier_generation {
+        @include vw(margin-bottom, 18);
+
+        > header {
+            border: 0;
+            color: inherit;
+        }
+
+        > div.atelier_grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            justify-content: stretch !important;
+            @include vw(gap, 10);
+
+            > button {
+                background: var(--workspace_card);
+                color: var(--workspace_ink);
+                border: 0;
+                box-shadow: none;
+                outline: none;
+                @include vw(border-radius, 12);
+                @include vw(min-height, 132);
+                @include vw(padding, 10);
+                transition: background 160ms ease, transform 160ms ease;
+
+                &[aria-pressed="true"] {
+                    background: var(--workspace_selected);
+                    box-shadow: inset 0 0 0 2px var(--workspace_accent);
+                }
+
+                &:focus-visible {
+                    outline: 2px solid var(--workspace_accent);
+                }
+
+                &.atelier_card_equipped > small {
+                    color: var(--workspace_accent);
+                    font-weight: 800;
+                }
+
+                > strong {
+                    color: inherit;
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+            }
+        }
+    }
+
+    .atelier_card_art {
+        @include vw(height, 96);
+    }
+
+    .atelier_tabs > button,
+    .banner_tabs > button,
+    .banner_links > button {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        color: var(--workspace_muted);
+        @include vw(border-radius, 10);
+
+        &[aria-pressed="true"] {
+            background: var(--workspace_selected);
+            color: var(--workspace_ink);
+        }
+    }
+
+    .atelier_preview_action,
+    .atelier_draws > button {
+        background: var(--workspace_button);
+        color: var(--workspace_button_text);
+        border: 0;
+        box-shadow: none;
+        @include vw(border-radius, 12);
+    }
+
+    .atelier_balance {
+        background: var(--workspace_card);
+        color: var(--workspace_ink);
+        @include vw(padding, 10);
+        @include vw(border-radius, 12);
+    }
+
+    .atelier_feature,
+    .atelier_footer {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        color: inherit;
+    }
+
+    .workspace_empty {
+        color: var(--workspace_muted);
+        @include vw(padding, 16);
+    }
+
+    dialog.atelier_modal {
+        background: var(--workspace_panel);
+        color: var(--workspace_ink);
+        border: 0;
+        @include vw(border-radius, 18);
+
+        .atelier_modal_list {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        > button {
+            flex-shrink: 0;
+        }
+    }
+}
+
+html[data-theme="dark"] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) {
+    --workspace_bg: #201e26;
+    --workspace_panel: #2c2934;
+    --workspace_card: #393440;
+    --workspace_selected: #50435f;
+    --workspace_ink: #f1edf6;
+    --workspace_muted: #c4b9d1;
+    --workspace_accent: #c4afe8;
+    --workspace_button: #b8a5d5;
+    --workspace_button_text: #282133;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) .atelier_generation > div.atelier_grid > button:not(:disabled):hover {
+        background: var(--workspace_selected);
+        @include vw(--workspace_lift, -2);
+        translate: 0 var(--workspace_lift);
+    }
+}
+
+@media (max-width: 768px), (pointer: coarse) and (max-height: 600px) {
+    html[data-theme] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) {
+        .atelier_generation > div.atelier_grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        .banner_toolbar,
+        .banner_links {
+            flex-wrap: wrap;
+        }
+
+        .atelier_gallery {
+            overflow: visible;
+        }
+
+        .atelier_book {
+            flex: 0 0 auto;
+            overflow: visible;
+        }
+    }
+}
+
+html[data-motion="off"] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) .atelier_grid > button {
+    transition: none;
+    translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body .app > section:is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace.atelier_banner) .atelier_grid > button {
+        transition: none;
+        translate: none;
+    }
+}

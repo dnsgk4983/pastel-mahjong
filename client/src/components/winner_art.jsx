@@ -21,7 +21,9 @@ export default function WinnerArt({ player }) {
     const skin = skin_catalog.find((item) => item.category === "profile" && item.id === skin_id);
     const member = skin?.image_path?.split("/").at(-2) || skin_id?.replace(/^profile_/, "");
     const character = Object.entries(character_images).find(([path]) => path.split("/").at(-2) === member)?.[1];
-    const winner_image = player?.is_ai || player?.is_bot ? ai_character : character || skin?.image;
+    const preferred_image = player?.is_ai || player?.is_bot ? ai_character : character || skin?.image;
+    const [failed_images, set_failed_images] = useState([]);
+    const winner_image = [preferred_image, skin?.image].find((image) => image && !failed_images.includes(image));
 
     const art_ref = useRef(null);
 
@@ -57,7 +59,7 @@ export default function WinnerArt({ player }) {
 
     return (
         <div className="winner_art" ref={art_ref} aria-hidden="true">
-            <img className="winner_art_image" src={winner_image} alt="" />
+            <img className="winner_art_image" src={winner_image} alt="" onError={() => set_failed_images((images) => [...images, winner_image])} />
             <span className="winner_art_star winner_art_star_one">✦</span>
             <span className="winner_art_star winner_art_star_two">✧</span>
             <span className="winner_art_star winner_art_star_three">✦</span>

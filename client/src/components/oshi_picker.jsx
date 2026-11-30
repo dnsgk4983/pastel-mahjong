@@ -5,6 +5,7 @@ import { get_oshi_members, select_oshi, get_player } from "../services/auth";
 
 export default function OshiPicker({ on_close, allow_cancel = false }) {
     const dialog_ref = useRef(null);
+    const can_cancel = allow_cancel || get_player()?.oshi_selected_at != null;
     const [members, set_members] = useState([]);
     const [selected, set_selected] = useState(get_player()?.oshi_id ?? null);
     const [ready, set_ready] = useState(false);
@@ -65,10 +66,15 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
     return createPortal(
         <dialog className="oshi_v41_picker" data-ui-version="41" ref={dialog_ref} onCancel={(event) => {
             event.preventDefault();
-            if (allow_cancel && !busy) on_close();
+            if (can_cancel && !busy) on_close();
         }} aria-labelledby="oshi_title">
             <header className="oshi_v41_header">
-            <h2 id="oshi_title">당신의 오시를 선택해주세요!</h2>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <h2 id="oshi_title">당신의 오시를 선택해주세요!</h2>
+                    {can_cancel && (
+                        <button type="button" disabled={busy} onClick={on_close} aria-label="닫기">×</button>
+                    )}
+                </div>
             <p>닉네임 위에 오시마크가 표시됩니다.</p>
             </header>
             <div className="oshi_v41_scroll">
@@ -104,7 +110,7 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
             </div>
             <p className="oshi_v41_notice" role="status">{ready ? notice : ""}</p>
             <div className="oshi_v41_actions">
-                {allow_cancel && <button type="button" disabled={busy} onClick={on_close}>취소</button>}
+                {can_cancel && <button type="button" disabled={busy} onClick={on_close}>취소</button>}
                 <button type="button" disabled={!ready || busy} onClick={save_selection}>{busy ? "저장 중..." : "선택 완료"}</button>
             </div>
         </dialog>,

@@ -12,12 +12,35 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     const writer = create_match_writer(function(name, args) {
         return require("../config/supabase").rpc(name, args);
     });
+    const { refresh_announcements, active_announcements, maintenance_active } = require("../services/announcements");
     const rooms = new Map();
     const memberships = new Map();
     const online_accounts = new Map();
     const online_penalties = new Map();
     const online_penalty_ms = 5 * 60 * 1000;
     const queues = new Map([["tonpuu", new Map()], ["hanchan", new Map()]]);
+
+    let last_notice = "";
+    async function publish_announcements() {
+        try {
+            const items = await refresh_announcements();
+            const blocked = maintenance_active(items);
+            const signature = JSON.stringify([items, blocked]);
+            if (blocked) {
+                for (const queue of queues.values()) queue.clear();
+            }
+            if (signature !== last_notice) {
+                last_notice = signature;
+                io.emit("announcements", { announcements: items, server_time: Date.now() });
+            }
+        } catch (error) {
+            console.error("ANNOUNCEMENT_REFRESH_ERROR", error.message);
+        }
+    }
+
+    const announcement_timer = setInterval(publish_announcements, 5000);
+    announcement_timer.unref();
+    publish_announcements();
 
     function dequeue(id, socket) {
         for (const queue of queues.values()) {
@@ -239,6 +262,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         if (!socket.connected || !socket.data.player_id) {
             return;
         }
+        socket.emit("announcements", { announcements: active_announcements(), server_time: Date.now() });
         const id = socket.data.player_id;
         const connections = online_accounts.get(id) || new Set();
         connections.add(socket.id);
@@ -321,6 +345,21 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                         if (!socket.connected || account.id !== id) fail("SESSION_INVALID");
                         socket.data.oshi_mark = account.oshi?.oshi_mark || null;
                         socket.data.nickname = account.nickname;
+                    }
+                    if (["online_join", "room_create", "room_join", "practice_create", "room_start"].includes(event)) {
+                        const existing_room = memberships.get(id);
+                        const resuming_online = ["online_join", "room_start"].includes(event) &&
+                            existing_room?.match_type === "online" && existing_room.game &&
+                            existing_room.game.status !== "match_end";
+                        if (!resuming_online) {
+                            try {
+                                await refresh_announcements();
+                            } catch (error) {
+                                console.error("ANNOUNCEMENT_CHECK_ERROR", error.message);
+                            }
+                            if (!socket.connected) fail("SESSION_INVALID");
+                            if (maintenance_active()) fail("서버 점검 중입니다. 신규 대국을 시작할 수 없습니다.");
+                        }
                     }
                     const result = action(payload || {});
                     ack({ success: true, ...result });

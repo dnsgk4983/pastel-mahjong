@@ -205,7 +205,7 @@ export default function PracticeGame({ friend_room_id = null }) {
     }
 
     async function leave() {
-        if (state?.status === "match_end" && !state.reward_confirmed) {
+        if (state?.status === "match_end" && !friend_room_id && !state.reward_confirmed) {
             set_error("보상 지급 확인 중입니다. 잠시 후 다시 시도해주세요.");
             return;
         }
@@ -347,7 +347,15 @@ export default function PracticeGame({ friend_room_id = null }) {
             <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><button onClick={leave}>나가기</button></div></header>
             {error && <p role="alert">{error}</p>}
             <div className="game_content"><GameTableView controller={controller} server_mode /></div>
-            {game.status === "match_end" && <><MatchResult game={game} on_close={leave} />{!friend_room_id && <div role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 10000, textAlign: "center", pointerEvents: "none" }}>{state.reward_confirmed ? "+200P 지급 완료" : "보상 지급 확인 중..."}</div>}</>}
+            {game.status === "match_end" && (
+                <MatchResult
+                    game={game}
+                    on_close={leave}
+                    reward_status={!friend_room_id ? (state.reward_confirmed ? "별빛 +200P 획득" : "보상 지급 확인 중...") : null}
+                    close_disabled={!friend_room_id && !state.reward_confirmed}
+                    error={error}
+                />
+            )}
         </section>
     );
 }

@@ -1,3 +1,4 @@
+import "../styles/pages/_lobby_stars.scss";
 import "../styles/pages/_lobby_mobile_fix.scss";
 import OnlineMatch from "../components/online_match";
 import socket from "../services/socket";
@@ -273,15 +274,15 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
             mashiro: ["#e9e6ff", "♡", "✧", "peek", [[0, 0, 0, 1], [-22, 0, -7, 1], [8, -8, 4, 1], [0, 0, 0, 1]]],
             tabi: ["#8ddfff", "✧", "🧭", "dash", [[0, 0, 0, 1], [-38, 0, -5, 1], [38, -15, 5, 1], [0, 0, 0, 1]]],
             lize: ["#ff789d", "❀", "✦", "bloom", [[0, 0, 0, 1], [0, 0, 0, 1.09], [0, -8, 0, 1.06], [0, 0, 0, 1]]],
-            shibuki: ["#ffc46b", "✹", "✦", "burst", [[0, 0, 0, 1], [0, 8, 0, 0.98], [0, -55, 0, 1.05], [0, 0, 0, 1]]],
+            shibuki: ["#C9B5FF", "✹", "✦", "burst", [[0, 0, 0, 1], [0, 8, 0, 0.98], [0, -55, 0, 1.05], [0, 0, 0, 1]]],
             nana: ["#ff91bc", "★", "♪", "rhythm", [[0, 0, 0, 1], [-15, -23, -5, 1], [15, 0, 5, 1], [0, -32, 0, 1], [0, 0, 0, 1]]],
-            rin: ["#a6f5e2", "☁", "◇", "float", [[0, 0, 0, 1], [0, -35, 0, 1], [0, -35, 0, 1], [0, 0, 0, 1]]],
+            rin: ["#79BFFF", "☁", "◇", "float", [[0, 0, 0, 1], [0, -35, 0, 1], [0, -35, 0, 1], [0, 0, 0, 1]]],
             riko: ["#baf3c8", "♧", "✧", "trick", [[0, 0, 0, 1], [12, 0, 9, 1], [-12, -22, -9, 1], [0, 0, 0, 1]]],
             huya: ["#c8a5ff", "✦", "☾", "orbit", [[0, 0, 0, 1], [18, -18, 0, 1], [-18, -30, 0, 1], [0, 0, 0, 1]]],
-            toa: ["#ffe6a1", "✦", "★", "rise", [[0, 0, 0, 1], [0, -20, 0, 1.06], [0, 0, 0, 1]]],
+            toa: ["#A477E8", "✦", "★", "rise", [[0, 0, 0, 1], [0, -20, 0, 1.06], [0, 0, 0, 1]]],
             rang: ["#ffbf92", "✷", "✧", "dash", [[0, 0, 0, 1], [-35, -12, -6, 1], [0, 0, 0, 1]]],
             mary: ["#ffd4b8", "♡", "❀", "bloom", [[0, 0, 0, 1], [0, -14, 5, 1.06], [0, 0, 0, 1]]],
-            hiyori: ["#ffe5a0", "✿", "✧", "hop", [[0, 0, 0, 1], [0, -28, 0, 1], [0, 0, 0, 1]]],
+            hiyori: ["#FFC4DD", "✿", "✧", "hop", [[0, 0, 0, 1], [0, -28, 0, 1], [0, 0, 0, 1]]],
         };
         const [color, symbol, accent, style, poses] = themes[character.id] || themes.yuni;
         const unit = Math.min(1.2, Math.max(0.35, stage.clientHeight / 700));
@@ -376,6 +377,16 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
     return (
         <section className={`lobby lobby_news_v2 ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
             
+            <div className="lobby_falling_stars" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, index) => (
+                    <span key={index} style={{
+                        "--star_x": -15 + ((index * 37) % 115),
+                        "--star_delay": -index * 2.7,
+                        "--star_duration": 5 + (index % 4) * 1.4,
+                        "--star_size": 2 + (index % 3)
+                    }} />
+                ))}
+            </div>
             <header className="lobby_header">
                 <button className="lobby_profile" onClick={() => navigate("/mypage")}>
                     <span className="lobby_avatar" style={{ background: profile_skin?.color, overflow: "hidden" }} aria-hidden="true">
@@ -466,7 +477,11 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                 ))}
                 <div className="lobby_character_controls">
                     <button aria-label="이전 캐릭터" onClick={() => change_character(-1)}>‹</button>
-                    {lobby_characters.map((item, index) => <button key={item.id} className={`lobby_dot ${index === character_index ? "is_active" : ""}`} aria-label={`캐릭터 ${index + 1}`} aria-pressed={index === character_index} onClick={() => set_character_index(index)} />)}
+                    <div className="lobby_character_counter" aria-live="polite">
+                        <strong>{character.name || "캐릭터"}</strong>
+                        <span>{character_index + 1} / {lobby_characters.length}</span>
+                        <progress max={lobby_characters.length} value={character_index + 1} aria-label="캐릭터 순서" />
+                    </div>
                     <button aria-label="다음 캐릭터" onClick={() => change_character(1)}>›</button>
                     <button aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</button>
                 </div>

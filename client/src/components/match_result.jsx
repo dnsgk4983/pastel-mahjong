@@ -34,7 +34,10 @@ function format_score_change(score) {
 
 export default function MatchResult({
     game,
-    on_close
+    on_close,
+    reward_status = null,
+    close_disabled = false,
+    error = ""
 }) {
     const navigate = useNavigate();
 
@@ -117,7 +120,7 @@ export default function MatchResult({
 
     return (
         <div className="match_result has_winner">
-            <WinnerArt player={game.players?.find((player) => player.id === result.rankings.find((item) => item.rank === 1)?.player_id) || result.rankings.find((item) => item.rank === 1)} />
+            <WinnerArt player={{ ...result.rankings.find((item) => item.rank === 1), ...game.players?.find((player) => player.id === result.rankings.find((item) => item.rank === 1)?.player_id) }} />
             <div
                 className="match_result_panel"
                 ref={panel_ref}
@@ -152,7 +155,7 @@ export default function MatchResult({
                 <div className="match_result_rankings">
                     {result.rankings.map(
                         (player) => {
-                            const profile_skin = player.rank === 1 && !player.is_bot && !player.is_ai
+                            const profile_skin = !player.is_bot && !player.is_ai
                                 ? skin_catalog.find((skin) => skin.category === "profile" && skin.id === (player.profile_skin_id || game.players?.find((item) => item.id === player.player_id)?.profile_skin_id)) || (player.is_local ? get_equipped_skins().profile : null)
                                 : null;
                             const score_change =
@@ -188,7 +191,7 @@ export default function MatchResult({
                                     </div>
 
                                     <div className="match_result_avatar" style={profile_skin ? { background: profile_skin.color, color: "#26395f" } : undefined}>
-                                        {profile_skin ? profile_skin.symbol : player.is_bot || player.is_ai
+                                        {profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : profile_skin ? profile_skin.symbol : player.is_bot || player.is_ai
                                             ? "AI"
                                             : player.nickname.slice(0, 1)}
                                     </div>
@@ -234,12 +237,15 @@ export default function MatchResult({
                     </p>
                 )}
 
+                {reward_status && <p className="match_result_reward" role="status">{reward_status}</p>}
+                {error && <p role="alert">{error}</p>}
                 <footer className="match_result_footer">
                     <button
                         type="button"
+                        disabled={close_disabled}
                         onClick={return_to_lobby}
                     >
-                        로비로 돌아가기
+                        {close_disabled ? "보상 확인 중..." : "로비로 돌아가기"}
                     </button>
                 </footer>
             </div>

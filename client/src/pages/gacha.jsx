@@ -240,7 +240,7 @@ export default function Gacha() {
                         ) : <p>스킨을 불러오는 중...</p>}
                     </div>
                     <footer className="atelier_footer">
-                        <p>1회 100 · 중복 20 반환</p>
+                        <p>1회 100 별빛 · 중복 획득 시 20 별빛 반환</p>
                         
                         { (
                             <div className="atelier_draws">
@@ -258,8 +258,9 @@ export default function Gacha() {
                     </footer>
                 </div>
                 <div className="atelier_gallery">
+                    <div className="atelier_heading"><h2>스킨 목록</h2><small>{items.length}종</small></div>
                     
-                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => set_index(items.indexOf(item))}><div className="atelier_card_art" style={{ position: "relative" }}>
+                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button className={(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) ? "atelier_owned" : ""} key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => set_index(items.indexOf(item))}><div className="atelier_card_art" style={{ position: "relative" }}>
                                     <SkinArt skin={item} />
                                     {(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) && (
                                         <span aria-label="획득 완료" title="획득 완료" style={{ position: "absolute", top: 0, right: 0, display: "grid", placeItems: "center", width: "1.35em", height: "1.35em", borderRadius: "50%", background: "#a9e6d3", color: "#174b3c", fontWeight: 800, boxShadow: "0 0 0 1px #174b3c", pointerEvents: "none" }}>✓</span>

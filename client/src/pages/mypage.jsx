@@ -97,7 +97,7 @@ export default function Mypage() {
                 </div>
             </div>
             {preview_open && <ProfilePreview skin={profile_skin} on_close={() => set_preview_open(false)} />}
-            {oshi_open && <OshiPicker on_close={() => set_oshi_open(false)} />}
+            {oshi_open && <OshiPicker allow_cancel on_close={() => set_oshi_open(false)} />}
         </section>
     );
 }

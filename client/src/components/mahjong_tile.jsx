@@ -1,3 +1,6 @@
+import { useState as use_1sack_state } from "react";
+import { get_equipped_skins as get_1sack_skins, use_skin_revision as use_1sack_revision } from "../services/skins";
+
 import {
     get_tile_name
 } from "../services/tile";
@@ -270,6 +273,45 @@ function PinFace({ tile }) {
     );
 }
 
+// member_1sack_skin
+const member_1sack_images = import.meta.glob([
+    "../assets/images/skins/*/tile_1sack_*.png",
+    "../assets/images/skin/*/tile_1sack_*.png"
+], {
+    eager: true,
+    query: "?url",
+    import: "default"
+});
+
+function MemberBirdFace() {
+    use_1sack_revision();
+    const [failed_source, set_failed_source] = use_1sack_state(null);
+    const skin = get_1sack_skins().tile_back;
+    const image_path = String(skin?.image_path || "").replace(/\\/g, "/");
+    const member = image_path.match(/(?:^|\/)(?:skins|skin)\/([^/]+)\/[^/]+$/)?.[1]
+        || String(skin?.id || "").match(/^tile_back_(.+)$/)?.[1];
+    const source = skin && !skin.is_default && member && member !== "default"
+        ? member_1sack_images[`../assets/images/skins/${member}/tile_1sack_${member}.png`]
+            || member_1sack_images[`../assets/images/skin/${member}/tile_1sack_${member}.png`]
+        : null;
+
+    if (!source || failed_source === source) {
+        return <BirdFace />;
+    }
+
+    return (
+        <image
+            href={source}
+            x="2"
+            y="2"
+            width="56"
+            height="70"
+            preserveAspectRatio="xMidYMid meet"
+            onError={() => set_failed_source(source)}
+        />
+    );
+}
+
 function BirdFace() {
     return (
         <g>
@@ -380,7 +422,7 @@ function BambooSymbol({
 
 function SouFace({ tile }) {
     if (tile.number === 1) {
-        return <BirdFace />;
+        return <MemberBirdFace />;
     }
 
     const positions =
@@ -510,6 +552,7 @@ export default function MahjongTile({
                 className={class_name}
                 disabled={is_disabled}
                 aria-label={tile_name}
+                data-tile-kind={is_hidden ? undefined : `${tile.type}_${tile.number ?? ""}`}
                 aria-pressed={is_selected}
                 onClick={() => {
                     on_click(tile);
@@ -524,6 +567,7 @@ export default function MahjongTile({
         <div
             className={class_name}
             role="img"
+            data-tile-kind={is_hidden ? undefined : `${tile.type}_${tile.number ?? ""}`}
             aria-label={tile_name}
         >
             {content}

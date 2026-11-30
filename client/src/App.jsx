@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react
 import { get_player, subscribe_auth, restore_auth, get_token } from "./services/auth";
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import Announcements from "./components/announcements";
 import OnlineMatch from "./components/online_match";
 import LobbyBgm from "./components/lobby_bgm";
 import Entry from "./pages/entry";
@@ -48,6 +49,7 @@ export default function App() {
     const entry = pending ? loading_screen : player && !player.must_change_password ? <Navigate to="/lobby" replace /> : <Entry />;
     return (
         <main className="app">
+            <Announcements />
             <LobbyBgm enabled={!pending && Boolean(player) && !player.must_change_password} />
             <Suspense fallback={<Entry loading={true} error="" />}>
                 <Routes>

@@ -11,8 +11,8 @@ const { rateLimit } = require("express-rate-limit");
 const router = express.Router();
 
 const oshi_rate_limit = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    limit: 1,
+    windowMs: 60 * 1000,
+    limit: 10,
     keyGenerator: function(req) {
         return `oshi:${req.player.id}`;
     },
@@ -23,7 +23,7 @@ const oshi_rate_limit = rateLimit({
         res.removeHeader("Retry-After");
         return res.status(429).json({
             success: false,
-            message: "현재 오시를 변경할 수 없습니다. 나중에 다시 시도해 주세요."
+            message: "오시 변경 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
         });
     }
 });

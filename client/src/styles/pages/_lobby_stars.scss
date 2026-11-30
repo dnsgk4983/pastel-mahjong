@@ -1,0 +1,71 @@
+.lobby {
+    isolation: isolate;
+}
+
+.lobby_falling_stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+
+    span {
+        position: absolute;
+        top: -8vh;
+        left: calc(var(--star_x) * 1vw);
+        width: calc(var(--star_size) * 1px);
+        height: calc(var(--star_size) * 1px);
+        border-radius: 50%;
+        background: #fff8ee;
+        box-shadow: 0 0 4px #d9caff;
+        opacity: 0;
+        animation: lobby_star_fall calc(var(--star_duration) * 1s) linear calc(var(--star_delay) * 1s) infinite;
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 4vw;
+            height: 1px;
+            transform-origin: right center;
+            transform: rotate(48deg);
+            background: linear-gradient(90deg, transparent, #eee5ff);
+        }
+    }
+}
+
+@keyframes lobby_star_fall {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.95;
+    }
+    65% {
+        opacity: 0.45;
+    }
+    85%, 100% {
+        transform: translate3d(48vw, 85vh, 0);
+        opacity: 0;
+    }
+}
+
+.is_motion_disabled .lobby_falling_stars {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby_falling_stars {
+        display: none;
+    }
+}
+
+html body .app > .lobby > :is(.lobby_header, .lobby_stage, .lobby_primary, .lobby_menu, .lobby_result_preview_group) {
+    z-index: 1;
+}
+
+html[data-motion="off"] .lobby_falling_stars {
+    display: none;
+}
