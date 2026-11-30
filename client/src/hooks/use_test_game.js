@@ -904,7 +904,7 @@ function create_declaration_fixture(player_infos, game_mode, type) {
         draw_count: index === 0 ? 1 : 0,
         is_tenhou: false,
         is_chiihou: false,
-        is_riichi: type === "riichi_layout",
+        is_riichi: type === "riichi_layout" || (type === "danger_preview" && index === 1),
         score: type === "riichi_layout" ? 24000 : 25000
     }));
     game.dead_wall = pool.splice(0, 14);
@@ -956,11 +956,13 @@ export default function use_test_game(
 
     const is_local_turn =
         game.status === "playing" &&
+        !game.round_loading &&
         game.current_player_index === 0 &&
         game.turn_phase === "discard";
 
     const is_reaction_waiting =
         game.status === "playing" &&
+        !game.round_loading &&
         game.turn_phase === "reaction" &&
         has_reaction_actions(actions);
 
@@ -991,7 +993,12 @@ export default function use_test_game(
     );
 
     const load_declaration_test = useCallback((type) => {
-        if (!import.meta.env.DEV || !is_declaration_test) {
+        if (!is_declaration_test) {
+            return;
+        }
+        if (type === "round_loading") {
+            set_game((previous) => ({ ...create_test_game(player_infos, null, game_mode), dev_fixture_id: (previous.dev_fixture_id ?? 0) + 1, round_loading: true, round_transition: "cleanup", round_start_at: Date.now() + 3000 }));
+            clear_selection();
             return;
         }
         set_game((previous) => ({
@@ -1000,6 +1007,14 @@ export default function use_test_game(
         }));
         clear_selection();
     }, [player_infos, game_mode, is_declaration_test, clear_selection]);
+
+    useEffect(() => {
+        if (!game.round_loading) return;
+        const timer = window.setTimeout(() => {
+            set_game((previous) => ({ ...previous, round_loading: false, round_transition: null, round_start_at: null }));
+        }, Math.max(0, game.round_start_at - Date.now()));
+        return () => window.clearTimeout(timer);
+    }, [game.round_loading, game.round_start_at]);
 
     const cancel_selection = useCallback(
         () => {
@@ -1370,6 +1385,7 @@ export default function use_test_game(
         () => {
             if (
                 game.status !== "playing" ||
+                game.round_loading ||
                 is_local_turn ||
                 is_reaction_waiting
             ) {
@@ -1524,10 +1540,7 @@ export default function use_test_game(
                         return finish_match(previous_game);
                     }
 
-                    return create_test_game(
-                        player_infos,
-                        previous_game
-                    );
+                    return { ...create_test_game(player_infos, previous_game, game_mode), round_loading: true, round_transition: "cleanup", round_start_at: Date.now() + 3000 };
                 }
             );
 
@@ -1535,6 +1548,7 @@ export default function use_test_game(
         },
         [
             player_infos,
+            game_mode,
             clear_selection
         ]
     );

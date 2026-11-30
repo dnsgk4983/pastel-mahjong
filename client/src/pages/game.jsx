@@ -1,5 +1,6 @@
 import { get_equipped_skins } from "../services/skins";
 import {
+    useEffect,
     useLayoutEffect,
     useRef,
     useState
@@ -12,6 +13,7 @@ import {
 } from "react-router-dom";
 
 import gsap from "gsap";
+import socket from "../services/socket";
 
 import PracticeGame from "../components/practice_game";
 import GameTable from "../components/game_table";
@@ -22,8 +24,31 @@ import { get_profile } from "../services/profile";
 
 export default function Game() {
     const { room_id } = useParams();
-    if (import.meta.env.DEV && ["declarations", "demo"].includes(room_id)) {
-        return <LocalGame />;
+    const [authorized, set_authorized] = useState(import.meta.env.DEV ? true : null);
+    const test_route = ["declarations", "demo"].includes(room_id);
+    useEffect(() => {
+        if (!test_route || import.meta.env.DEV) return;
+        let active = true;
+        function verify() {
+            socket.timeout(5000).emit("admin_presence", (error, result) => {
+                if (active) set_authorized(!error && result?.success === true);
+            });
+        }
+        function revoke() {
+            set_authorized(false);
+        }
+        socket.on("connect", verify);
+        socket.on("disconnect", revoke);
+        if (socket.connected) verify();
+        return () => {
+            active = false;
+            socket.off("connect", verify);
+            socket.off("disconnect", revoke);
+        };
+    }, [test_route]);
+    if (test_route) {
+        if (authorized === true) return <LocalGame />;
+        return <div role="status">{authorized === null ? "관리자 권한 확인 중…" : "관리자 전용 테스트입니다."}</div>;
     }
     return room_id === "practice" ? <PracticeGame /> : <PracticeGame friend_room_id={room_id} />;
 }
@@ -168,7 +193,7 @@ function LocalGame() {
                 <GameTable
                     players={players}
                     game_mode={game_mode}
-                    is_declaration_test={import.meta.env.DEV && room_id === "declarations"}
+                    is_declaration_test={room_id === "declarations"}
                 />
             </div>
             <dialog className="game_dialog" ref={dialog_ref} aria-labelledby="game_dialog_title">

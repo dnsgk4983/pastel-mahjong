@@ -32,7 +32,7 @@ function resolve_sound(names = []) {
     return null;
 }
 
-export default function use_game_sounds(game, deal_key, local_player, action_index) {
+export default function use_game_sounds(game, deal_key, local_player, action_index, is_declaration_test = false) {
     const state = useRef({
         round: null,
         seen: new Set(),
@@ -109,10 +109,17 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
             sync_heartbeat();
         }
 
+        function test_overlap() {
+            if (!is_declaration_test) return;
+            play(sound_files.riichi);
+            play(sound_files.double_riichi);
+        }
+        window.addEventListener("mahjong_dev_riichi_overlap", test_overlap);
         window.addEventListener("mahjong_settings_changed", update);
         window.addEventListener("pointerdown", sync_heartbeat);
 
         return () => {
+            window.removeEventListener("mahjong_dev_riichi_overlap", test_overlap);
             window.removeEventListener("mahjong_settings_changed", update);
             window.removeEventListener("pointerdown", sync_heartbeat);
             stop_heartbeat();
@@ -159,8 +166,8 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
 
                 if (!first && !new_round) {
                     if (["riichi", "double_riichi"].includes(type)) {
-                        const id = game.players[action_index]?.id ?? action_index;
-                        if (!current.riichi_played.has(id)) {
+                        const id = action_index;
+                        if (action_index != null && action_index >= 0 && !current.riichi_played.has(id)) {
                             current.riichi_played.add(id);
                             play(sound);
                         }
@@ -173,7 +180,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
         }
 
         for (const [index, player] of game.players.entries()) {
-            const id = player.id ?? index;
+            const id = index;
             const melds = player.melds ?? [];
             const previous = current.melds.get(id) ?? [];
             const next = melds.map((meld) => meld.type);

@@ -1520,18 +1520,18 @@ export function GameTableView({
         }
         known_counts.set(order, (known_counts.get(order) || 0) + 1);
     }
-    const danger_tile_ids = get_settings().danger_hint && is_local_turn && !selected_action && !is_reaction_waiting && game.status === "playing" && local_player && !local_player.is_riichi
+    const danger_tile_ids = (is_declaration_test || get_settings().danger_hint) && is_local_turn && !selected_action && !is_reaction_waiting && game.status === "playing" && local_player && !local_player.is_riichi
         ? [...local_player.hand, local_player.drawn_tile].filter(Boolean).filter((tile) => {
             const order = get_tile_order(tile);
             return game.players.some((opponent) => {
                 if (opponent.is_local) return false;
                 const discards = opponent.discards || [];
                 const melds = opponent.melds || [];
-                if (!opponent.is_riichi && melds.length < 3) return false;
+                if (!opponent.is_riichi && melds.length < 2 && discards.length < 9) return false;
                 const safe = new Set(discards.filter((discard) => discard.tile).map((discard) => get_tile_order(discard.tile)));
                 if (safe.has(order)) return false;
                 const remaining = 4 - (known_counts.get(order) || 0);
-                let risk = opponent.is_riichi ? 3 : 2;
+                let risk = opponent.is_riichi ? 3 : melds.length >= 2 ? 3 : 2;
                 if (order >= 27) {
                     risk += remaining >= 2 ? 1 : -3;
                 } else {
@@ -1551,7 +1551,7 @@ export function GameTableView({
     const last_action_index = game.last_action?.player_id
         ? game.players.findIndex((player) => player.id === game.last_action.player_id)
         : game.last_action?.player_index;
-    use_game_sounds(game, deal_key, local_player, last_action_index);
+    use_game_sounds(game, deal_key, local_player, last_action_index, is_declaration_test);
     const profile_player = game.players.find((player) => player.id === profile_id);
     const clock_active = Boolean(game.action_deadline) && game.clock_id === local_player?.id;
     const clock_left = Math.max(0, (game.action_deadline ?? (clock_now + server_offset)) - clock_now - server_offset);
@@ -1710,20 +1710,43 @@ export function GameTableView({
         : null;
     const [call_flash, set_call_flash] = useState(null);
     const seen_call_ref = useRef(null);
+    const previous_melds_ref = useRef(null);
 
     useLayoutEffect(() => {
-        if (!call_key || seen_call_ref.current === call_key) {
-            return;
+        const current_melds = game.players.map((player) => (player.melds || []).map((meld) => meld.type));
+        const previous = previous_melds_ref.current;
+        previous_melds_ref.current = { deal: deal_key, melds: current_melds };
+        let confirmed_call = null;
+
+        if (previous?.deal === deal_key) {
+            current_melds.forEach((melds, player_index) => {
+                melds.forEach((type, meld_index) => {
+                    if (call_types.includes(type) && previous.melds[player_index]?.[meld_index] !== type) {
+                        confirmed_call = {
+                            key: `${deal_key}_meld_${player_index}_${meld_index}_${type}`,
+                            deal: deal_key,
+                            type,
+                            player_index
+                        };
+                    }
+                });
+            });
         }
 
+        const fresh_action = call_key && seen_call_ref.current !== call_key;
         seen_call_ref.current = call_key;
-        set_call_flash({
-            key: call_key,
-            deal: deal_key,
-            type: action_type,
-            player_index: last_action_index
-        });
-    }, [call_key, deal_key, action_type, last_action_index]);
+
+        if (confirmed_call) {
+            set_call_flash(confirmed_call);
+        } else if (fresh_action) {
+            set_call_flash({
+                key: call_key,
+                deal: deal_key,
+                type: action_type,
+                player_index: last_action_index
+            });
+        }
+    }, [game.players, call_key, deal_key, action_type, last_action_index]);
 
     useEffect(() => {
         if (!call_flash) {
@@ -1739,7 +1762,7 @@ export function GameTableView({
 
     const declaration = game.round_result && game.status === "round_end"
         ? { type: game.round_result.type, player_index: game.round_result.winners?.[0]?.player_index }
-        : game.last_action && !call_types.includes(action_type)
+        : game.last_action && ["riichi", "double_riichi", "ron", "tsumo"].includes(action_type)
             ? { ...game.last_action, player_index: last_action_index }
             : call_flash?.deal === deal_key ? call_flash : null;
     const declaration_type = declaration?.type === "riichi" && (game.pending_riichi?.is_double_riichi || game.players[declaration.player_index]?.is_double_riichi)
@@ -2053,9 +2076,10 @@ export function GameTableView({
                 <details className="game_declaration_tests">
                     <summary>DEV · 선언 테스트</summary>
                     <div className="game_declaration_test_buttons">
-                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "깡", ankan: "안깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉", waiting_preview: "대기패 표시", furiten_preview: "후리텐 표시" }).map(([type, label]) => (
+                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "깡", ankan: "안깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉", waiting_preview: "대기패 표시", furiten_preview: "후리텐 표시", danger_preview: "위험패 표시", round_loading: "다음 국 로딩" }).map(([type, label]) => (
                         <button key={type} type="button" onClick={() => load_declaration_test(type)}>{label}</button>
                     ))}
+                    <button type="button" onClick={() => window.dispatchEvent(new Event("mahjong_dev_riichi_overlap"))}>리치 중첩 사운드</button>
                     </div>
                 </details>
             )}
@@ -2100,7 +2124,7 @@ export function GameTableView({
 
             {result_visible && <RoundResult game={game} on_next={reset_game} />}
             {profile_player && <BattleProfile key={profile_player.id} player={profile_player} on_close={() => set_profile_id(null)} />}
-            {server_mode && game.status !== "match_end" && game.round_loading && (
+            {game.status !== "match_end" && game.round_loading && (
                 game.round_transition === "cleanup" ? (
                     <div className="game_round_cleanup" role="status">
                         <div className="game_round_cleanup_label">

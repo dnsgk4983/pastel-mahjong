@@ -18,6 +18,28 @@ import { lobby_characters } from "../config/lobby_characters";
 
 const notices = [
     {
+        id: "2026-12-01-v0.1.4-hotfix",
+        date: "2026.12.01",
+        title: "Ver. 0.1.4 Hotfix",
+        items: [
+            "대국: 위험패 경고 표시 및 위험도 판정 개선",
+            "대국: AI·친선·온라인 위험패 안내 지원",
+            "대국: 플레이어별 리치 효과음 중첩 재생 개선",
+            "대국: 더블리치 효과음 중복 재생 방지",
+            "대국: 다음 국 전환 시 판 정리 로딩 연출 복구",
+            "대국: 라운드 로딩 중 AI 행동 제한",
+            "대국: 치·퐁·깡 선언 알림 개선",
+            "대국: 타패 방향 및 패 표시 가독성 개선",
+            "대국: 행동 버튼 색상 및 제한시간 표시 개선",
+            "대국: 채팅 이모티콘 표시 개선",
+            "UI: 공통 알림 메시지 위치 및 디자인 개선",
+            "UI: 대국 종료 확인 팝업 개선",
+            "UI: 환경설정 인터페이스 개선",
+            "UI: 컬렉션 및 별빛공방 탭 디자인 개선",
+            "UI: 스킨 장착 버튼 및 화면 배치 개선",
+        ]
+    },
+    {
         id: "2026-11-30-v0.1.3-hotfix",
         date: "2026.11.30",
         title: "Ver. 0.1.3 Hotfix",
@@ -570,7 +592,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
             </nav>
             {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
             
-            {import.meta.env.DEV && (
+            {(import.meta.env.DEV || admin_players !== null) && (
                 <>
                     <button
                         type="button"
@@ -603,10 +625,10 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                     )}
                 </>
             )}
-            {import.meta.env.DEV && is_ron_preview_open && (
+            {(import.meta.env.DEV || admin_players !== null) && is_ron_preview_open && (
                 <RoundResult game={create_ron_preview(profile)} on_next={() => set_is_ron_preview_open(false)} />
             )}
-            {import.meta.env.DEV && is_result_preview_open && (
+            {(import.meta.env.DEV || admin_players !== null) && is_result_preview_open && (
                 <MatchResult
                     game={{
                         status: "match_end",
@@ -625,7 +647,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                     on_close={() => set_is_result_preview_open(false)}
                 />
             )}
-            {import.meta.env.DEV && is_online_preview_open && !online_waiting && (
+            {(import.meta.env.DEV || admin_players !== null) && is_online_preview_open && !online_waiting && (
                 <OnlineMatch preview on_close={() => set_is_online_preview_open(false)} />
             )}
             {is_friend_match_open && <FriendMatch on_close={() => {
@@ -721,7 +743,7 @@ function DevTestConsole({ on_close, on_action }) {
             </div>
 
             <footer className="dev_test_console_footer">
-                <span><i aria-hidden="true" /> DEV 환경에서만 표시됩니다</span>
+                <span><i aria-hidden="true" /> 개발 환경 및 관리자 전용</span>
                 <button type="button" onClick={on_close}>닫기</button>
             </footer>
         </dialog>

@@ -796,3 +796,34 @@ html[data-theme="dark"] .game_table .game_player_bottom .game_local_waiting_prev
         }
     }
 }
+
+.game_round_cleanup {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: rgba(18, 22, 36, 0.82);
+    color: #fff;
+    pointer-events: auto;
+}
+
+.game_round_cleanup_label {
+    display: grid;
+    gap: 16px;
+    text-align: center;
+    min-width: 200px;
+}
+
+.game_round_cleanup_progress {
+    height: 4px;
+    border-radius: 4px;
+    background: #b5c8ff;
+    transform-origin: left;
+    animation: game_cleanup_progress 3s linear both;
+}
+
+@keyframes game_cleanup_progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
