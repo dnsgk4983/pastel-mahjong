@@ -1,0 +1,1 @@
+import{ct as e,ht as t,mt as n,n as r}from"./index-CkSuBwcC.js";var i=t(n(),1);function a(t,n){(0,i.useLayoutEffect)(()=>{if(!e().motion||window.matchMedia(`(prefers-reduced-motion: reduce)`).matches)return;let i=r.context(()=>{r.from(n,{opacity:0,y:18,duration:.5,stagger:.09,ease:`power2.out`,clearProps:`opacity,transform`})},t);return()=>i.revert()},[t,n])}export{a as t};
