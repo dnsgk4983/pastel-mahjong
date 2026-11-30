@@ -14,6 +14,7 @@ function mount_landscape_frame() {
     const root = document.getElementById("root");
     const frame = document.createElement("iframe");
     const style = document.createElement("style");
+    const fullscreen_button = document.createElement("button");
 
     style.textContent = `
         html, body, #root {
@@ -32,8 +33,28 @@ function mount_landscape_frame() {
             display: block;
             transform-origin: top left;
         }
+        #root > .landscape_frame.native_auth_frame {
+            top: var(--native_auth_top, 0px);
+            height: var(--native_auth_height, 100dvh);
+            transform: none;
+        }
+        #root > .mobile_fullscreen_button {
+            position: fixed;
+            top: max(8px, env(safe-area-inset-top));
+            right: max(8px, env(safe-area-inset-right));
+            z-index: 10;
+            padding: 8px 12px;
+            border: 1px solid #8195b4;
+            border-radius: 10px;
+            background: #24344e;
+            color: #fff;
+            font: 12px sans-serif;
+        }
+        #root > .mobile_fullscreen_button[hidden] {
+            display: none;
+        }
         @media (orientation: portrait) {
-            #root > .landscape_frame {
+            #root > .landscape_frame:not(.native_auth_frame) {
                 width: 100dvh;
                 height: 100dvw;
                 transform: translateX(100dvw) rotate(90deg);
@@ -48,9 +69,31 @@ function mount_landscape_frame() {
     frame.allowFullscreen = true;
     frame.src = window.location.href;
 
+    function update_frame_mode(hash = window.location.hash) {
+        const route = hash.replace(/^#/, "").split("?")[0];
+        const native_auth = route === "/register" || route === "/login";
+        frame.classList.toggle("native_auth_frame", native_auth);
+        fullscreen_button.hidden = native_auth || Boolean(document.fullscreenElement)
+            || window.matchMedia("(display-mode: standalone)").matches
+            || !document.documentElement.requestFullscreen;
+    }
+
+    fullscreen_button.className = "mobile_fullscreen_button";
+    fullscreen_button.type = "button";
+    fullscreen_button.textContent = "전체화면";
+    fullscreen_button.addEventListener("click", async () => {
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch {
+            fullscreen_button.textContent = "전체화면 지원 안 됨";
+        }
+    });
+    document.addEventListener("fullscreenchange", () => update_frame_mode());
+
     function sync_route() {
         try {
             const hash = frame.contentWindow.location.hash;
+            update_frame_mode(hash);
             if (window.location.hash !== hash) {
                 window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
             }
@@ -65,12 +108,23 @@ function mount_landscape_frame() {
     });
 
     window.addEventListener("hashchange", () => {
+        update_frame_mode();
         if (frame.contentWindow.location.hash !== window.location.hash) {
             frame.contentWindow.location.hash = window.location.hash;
         }
     });
 
-    root.replaceChildren(frame);
+    function update_frame_viewport() {
+        const viewport = window.visualViewport;
+        frame.style.setProperty("--native_auth_height", `${viewport?.height ?? window.innerHeight}px`);
+        frame.style.setProperty("--native_auth_top", `${viewport?.offsetTop ?? 0}px`);
+    }
+    window.visualViewport?.addEventListener("resize", update_frame_viewport);
+    window.visualViewport?.addEventListener("scroll", update_frame_viewport);
+    window.addEventListener("resize", update_frame_viewport);
+    update_frame_viewport();
+    root.replaceChildren(frame, fullscreen_button);
+    update_frame_mode();
 }
 
 if (is_mobile && !is_game_frame) {

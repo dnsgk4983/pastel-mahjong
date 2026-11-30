@@ -748,3 +748,64 @@ html body .app .entry dialog.auth.auth_compact[open] {
         }
     }
 }
+
+
+@media (pointer: coarse), (max-width: 900px), (max-height: 600px) {
+    html[data-theme] body .app .entry dialog.auth.auth_compact.auth_register_dialog[open],
+    html[data-theme] body .app dialog.auth.auth_compact.auth_register_dialog[open],
+    html body .app dialog.auth.auth_compact.auth_register_dialog[open] {
+        position: fixed;
+        inset: auto 0 auto 0;
+        top: calc(var(--auth_viewport_top, 0px) + 8px);
+        margin: 0 auto;
+        height: auto;
+        max-height: calc(var(--auth_viewport_height, 100dvh) - 16px);
+        overflow: hidden;
+        touch-action: pan-y;
+        box-sizing: border-box;
+
+        > .auth_layout {
+            display: block;
+            height: auto;
+            min-height: 0;
+            max-height: calc(var(--auth_viewport_height, 100dvh) - 20px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            touch-action: pan-y;
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .auth_panel,
+        .auth_form {
+            height: auto;
+            max-height: none;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .auth_form input:not([type="checkbox"]) {
+            font-size: max(16px, 1em);
+        }
+    }
+}
+
+
+@media (pointer: coarse), (max-width: 900px), (max-height: 600px) {
+    html body .app .entry dialog.auth.auth_compact.auth_register_dialog[open] {
+        touch-action: pan-y;
+
+        > .auth_layout {
+            overflow-x: hidden;
+            overflow-y: auto;
+            touch-action: pan-y;
+            overscroll-behavior-x: none;
+            overscroll-behavior-y: contain;
+        }
+
+        .auth_panel,
+        .auth_form {
+            touch-action: pan-y;
+        }
+    }
+}

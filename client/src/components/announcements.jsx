@@ -67,15 +67,32 @@ export default function Announcements() {
     const countdown = seconds > 0
         ? `${Math.floor(seconds / 3600)}시간 ${Math.floor(seconds % 3600 / 60)}분 ${seconds % 60}초`
         : "";
+    const labels = { normal: "일반 공지", urgent: "긴급 공지", maintenance: "서버 점검", update: "업데이트 안내" };
     return (
-        <aside className={`announcement_layer ${popup ? "announcement_popup" : "announcement_banner"} ${in_game ? "announcement_game" : ""}`} aria-live="polite">
-            <section className="announcement_panel">
-                <small>✦ PASTEL MAHJONG · {notice.kind === "normal" ? "공지" : "운영 공지"}</small>
-                <strong>{notice.title}</strong>
-                <p>{notice.body}</p>
-                {countdown && <span>점검 시작까지 {countdown}</span>}
-                {blocked && <span>신규 대국 제한 중 · 진행 중인 대국은 유지됩니다.</span>}
-                {popup && <button type="button" onClick={() => set_dismissed((previous) => [...previous, key(notice)])}>확인</button>}
+        <aside className={`announcement_layer ${popup ? "announcement_popup" : "announcement_banner"} ${in_game ? "announcement_game" : ""} announcement_kind_${notice.kind}`} aria-live="polite">
+            <section className="announcement_panel" role={popup ? "dialog" : undefined} aria-label={notice.title}>
+                <header className="announcement_header">
+                    <div className="announcement_icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 10v4h4l10 5V5L7 10H3Z" />
+                            <path d="m7 14 2 6h3l-2-5M20 9l2-2m-2 8 2 2" />
+                        </svg>
+                    </div>
+                    <div className="announcement_heading">
+                        <small>PASTEL MAHJONG · {labels[notice.kind] || "운영 공지"}</small>
+                        <strong>{notice.title}</strong>
+                    </div>
+                </header>
+                <div className="announcement_content">
+                    <p>{notice.body}</p>
+                    {countdown && <span className="announcement_status">점검 시작까지 {countdown}</span>}
+                    {blocked && <span className="announcement_status">신규 대국 제한 중 · 진행 중인 대국은 유지됩니다.</span>}
+                </div>
+                {popup && (
+                    <footer className="announcement_footer">
+                        <button type="button" onClick={() => set_dismissed((previous) => [...previous, key(notice)])}>확인</button>
+                    </footer>
+                )}
             </section>
         </aside>
     );

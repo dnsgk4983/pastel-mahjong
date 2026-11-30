@@ -127,6 +127,33 @@ export default function Auth({ mode, on_login_pending }) {
     }, [login_pending]);
 
     useLayoutEffect(() => {
+        if (!is_register || login_pending) {
+            return;
+        }
+
+        const modal = panel_ref.current;
+        const viewport = window.visualViewport;
+
+        function update_viewport() {
+            modal.style.setProperty("--auth_viewport_height", `${viewport?.height ?? window.innerHeight}px`);
+            modal.style.setProperty("--auth_viewport_top", `${viewport?.offsetTop ?? 0}px`);
+        }
+
+        update_viewport();
+        viewport?.addEventListener("resize", update_viewport);
+        viewport?.addEventListener("scroll", update_viewport);
+        window.addEventListener("resize", update_viewport);
+
+        return () => {
+            viewport?.removeEventListener("resize", update_viewport);
+            viewport?.removeEventListener("scroll", update_viewport);
+            window.removeEventListener("resize", update_viewport);
+            modal.style.removeProperty("--auth_viewport_height");
+            modal.style.removeProperty("--auth_viewport_top");
+        };
+    }, [is_register, login_pending]);
+
+    useLayoutEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
@@ -203,7 +230,7 @@ export default function Auth({ mode, on_login_pending }) {
     }
 
     return (
-        <dialog className="auth auth_compact" ref={panel_ref} aria-label="계정 인증" onCancel={(event) => {
+        <dialog className={`auth auth_compact ${is_register ? "auth_register_dialog" : ""}`} ref={panel_ref} aria-label="계정 인증" onCancel={(event) => {
             event.preventDefault();
             close_auth();
         }}>

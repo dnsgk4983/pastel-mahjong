@@ -18,6 +18,22 @@ import { lobby_characters } from "../config/lobby_characters";
 
 const notices = [
     {
+        id: "2026-11-30-v0.1.3-hotfix",
+        date: "2026.11.30",
+        title: "Ver. 0.1.3 Hotfix",
+        items: [
+            "별빛공방: 4기생 가챠 스킨 12종 추가",
+            "컬렉션: 4기생 스킨 분류 추가",
+            "모바일: 회원가입 화면 스크롤 개선",
+            "모바일: 키보드 사용 시 입력 영역 개선",
+            "모바일: 세로 터치 스크롤 개선",
+            "모바일: 로그인 및 회원가입 화면 방향 개선",
+            "모바일: 전체화면 기능 추가",
+            "로비: 화면 복귀 시 캐릭터 자동 전환 오류 개선",
+            "운영: 긴급 공지 인터페이스 개선",
+        ]
+    },
+    {
         id: "2026-11-30-v0.1.3",
         date: "2026.11.30",
         title: "Ver. 0.1.3 업데이트",
@@ -371,8 +387,39 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
         if (is_paused || is_friend_match_open || is_result_preview_open || is_ron_preview_open || lobby_characters.length < 2) {
             return;
         }
-        const timer = window.setInterval(() => change_character(1), 15000);
-        return () => window.clearInterval(timer);
+        let timer = null;
+
+        function stop_timer() {
+            if (timer !== null) {
+                window.clearTimeout(timer);
+                timer = null;
+            }
+        }
+
+        function restart_timer() {
+            stop_timer();
+            if (document.hidden || !document.hasFocus()) {
+                return;
+            }
+            timer = window.setTimeout(() => {
+                timer = null;
+                if (!document.hidden && document.hasFocus()) {
+                    change_character(1);
+                }
+            }, 15000);
+        }
+
+        document.addEventListener("visibilitychange", restart_timer);
+        window.addEventListener("blur", stop_timer);
+        window.addEventListener("focus", restart_timer);
+        restart_timer();
+
+        return () => {
+            stop_timer();
+            document.removeEventListener("visibilitychange", restart_timer);
+            window.removeEventListener("blur", stop_timer);
+            window.removeEventListener("focus", restart_timer);
+        };
     }, [character_index, is_paused, is_friend_match_open, is_result_preview_open, is_ron_preview_open]);
 
     useLayoutEffect(() => {

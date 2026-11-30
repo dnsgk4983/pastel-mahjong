@@ -1,7 +1,8 @@
 export const skin_generations = [
     { name: "에버리스", members: ["yuni", "huya"] },
     { name: "유니버스", members: ["hina", "mashiro", "lize", "tabi"] },
-    { name: "클리셰", members: ["shibuki", "rin", "nana", "riko"] }
+    { name: "클리셰", members: ["shibuki", "rin", "nana", "riko"] },
+    { name: "4기생", members: ["toa", "rang", "hiyori", "mary"] }
 ];
 
 export function group_skins(items) {
