@@ -18,25 +18,15 @@ import { lobby_characters } from "../config/lobby_characters";
 
 const notices = [
     {
-        id: "2026-12-01-v0.1.4-hotfix",
+        id: "2026-12-01-v0.1.4-mobile-hotfix",
         date: "2026.12.01",
         title: "Ver. 0.1.4 Hotfix",
         items: [
-            "대국: 위험패 경고 표시 및 위험도 판정 개선",
-            "대국: AI·친선·온라인 위험패 안내 지원",
-            "대국: 플레이어별 리치 효과음 중첩 재생 개선",
-            "대국: 더블리치 효과음 중복 재생 방지",
-            "대국: 다음 국 전환 시 판 정리 로딩 연출 복구",
-            "대국: 라운드 로딩 중 AI 행동 제한",
-            "대국: 치·퐁·깡 선언 알림 개선",
-            "대국: 타패 방향 및 패 표시 가독성 개선",
-            "대국: 행동 버튼 색상 및 제한시간 표시 개선",
-            "대국: 채팅 이모티콘 표시 개선",
-            "UI: 공통 알림 메시지 위치 및 디자인 개선",
-            "UI: 대국 종료 확인 팝업 개선",
-            "UI: 환경설정 인터페이스 개선",
-            "UI: 컬렉션 및 별빛공방 탭 디자인 개선",
-            "UI: 스킨 장착 버튼 및 화면 배치 개선",
+            "모바일: 스킨 보관함 및 별빛공방 목록과 미리보기 개선",
+            "모바일: 가로 화면 로비 메뉴 및 내부 스크롤 개선",
+            "환경설정: 전체화면 전환 기능 이동",
+            "대국: 위험패 안내 및 리치 효과음 개선",
+            "대국: 다음 국 전환 로딩 연출 복구",
         ]
     },
     {
@@ -507,6 +497,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                 <button type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
                     <span aria-hidden="true">✦</span> 공지사항
                 </button>
+                {(import.meta.env.DEV || admin_players !== null) && <button type="button" className="lobby_news_button lobby_dev_menu" onClick={() => set_is_dev_console_open(true)}>DEV</button>}
                 <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </header>
             {admin_open && admin_players !== null && (
@@ -594,16 +585,6 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
             
             {(import.meta.env.DEV || admin_players !== null) && (
                 <>
-                    <button
-                        type="button"
-                        className="dev_console_launcher"
-                        onClick={() => set_is_dev_console_open(true)}
-                        aria-haspopup="dialog"
-                        aria-expanded={is_dev_console_open}
-                    >
-                        <span aria-hidden="true">⌘</span>
-                        DEV 테스트
-                    </button>
                     {is_dev_console_open && (
                         <DevTestConsole
                             on_close={() => set_is_dev_console_open(false)}

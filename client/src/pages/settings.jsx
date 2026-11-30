@@ -68,6 +68,21 @@ export default function Settings() {
                 <div className="mypage_card settings_panel">
                     {tab === "display" && <>
                         <h2>화면 및 연출</h2>
+                        <div className="settings_row">
+                            <div><strong>전체화면</strong><small>지원되는 브라우저에서 화면을 확장합니다.</small></div>
+                            <button type="button" className="settings_action" onClick={async () => {
+                                try {
+                                    const target = window.top.document;
+                                    if (target.fullscreenElement) {
+                                        await target.exitFullscreen();
+                                    } else {
+                                        await target.documentElement.requestFullscreen();
+                                    }
+                                } catch {
+                                    show_toast("이 브라우저에서는 전체화면을 사용할 수 없습니다.", "error");
+                                }
+                            }}>전환</button>
+                        </div>
                         {render_switch("dark_mode", "다크 모드", "어두운 테마로 변경")}
                         {render_switch("motion", "화면 전환 효과", "로비 및 설정 화면 애니메이션")}
                         {render_switch("character_auto", "캐릭터 자동 전환", "15초마다 로비 캐릭터 변경")}

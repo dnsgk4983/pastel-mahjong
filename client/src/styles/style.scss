@@ -640,3 +640,119 @@ html[data-theme] body .app :is(dialog.game_dialog, dialog.settings_logout_dialog
         opacity: .5;
     }
 }
+
+
+// Compact landscape workspace: keep list and preview in the available viewport.
+@media (orientation: landscape) and (max-height: 600px) {
+    html[data-theme] body .app > section:is(.inventory_room, .gacha.skin_workspace.atelier_banner) {
+        padding: 8px 12px !important;
+        gap: 6px !important;
+        > header.page_header.shared_page_header {
+            min-height: 30px !important;
+            height: 30px !important;
+            .page_header_back { height: 30px !important; }
+        }
+        > .banner_toolbar, .inventory_navigation, .banner_tabs {
+            min-height: 32px !important;
+            padding: 2px !important;
+            gap: 4px !important;
+            > button {
+                min-height: 30px !important;
+                padding: 4px 10px !important;
+                font-size: 12px !important;
+            }
+        }
+        .inventory_layout, > .atelier_body {
+            flex: 1 1 0 !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        .inventory_display, .inventory_detail, .atelier_gallery, .atelier_showcase {
+            align-self: stretch !important;
+            height: auto !important;
+            max-height: none !important;
+            min-height: 0 !important;
+            padding: 8px !important;
+            gap: 4px !important;
+        }
+        .inventory_summary, .atelier_heading, .atelier_panel_actions {
+            flex: 0 0 auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .inventory_summary h2, .atelier_heading h2, .inventory_summary label, .atelier_heading small {
+            font-size: 12px !important;
+            margin: 0 !important;
+        }
+        .inventory_scroll, .atelier_book {
+            flex: 1 1 0 !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+            touch-action: pan-y;
+        }
+        .inventory_group h3, .atelier_generation h3, .atelier_generation header small {
+            font-size: 11px !important;
+        }
+        .inventory_tiles, .atelier_generation > div.atelier_grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 5px !important;
+        }
+        .inventory_tiles > button, .atelier_generation > div.atelier_grid > button {
+            padding: 5px !important;
+            gap: 3px !important;
+            > strong, > small { font-size: 10px !important; }
+            .atelier_art img { max-height: 56px !important; }
+        }
+        .inventory_stage, .atelier_feature, .atelier_feature_content, .atelier_feature_stage {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            gap: 2px !important;
+        }
+        .inventory_detail_info, .atelier_footer {
+            gap: 3px !important;
+            padding: 0 !important;
+        }
+        .inventory_detail_info h2, .atelier_feature_content > h2 {
+            font-size: 14px !important;
+            margin: 0 !important;
+        }
+        .inventory_detail_info p, .atelier_feature_content > p, .atelier_footer p {
+            font-size: 11px !important;
+            margin: 0 !important;
+        }
+        .inventory_detail_info > button, .atelier_draws > button, .atelier_panel_actions > button {
+            min-height: 28px !important;
+            height: auto !important;
+            padding: 4px 8px !important;
+            margin: 0 !important;
+            font-size: 12px !important;
+        }
+        .atelier_draws > button :is(strong, span) { font-size: 11px !important; }
+    }
+    html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        > .lobby_brand { display: none !important; }
+        > .lobby_profile { flex: 1 1 0 !important; min-width: 0 !important; }
+        > .lobby_currency { margin-left: auto !important; flex: 0 0 auto !important; }
+        > .lobby_news_button, > .lobby_quick_settings {
+            position: static !important;
+            flex: 0 0 auto !important;
+            font-size: 11px !important;
+            min-height: 28px !important;
+            padding: 4px 6px !important;
+        }
+        .lobby_identity_name > strong {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
