@@ -1,62 +1,464 @@
 @use "../abstracts/mixins" as *;
 
-html body .app .winner_art {
-    display: none;
+html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 1.2vw, 24px);
+
+    > .winner_art {
+        position: relative;
+        display: flex;
+        flex: 0 1 auto;
+        align-items: center;
+        justify-content: center;
+        width: clamp(76px, 25vw, 540px);
+        height: min(78dvh, 740px);
+        min-width: 0;
+        max-height: 100%;
+        pointer-events: none;
+    }
+
+    > .winner_art > .winner_art_image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 8px 18px #111b3544);
+    }
+
+    > :is(.game_result_panel, .match_result_panel) {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-left: 0;
+        max-width: min(70vw, 1080px);
+        max-height: 100%;
+    }
 }
 
-@media (min-width: 600px) and (orientation: landscape) {
+@media (orientation: portrait) {
     html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
-        flex-direction: row;
-        @include vw(gap, 24);
+        flex-direction: column;
 
-        .winner_art {
-            position: relative;
-            display: flex;
+        > .winner_art {
             flex: 0 0 auto;
-            align-items: center;
-            justify-content: center;
-            @include vw(width, 540);
-            @include vw(height, 740);
-            @include vw(max-height, 880);
-            pointer-events: none;
-        }
-
-        .winner_art_image {
-            display: block;
-            @include vw(width, 540);
-            @include vw(height, 740);
-            max-height: 85vh;
-            max-width: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 8px 24px #111b3566);
-        }
-
-        .winner_art_star {
-            position: absolute;
-            color: #fff0bd;
-            @include vw(font-size, 32);
-            text-shadow: 0 0 16px #ffe6a5;
-        }
-
-        .winner_art_star_one {
-            @include vw(top, 65);
-            @include vw(left, 24);
-        }
-
-        .winner_art_star_two {
-            @include vw(top, 260);
-            @include vw(right, 12);
-        }
-
-        .winner_art_star_three {
-            @include vw(bottom, 90);
-            @include vw(left, 45);
+            width: min(46vw, 260px);
+            height: min(22dvh, 240px);
         }
 
         > :is(.game_result_panel, .match_result_panel) {
-            margin-left: 0;
-            min-width: 0;
-            @include vw(max-width, 1080);
+            flex: 0 1 auto;
+            max-width: 100%;
+            min-height: 0;
+            max-height: 72dvh;
         }
+    }
+}
+
+
+
+.pastel_win_cutin {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    overflow: hidden;
+    isolation: isolate;
+    pointer-events: none;
+    background: #101b30a8;
+    animation: pastel_cutin_fade 1.75s linear both;
+
+    &:not(:has(> .winner_art))::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: -15vw;
+        width: 130vw;
+        height: 46dvh;
+        background: linear-gradient(110deg, #344e76, #617fa9);
+        animation: pastel_cutin_band 1.75s ease both;
+    }
+
+    > .winner_art {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: -15vw;
+            width: 130vw;
+            height: 46dvh;
+            background: linear-gradient(110deg, var(--cutin_deep), var(--cutin_mid) 62%, var(--cutin_deep));
+            border-block: 2px solid var(--cutin_light);
+            box-shadow: 0 0 24px #ffffff22;
+            animation: pastel_cutin_band 1.75s cubic-bezier(.2,.75,.2,1) both;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 43%, #ffffff55 49%, transparent 55%);
+            clip-path: polygon(0 43%, 100% 6%, 100% 57%, 0 94%);
+            animation: pastel_cutin_sweep 1.75s ease both;
+        }
+    }
+
+    .winner_art_image {
+        position: absolute;
+        z-index: 1;
+        left: 9vw;
+        bottom: 4dvh;
+        width: 39vw;
+        height: 90dvh;
+        object-fit: contain;
+        animation: pastel_cutin_art 1.75s ease both;
+    }
+}
+
+.pastel_win_cutin_label {
+    position: absolute;
+    z-index: 2;
+    top: 45%;
+    left: 45vw;
+    right: 18vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff8f1;
+    text-shadow: 0 3px 8px #17263d88;
+    animation: pastel_cutin_text 1.75s ease both;
+
+    > span {
+        font-size: clamp(14px, 2vw, 32px);
+        font-weight: 700;
+    }
+
+    > strong {
+        font-size: clamp(48px, 9vw, 140px);
+        line-height: 1.15;
+        font-weight: 900;
+    }
+
+    &::before,
+    &::after {
+        position: absolute;
+        color: #fff9e9;
+        font-size: clamp(16px, 3vw, 48px);
+        animation: pastel_cutin_star 1.75s ease both;
+    }
+
+    &::before {
+        content: "✦";
+        top: 5%;
+        left: 12%;
+    }
+
+    &::after {
+        content: "✧";
+        bottom: 0;
+        right: 9%;
+        animation-delay: 80ms;
+    }
+}
+
+@keyframes pastel_cutin_fade {
+    0%, 100% {
+        opacity: 0;
+    }
+    12%, 83% {
+        opacity: 1;
+    }
+}
+
+@keyframes pastel_cutin_band {
+    0% {
+        transform: translate(-110vw, -50%) rotate(-12deg);
+    }
+    22%, 82% {
+        transform: translate(0, -50%) rotate(-12deg);
+    }
+    100% {
+        transform: translate(110vw, -50%) rotate(-12deg);
+    }
+}
+
+@keyframes pastel_cutin_art {
+    0% {
+        transform: translateX(-35vw) scale(.96);
+        opacity: 0;
+    }
+    28% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    82% {
+        transform: translateX(1vw) scale(1.02);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-8vw) scale(1.02);
+        opacity: 0;
+    }
+}
+
+@keyframes pastel_cutin_text {
+    0% {
+        transform: translate(12vw, -50%) scale(.88);
+        opacity: 0;
+    }
+    30%, 82% {
+        transform: translate(0, -50%) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(8vw, -50%);
+        opacity: 0;
+    }
+}
+
+@keyframes pastel_cutin_sweep {
+    0%, 15% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    65%, 100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+@keyframes pastel_cutin_star {
+    0%, 15% {
+        transform: scale(0) rotate(-25deg);
+        opacity: 0;
+    }
+    35%, 70% {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(20px, -24px) scale(.2);
+        opacity: 0;
+    }
+}
+
+.pastel_win_cutin_particles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+
+    i {
+        position: absolute;
+        color: #fff7dc;
+        font-style: normal;
+        font-size: clamp(16px, 2.4vw, 38px);
+        text-shadow: 0 0 14px #fff4c9, 0 0 28px #d8c8ff;
+        animation: pastel_cutin_particle 1.5s ease-out both;
+    }
+
+    i:nth-child(1) { top: 20%; left: 49%; animation-delay: 180ms; }
+    i:nth-child(2) { top: 65%; left: 76%; animation-delay: 260ms; }
+    i:nth-child(3) { top: 18%; right: 12%; animation-delay: 340ms; }
+    i:nth-child(4) { bottom: 17%; left: 61%; animation-delay: 220ms; }
+    i:nth-child(5) { top: 42%; right: 5%; animation-delay: 420ms; }
+    i:nth-child(6) { bottom: 12%; left: 42%; animation-delay: 300ms; }
+}
+
+.pastel_win_cutin_ron .winner_art::before {
+    background: linear-gradient(110deg, var(--cutin_deep), var(--cutin_mid) 58%, var(--cutin_deep));
+}
+
+.pastel_win_cutin_tsumo .winner_art::before {
+    background: linear-gradient(110deg, var(--cutin_deep), var(--cutin_mid) 52%, var(--cutin_light));
+}
+
+@keyframes pastel_cutin_particle {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.25) rotate(-35deg);
+    }
+    35% {
+        opacity: 1;
+        transform: translate3d(-8px, -8px, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(18px, -54px, 0) scale(0.45) rotate(35deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pastel_win_cutin_particles i {
+        animation: none;
+    }
+}
+
+
+/* PASTEL MAHJONG 0.15: fixed diagonal winner cut-in composition */
+html body .pastel_win_cutin {
+    --cutin_duration: 1.75s;
+}
+
+html body .pastel_win_cutin > .winner_art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    flex: none;
+    overflow: visible;
+}
+
+html body .pastel_win_cutin > .winner_art > .winner_art_image {
+    position: absolute;
+    z-index: 2;
+    left: 4vw;
+    right: auto;
+    bottom: -1dvh;
+    width: min(39vw, 590px);
+    height: 96dvh;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center bottom;
+    transform-origin: center bottom;
+    animation: pastel_cutin_art_fixed 1.75s cubic-bezier(.2,.75,.2,1) both;
+}
+
+html body .pastel_win_cutin > .pastel_win_cutin_label {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    left: 59vw;
+    right: 7vw;
+    width: auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transform: translateY(-50%);
+    animation: pastel_cutin_text_fixed 1.75s cubic-bezier(.2,.75,.2,1) both;
+}
+
+html body .pastel_win_cutin > .pastel_win_cutin_label > span {
+    margin-bottom: clamp(8px, 1.2vh, 18px);
+    font-size: clamp(18px, 2.1vw, 34px);
+}
+
+html body .pastel_win_cutin > .pastel_win_cutin_label > strong {
+    font-size: clamp(76px, 9vw, 144px);
+    line-height: 1;
+}
+
+@keyframes pastel_cutin_art_fixed {
+    0% {
+        opacity: 0;
+        transform: translate3d(-12vw, 3vh, 0) scale(.94);
+    }
+    24%, 82% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(-3vw, 1vh, 0) scale(1.015);
+    }
+}
+
+@keyframes pastel_cutin_text_fixed {
+    0%, 18% {
+        opacity: 0;
+        transform: translate3d(4vw, -50%, 0) scale(.92);
+    }
+    32%, 82% {
+        opacity: 1;
+        transform: translate3d(0, -50%, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(2vw, -50%, 0) scale(.98);
+    }
+}
+
+@media (max-width: 760px) {
+    html body .pastel_win_cutin > .winner_art > .winner_art_image {
+        left: 0;
+        width: 52vw;
+        height: 72dvh;
+        bottom: 4dvh;
+    }
+
+    html body .pastel_win_cutin > .pastel_win_cutin_label {
+        left: 48vw;
+        right: 4vw;
+    }
+}
+
+
+/* Independent cut-in layer: balanced composition and randomized stars. */
+html body .pastel_win_cutin > .winner_art > .winner_art_image {
+    left: 12vw;
+    bottom: 3dvh;
+    width: 37vw;
+    height: 90dvh;
+}
+
+html body .pastel_win_cutin > .pastel_win_cutin_label {
+    top: 41%;
+    left: 49vw;
+    right: 12vw;
+}
+
+html body .pastel_win_cutin .pastel_win_cutin_particles > i:nth-child(n) {
+    top: var(--particle_y);
+    left: var(--particle_x);
+    right: auto;
+    bottom: auto;
+    font-size: var(--particle_size);
+    animation: pastel_random_star 1.15s ease-out both;
+    animation-delay: var(--particle_delay);
+}
+
+@keyframes pastel_random_star {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(.25);
+    }
+    28% {
+        opacity: .85;
+        transform: translate3d(8px, -8px, 0) scale(1);
+    }
+    65% {
+        opacity: .65;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--particle_drift), -48px, 0) scale(.35);
+    }
+}
+
+@media (max-width: 760px) {
+    html body .pastel_win_cutin > .winner_art > .winner_art_image {
+        left: 2vw;
+        width: 46vw;
+        height: 76dvh;
+        bottom: 5dvh;
+    }
+
+    html body .pastel_win_cutin > .pastel_win_cutin_label {
+        left: 49vw;
+        right: 5vw;
+    }
+
+    html body .pastel_win_cutin .pastel_win_cutin_particles > i:nth-child(n + 29) {
+        display: none;
     }
 }

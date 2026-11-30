@@ -1,0 +1,242 @@
+@use "../abstracts/mixins" as *;
+
+.inventory_room {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background: var(--pastel_bg);
+    color: var(--pastel_ink);
+    @include vw(padding, 28);
+    @include vw(gap, 18);
+    > header.page_header.shared_page_header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-height: 56px;
+        padding: 0 48px 12px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        .page_header_heading {
+            position: static;
+            transform: none;
+            margin: 0;
+            text-align: center;
+            h1 {
+                margin: 0;
+                font-size: clamp(20px, 1.6vw, 28px);
+                line-height: 1.3;
+            }
+        }
+        button.page_header_back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            box-shadow: none;
+            svg {
+                width: 20px;
+                height: 20px;
+            }
+            &:hover {
+                background: var(--pastel_selected);
+            }
+        }
+    }
+    button {
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid transparent;
+        background: transparent;
+        transition: background 160ms ease, border-color 160ms ease, translate 160ms ease, scale 160ms ease;
+        &:focus-visible {
+            outline: 2px solid var(--pastel_accent);
+        }
+        &:disabled {
+            cursor: default;
+        }
+        &[aria-pressed="true"] {
+            background: var(--pastel_selected);
+            border-color: var(--pastel_accent);
+        }
+        &:not(:disabled):active {
+            scale: .98;
+        }
+    }
+    .inventory_layout {
+        display: grid;
+        grid-template-columns: minmax(110px, 1fr) minmax(0, 5fr) minmax(0, 3fr);
+        flex: 1;
+        min-height: 0;
+        @include vw(gap, 20);
+    }
+    .inventory_navigation, .inventory_display, .inventory_detail {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 12);
+    }
+    .inventory_navigation button {
+        display: flex;
+        align-items: center;
+        @include vw(gap, 10);
+        @include vw(padding, 14);
+        @include vw(border-radius, 10);
+        text-align: left;
+    }
+    .inventory_eyebrow {
+        color: var(--pastel_muted);
+        letter-spacing: .12em;
+        @include vw(font-size, 11);
+    }
+    .inventory_summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        h2 {
+            @include vw(font-size, 22);
+            margin: 0;
+        }
+    }
+    .inventory_scroll {
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--pastel_accent) transparent;
+        @include vw(padding, 4);
+    }
+    .inventory_group {
+        @include vw(margin-bottom, 18);
+        h3 {
+            @include vw(font-size, 14);
+            @include vw(margin-bottom, 8);
+            color: var(--pastel_muted);
+        }
+    }
+    .inventory_tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        @include vw(gap, 8);
+        button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: auto;
+            min-height: 0;
+            max-height: none;
+            min-width: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            background: var(--pastel_card);
+            @include vw(border-radius, 10);
+            @include vw(padding, 8);
+            @include vw(gap, 4);
+            strong {
+                position: static;
+                flex-shrink: 0;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+                @include vw(font-size, 14);
+            }
+            small {
+                position: static;
+                flex-shrink: 0;
+                line-height: 1.4;
+                color: var(--pastel_muted);
+                @include vw(font-size, 10);
+            }
+        }
+        .atelier_art {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: auto;
+            min-height: 0;
+            aspect-ratio: 1;
+            position: relative;
+            img {
+                display: block;
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+    }
+    .atelier_art img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    .inventory_locked .atelier_art {
+        filter: grayscale(1);
+        opacity: .55;
+    }
+    .inventory_detail {
+        background: radial-gradient(ellipse at center, var(--pastel_selected), transparent 72%);
+        border-left: 1px solid var(--pastel_line);
+        @include vw(padding, 20);
+    }
+    .inventory_stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 1;
+        min-height: 0;
+        .atelier_art {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            position: absolute;
+            inset: 0;
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+    }
+    .inventory_detail_info {
+        flex-shrink: 0;
+        text-align: center;
+        button {
+            background: var(--pastel_button);
+            color: var(--pastel_button_text);
+            width: 100%;
+            @include vw(padding, 14);
+            @include vw(border-radius, 10);
+        }
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .inventory_room button:not(:disabled):hover {
+        background: var(--pastel_selected);
+        border-color: var(--pastel_accent);
+        translate: 0 -2px;
+    }
+}
+html[data-motion="off"] body .inventory_room button {
+    transition: none;
+    translate: none;
+    scale: none;
+}
+

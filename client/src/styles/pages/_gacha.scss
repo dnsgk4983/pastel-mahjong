@@ -783,3 +783,116 @@ html[data-theme="dark"] {
         }
     }
 }
+
+/* Atelier-only refinement. Keep shared lobby and battle styles untouched. */
+html[data-theme][data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
+    --atelier_panel: #edf1f9;
+    --atelier_edge: #b8c7df;
+    --atelier_ink: #24385f;
+    --atelier_muted: #526789;
+    --atelier_soft: #dce5f4;
+    --atelier_accent: #a9bce2;
+    --atelier_scroll: #91a5c5;
+    --atelier_halo: #d9d3ef;
+
+    .atelier_gallery,
+    .atelier_purchase_panel {
+        background: var(--atelier_panel) !important;
+        border: 1px solid var(--atelier_edge) !important;
+        box-shadow: 0 8px 24px rgba(35, 54, 90, .08);
+        border-radius: 16px;
+        color: var(--atelier_ink);
+    }
+
+    .atelier_gallery {
+        padding: 14px !important;
+    }
+
+    .atelier_book {
+        scrollbar-width: thin;
+        scrollbar-color: var(--atelier_scroll) transparent;
+        &::-webkit-scrollbar-thumb {
+            background: var(--atelier_scroll) !important;
+            border-radius: 8px;
+        }
+    }
+
+    .atelier_generation {
+        margin-bottom: 16px !important;
+        > header {
+            margin-bottom: 8px !important;
+            color: var(--atelier_muted);
+        }
+        > div.atelier_grid > button {
+            border-radius: 12px;
+            &:hover:not(:disabled) {
+                border-color: var(--atelier_scroll) !important;
+                box-shadow: 0 4px 12px rgba(35, 54, 90, .12) !important;
+            }
+        }
+    }
+
+    .banner_toolbar :is(.banner_tabs, .banner_links) > button {
+        border-radius: 9px;
+        &:hover:not(:disabled) {
+            background: var(--atelier_soft) !important;
+            color: var(--atelier_ink) !important;
+        }
+        &[aria-pressed="true"] {
+            background: var(--atelier_soft) !important;
+            color: var(--atelier_ink) !important;
+            box-shadow: inset 0 -2px var(--atelier_scroll) !important;
+        }
+    }
+
+    .atelier_purchase_panel .atelier_feature_stage {
+        background: radial-gradient(ellipse, var(--atelier_halo), transparent 70%) !important;
+    }
+
+    .atelier_feature_content > :is(h2, p) {
+        color: var(--atelier_ink) !important;
+    }
+
+    .atelier_footer .atelier_draws > button {
+        background: var(--atelier_soft) !important;
+        color: var(--atelier_ink) !important;
+        border: 1px solid var(--atelier_edge) !important;
+        box-shadow: none !important;
+        &:nth-child(2) {
+            background: linear-gradient(120deg, var(--atelier_soft), var(--atelier_accent)) !important;
+            border-color: var(--atelier_scroll) !important;
+        }
+        &:hover:not(:disabled) {
+            border-color: var(--atelier_scroll) !important;
+            box-shadow: 0 4px 12px rgba(35, 54, 90, .15) !important;
+        }
+    }
+}
+
+html[data-theme="dark"][data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
+    --atelier_panel: #24324e;
+    --atelier_edge: #526582;
+    --atelier_ink: #e3eaf8;
+    --atelier_muted: #b5c4df;
+    --atelier_soft: #344665;
+    --atelier_accent: #53678e;
+    --atelier_scroll: #8197bc;
+    --atelier_halo: #454566;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme][data-theme]:not([data-motion="off"]) body .app > section.gacha.skin_workspace.atelier_banner .atelier_feature_content {
+        animation: atelier_selection_entrance 280ms ease-out both;
+    }
+}
+
+@keyframes atelier_selection_entrance {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

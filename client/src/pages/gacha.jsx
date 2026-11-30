@@ -1,3 +1,4 @@
+import { show_toast } from "../components/toast_host";
 import { createPortal } from "react-dom";
 import Entry from "./entry";
 import { useEffect, useRef, useState } from "react";
@@ -83,7 +84,7 @@ export default function Gacha() {
             if (first_load) {
                 set_initial_error(error.message || "스킨 정보를 불러오지 못했습니다.");
             } else {
-                set_notice(error.message);
+                show_toast(error.message, "error");
             }
         });
         return () => { active = false; };
@@ -208,16 +209,18 @@ export default function Gacha() {
                         <button key={item.id} disabled={busy} aria-pressed={category === item.id} onClick={() => set_category(item.id)}>{item.name}</button>
                     ))}
                 </nav>
-                <div className="banner_links">
-                    {local_dev && <button className="banner_dev" disabled={busy} onClick={() => set_test_balance((value) => (value ?? 0) + 10000)}>TEST +10,000</button>}
+                {(test_mode || (pending && !busy)) && <div className="banner_links">
                     {test_mode && <button onClick={() => set_test_balance(null)}>테스트 종료</button>}
                     {pending && !busy && <button onClick={() => recovery_dialog.current?.showModal()}>이전 뽑기 확인</button>}
-                    <button disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</button>
-                    <button onClick={open_history}>뽑기 내역</button>
-                </div>
+
+                </div>}
             </div>
             <div className="atelier_body">
                 <div className="atelier_showcase atelier_purchase_panel">
+                    <div className="atelier_panel_actions">
+                    <button disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</button>
+                    <button onClick={open_history}>뽑기 내역</button>
+                    </div>
                     
                     <div className="atelier_feature">
                         <div className="atelier_meteor_field" aria-hidden="true">

@@ -32,6 +32,8 @@ export default function PracticeGame({ friend_room_id = null }) {
     const [is_riichi_selecting, set_riichi_selecting] = useState(false);
     const skin_style = use_game_skins();
     const room_ref = useRef(null);
+    const leave_dialog_ref = useRef(null);
+    const [leaving, set_leaving] = useState(false);
     const pending_ref = useRef(false);
     const latest_state_ref = useRef(null);
     const broadcast_ref = useRef(0);
@@ -204,14 +206,21 @@ export default function PracticeGame({ friend_room_id = null }) {
         }
     }
 
+    function request_leave() {
+        if (state?.status === "match_end") {
+            leave();
+            return;
+        }
+        leave_dialog_ref.current?.showModal();
+    }
+
     async function leave() {
+        if (leaving) return;
         if (state?.status === "match_end" && !friend_room_id && !state.reward_confirmed) {
             set_error("보상 지급 확인 중입니다. 잠시 후 다시 시도해주세요.");
             return;
         }
-        if (state?.status !== "match_end" && state && !window.confirm(state.match_type === "online" ? "탈주 시 보상 미지급 및 온라인 매칭 5분 제한이 적용됩니다. 나가시겠습니까?" : "대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?")) {
-            return;
-        }
+        set_leaving(true);
         try {
             if (room_ref.current) {
                 await request_event("room_leave");
@@ -220,6 +229,9 @@ export default function PracticeGame({ friend_room_id = null }) {
             navigate("/lobby", { replace: true });
         } catch (failure) {
             set_error(failure.message);
+            leave_dialog_ref.current?.close();
+        } finally {
+            set_leaving(false);
         }
     }
 
@@ -289,6 +301,7 @@ export default function PracticeGame({ friend_room_id = null }) {
     const actions = {
         riichi: legal.riichi || [],
         tsumo: candidates("tsumo", legal.tsumo),
+        kyuushu_kyuuhai: candidates("kyuushu_kyuuhai", legal.kyuushu_kyuuhai),
         ankan: candidates("ankan", legal.ankan),
         kakan: candidates("kakan", legal.kakan),
         ron: candidates("ron", reaction.ron),
@@ -344,7 +357,15 @@ export default function PracticeGame({ friend_room_id = null }) {
     return (
         <section className="game" style={skin_style}>
             <div className="game_orientation_notice" role="status"><strong>기기를 가로로 돌려주세요.</strong></div>
-            <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><button onClick={leave}>나가기</button></div></header>
+            <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><button onClick={request_leave}>나가기</button></div></header>
+            <dialog className="game_dialog" ref={leave_dialog_ref} aria-labelledby="practice_leave_title" onCancel={(event) => { if (leaving) event.preventDefault(); }}>
+                <h2 id="practice_leave_title">대국 나가기</h2>
+                <p>{state.match_type === "online" ? "탈주 시 보상 미지급 및 온라인 매칭 5분 제한이 적용됩니다. 나가시겠습니까?" : "대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?"}</p>
+                <div className="game_dialog_actions">
+                    <button type="button" disabled={leaving} onClick={() => leave_dialog_ref.current?.close()}>취소</button>
+                    <button type="button" className="game_dialog_primary danger_action" disabled={leaving} onClick={leave}>나가기</button>
+                </div>
+            </dialog>
             {error && <p role="alert">{error}</p>}
             <div className="game_content"><GameTableView controller={controller} server_mode /></div>
             {game.status === "match_end" && (

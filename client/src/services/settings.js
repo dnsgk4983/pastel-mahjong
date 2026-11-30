@@ -5,8 +5,11 @@ export const default_settings = {
     dark_mode: false,
     character_auto: true,
     tile_labels: false,
+    danger_hint: true,
     game_bgm_enabled: true,
     bgm_enabled: true,
+    sfx_enabled: true,
+    sfx_volume: 70,
     bgm_volume: 40
 };
 
@@ -18,8 +21,11 @@ export function get_settings() {
             motion: typeof saved?.motion === "boolean" ? saved.motion : default_settings.motion,
             character_auto: typeof saved?.character_auto === "boolean" ? saved.character_auto : default_settings.character_auto,
             tile_labels: saved?.tile_labels === true,
+            danger_hint: saved?.danger_hint !== false,
             game_bgm_enabled: saved?.game_bgm_enabled !== false,
             bgm_enabled: typeof saved?.bgm_enabled === "boolean" ? saved.bgm_enabled : default_settings.bgm_enabled,
+            sfx_enabled: saved?.sfx_enabled !== false,
+            sfx_volume: typeof saved?.sfx_volume === "number" && Number.isFinite(saved.sfx_volume) ? Math.max(0, Math.min(100, saved.sfx_volume)) : default_settings.sfx_volume,
             bgm_volume: typeof saved?.bgm_volume === "number" && Number.isFinite(saved.bgm_volume) ? Math.max(0, Math.min(100, saved.bgm_volume)) : default_settings.bgm_volume
         };
     } catch {

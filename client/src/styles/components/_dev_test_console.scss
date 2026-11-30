@@ -1,0 +1,384 @@
+.dev_console_launcher {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #304b78, #526f9f);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(25, 43, 78, 0.24);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+
+    span {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 11px 28px rgba(25, 43, 78, 0.3);
+        filter: brightness(1.06);
+    }
+
+    &:active {
+        transform: translateY(0) scale(0.97);
+    }
+}
+
+.dev_test_console {
+    width: min(760px, calc(100vw - 32px));
+    max-width: 760px;
+    max-height: min(86vh, 820px);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #aebfdd;
+    border-radius: 22px;
+    background: #f0f4fc;
+    color: #24385f;
+    box-shadow: 0 24px 80px rgba(10, 23, 48, 0.38);
+
+    &::backdrop {
+        background: rgba(13, 25, 48, 0.58);
+        backdrop-filter: blur(7px);
+    }
+}
+
+.dev_test_console_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 26px 20px;
+    border-bottom: 1px solid #d4deed;
+    background: linear-gradient(120deg, #f8faff, #e4ecfa);
+
+    span {
+        color: #6680a9;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+    }
+
+    h2 {
+        margin-top: 6px;
+        font-size: 24px;
+        font-weight: 900;
+    }
+
+    p {
+        margin-top: 6px;
+        color: #65799b;
+        font-size: 12px;
+    }
+}
+
+.dev_test_console_close {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #c5d2e6;
+    border-radius: 50%;
+    background: #f8faff;
+    color: #405a83;
+    font-size: 23px;
+    line-height: 1;
+    transition: background 160ms ease, transform 160ms ease;
+
+    &:hover {
+        transform: rotate(90deg);
+        background: #e0e9f7;
+    }
+}
+
+.dev_test_console_body {
+    display: grid;
+    gap: 18px;
+    max-height: calc(min(86vh, 820px) - 160px);
+    padding: 20px 24px;
+    overflow-y: auto;
+}
+
+.dev_test_group {
+    display: grid;
+    gap: 10px;
+}
+
+.dev_test_group_heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+
+    strong {
+        color: #2c4268;
+        font-size: 14px;
+        font-weight: 900;
+    }
+
+    small {
+        color: #8191aa;
+        font-size: 10px;
+    }
+}
+
+.dev_test_actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+
+    > button {
+        display: flex;
+        min-width: 0;
+        min-height: 92px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 5px;
+        padding: 13px 14px;
+        border: 1px solid #c6d3e7;
+        border-radius: 13px;
+        background: #e6edf8;
+        color: #294166;
+        text-align: left;
+        transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+
+        > span {
+            display: grid;
+            min-width: 27px;
+            height: 27px;
+            padding: 0 5px;
+            place-items: center;
+            border-radius: 8px;
+            background: #d2def0;
+            color: #45648f;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        strong {
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        small {
+            color: #7284a0;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        &:hover {
+            transform: translateY(-2px);
+            border-color: #8fa9d2;
+            background: #edf3fc;
+            box-shadow: 0 6px 15px rgba(44, 67, 106, 0.1);
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+    }
+
+    > button.is_primary {
+        border-color: #8ca8d5;
+        background: linear-gradient(135deg, #dce8fb, #cbdaf2);
+    }
+}
+
+.dev_test_actions_compact > button {
+    min-height: 76px;
+}
+
+.dev_test_quick_links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    button {
+        min-height: 34px;
+        padding: 0 13px;
+        border: 1px solid #c8d5e8;
+        border-radius: 9px;
+        background: #f8faff;
+        color: #435b80;
+        font-size: 11px;
+        font-weight: 750;
+        transition: background 150ms ease, transform 150ms ease;
+
+        &:hover {
+            transform: translateY(-1px);
+            background: #e3ebf8;
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+    }
+}
+
+.dev_test_console_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 24px;
+    border-top: 1px solid #d4deed;
+    background: #e8eef8;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #788ba8;
+        font-size: 10px;
+    }
+
+    i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6e9bd8;
+    }
+
+    button {
+        min-height: 32px;
+        padding: 0 16px;
+        border: 1px solid #b8c9e1;
+        border-radius: 9px;
+        background: #f7f9fd;
+        color: #3c557b;
+        font-size: 11px;
+        font-weight: 800;
+    }
+}
+
+html[data-theme="dark"] .dev_test_console {
+    border-color: #405578;
+    background: #192943;
+    color: #e6efff;
+
+    .dev_test_console_header {
+        border-color: #344966;
+        background: linear-gradient(120deg, #243957, #1b2d48);
+
+        span, p {
+            color: #9eb2d1;
+        }
+    }
+
+    .dev_test_console_close,
+    .dev_test_quick_links button {
+        border-color: #405879;
+        background: #263b5b;
+        color: #dce8fb;
+    }
+
+    .dev_test_group_heading strong {
+        color: #e0eaff;
+    }
+
+    .dev_test_group_heading small,
+    .dev_test_console_footer span {
+        color: #9eb2d1;
+    }
+
+    .dev_test_actions > button {
+        border-color: #405879;
+        background: #263b5b;
+        color: #e0eaff;
+
+        > span {
+            background: #354e72;
+            color: #c9dbf7;
+        }
+
+        small {
+            color: #a8bbd7;
+        }
+
+        &:hover {
+            border-color: #7392c1;
+            background: #30486c;
+        }
+    }
+
+    .dev_test_actions > button.is_primary {
+        border-color: #6d8fbd;
+        background: linear-gradient(135deg, #334e75, #2a4164);
+    }
+
+    .dev_test_console_footer {
+        border-color: #344966;
+        background: #20334f;
+
+        button {
+            border-color: #405879;
+            background: #2a4164;
+            color: #e0eaff;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .dev_console_launcher {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .dev_test_console {
+        width: calc(100vw - 20px);
+        max-height: 90vh;
+        border-radius: 16px;
+    }
+
+    .dev_test_console_header {
+        padding: 18px 18px 15px;
+
+        h2 {
+            font-size: 20px;
+        }
+    }
+
+    .dev_test_console_body {
+        max-height: calc(90vh - 145px);
+        padding: 16px;
+        gap: 15px;
+    }
+
+    .dev_test_actions {
+        grid-template-columns: 1fr;
+
+        > button,
+        &.dev_test_actions_compact > button {
+            min-height: 68px;
+        }
+    }
+
+    .dev_test_group_heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .dev_test_console_footer {
+        padding: 11px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dev_console_launcher,
+    .dev_test_console * {
+        transition: none !important;
+    }
+}

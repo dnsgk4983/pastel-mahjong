@@ -1,3 +1,5 @@
+const { get_furiten_status } = require("../rules/furiten");
+const { can_kyuushu_kyuuhai } = require("../rules/abortive_draw");
 const { get_tile_index } = require("../rules/hand");
 const { get_ankan_candidates, get_kakan_candidates } = require("../rules/calls");
 const { get_riichi_candidates } = require("../rules/riichi");
@@ -35,6 +37,7 @@ function legal_actions(room, viewer_id) {
         kakan: get_kakan_candidates(game, viewer_id).map(function(candidate) {
             return candidate.tile_ids;
         }),
+        kyuushu_kyuuhai: can_kyuushu_kyuuhai(game, viewer_id),
         tsumo: Boolean(get_valid_tsumo(game, viewer_id))
     };
 }
@@ -58,6 +61,9 @@ function game_snapshot(room, viewer_id) {
         last_discard: game.last_discard ?? null,
         round_ready_ids: [...(room.round_ready ?? [])],
         round_loading: (room.round_start_at ?? 0) > Date.now(),
+        round_start_at: room.round_start_at ?? null,
+        round_transition: room.round_transition ?? null,
+        server_now: Date.now(),
         legal_actions: legal_actions(room, viewer_id),
         match_result: game.match_result ?? null,
         action_deadline: room.action_deadline ?? null,
@@ -101,12 +107,16 @@ function game_snapshot(room, viewer_id) {
                 has_drawn_tile: player.drawn_tile !== null,
                 discards: player.discards,
                 melds: player.melds,
-                is_riichi: player.is_riichi
+                is_riichi: player.is_riichi,
+                is_double_riichi: player.is_double_riichi === true
             };
             if (player.id === viewer_id) {
                 state.hand = player.hand;
                 state.drawn_tile = player.drawn_tile;
-                state.is_furiten = player.is_furiten;
+                const furiten = get_furiten_status(player);
+                state.is_furiten = furiten.active;
+                state.is_temporary_furiten = furiten.temporary;
+                state.is_riichi_furiten = furiten.riichi;
             }
             if (reveal_indices.has(index)) {
                 state.hand = player.hand;

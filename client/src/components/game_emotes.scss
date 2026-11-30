@@ -1,0 +1,414 @@
+@use "../styles/abstracts/mixins" as *;
+
+.game_table .game_player .game_emote_bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 32;
+    width: clamp(64px, 8vw, 140px);
+    pointer-events: none;
+}
+
+.game_table .game_player_top .game_emote_bubble {
+    top: calc(100% + 8px);
+    bottom: auto;
+}
+
+.game_emote_bubble img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.game_table .game_player_bottom:has(.game_emote_menu) {
+    overflow: visible;
+    z-index: 25;
+}
+
+.game_emote_menu {
+    position: relative;
+    flex-shrink: 0;
+    z-index: 35;
+}
+
+.game_emote_toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(28px, 2.5vw, 42px);
+    aspect-ratio: 1;
+    padding: 4px;
+    border: 1px solid #9baed0;
+    border-radius: 10px;
+    background: #e9edf5;
+    color: #24385f;
+    cursor: pointer;
+}
+
+.game_emote_toggle svg {
+    width: 70%;
+    height: auto;
+}
+
+.game_emote_cooldown {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    min-width: 15px;
+    border-radius: 10px;
+    background: #344968;
+    color: white;
+    font-size: 11px;
+    text-align: center;
+}
+
+.game_emote_choices {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    right: 0;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #9baed0;
+    border-radius: 12px;
+    background: #e9edf5;
+    box-shadow: 0 4px 16px #17243b40;
+}
+
+.game_emote_choices button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: clamp(48px, 5vw, 88px);
+    padding: 3px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #24385f;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.game_emote_choices button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.game_emote_choices img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.game_emote_error {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    right: 0;
+    padding: 4px;
+    background: #24385f;
+    color: white;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+html[data-theme="dark"] .game_emote_choices,
+html[data-theme="dark"] .game_emote_toggle {
+    background: #34445e;
+    color: #edf2ff;
+    border-color: #60799e;
+}
+
+html[data-theme="dark"] .game_emote_choices button {
+    color: #edf2ff;
+}
+
+.game_interaction_heading {
+    font-size: clamp(9px, 0.65vw, 12px);
+    letter-spacing: 2px;
+}
+
+.game_status_clock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #344968;
+    color: #fff;
+    font-size: clamp(10px, 0.8vw, 14px);
+    font-variant-numeric: tabular-nums;
+}
+
+.game_status_clock_values {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.game_status_clock_values strong {
+    font-size: clamp(15px, 1.3vw, 24px);
+    line-height: 1;
+}
+
+.game_status_clock.is_urgent {
+    background: #a32e40;
+}
+
+.game_emote_toggle .game_emote_progress {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform: rotate(-90deg);
+}
+
+.game_emote_progress circle {
+    fill: none;
+    stroke: #5688c9;
+    stroke-width: 3;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    animation: game_emote_countdown 5s linear forwards;
+}
+
+@keyframes game_emote_countdown {
+    to {
+        stroke-dashoffset: 100;
+    }
+}
+
+.game_status_clock {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 9px;
+}
+
+.game_status_clock_progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #9bc8ff;
+    transform-origin: left center;
+    transition: transform 100ms linear;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_emote_progress circle {
+        animation: none;
+    }
+
+    .game_status_clock_progress {
+        transition: none;
+    }
+}
+
+
+.game_table .game_player > .game_emote_menu {
+    position: absolute !important;
+    inset: auto !important;
+    top: 50% !important;
+    left: calc(100% + 8px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+    z-index: 35;
+}
+
+.game_table .game_player:has(.game_emote_menu) {
+    overflow: visible;
+}
+
+.game_table .game_player:has(.game_emote_menu) .game_player_information {
+    min-width: 0;
+}
+
+.game_table .game_player .game_emote_menu .game_emote_choices {
+    right: auto;
+    left: 0;
+}
+
+.game_table .game_emote_toggle {
+    width: clamp(24px, 2vw, 34px);
+    border-radius: 50%;
+    border: 1px solid #a5b8d4;
+    background: #dce7f7;
+    color: #355781;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.game_table .game_emote_toggle:hover {
+    background: #c5d9f4;
+    transform: translateY(-2px);
+}
+
+html[data-theme="dark"] .game_table .game_emote_toggle {
+    background: #304764;
+    color: #dceaff;
+    border-color: #627da1;
+}
+
+.game_table .game_table_surface .is_local_hand .mahjong_tile.is_front {
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .game_table .game_table_surface .is_local_hand .mahjong_tile.is_front:hover {
+        transform: translateY(-8px);
+        z-index: 5;
+    }
+
+    .game_table .game_table_surface .is_local_hand .mahjong_tile.is_selected,
+    .game_table .game_table_surface .is_local_hand .mahjong_tile.is_selected:hover {
+        transform: translateY(-12px);
+    }
+}
+
+.game_table .game_table_surface .game_discards .mahjong_tile.is_matching_discard {
+    outline: 2px solid #65b9ff;
+    outline-offset: 1px;
+    filter: brightness(1.12);
+    z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_table .game_table_surface .is_local_hand .mahjong_tile.is_front,
+    .game_table .game_emote_toggle {
+        transition: none;
+    }
+}
+
+.game_table .game_player:has(> .game_emote_menu) {
+    overflow: visible !important;
+    z-index: 35;
+}
+
+/* Keep the emote control inside its own reserved card column. */
+html body .game_table .game_player.game_player_bottom:has(> .game_emote_menu) {
+    overflow: visible !important;
+}
+
+html body .game_table .game_player.game_player_bottom > .game_emote_menu {
+    position: absolute !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    transform: none !important;
+}
+
+html body .game_table .game_player.game_player_bottom:has(> .game_emote_menu) .game_player_information {
+    padding-right: 38px;
+}
+
+html body .game_table .game_player.game_player_bottom > .game_emote_menu .game_emote_choices {
+    left: auto;
+    right: 0;
+}
+
+.game_table .game_player .game_emote_bubble img {
+    transform-origin: center bottom;
+    animation: game_emote_pop 3s both;
+}
+
+@keyframes game_emote_pop {
+    0% { opacity: 0; transform: translateY(14px) scale(0.65); }
+    12% { opacity: 1; transform: translateY(-5px) scale(1.08); }
+    20%, 86% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-10px) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_table .game_player .game_emote_bubble img {
+        animation: none;
+    }
+}
+
+.game_table .game_local_waiting_preview .game_furiten_inline {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: #87333d;
+    color: #ffffff;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.game_table .game_local_waiting_preview .game_furiten_inline > span {
+    color: inherit;
+}
+
+.game_table .game_status_clock:not(.is_urgent) {
+    background: var(--ui_field, #344968);
+    color: var(--ui_text, #eef3ff);
+}
+
+.game_table .game_status_clock {
+    min-height: 38px;
+    box-sizing: border-box;
+    padding: 8px 10px 11px;
+}
+
+.game_clock_waiting {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.game_round_cleanup {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: rgba(12, 22, 42, 0.65);
+    color: #eef3ff;
+}
+
+.game_round_cleanup_label {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: min(220px, 75vw);
+    font-size: 18px;
+}
+
+.game_round_cleanup_label > span {
+    font-size: 32px;
+    animation: cleanup_star 1.4s ease-in-out infinite alternate;
+}
+
+.game_round_cleanup_progress {
+    width: 100%;
+    height: 2px;
+    background: #b7c9ee;
+    transform-origin: left;
+    animation: cleanup_progress 3s linear both;
+}
+
+@keyframes cleanup_star {
+    from { opacity: 0.45; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes cleanup_progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_round_cleanup_label > span,
+    .game_round_cleanup_progress {
+        animation: none;
+    }
+}

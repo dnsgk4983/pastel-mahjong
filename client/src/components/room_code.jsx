@@ -1,10 +1,10 @@
+import { show_toast } from "../components/toast_host";
 import { useState } from "react";
 
 import "../styles/components/_room_code.scss";
 
 export default function RoomCode({ room_id }) {
     const [is_visible, set_is_visible] = useState(false);
-    const [copy_message, set_copy_message] = useState("");
 
     function toggle_visibility() {
         set_is_visible((previous) => !previous);
@@ -15,9 +15,9 @@ export default function RoomCode({ room_id }) {
         try {
             await navigator.clipboard.writeText(room_id);
 
-            set_copy_message("복사 완료");
+            show_toast("방 코드 복사 완료");
         } catch {
-            set_copy_message("복사 실패");
+            show_toast("방 코드 복사 실패", "error");
         }
     }
 
@@ -72,7 +72,7 @@ export default function RoomCode({ room_id }) {
                 disabled={!room_id}
                 aria-live="polite"
             >
-                {copy_message || "복사"}
+                복사
             </button>
         </div>
     );

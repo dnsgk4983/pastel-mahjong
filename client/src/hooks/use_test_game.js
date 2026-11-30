@@ -512,6 +512,11 @@ function execute_riichi_discard(
 
     return {
         ...next_game,
+        last_action: {
+            ...next_game.last_action,
+            type: is_double_riichi ? "double_riichi" : "riichi",
+            turn_number: next_game.turn_number
+        },
         pending_riichi: {
             ...next_game.pending_riichi,
             is_double_riichi:
@@ -887,7 +892,7 @@ function create_declaration_fixture(player_infos, game_mode, type) {
     const hand = sort_tiles(codes.map(take));
     const drawn_tile = reaction ? null : take(draw_code);
     const target = reaction ? take(target_code) : null;
-    const prior_discard = type === "riichi" ? take("west") : null;
+    const prior_discard = type === "furiten_preview" ? take("pin:4") : type === "riichi" ? take("west") : null;
     const source_index = 3;
     const discard = target ? { tile: target, is_called: false, is_tsumogiri: false, turn_number: 1 } : null;
     game.players = game.players.map((player, index) => ({
@@ -989,7 +994,10 @@ export default function use_test_game(
         if (!import.meta.env.DEV || !is_declaration_test) {
             return;
         }
-        set_game(create_declaration_fixture(player_infos, game_mode, type));
+        set_game((previous) => ({
+            ...create_declaration_fixture(player_infos, game_mode, type),
+            dev_fixture_id: (previous.dev_fixture_id ?? 0) + 1
+        }));
         clear_selection();
     }, [player_infos, game_mode, is_declaration_test, clear_selection]);
 

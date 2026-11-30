@@ -15,7 +15,11 @@ export default function KyuushuButton({
         <button
             type="button"
             className="game_action_button kyuushu_button"
-            onClick={() => on_select("kyuushu_kyuuhai")}
+            onClick={() => {
+                if (window.confirm("구종구패로 이번 국을 유국 처리하시겠습니까?")) {
+                    on_select("kyuushu_kyuuhai");
+                }
+            }}
         >
             구종구패
         </button>

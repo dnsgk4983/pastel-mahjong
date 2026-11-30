@@ -136,3 +136,37 @@
 html[data-tile-labels="on"] .game .mahjong_tile_label {
     display: block;
 }
+
+
+.game_table .mahjong_tile .mahjong_tile_face {
+    text-rendering: auto;
+    shape-rendering: auto;
+    text-shadow: none;
+}
+
+.game_table .mahjong_tile .mahjong_tile_label {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 12px;
+    text-shadow: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+.mahjong_tile_danger {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    translate: -50% 0;
+    width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e5484d;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 5;
+}

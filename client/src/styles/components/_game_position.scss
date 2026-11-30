@@ -6,7 +6,7 @@
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        @include vw(width, 640);
+        @include vw(width, 680);
         @include vw(height, 62);
         @include vw(gap, 8);
         pointer-events: none;
@@ -33,12 +33,12 @@
         }
 
         &_right {
-            @include vw(right, -261);
+            @include vw(right, -281);
             transform: rotate(-90deg);
         }
 
         &_left {
-            @include vw(left, -261);
+            @include vw(left, -281);
             transform: rotate(90deg);
         }
 
@@ -56,8 +56,8 @@
             pointer-events: auto;
 
             .game_tile_placeholder {
-                @include vw(width, 34);
-                @include vw(height, 48);
+                @include vw(width, 36);
+                @include vw(height, 51);
 
                 &.is_drawn {
                     margin-top: 0;
@@ -67,8 +67,8 @@
         }
 
         .game_hand_bottom > .mahjong_tile {
-            @include vw(width, 42);
-            @include vw(height, 60);
+            @include vw(width, 46);
+            @include vw(height, 66);
             flex-shrink: 0;
 
             &.is_drawn {
@@ -172,4 +172,27 @@
         display: flex;
         @include vw(gap, 4);
     }
+}
+
+/* Center concealed hands on each seat axis when no melds are present. */
+.game_table .game_table_surface .game_seat_row {
+    &:not(:has(.game_melds)) {
+        justify-content: center;
+    }
+
+    .game_hand {
+        left: auto;
+        right: auto;
+        margin: 0;
+    }
+}
+
+.game_table .game_table_surface .game_discards_left {
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+}
+
+.game_table .game_table_surface .game_discards_right {
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
 }

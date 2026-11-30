@@ -243,11 +243,12 @@
     }
 }
 
-.game_table .game_seat_row_bottom .game_clock_local {
-    bottom: auto;
-    @include vw(top, -68);
-    left: auto;
-    @include vw(right, 0);
+.game_table .game_table_surface > .game_clock_local {
+    top: auto;
+    @include vw(bottom, 112);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
     @include vw(padding-top, 6);
     @include vw(padding-bottom, 6);
     background: #203653;
@@ -269,7 +270,7 @@
     }
 }
 
-.game_table .game_seat_row_bottom .game_clock_local {
+.game_table .game_table_surface > .game_clock_local {
     @include vw(gap, 6);
 
     .game_clock_label {

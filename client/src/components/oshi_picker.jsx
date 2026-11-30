@@ -1,3 +1,4 @@
+import { show_toast } from "../components/toast_host";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "../styles/components/_oshi_picker.scss";
@@ -56,6 +57,7 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
         try {
             await select_oshi(selected, members.find((member) => member.id === selected));
             on_close();
+            show_toast("오시 선택 완료");
         } catch (error) {
             set_notice(error.message);
         } finally {

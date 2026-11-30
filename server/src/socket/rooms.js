@@ -122,6 +122,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             try {
                 if (loading) {
                     room.round_start_at = null;
+                    room.round_transition = null;
                 } else {
                     if (!ai_step && room.clock_id) {
                         room.clock_banks[room.clock_id] = 0;
@@ -573,6 +574,35 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             }
         });
 
+        handle("game_emote", function(payload) {
+            const room = current_room();
+            if (payload.room_id !== room.room_id || room.game?.status !== "playing") {
+                fail("INVALID_EMOTE_ROOM");
+            }
+            if (!["hurry", "sad", "laugh"].includes(payload.emote_id)) {
+                fail("INVALID_EMOTE");
+            }
+            const now = Date.now();
+            if (!room.emote_deadlines) {
+                room.emote_deadlines = new Map();
+            }
+            if ((room.emote_deadlines.get(id) || 0) > now) {
+                fail("EMOTE_COOLDOWN");
+            }
+            room.emote_deadlines.set(id, now + 5000);
+            const message = {
+                room_id: room.room_id,
+                player_id: id,
+                emote_id: payload.emote_id
+            };
+            for (const player of room.players) {
+                if (player.id !== id && player.socket?.connected) {
+                    player.socket.emit("game_emote", message);
+                }
+            }
+            return { message };
+        });
+
         handle("room_get", function(payload) {
             const room = current_room();
             if (payload.room_id !== undefined && payload.room_id !== room.room_id) {
@@ -684,7 +714,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             }
             const game = structuredClone(room.game);
             room.game = game;
-            room.round_start_at = Date.now() + 3700;
+            room.round_start_at = Date.now() + 5000;
             room.begun = true;
             schedule_action(room);
             publish(room);

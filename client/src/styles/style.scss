@@ -10,6 +10,7 @@
 @use "./pages/room";
 @use "./pages/game";
 @use "./components/friend_match";
+@use "./components/dev_test_console";
 @use "./components/game_table";
 @use "./abstracts/dark_theme";
 @use "./components/page_header";
@@ -349,5 +350,293 @@ html[data-motion="off"] .game_hand_bottom .mahjong_tile {
 @media (prefers-reduced-motion: reduce) {
     html body .app .game_hand_bottom .mahjong_tile {
         transition: none;
+    }
+}
+
+// Keep discard controls on the shared action palette.
+html[data-theme] body .app .game .game_interaction_buttons > button.is_primary {
+    background: var(--ui_primary) !important;
+    color: var(--ui_primary_text) !important;
+    border-color: var(--ui_border) !important;
+}
+html[data-theme] body .app .game .game_interaction_buttons > button.is_primary:disabled {
+    background: var(--ui_field) !important;
+    color: var(--ui_muted) !important;
+    opacity: 1;
+    box-shadow: none;
+}
+html[data-theme="dark"] body .app .game .game_interaction_buttons > button.is_primary:not(:disabled) {
+    background: var(--ui_field) !important;
+    color: var(--ui_text) !important;
+}
+html[data-theme="dark"] body .app .game .game_interaction_buttons > button.is_primary:hover:not(:disabled) {
+    background: var(--ui_primary) !important;
+    color: var(--ui_primary_text) !important;
+}
+
+html[data-theme] body .app .game .game_action_button_pass:not(:disabled),
+html[data-theme] body .app .game .game_result_next_button:not(:disabled) {
+    background: var(--ui_field) !important;
+    color: var(--ui_text) !important;
+    border-color: var(--ui_border) !important;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+html[data-theme] body .app .game .game_action_button_pass:not(:disabled):hover,
+html[data-theme] body .app .game .game_result_next_button:not(:disabled):hover {
+    background: var(--ui_primary) !important;
+    color: var(--ui_primary_text) !important;
+}
+
+html {
+    --ui_declaration: #356BD0;
+    --ui_declaration_hover: #487FE0;
+    --ui_declaration_text: #ffffff;
+    --ui_declaration_border: #729CFA;
+}
+
+html[data-theme] body .app .game .game_action_button:is(.game_action_button_chi, .game_action_button_pon, .game_action_button_kan):not(:disabled) {
+    background: var(--ui_declaration) !important;
+    color: var(--ui_declaration_text) !important;
+    border-color: var(--ui_declaration_border) !important;
+
+    &:hover {
+        background: var(--ui_declaration_hover) !important;
+    }
+}
+
+html[data-theme] body .app .game .game_action_button_riichi:not(:disabled) {
+    background: linear-gradient(180deg, #d16b5b, #a83732) !important;
+    color: #fff4e8 !important;
+    border-color: #d16b5b !important;
+}
+
+html[data-theme] body .app .game .game_action_button:is(.game_action_button_ron, .game_action_button_tsumo):not(:disabled) {
+    background: linear-gradient(120deg, #fff0c4, #e6bc68) !important;
+    color: #503b18 !important;
+    border-color: #e6bc68 !important;
+}
+
+html body .app .game_hand_bottom .mahjong_tile.is_interactive:not(:disabled) {
+    translate: none;
+    transition: transform 150ms steps(8, end), box-shadow 150ms ease;
+
+    &:hover {
+        translate: none;
+        transform: translateY(-8px);
+    }
+
+    &.is_selected {
+        transform: translateY(-8px);
+    }
+}
+
+html[data-motion="off"] body .app .game_hand_bottom .mahjong_tile.is_interactive:not(:disabled) {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body .app .game_hand_bottom .mahjong_tile.is_interactive:not(:disabled) {
+        transition: none;
+    }
+}
+
+// Keep category tabs and their focus indicators inside the toolbar.
+html[data-theme] body .app > section:is(.inventory_room, .gacha.skin_workspace.atelier_banner) {
+    :is(.inventory_navigation, .banner_tabs) {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 54px !important;
+        padding: 6px !important;
+        gap: 8px !important;
+        overflow: visible !important;
+        flex-wrap: wrap;
+
+        > button {
+            min-height: 40px;
+            padding: 8px 14px !important;
+            flex-shrink: 0;
+            border-radius: 8px !important;
+            outline-offset: -3px !important;
+            transform: none !important;
+            translate: none !important;
+            scale: 1 !important;
+
+            &:focus-visible {
+                outline: 2px solid var(--pastel_accent) !important;
+            }
+        }
+    }
+}
+
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
+    > .banner_toolbar {
+        flex: 0 0 auto;
+        min-height: 54px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 8px !important;
+        overflow: visible !important;
+    }
+}
+
+html[data-theme] body .app .inventory_room .inventory_detail_info > button {
+    width: min(220px, 100%) !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    align-self: center;
+    justify-self: center;
+    display: block;
+    margin-inline: auto;
+    flex: 0 0 auto;
+}
+
+
+html[data-theme] body .app button.danger_action,
+html[data-theme] body dialog button.danger_action {
+    background: #b43e50 !important;
+    color: #ffffff !important;
+    border: 1px solid #d76a78 !important;
+
+    &:hover:not(:disabled) {
+        background: #cb4d60 !important;
+    }
+
+    &:disabled {
+        opacity: .5;
+    }
+}
+
+html[data-theme] body .app .friend_match_panel {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    @include vw(padding, 28);
+
+    .friend_match_header {
+        @include vw(margin-bottom, 12);
+        @include vw(padding-bottom, 16);
+    }
+
+    .friend_match_section {
+        @include vw(margin-top, 12);
+        @include vw(padding-top, 16);
+        @include vw(padding-bottom, 12);
+        border-top: 0;
+    }
+
+    .friend_match_section + .friend_match_section {
+        border-top: 1px solid var(--popup_line);
+    }
+
+    .friend_match_modes button[aria-pressed="true"] {
+        background: #487fe0 !important;
+        color: #ffffff !important;
+        border-color: #92b6ff !important;
+        box-shadow: inset 0 0 0 1px #92b6ff !important;
+    }
+
+    .friend_match_modes button[aria-pressed="false"] {
+        background: var(--popup_field) !important;
+        color: var(--popup_text) !important;
+    }
+
+    .friend_match_join {
+        align-items: stretch;
+    }
+
+    .friend_match_join input,
+    .friend_match_join button {
+        @include vw(height, 52);
+    }
+
+    button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .friend_match_error:empty {
+        display: none;
+    }
+}
+
+
+// Keep lobby and in-game settings controls visually identical.
+html[data-theme] body .app :is(.settings, .game_dialog) button.settings_switch[role="switch"] {
+    --switch_width: 48px;
+    --switch_height: 28px;
+    --switch_inset: 3px;
+    --switch_thumb: 20px;
+    position: relative;
+    display: block;
+    flex: 0 0 48px;
+    width: 48px !important;
+    height: 28px !important;
+    min-width: 48px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border: 1px solid var(--ui_border) !important;
+    border-radius: 999px !important;
+    background: var(--ui_field) !important;
+    box-shadow: none !important;
+    outline-offset: 3px;
+
+    span {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px;
+        min-height: 20px;
+        border-radius: 50%;
+        background: #f5f8ff;
+        transform: translateX(0) !important;
+    }
+
+    &[aria-checked="true"] {
+        background: #6389cc !important;
+        border-color: #6389cc !important;
+
+        span {
+            transform: translateX(20px) !important;
+        }
+    }
+}
+
+html[data-theme] body .app dialog.battle_settings_dialog {
+    .game_dialog_row {
+        min-height: 32px;
+        margin-top: 16px;
+        gap: 16px;
+    }
+
+    .settings_bgm_volume {
+        padding-block: 8px;
+        gap: 6px;
+    }
+
+    .game_dialog_actions {
+        justify-content: center;
+
+        > button {
+            flex: 0 1 180px;
+            width: auto;
+        }
+    }
+}
+
+// Override generic popup button rules only for destructive actions.
+html[data-theme] body .app :is(dialog.game_dialog, dialog.settings_logout_dialog, dialog.room_leave_dialog, .settings) button:is(.danger_action, .room_leave_confirm):not(.settings_switch) {
+    background: #b43e50 !important;
+    color: #ffffff !important;
+    border: 1px solid #d76a78 !important;
+    box-shadow: none !important;
+
+    &:hover:not(:disabled) {
+        background: #cb4d60 !important;
+        border-color: #e68b98 !important;
+    }
+
+    &:disabled {
+        opacity: .5;
     }
 }

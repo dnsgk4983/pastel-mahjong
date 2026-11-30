@@ -1,0 +1,82 @@
+html body > .pastel_toast_host {
+    position: fixed;
+    inset: max(24px, calc(env(safe-area-inset-top) + 16px)) 0 auto 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 16px;
+    transform: none;
+    z-index: 2147483646;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    box-sizing: border-box;
+    --toast_background: #f1f4fa;
+    --toast_text: #24385f;
+    --toast_border: #b4c0d2;
+    --toast_accent: #376b62;
+    --toast_error: #a63d50;
+}
+
+html[data-theme="dark"] body > .pastel_toast_host {
+    --toast_background: #29364b;
+    --toast_text: #f0f4fc;
+    --toast_border: #61738e;
+    --toast_accent: #91d5bc;
+    --toast_error: #f3a0ad;
+}
+
+html body > .pastel_toast_host .pastel_toast {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(420px, 100%);
+    min-width: min(220px, 100%);
+    padding: 12px 24px;
+    border: 1px solid var(--toast_border);
+    border-left: 4px solid var(--toast_accent);
+    border-radius: 10px;
+    background: var(--toast_background);
+    color: var(--toast_text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+html body > .pastel_toast_host .pastel_toast_error {
+    border-left-color: var(--toast_error);
+}
+
+.pastel_toast_host[data-motion="true"] .pastel_toast {
+    animation: pastel_toast_motion 2.5s ease both;
+}
+
+@keyframes pastel_toast_motion {
+    0% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    10%, 88% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pastel_toast_host[data-motion="true"] .pastel_toast {
+        animation: none;
+    }
+}
+
+html body:has(.app > .game) > .pastel_toast_host {
+    top: max(64px, calc(env(safe-area-inset-top) + 48px));
+    bottom: auto;
+}

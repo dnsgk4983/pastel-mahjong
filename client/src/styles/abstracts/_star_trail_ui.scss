@@ -1,11 +1,11 @@
 @use "./mixins" as *;
 
 html {
-    --ui_text: #26395f;
+    --ui_text: #24385f;
     --ui_muted: #53688e;
-    --ui_surface: #f3f6ffdf;
+    --ui_surface: #dfe5ef;
     --ui_field: #e1e9f8;
-    --ui_border: #aabce0;
+    --ui_border: #b4c0d2;
     --ui_primary: linear-gradient(120deg, #e8f0ff, #a9bce9);
     --ui_primary_text: #23375f;
     --ui_shadow: #334e8420;
@@ -2252,12 +2252,6 @@ html body .app .game_result_panel {
     }
 }
 
-@media (min-width: 1000px) and (orientation: landscape) {
-    html body .app .game_result_overlay.has_winner .game_result_panel {
-        @include vw(margin-left, 260);
-        @include vw(width, 1080);
-    }
-}
 
 @media (max-width: 999px), (orientation: portrait) {
     html body .app .game_result_overlay .game_result_panel {
@@ -2503,27 +2497,6 @@ html body .app .game_result_overlay .game_result_panel {
     }
 }
 
-@media (min-width: 1000px) and (orientation: landscape) {
-    html body .app :is(.game_result_overlay.has_winner, .match_result.has_winner) {
-        > .winner_art {
-            flex: 0 1 auto;
-            min-width: 0;
-            @include vw(width, 540);
-            max-height: 100%;
-        }
-
-        .winner_art_image {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        > :is(.game_result_panel, .match_result_panel) {
-            flex: 0 1 auto;
-            margin-left: 0;
-        }
-    }
-}
 
 html:not([data-theme="dark"]) body .app .game_result_overlay .game_result_panel {
     background: #f1f5ff;
@@ -7447,4 +7420,457 @@ html[data-theme] body .app .battle_profile_panel button.battle_profile_preview_b
         touch-action: auto;
         overscroll-behavior: contain;
     }
+}
+
+html body .app > .game .game_table {
+    .game_player .game_dealer_badge {
+        color: #ffffff;
+        background: #a51e28;
+    }
+
+    .game_declaration_flash.is_riichi_flash {
+        animation-duration: 1.8s;
+    }
+
+    .game_furiten_notice {
+        position: absolute;
+        @include vw(bottom, 110);
+        @include vw(left, 24);
+        z-index: 8;
+        display: flex;
+        flex-direction: column;
+        @include vw(gap, 4);
+        @include vw(padding, 10);
+        @include vw(border-radius, 8);
+        background: #87333d;
+        color: #ffffff;
+        @include vw(font-size, 16);
+        pointer-events: none;
+    }
+}
+
+/* Light lobby: preserve decorative details with restrained contrast. */
+html:not([data-theme="dark"]) body .app > .lobby.lobby_news_v2 {
+    button.lobby_menu_button {
+        background: linear-gradient(145deg, #e9edf6, #d5dfed);
+        border-color: #a5b6ce;
+        box-shadow: inset 0 1px 0 #ffffff80, 0 5px 14px #344b701a;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: linear-gradient(145deg, #e4ebf5, #cbd9eb);
+            border-color: #829bbd;
+            box-shadow: inset 0 1px 0 #ffffff80, 0 7px 16px #344b7026;
+        }
+
+        &::after {
+            opacity: 0.85;
+        }
+    }
+
+    button.lobby_menu_button.online_match_launch {
+        background: linear-gradient(125deg, #e0e9f6, #b8c9e3);
+        border-color: #92a9c9;
+        box-shadow: inset 0 1px 0 #ffffff80, 0 6px 16px #344b7026;
+    }
+
+    .lobby_skins > button.lobby_menu_button:last-child {
+        background: radial-gradient(ellipse at top right, #b5a7d85c, transparent 78%), linear-gradient(145deg, #ece9f5, #d8deed);
+        border-color: #aaa0c9;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: radial-gradient(ellipse at top right, #b5a7d880, transparent 78%), linear-gradient(145deg, #e6e2f1, #cdd7e8);
+            border-color: #9183b5;
+        }
+
+        .lobby_menu_symbol {
+            color: #8274ac;
+        }
+    }
+}
+
+/* Compact, contiguous lobby menu and shared interaction feedback. */
+html[data-theme] body .app > .lobby.lobby_news_v2 {
+    > .lobby_header > button.lobby_news_button {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            border-color: transparent;
+            background: #829bc21a;
+            box-shadow: none;
+        }
+    }
+}
+
+@media (min-width: 901px), (orientation: landscape) {
+    html[data-theme] body .app > .lobby.lobby_news_v2 {
+        grid-template-rows: auto minmax(0, 1fr) clamp(100px, 22dvh, 210px) repeat(2, clamp(68px, 13dvh, 125px)) minmax(0, 1fr) auto;
+        grid-template-areas: "header header" "stage ." "stage primary" "stage match" "stage skins" "stage ." "notice notice";
+        row-gap: clamp(10px, 1.8dvh, 20px);
+
+        > .lobby_primary,
+        > .lobby_match,
+        > .lobby_skins {
+            align-self: stretch;
+            min-height: 0;
+        }
+
+        > .lobby_menu {
+            grid-template-rows: minmax(0, 1fr);
+            align-items: stretch;
+        }
+
+        button.lobby_menu_button {
+            height: 100%;
+            min-height: 0;
+            align-self: stretch;
+        }
+    }
+}
+
+html:not([data-motion="off"]) body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]) {
+    transition-property: background-color, border-color, color, box-shadow, opacity, translate, scale;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+
+    &:active {
+        scale: 0.98;
+        transition-duration: 80ms;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not([data-motion="off"]) body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]):hover {
+        translate: 0 -2px;
+    }
+}
+
+html[data-motion="off"] body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a) {
+    translate: none !important;
+    scale: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a) {
+        translate: none !important;
+        scale: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* Round settlement: clear hand, yaku, payout and player score hierarchy. */
+html body .app .game_result_overlay .game_result_panel {
+    --result_surface: #f8faff;
+    --result_card: #e8edf7;
+    --result_row: #f4f7fc;
+    --result_ink: #24385f;
+    --result_muted: #536783;
+    --result_border: #b8c6db;
+    background: var(--result_surface);
+    color: var(--result_ink);
+    border-color: var(--result_border);
+    @include vw(border-radius, 18);
+    overflow: hidden;
+
+    .game_result_header {
+        flex-shrink: 0;
+        @include vw(padding, 22);
+        border-bottom: 1px solid var(--result_border);
+        background: var(--result_card);
+
+        > strong {
+            @include vw(font-size, 42);
+            font-weight: 800;
+        }
+    }
+
+    .game_result_content {
+        min-height: 0;
+        overflow-y: auto;
+        @include vw(padding, 20);
+        @include vw(gap, 16);
+    }
+
+    .game_result_winner {
+        background: var(--result_card);
+        border: 1px solid var(--result_border);
+        @include vw(border-radius, 12);
+        @include vw(padding, 18);
+        @include vw(gap, 14);
+    }
+
+    .game_result_hand_layout {
+        @include vw(gap, 12);
+    }
+
+    .game_result_dora {
+        @include vw(padding-top, 8);
+        border-top: 1px solid var(--result_border);
+    }
+
+    .game_result_yaku {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        @include vw(gap, 6);
+    }
+
+    .game_result_yaku_item {
+        background: var(--result_row);
+        @include vw(border-radius, 6);
+        @include vw(padding, 9);
+        @include vw(font-size, 16);
+    }
+
+    .game_result_total {
+        background: var(--result_row);
+        border: 1px solid var(--result_border);
+        @include vw(border-radius, 10);
+        @include vw(padding, 14);
+        @include vw(gap, 10);
+
+        > span {
+            @include vw(font-size, 24);
+            font-weight: 800;
+        }
+
+        .game_result_points_inline > strong {
+            @include vw(font-size, 34);
+            font-weight: 800;
+            color: var(--result_ink);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .game_result_scores {
+        background: var(--result_card);
+        border: 1px solid var(--result_border);
+        @include vw(border-radius, 12);
+        @include vw(padding, 10);
+        @include vw(gap, 5);
+
+        &::before {
+            content: "점수 정산";
+            color: var(--result_muted);
+            @include vw(font-size, 15);
+            font-weight: 700;
+            @include vw(padding, 5);
+        }
+    }
+
+    .game_result_score_player {
+        background: var(--result_row);
+        @include vw(border-radius, 6);
+        @include vw(min-height, 42);
+        @include vw(padding, 9);
+        font-variant-numeric: tabular-nums;
+
+        &.is_winner {
+            background: var(--round_result_winner_surface);
+        }
+    }
+
+    .game_result_footer {
+        flex-shrink: 0;
+        background: var(--result_card);
+        border-top: 1px solid var(--result_border);
+        @include vw(padding, 16);
+
+        .game_result_next_button {
+            @include vw(min-height, 48);
+            @include vw(border-radius, 10);
+            font-weight: 700;
+        }
+    }
+}
+
+html[data-theme="dark"] body .app .game_result_overlay .game_result_panel {
+    --result_surface: #1b2943;
+    --result_card: #23334f;
+    --result_row: #192740;
+    --result_ink: #e5edff;
+    --result_muted: #a8b9d7;
+    --result_border: #465d80;
+}
+
+@media (max-width: 600px) {
+    html body .app .game_result_overlay .game_result_panel {
+        .game_result_yaku {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .game_result_points_inline {
+            flex-wrap: wrap;
+        }
+    }
+}
+
+/* Unified light workspace controls and unclipped ownership indicators. */
+html[data-theme="light"] body .app > section:is(.gacha.skin_workspace.atelier_banner, .collection.skin_workspace.collection_book_v2) {
+    --ux_selected: #d6e1f2;
+    --ux_accent: #5274a5;
+    --ux_line: #b4c0d2;
+    --ux_primary: #d6e1f2;
+    --ux_primary_text: #24385f;
+
+    .atelier_balance {
+        background: #dfe5ef !important;
+        color: #24385f !important;
+        border: 1px solid #b4c0d2;
+        box-shadow: none;
+    }
+
+    :is(.banner_tabs, .atelier_tabs, .banner_links) > button {
+        color: #405779 !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+
+        &[aria-pressed="true"] {
+            background: #d6e1f2 !important;
+            color: #24385f !important;
+            box-shadow: inset 0 -2px #5274a5 !important;
+        }
+
+        &:hover:not(:disabled) {
+            background: #e0e7f3 !important;
+        }
+    }
+
+    .atelier_generation > div.atelier_grid > button {
+        background: #e5eaf3 !important;
+        border: 1px solid #b4c0d2 !important;
+        box-shadow: none !important;
+        color: #24385f !important;
+
+        &[aria-pressed="true"] {
+            background: #d6e1f2 !important;
+            border: 2px solid #5274a5 !important;
+        }
+    }
+}
+
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_generation > div.atelier_grid > button .atelier_card_art > span[aria-label="획득 완료"] {
+    top: 4px !important;
+    right: 4px !important;
+    width: 22px !important;
+    height: 22px !important;
+    box-sizing: border-box;
+    border: 1px solid #587e70;
+    background: #d1e9df !important;
+    color: #245747 !important;
+    box-shadow: none !important;
+    font-size: 14px;
+    line-height: 1;
+    z-index: 2;
+}
+
+html[data-theme="light"] body dialog.game_dialog button.game_dialog_primary,
+html[data-theme="light"] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:last-child {
+    background: #dce5f4 !important;
+    color: #24385f !important;
+    border: 1px solid #a4b5ce !important;
+    box-shadow: none !important;
+
+    &:hover:not(:disabled) {
+        background: #cbd9ed !important;
+        border-color: #7894bc !important;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #5274a5;
+        outline-offset: 2px;
+    }
+}
+
+/* Lobby menu refinement: compact spacing and unified illustrated icon badges. */
+html[data-theme] body .app > .lobby.lobby_news_v2 {
+    @include vw(padding-inline, 36);
+
+    > .lobby_header {
+        @include vw(gap, 12);
+        @include vw(padding-inline, 8);
+
+        > button.lobby_profile {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            box-shadow: none !important;
+
+            &:hover:not(:disabled),
+            &:focus-visible {
+                background: #829bc21c !important;
+                border-color: #829bc24d !important;
+            }
+        }
+
+        > .lobby_brand {
+            @include vw(padding-left, 12);
+        }
+    }
+
+    > .lobby_menu {
+        @include vw(column-gap, 14);
+    }
+
+    > .lobby_menu > button.lobby_menu_button {
+        @include vw(padding-left, 24);
+        @include vw(padding-right, 92);
+        @include vw(gap, 6);
+
+        > .lobby_menu_symbol {
+            display: grid;
+            place-items: center;
+            top: 50%;
+            bottom: auto;
+            @include vw(right, 18);
+            @include vw(width, 58);
+            @include vw(height, 58);
+            @include vw(border-radius, 16);
+            transform: translateY(-50%);
+            font-size: 0;
+            opacity: 1;
+            background: #829bc21c;
+            border: 1px solid #829bc244;
+
+            &::before {
+                content: "";
+                display: block;
+                @include vw(width, 34);
+                @include vw(height, 34);
+                background: currentColor;
+                mask: var(--lobby_menu_icon) center / contain no-repeat;
+            }
+        }
+    }
+}
+@media (min-width: 901px), (orientation: landscape) {
+    html[data-theme] body .app > .lobby.lobby_news_v2 {
+        grid-template-rows: auto minmax(0, 1fr) clamp(96px, 20dvh, 190px) repeat(2, clamp(64px, 12dvh, 116px)) minmax(0, 1fr) auto;
+        row-gap: clamp(8px, 1.2dvh, 14px);
+    }
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_match > button:nth-child(1) {
+    --lobby_menu_icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M2%2023v-3a6%206%200%200%201%2012%200v3M16%2023v-3a6%206%200%200%201%2012%200v3M11%2014l3%203%203-3%22%2F%3E%3C%2Fsvg%3E");
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_match > button:nth-child(2) {
+    --lobby_menu_icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2224%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M10%209h8M10%2014h8M10%2019h4%22%2F%3E%3Cpath%20d%3D%22m19%2020%202%202%204-5%22%2F%3E%3C%2Fsvg%3E");
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_skins > button:nth-child(1) {
+    --lobby_menu_icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%229%22%20y%3D%223%22%20width%3D%2216%22%20height%3D%2221%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M5%208H3v19h16v-2M17%207l2%205%205%202-5%202-2%205-2-5-5-2%205-2z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_skins > button:nth-child(2) {
+    --lobby_menu_icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m14%202%203%209%209%203-9%203-3%209-3-9-9-3%209-3zM24%202v6M21%205h6M4%2021v6M1%2024h6%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* Exact profile avatar-to-name spacing; keep header-to-brand spacing unchanged. */
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header > button.lobby_profile {
+    gap: 8px !important;
 }

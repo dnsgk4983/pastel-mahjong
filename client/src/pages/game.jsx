@@ -178,7 +178,7 @@ function LocalGame() {
                         <p>대국에서 나가시겠습니까? 현재 대국은 종료됩니다.</p>
                         <div className="game_dialog_actions">
                             <button type="button" onClick={() => dialog_ref.current.close()}>취소</button>
-                            <button type="button" className="game_dialog_primary" onClick={() => navigate("/lobby")}>나가기</button>
+                            <button type="button" className="game_dialog_primary danger_action" onClick={() => navigate("/lobby")}>나가기</button>
                         </div>
                     </>
                 ) : (

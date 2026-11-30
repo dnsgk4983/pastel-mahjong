@@ -84,7 +84,7 @@ html body .app .settings .mypage_card > .settings_row:last-child {
     }
 }
 
-html body .app .settings .settings_bgm_volume input.settings_volume_slider[type="range"] {
+html body .app :is(.settings, .battle_settings_dialog) .settings_bgm_volume input.settings_volume_slider[type="range"] {
     --volume_track: #c4d2e8;
     --volume_accent: #3766a8;
     appearance: none;
@@ -153,7 +153,7 @@ html body .app .settings .settings_bgm_volume input.settings_volume_slider[type=
     }
 }
 
-html[data-theme="dark"] body .app .settings .settings_bgm_volume input.settings_volume_slider[type="range"] {
+html[data-theme="dark"] body .app :is(.settings, .battle_settings_dialog) .settings_bgm_volume input.settings_volume_slider[type="range"] {
     --volume_track: #354766;
     --volume_accent: #91b6f0;
 }
@@ -305,5 +305,24 @@ html[data-theme] body .app > section.mypage.settings {
         .settings_tabs {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+    }
+}
+
+
+/* Match the existing page entrance motion without replacing settings logic. */
+@keyframes settings_tabs_entrance {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) body .app .settings .settings_tabs {
+        animation: settings_tabs_entrance 500ms cubic-bezier(.25, .46, .45, .94) 90ms both;
     }
 }

@@ -1,3 +1,4 @@
+const { declare_kyuushu_kyuuhai } = require("../engine/abortive_draw");
 const { choose_discard } = require("./ai_discard");
 const { draw_tile, discard_tile } = require("../engine/turn");
 const { open_reaction_flow, submit_reaction_flow, open_kakan_flow, open_ankan_flow } = require("../engine/reaction_flow");
@@ -47,7 +48,7 @@ function finish_tsumo(game, id) {
 
 function mark_riichi(game, id, tile_id) {
     declare_riichi(game, id, tile_id);
-    game.last_action = { type: "riichi", player_id: id, turn_number: game.turn_number };
+    game.last_action = { type: game.pending_riichi?.is_double_riichi ? "double_riichi" : "riichi", player_id: id, turn_number: game.turn_number };
 }
 
 function settle(game) {
@@ -146,7 +147,8 @@ function apply_action(room, id, payload) {
         advance_round(game);
         game.last_action = null;
         room.round_ready.clear();
-        room.round_start_at = Date.now() + 1500;
+        room.round_start_at = Date.now() + 3000;
+        room.round_transition = "cleanup";
     } else if (payload.type === "discard" || payload.type === "riichi") {
         if (!Number.isInteger(payload.tile_id)) {
             throw new Error("INVALID_TILE");
@@ -166,6 +168,8 @@ function apply_action(room, id, payload) {
         } else {
             open_kakan_flow(game, id, payload.tile_ids, can_win);
         }
+    } else if (payload.type === "kyuushu_kyuuhai") {
+        declare_kyuushu_kyuuhai(game, id);
     } else if (payload.type === "tsumo") {
         finish_tsumo(game, id);
     } else if (["pass", "ron", "chi", "pon", "daiminkan"].includes(payload.type)) {

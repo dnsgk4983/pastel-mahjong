@@ -15,10 +15,11 @@ function validate_abortive_draw(game) {
     }
 }
 
-function finish_abortive_draw(game, reason) {
+function finish_abortive_draw(game, reason, player_index = null) {
     const result = {
         type: "abortive_draw",
         reason: reason,
+        player_index: player_index,
         dealer_continues: true,
         score_changes: game.players.map((player) => ({
             player_id: player.id,
@@ -48,7 +49,8 @@ function declare_kyuushu_kyuuhai(game, player_id) {
 
     return finish_abortive_draw(
         game,
-        "kyuushu_kyuuhai"
+        "kyuushu_kyuuhai",
+        game.players.findIndex((player) => player.id === player_id)
     );
 }
 

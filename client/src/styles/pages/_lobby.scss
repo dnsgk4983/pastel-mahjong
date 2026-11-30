@@ -51,9 +51,16 @@
     &_currency {
         display: flex;
         align-items: center;
-        @include vw(gap, 18);
         text-align: left;
         @include vw(font-size, 24);
+    }
+
+    &_profile {
+        @include vw(gap, 8);
+    }
+
+    &_currency {
+        @include vw(gap, 18);
     }
 
     &_avatar {

@@ -138,6 +138,8 @@ export default function FriendMatch({ on_close }) {
                                     ? "is_active"
                                     : ""
                             }
+                            aria-pressed={game_mode === "tonpuu"}
+                            disabled={busy}
                             onClick={() => {
                                 set_game_mode("tonpuu");
                             }}
@@ -151,6 +153,8 @@ export default function FriendMatch({ on_close }) {
                                     ? "is_active"
                                     : ""
                             }
+                            aria-pressed={game_mode === "hanchan"}
+                            disabled={busy}
                             onClick={() => {
                                 set_game_mode("hanchan");
                             }}
@@ -189,7 +193,7 @@ export default function FriendMatch({ on_close }) {
                             }}
                         />
 
-                        <button onClick={join_room} disabled={busy}>
+                        <button onClick={join_room} disabled={busy || room_code.length !== 6}>
                             참가
                         </button>
                     </div>

@@ -1,3 +1,4 @@
+import ToastHost from "./components/toast_host";
 import { refresh_skins, use_skin_revision } from "./services/skins";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { get_player, subscribe_auth, restore_auth, get_token } from "./services/auth";
@@ -49,6 +50,7 @@ export default function App() {
     const entry = pending ? loading_screen : player && !player.must_change_password ? <Navigate to="/lobby" replace /> : <Entry />;
     return (
         <main className="app">
+            <ToastHost />
             <Announcements />
             <LobbyBgm enabled={!pending && Boolean(player) && !player.must_change_password} />
             <Suspense fallback={<Entry loading={true} error="" />}>

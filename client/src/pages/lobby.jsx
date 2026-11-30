@@ -248,6 +248,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
     const [is_online_preview_open, set_is_online_preview_open] = useState(false);
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
+    const [is_dev_console_open, set_is_dev_console_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [notice_open, set_notice_open] = useState(() => {
@@ -570,12 +571,37 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
             {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
             
             {import.meta.env.DEV && (
-                <div className="lobby_result_preview_group">
-                    <button type="button" onClick={() => navigate("/game/declarations")}>DEV / 선언 테스트</button>
-                    <button type="button" onClick={() => set_is_result_preview_open(true)}>DEV / 대국 결과 미리보기</button>
-                    <button type="button" onClick={() => set_is_ron_preview_open(true)}>DEV / 론 결과 미리보기</button>
-                    <button type="button" onClick={() => set_is_online_preview_open(true)}>DEV / 매칭 완료 미리보기</button>
-                </div>
+                <>
+                    <button
+                        type="button"
+                        className="dev_console_launcher"
+                        onClick={() => set_is_dev_console_open(true)}
+                        aria-haspopup="dialog"
+                        aria-expanded={is_dev_console_open}
+                    >
+                        <span aria-hidden="true">⌘</span>
+                        DEV 테스트
+                    </button>
+                    {is_dev_console_open && (
+                        <DevTestConsole
+                            on_close={() => set_is_dev_console_open(false)}
+                            on_action={(action) => {
+                                set_is_dev_console_open(false);
+                                if (action === "declarations") navigate("/game/declarations");
+                                if (action === "game_demo") navigate("/game/demo");
+                                if (action === "practice") navigate("/game/practice");
+                                if (action === "ron_result") set_is_ron_preview_open(true);
+                                if (action === "match_result") set_is_result_preview_open(true);
+                                if (action === "match_found") set_is_online_preview_open(true);
+                                if (action === "friend_match") set_is_friend_match_open(true);
+                                if (action === "settings") navigate("/settings");
+                                if (action === "collection") navigate("/collection");
+                                if (action === "atelier") navigate("/gacha");
+                                if (action === "mypage") navigate("/mypage");
+                            }}
+                        />
+                    )}
+                </>
             )}
             {import.meta.env.DEV && is_ron_preview_open && (
                 <RoundResult game={create_ron_preview(profile)} on_next={() => set_is_ron_preview_open(false)} />
@@ -606,6 +632,99 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                 set_is_friend_match_open(false);
             }} />}
         </section>
+    );
+}
+
+
+function DevTestConsole({ on_close, on_action }) {
+    const dialog_ref = useRef(null);
+
+    useEffect(() => {
+        const dialog = dialog_ref.current;
+        if (!dialog) return undefined;
+        if (!dialog.open) dialog.showModal();
+        return () => {
+            if (dialog.open) dialog.close();
+        };
+    }, []);
+
+    function choose(action) {
+        on_action(action);
+    }
+
+    return (
+        <dialog
+            ref={dialog_ref}
+            className="dev_test_console"
+            aria-labelledby="dev_test_console_title"
+            onCancel={(event) => {
+                event.preventDefault();
+                on_close();
+            }}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) on_close();
+            }}
+        >
+            <header className="dev_test_console_header">
+                <div>
+                    <span>PASTEL MAHJONG / DEVELOPER TOOLS</span>
+                    <h2 id="dev_test_console_title">테스트 콘솔</h2>
+                    <p>화면 미리보기와 개발용 대국 진입을 한곳에서 실행</p>
+                </div>
+                <button type="button" className="dev_test_console_close" onClick={on_close} aria-label="테스트 콘솔 닫기">×</button>
+            </header>
+
+            <div className="dev_test_console_body">
+                <section className="dev_test_group">
+                    <div className="dev_test_group_heading">
+                        <strong>대국 상황 재현</strong>
+                        <small>로컬 테스트 대국으로 이동</small>
+                    </div>
+                    <div className="dev_test_actions">
+                        <button type="button" className="is_primary" onClick={() => choose("declarations")}>
+                            <span>宣</span><strong>선언·행동 테스트</strong><small>리치 · 더블 리치 · 치퐁깡 · 론 · 쯔모 · 유국</small>
+                        </button>
+                        <button type="button" onClick={() => choose("game_demo")}>
+                            <span>牌</span><strong>기본 대국 화면</strong><small>로컬 대국 테이블 및 플레이어 UI</small>
+                        </button>
+                        <button type="button" onClick={() => choose("practice")}>
+                            <span>AI</span><strong>AI 연습 대국</strong><small>타이머 · AI 진행 · 대국 흐름</small>
+                        </button>
+                    </div>
+                </section>
+
+                <section className="dev_test_group">
+                    <div className="dev_test_group_heading">
+                        <strong>결과·매칭 화면</strong>
+                        <small>서버 기록을 생성하지 않는 미리보기</small>
+                    </div>
+                    <div className="dev_test_actions dev_test_actions_compact">
+                        <button type="button" onClick={() => choose("ron_result")}><strong>론 결과</strong><small>화료 캐릭터 · 역 · 점수 정산</small></button>
+                        <button type="button" onClick={() => choose("match_result")}><strong>대국 종료 결과</strong><small>최종 순위 · 점수 · 보상</small></button>
+                        <button type="button" onClick={() => choose("match_found")}><strong>매칭 완료</strong><small>매칭 완료 로딩 및 전환</small></button>
+                    </div>
+                </section>
+
+                <section className="dev_test_group">
+                    <div className="dev_test_group_heading">
+                        <strong>팝업·페이지 점검</strong>
+                        <small>각 화면으로 바로 이동</small>
+                    </div>
+                    <div className="dev_test_quick_links">
+                        <button type="button" onClick={() => choose("friend_match")}>친선전 대기실</button>
+                        <button type="button" onClick={() => choose("settings")}>환경설정</button>
+                        <button type="button" onClick={() => choose("mypage")}>마이페이지</button>
+                        <button type="button" onClick={() => choose("collection")}>스킨 보관함</button>
+                        <button type="button" onClick={() => choose("atelier")}>별빛공방</button>
+                    </div>
+                </section>
+            </div>
+
+            <footer className="dev_test_console_footer">
+                <span><i aria-hidden="true" /> DEV 환경에서만 표시됩니다</span>
+                <button type="button" onClick={on_close}>닫기</button>
+            </footer>
+        </dialog>
     );
 }
 

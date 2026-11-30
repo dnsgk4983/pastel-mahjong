@@ -23,12 +23,14 @@ export default function GameSettings() {
                 set_settings(get_settings());
                 dialog_ref.current.showModal();
             }}>설정</button>
-            <dialog className="game_dialog" ref={dialog_ref} aria-label="대국 환경설정">
+            <dialog className="game_dialog battle_settings_dialog" ref={dialog_ref} aria-label="대국 환경설정">
                 <h2>대국 환경설정</h2>
                 {[
                     ["tile_labels", "패 숫자 및 문자 표시"],
+                    ["danger_hint", "위험패 안내"],
                     ["game_bgm_enabled", "대국 배경 음악"],
                     ["bgm_enabled", "전체 배경 음악"],
+                    ["sfx_enabled", "게임 효과음"],
                     ["dark_mode", "다크 모드"]
                 ].map(([key, label]) => (
                     <div className="game_dialog_row" key={key}>
@@ -38,9 +40,13 @@ export default function GameSettings() {
                         </button>
                     </div>
                 ))}
-                <div className="game_dialog_row">
-                    <label htmlFor="game_bgm_volume">음량 {settings.bgm_volume}%</label>
-                    <input id="game_bgm_volume" type="range" min="0" max="100" value={settings.bgm_volume} onChange={(event) => update("bgm_volume", Number(event.target.value))} />
+                <div className="settings_bgm_volume">
+                    <label htmlFor="game_bgm_volume">배경 음악 음량 {settings.bgm_volume}%</label>
+                    <input id="game_bgm_volume" className="settings_volume_slider" style={{ "--volume_fill": `${settings.bgm_volume}%` }} type="range" min="0" max="100" value={settings.bgm_volume} onChange={(event) => update("bgm_volume", Number(event.target.value))} />
+                </div>
+                <div className="settings_bgm_volume">
+                    <label htmlFor="game_sfx_volume">효과음 음량 {settings.sfx_volume}%</label>
+                    <input id="game_sfx_volume" className="settings_volume_slider" style={{ "--volume_fill": `${settings.sfx_volume}%` }} type="range" min="0" max="100" value={settings.sfx_volume} onChange={(event) => update("sfx_volume", Number(event.target.value))} />
                 </div>
                 {notice && <p role="alert">{notice}</p>}
                 <div className="game_dialog_actions">

@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import Entry from "../pages/entry";
 import socket from "../services/socket";
 import "../styles/components/_online_match.scss";
+import { get_settings } from "../services/settings";
+
+const sound_assets = import.meta.glob("../assets/sounds/*.mp3", { eager: true, query: "?url", import: "default" });
 
 function request(event, payload = {}) {
     return new Promise((resolve, reject) => {
@@ -26,6 +29,32 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
     const [error, set_error] = useState("");
     const [matched_room, set_matched_room] = useState(preview ? "preview" : null);
     const matched_ref = useRef(null);
+    const match_audio = useRef(null);
+
+    function prepare_match_audio() {
+        const url = sound_assets["../assets/sounds/match_found.mp3"];
+
+        if (!url || preview) {
+            return;
+        }
+
+        if (!match_audio.current) {
+            match_audio.current = new Audio(url);
+            match_audio.current.preload = "auto";
+        }
+
+        const audio = match_audio.current;
+        audio.muted = true;
+        audio.play().then(() => {
+            if (!matched_ref.current) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            audio.muted = false;
+        }).catch(() => {
+            audio.muted = false;
+        });
+    }
     function enter(result) {
         if (!result.room) return false;
         if (!matched_ref.current) {
@@ -81,6 +110,19 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
     }, [waiting]);
     useEffect(() => {
         if (!matched_room) return;
+
+        const settings = get_settings();
+        const url = sound_assets["../assets/sounds/match_found.mp3"];
+
+        if (url && settings.sfx_enabled !== false && (settings.sfx_volume ?? 70) > 0) {
+            const audio = match_audio.current || new Audio(url);
+            match_audio.current = audio;
+            audio.muted = false;
+            audio.volume = (settings.sfx_volume ?? 70) / 100;
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+        }
+
         const deadline = Date.now() + 3000;
         const timer = window.setInterval(() => {
             const remaining = Math.ceil((deadline - Date.now()) / 1000);
@@ -97,6 +139,7 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
         return () => window.clearInterval(timer);
     }, [matched_room, navigate, preview]);
     async function join() {
+        prepare_match_audio();
         set_busy(true);
         set_error("");
         try {

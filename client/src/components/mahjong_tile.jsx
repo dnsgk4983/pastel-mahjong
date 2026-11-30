@@ -513,6 +513,7 @@ export default function MahjongTile({
     is_drawn = false,
     is_selected = false,
     is_call_candidate = false,
+    is_danger = false,
     is_disabled = false,
     size = "normal",
     on_click
@@ -534,10 +535,11 @@ export default function MahjongTile({
 
     const tile_name = is_hidden
         ? "뒤집힌 패"
-        : `${get_tile_name(tile)}${is_dora ? " · 도라" : ""}`;
+        : `${get_tile_name(tile)}${is_dora ? " · 도라" : ""}${is_danger ? " · 위험패 주의" : ""}`;
 
     const content = !is_hidden && (
         <>
+            {is_danger && <span className="mahjong_tile_danger" aria-hidden="true">!</span>}
             <TileFace tile={tile} />
             <span className="mahjong_tile_label" aria-hidden="true">
                 {tile.number || ({ east: "E", south: "S", west: "W", north: "N", white: "Wh", green: "G", red: "R" })[tile.type]}
