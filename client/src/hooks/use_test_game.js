@@ -852,7 +852,7 @@ function get_action_candidates(
     return actions[action_type] || [];
 }
 
-function create_declaration_fixture(player_infos, game_mode, type) {
+function create_declaration_fixture(player_infos, game_mode, type, actor = 0) {
     const game = create_test_game(player_infos, null, game_mode);
     const pool = create_test_wall();
     const take = (code) => {
@@ -880,7 +880,10 @@ function create_declaration_fixture(player_infos, game_mode, type) {
     if (type === "kakan") {
         codes = base.slice(0, 10);
         draw_code = "red";
-        melds = [{ type: "pon", tiles: [take("red"), take("red"), take("red")], from_player_index: 3, called_tile_index: 2 }];
+        melds = [{ type: "pon", tiles: [take("red"), take("red"), take("red")], from_player_index: (actor + 3) % 4, called_tile_index: 2 }];
+    }
+    if (type === "ron") {
+        codes = ["man:1", "man:2", "man:3", "man:4", "man:5", "man:6", "red", "red", "red", "pin:2", "pin:3", "pin:5", "pin:5"];
     }
     if (type === "tsumo") {
         draw_code = "pin:4";
@@ -893,15 +896,15 @@ function create_declaration_fixture(player_infos, game_mode, type) {
     const drawn_tile = reaction ? null : take(draw_code);
     const target = reaction ? take(target_code) : null;
     const prior_discard = type === "furiten_preview" ? take("pin:4") : type === "riichi" ? take("west") : null;
-    const source_index = 3;
+    const source_index = (actor + 3) % 4;
     const discard = target ? { tile: target, is_called: false, is_tsumogiri: false, turn_number: 1 } : null;
     game.players = game.players.map((player, index) => ({
         ...player,
-        hand: index === 0 ? hand : sort_tiles(pool.splice(0, 13)),
-        drawn_tile: index === 0 ? drawn_tile : null,
-        melds: index === 0 ? melds : [],
-        discards: index === source_index && discard ? [discard] : index === 0 && prior_discard ? [{ tile: prior_discard, is_called: false, turn_number: 0 }] : [],
-        draw_count: index === 0 ? 1 : 0,
+        hand: index === actor ? hand : sort_tiles(pool.splice(0, 13)),
+        drawn_tile: index === actor ? drawn_tile : null,
+        melds: index === actor ? melds : [],
+        discards: index === source_index && discard ? [discard] : index === actor && prior_discard ? [{ tile: prior_discard, is_called: false, turn_number: 0 }] : [],
+        draw_count: index === actor ? 1 : 0,
         is_tenhou: false,
         is_chiihou: false,
         is_riichi: type === "riichi_layout" || (type === "danger_preview" && index === 1),
@@ -910,7 +913,7 @@ function create_declaration_fixture(player_infos, game_mode, type) {
     game.dead_wall = pool.splice(0, 14);
     game.dora_indicators = [game.dead_wall[4]];
     game.live_wall = pool;
-    game.current_player_index = reaction ? source_index : 0;
+    game.current_player_index = reaction ? source_index : actor;
     game.turn_phase = reaction ? "reaction" : "discard";
     game.turn_number = type === "double_riichi" || type === "kyuushu_kyuuhai" ? 0 : 1;
     game.has_called = melds.length > 0;
@@ -992,7 +995,7 @@ export default function use_test_game(
         []
     );
 
-    const load_declaration_test = useCallback((type) => {
+    const load_declaration_test = useCallback((type, actor = 0) => {
         if (!is_declaration_test) {
             return;
         }
@@ -1002,11 +1005,33 @@ export default function use_test_game(
             return;
         }
         set_game((previous) => ({
-            ...create_declaration_fixture(player_infos, game_mode, type),
+            ...create_declaration_fixture(player_infos, game_mode, type, actor),
+            dev_actor: actor,
+            dev_pending: actor !== 0 && ["chi", "pon", "daiminkan", "ankan", "kakan", "ron", "tsumo", "riichi", "double_riichi", "kyuushu_kyuuhai"].includes(type) ? type : null,
             dev_fixture_id: (previous.dev_fixture_id ?? 0) + 1
         }));
         clear_selection();
     }, [player_infos, game_mode, is_declaration_test, clear_selection]);
+
+    useEffect(() => {
+        if (!is_declaration_test || !game.dev_pending) return;
+        const timer = window.setTimeout(() => {
+            set_game((previous) => {
+                if (previous !== game) return previous;
+                const actor = previous.dev_actor;
+                const type = previous.dev_pending === "double_riichi" ? "riichi" : previous.dev_pending;
+                const candidate = get_player_actions(previous, actor)[type]?.[0];
+                const ready = { ...previous, dev_pending: null };
+                if (!candidate) return { ...ready, dev_error: `선언 조건 불충족: ${type}` };
+                if (type === "ron") return settle_ron(ready, [actor]);
+                if (type === "tsumo") return settle_tsumo(ready, actor);
+                if (type === "riichi") return execute_riichi_discard(ready, actor, candidate.tile_id);
+                if (type === "kyuushu_kyuuhai") return declare_kyuushu_kyuuhai(ready, actor);
+                return execute_game_meld(confirm_pending_riichi(ready), actor, candidate);
+            });
+        }, 800);
+        return () => window.clearTimeout(timer);
+    }, [game, is_declaration_test]);
 
     useEffect(() => {
         if (!game.round_loading) return;
@@ -1386,6 +1411,7 @@ export default function use_test_game(
             if (
                 game.status !== "playing" ||
                 game.round_loading ||
+                game.dev_pending ||
                 is_local_turn ||
                 is_reaction_waiting
             ) {

@@ -115,31 +115,7 @@
         background: #101a3266;
     }
 
-    button {
-        @include vw(padding, 12);
-        @include vw(border-radius, 12);
-        @include vw(min-height, 44);
-        border: 1px solid var(--oshi_border);
-        background: var(--oshi_field);
-        color: var(--oshi_text);
-        transition: background-color 180ms, border-color 180ms;
 
-        &[aria-pressed="true"] {
-            background: var(--oshi_selected);
-            border-color: var(--oshi_accent);
-            box-shadow: inset 0 0 0 1px var(--oshi_accent);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--oshi_accent);
-            outline-offset: 2px;
-        }
-
-        &:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-    }
 }
 
 html[data-theme="dark"] .oshi_v41_picker {
@@ -170,17 +146,6 @@ html[data-theme="dark"] .oshi_v41_picker {
     overscroll-behavior: contain;
     @include vw(padding, 4);
     @include vw(padding-right, 12);
-    scrollbar-width: thin;
-    scrollbar-color: var(--oshi_accent) transparent;
-
-    &::-webkit-scrollbar {
-        @include vw(width, 7);
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--oshi_accent);
-        @include vw(border-radius, 12);
-    }
 
     section {
         @include vw(margin-bottom, 20);
@@ -208,7 +173,7 @@ html[data-theme="dark"] .oshi_v41_picker {
         align-items: center;
         justify-content: center;
         @include vw(gap, 6);
-        @include vw(min-height, 104);
+        min-height: clamp(76px, 12dvh, 104px);
         @include vw(font-size, 16);
         font-weight: 600;
     }
@@ -238,8 +203,6 @@ html[data-theme="dark"] .oshi_v41_picker {
 
     button:last-child {
         @include vw(min-width, 120);
-        background: #5578b9;
-        color: #fff;
     }
 }
 
@@ -257,8 +220,6 @@ html[data-theme="dark"] .oshi_v41_picker {
 }
 
 .oshi_v41_picker .oshi_v41_load_state button {
-    background: var(--oshi_accent);
-    color: var(--oshi_surface);
     @include vw(padding-inline, 24);
 }
 
@@ -285,7 +246,6 @@ html[data-theme="dark"] .oshi_v41_picker {
 }
 
 .oshi_v41_picker .oshi_v41_actions button {
-    @include vw(min-height, 48);
     @include vw(padding-inline, 24);
     font-weight: 600;
 }

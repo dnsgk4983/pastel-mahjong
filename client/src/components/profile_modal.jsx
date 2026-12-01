@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { useEffect } from "react";
 import "./profile_modal.scss";
 
@@ -55,14 +56,14 @@ export default function Profile_modal({
                 aria-label="상세 프로필"
                 onClick={(event) => event.stopPropagation()}
             >
-                <button
+                <UiButton ui_kind="icon"
                     type="button"
                     className="profile_modal_close"
                     aria-label="닫기"
                     onClick={on_close}
                 >
                     ×
-                </button>
+                </UiButton>
 
                 <div className="profile_modal_header">
                     <div className="profile_modal_avatar">
@@ -97,7 +98,7 @@ export default function Profile_modal({
                     <span>보유 포인트</span>
 
                     <strong>
-                        {player.points?.toLocaleString() ?? "—"}
+                        {player.points?.toLocaleString() ?? "0"}
                         {" P"}
                     </strong>
                 </div>
@@ -119,7 +120,7 @@ export default function Profile_modal({
                                     <span>{label}</span>
 
                                     <strong>
-                                        {value ?? "—"}
+                                        {value ?? "0"}
                                     </strong>
                                 </div>
                             ))}

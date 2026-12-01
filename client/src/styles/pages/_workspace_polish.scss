@@ -69,8 +69,6 @@ html[data-theme] body .app > section:is(.collection.skin_workspace.collection_bo
         overflow-x: hidden;
         overscroll-behavior: contain;
         touch-action: pan-y;
-        scrollbar-width: thin;
-        scrollbar-color: var(--workspace_accent) transparent;
         @include vw(padding, 6);
     }
 
@@ -311,7 +309,6 @@ html[data-theme] body .app > section.skin_workspace:is(.gacha.atelier_banner, .c
     }
 
     .atelier_book {
-        scrollbar-color: var(--pastel_line) transparent;
     }
 
     .atelier_generation {
@@ -346,7 +343,7 @@ html[data-theme] body .app > section.skin_workspace:is(.gacha.atelier_banner, .c
 
     .atelier_footer .atelier_draws > button,
     .atelier_showcase > button.atelier_preview_action,
-    dialog.atelier_modal > button {
+    dialog.atelier_modal > button:not(.ui_standard) {
         background: var(--pastel_card) !important;
         color: var(--pastel_ink) !important;
         border: 1px solid var(--pastel_line) !important;
@@ -367,7 +364,7 @@ html[data-theme] body .app > section.skin_workspace:is(.gacha.atelier_banner, .c
         .atelier_generation > div.atelier_grid > button:not(:disabled):hover,
         .atelier_footer .atelier_draws > button:not(:disabled):hover,
         .atelier_showcase > button.atelier_preview_action:not(:disabled):hover,
-        dialog.atelier_modal > button:not(:disabled):hover {
+        dialog.atelier_modal > button:not(.ui_standard):not(:disabled):hover {
             background: var(--pastel_selected) !important;
             color: var(--pastel_ink) !important;
             border-color: var(--pastel_accent) !important;
@@ -795,7 +792,7 @@ html[data-theme] body :is(dialog.auth, .friend_match_panel, dialog.game_dialog, 
     border: 1px solid color-mix(in srgb, var(--control_border) 60%, transparent) !important;
     border-radius: 16px !important;
     box-shadow: 0 16px 48px #0003 !important;
-    :is(button, .auth_tabs a, .auth_switch):not(:disabled) {
+    :is(button, .auth_tabs a, .auth_switch):not(:disabled):not(.ui_standard):not(:where(.battle_popup .ui_button)) {
         background: var(--control_surface) !important;
         color: var(--control_ink) !important;
         border: 1px solid color-mix(in srgb, var(--control_border) 55%, transparent) !important;

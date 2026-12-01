@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { createPortal } from "react-dom";
 import Entry from "../pages/entry";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -119,20 +120,20 @@ export default function FriendMatch({ on_close }) {
                         친선 대국
                     </h2>
 
-                    <button
+                    <UiButton ui_kind="icon"
                         className="friend_match_close"
                         onClick={busy ? undefined : on_close}
                         aria-label="닫기"
                     >
                         ×
-                    </button>
+                    </UiButton>
                 </header>
 
                 <div className="friend_match_section">
                     <h3>방 만들기</h3>
 
                     <div className="friend_match_modes">
-                        <button
+                        <UiButton ui_kind="action"
                             className={
                                 game_mode === "tonpuu"
                                     ? "is_active"
@@ -145,9 +146,9 @@ export default function FriendMatch({ on_close }) {
                             }}
                         >
                             동풍전
-                        </button>
+                        </UiButton>
 
-                        <button
+                        <UiButton ui_kind="action"
                             className={
                                 game_mode === "hanchan"
                                     ? "is_active"
@@ -160,16 +161,16 @@ export default function FriendMatch({ on_close }) {
                             }}
                         >
                             반장전
-                        </button>
+                        </UiButton>
                     </div>
 
-                    <button
+                    <UiButton ui_kind="action"
                         className="friend_match_primary"
                         onClick={create_room}
                         disabled={busy}
                     >
                         방 생성
-                    </button>
+                    </UiButton>
                 </div>
 
                 <div className="friend_match_section">
@@ -193,9 +194,9 @@ export default function FriendMatch({ on_close }) {
                             }}
                         />
 
-                        <button onClick={join_room} disabled={busy || room_code.length !== 6}>
+                        <UiButton ui_kind="action" onClick={join_room} disabled={busy || room_code.length !== 6}>
                             참가
-                        </button>
+                        </UiButton>
                     </div>
                 </div>
 

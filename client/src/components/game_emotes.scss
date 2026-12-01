@@ -70,9 +70,9 @@
     display: flex;
     gap: 6px;
     padding: 8px;
-    border: 1px solid #9baed0;
+    border: 0;
     border-radius: 12px;
-    background: #e9edf5;
+    background: var(--ui_surface, #e9edf5);
     box-shadow: 0 4px 16px #17243b40;
 }
 
@@ -114,9 +114,9 @@
 
 html[data-theme="dark"] .game_emote_choices,
 html[data-theme="dark"] .game_emote_toggle {
-    background: #34445e;
+    background: var(--ui_surface, #34445e);
     color: #edf2ff;
-    border-color: #60799e;
+    border-color: transparent;
 }
 
 html[data-theme="dark"] .game_emote_choices button {
@@ -209,51 +209,6 @@ html[data-theme="dark"] .game_emote_choices button {
 }
 
 
-.game_table .game_player > .game_emote_menu {
-    position: absolute !important;
-    inset: auto !important;
-    top: 50% !important;
-    left: calc(100% + 8px) !important;
-    right: auto !important;
-    bottom: auto !important;
-    margin: 0 !important;
-    transform: translateY(-50%) !important;
-    z-index: 35;
-}
-
-.game_table .game_player:has(.game_emote_menu) {
-    overflow: visible;
-}
-
-.game_table .game_player:has(.game_emote_menu) .game_player_information {
-    min-width: 0;
-}
-
-.game_table .game_player .game_emote_menu .game_emote_choices {
-    right: auto;
-    left: 0;
-}
-
-.game_table .game_emote_toggle {
-    width: clamp(24px, 2vw, 34px);
-    border-radius: 50%;
-    border: 1px solid #a5b8d4;
-    background: #dce7f7;
-    color: #355781;
-    transition: background 150ms ease, transform 150ms ease;
-}
-
-.game_table .game_emote_toggle:hover {
-    background: #c5d9f4;
-    transform: translateY(-2px);
-}
-
-html[data-theme="dark"] .game_table .game_emote_toggle {
-    background: #304764;
-    color: #dceaff;
-    border-color: #627da1;
-}
-
 .game_table .game_table_surface .is_local_hand .mahjong_tile.is_front {
     transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
@@ -289,28 +244,8 @@ html[data-theme="dark"] .game_table .game_emote_toggle {
     z-index: 35;
 }
 
-/* Keep the emote control inside its own reserved card column. */
-html body .game_table .game_player.game_player_bottom:has(> .game_emote_menu) {
-    overflow: visible !important;
-}
-
-html body .game_table .game_player.game_player_bottom > .game_emote_menu {
-    position: absolute !important;
-    inset: auto !important;
-    top: auto !important;
-    left: auto !important;
-    right: 8px !important;
-    bottom: 8px !important;
-    transform: none !important;
-}
-
-html body .game_table .game_player.game_player_bottom:has(> .game_emote_menu) .game_player_information {
-    padding-right: 38px;
-}
-
-html body .game_table .game_player.game_player_bottom > .game_emote_menu .game_emote_choices {
-    left: auto;
-    right: 0;
+.game_emote_choices button:hover:not(:disabled) {
+    background: var(--ui_field);
 }
 
 .game_table .game_player .game_emote_bubble img {
@@ -411,4 +346,90 @@ html body .game_table .game_player.game_player_bottom > .game_emote_menu .game_e
     .game_round_cleanup_progress {
         animation: none;
     }
+}
+
+/* Player cards and emotes are dedicated game surfaces, not dialog buttons. */
+html body .app .game .game_table .game_player {
+    background: linear-gradient(145deg, #f5f8ff, #dce6f6);
+    box-shadow: inset 0 1px 0 #ffffffb0, 0 3px 0 #8da2c366, 0 6px 14px #182c5026;
+    align-items: center;
+}
+
+html[data-theme="dark"] body .app .game .game_table .game_player {
+    background: linear-gradient(145deg, #46547d, #293654);
+    box-shadow: inset 0 1px 0 #a8b9e340, 0 3px 0 #17213b99, 0 6px 14px #10192f55;
+}
+
+html body .app .game .game_table .game_player.is_current {
+    border-color: var(--game_turn, #8bbcff);
+    box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 2px var(--game_turn, #8bbcff), 0 5px 16px #467fbd55;
+}
+
+html body .app .game .game_table .game_player.is_riichi {
+    border-color: #c75c75;
+}
+
+html body .app .game .game_table .game_player > .game_emote_menu {
+    position: static;
+    order: 3;
+    align-self: center;
+    flex: 0 0 auto;
+    margin: 0;
+    transform: none;
+}
+
+html body .app .game .game_table .game_player > .game_emote_menu > .game_emote_toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(24px, 2vw, 34px);
+    height: clamp(24px, 2vw, 34px);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: inherit;
+    transform: none;
+}
+
+html body .app .game .game_table .game_emote_toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+html body .app .game .game_table .game_player > .game_emote_menu > .game_emote_choices {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
+    padding: 8px;
+    gap: 6px;
+    border: 1px solid #a0b6db;
+    background: linear-gradient(145deg, #f5f8ff, #dce6f6);
+    box-shadow: inset 0 1px 0 #ffffff80, 0 4px 12px #182c5040;
+}
+
+html[data-theme="dark"] body .app .game .game_table .game_player > .game_emote_menu > .game_emote_choices {
+    background: linear-gradient(145deg, #46547d, #293654);
+    border-color: #7189b4;
+}
+
+html body .app .game .game_table .game_emote_choices > button {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    min-height: 0;
+    min-width: 0;
+    padding: 3px;
+    gap: 3px;
+}
+
+html body .app .game .game_table .game_emote_choices > button:hover:not(:disabled) {
+    background: #8da2c32b;
 }

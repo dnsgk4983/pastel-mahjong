@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import WinnerArt from "./winner_art";
 import { get_equipped_skins, skin_catalog } from "../services/skins";
 import {
@@ -153,7 +154,7 @@ export default function MatchResult({
                     </div>
                 )}
 
-                {reward_status && <p className="match_result_reward" role="status">{reward_status}</p>}
+                {reward_status && <div className="match_result_reward" role="status"><small>대국 완료 보상</small><strong>{reward_status}</strong></div>}
                 </div>
 
                 <div className="match_result_rankings">
@@ -243,13 +244,13 @@ export default function MatchResult({
 
                 {error && <p role="alert">{error}</p>}
                 <footer className="match_result_footer">
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         disabled={close_disabled}
                         onClick={return_to_lobby}
                     >
                         {close_disabled ? "보상 확인 중..." : "로비로 돌아가기"}
-                    </button>
+                    </UiButton>
                 </footer>
             </div>
         </div>

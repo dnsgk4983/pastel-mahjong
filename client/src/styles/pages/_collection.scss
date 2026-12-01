@@ -22,10 +22,7 @@ html[data-theme] body .app .game {
             position: absolute;
             content: "";
 
-            @include vw(top, -56);
-            @include vw(right, -56);
-            @include vw(bottom, -56);
-            @include vw(left, -56);
+            inset: 0;
 
             box-sizing: border-box;
             border: none;
@@ -42,7 +39,7 @@ html[data-theme] body .app .game {
 
             pointer-events: none;
             opacity: 1;
-            z-index: -1;
+            z-index: 1;
         }
 
         > .game_seat_row,
@@ -71,6 +68,12 @@ html[data-theme] body .app .game {
             );
 
             background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+
+            > .game_table_border {
+                visibility: hidden;
+            }
 
             &::before {
                 position: absolute;

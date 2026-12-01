@@ -1,15 +1,21 @@
 html[data-theme] body .app.app {
-    .mypage .mypage_avatar > button.mypage_avatar_trigger {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
+    .mypage button.mypage_avatar_trigger {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        overflow: hidden;
+        border-radius: 50%;
+        cursor: zoom-in;
     }
     .mypage .mypage_avatar > img {
         width: 100%;
         height: 100%;
         object-fit: contain;
     }
-    :is(button[aria-label="닫기"], .starlight_prev, .starlight_next, .page_header_back) {
+    :is(button[aria-label="닫기"], .page_header_back) {
         border: 0 !important;
         box-shadow: none !important;
     }
@@ -33,7 +39,6 @@ html[data-theme] body .app.app {
         }
         .inventory_display {
             grid-area: 1 / 3 !important;
-            background: var(--theme_panel) !important;
             padding: clamp(8px, 1.2vw, 20px);
         }
         .inventory_tiles > button {
@@ -89,7 +94,7 @@ html[data-theme] body .app.app {
             animation: showcase_fall 6s linear infinite;
             animation-delay: calc(var(--star_index) * -0.67s);
         }
-        :is(.starlight_prev, .starlight_next) { z-index: 2; border: 0 !important; background: transparent !important; font-size: 26px; }
+        :is(.starlight_prev, .starlight_next) { z-index: 2; }
         .starlight_controls { align-self: center; min-height: min(46dvh, 420px); justify-content: space-evenly; }
         .starlight_controls .atelier_footer .atelier_draws > button {
             min-height: clamp(56px, 13dvh, 110px);
@@ -178,38 +183,27 @@ html[data-theme] body .app.app .lobby.lobby_news_v2 {
         }
         .banner_pager {
             position: absolute;
-            bottom: 12px;
-            left: 14px;
+            bottom: 10px;
+            left: 12px;
             z-index: 3;
             display: flex;
             align-items: center;
-            gap: 3px;
-            padding: 2px 6px;
-            border-radius: 999px;
-            background: rgba(250, 249, 255, .94);
-            color: #34345f;
+            gap: 4px;
+            padding: 0 4px;
+            border: 0;
+            border-radius: 20px;
+            background: #151936a6;
+            color: #fff;
             font-size: 12px;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
-            button {
-                display: grid !important;
-                place-items: center;
-                width: 24px !important;
-                height: 24px !important;
-                min-width: 0 !important;
-                min-height: 0 !important;
-                padding: 0 !important;
-                border: 0 !important;
-                outline: none !important;
-                border-radius: 50%;
-                background: transparent !important;
-                color: #34345f !important;
-                box-shadow: none !important;
-                font-size: 20px;
-                line-height: 1;
-                transform: none !important;
-                transition: background-color 180ms ease !important;
-                &:hover { background: rgba(70, 65, 130, .12) !important; }
-                &:focus-visible { outline: 2px solid #5556a0 !important; }
+            user-select: none;
+
+            > button.ui_arrow {
+                position: static;
+                width: 30px;
+                height: 30px;
+                color: #fff;
             }
         }
         .banner_current { z-index: 1; }
@@ -327,3 +321,688 @@ html[data-motion="off"] :is(.banner_enter_next, .banner_enter_prev, .banner_exit
         animation: none !important;
     }
 }
+
+// Workshop: constrain the preview independently of the intrinsic asset size.
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+    .starlight_stage {
+        overflow: hidden;
+        gap: clamp(8px, 2dvh, 22px);
+    }
+    .starlight_carousel {
+        flex: 0 1 auto !important;
+        height: min(48dvh, 480px) !important;
+        min-height: 0 !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+        overflow: hidden;
+    }
+    .starlight_slide_1 {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        .atelier_art {
+            min-height: 0 !important;
+            min-width: 0 !important;
+            overflow: hidden;
+            img {
+                min-height: 0 !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                object-fit: contain !important;
+            }
+        }
+    }
+    .starlight_controls .atelier_footer .atelier_draws > button {
+        position: relative;
+        border-radius: 14px !important;
+        border: 1px solid var(--theme_border) !important;
+        background: linear-gradient(155deg, #6868b3, #41447f) !important;
+        color: #fff !important;
+        box-shadow: inset 0 1px 0 #ffffff55, inset 0 -4px 0 #292b6066, 0 4px 12px #24254a40 !important;
+        transition: filter 240ms ease, box-shadow 240ms ease !important;
+        strong {
+            color: inherit !important;
+            font-size: clamp(15px, 1.5vw, 24px);
+        }
+        span {
+            color: inherit !important;
+        }
+        &:nth-child(2) {
+            background: linear-gradient(155deg, #fff0c9, #d8c4ef 55%, #a6a2e0) !important;
+            color: #34305c !important;
+            border-color: #eee0b9 !important;
+        }
+        &:hover:not(:disabled) {
+            filter: brightness(1.14);
+            box-shadow: inset 0 1px 0 #ffffff88, inset 0 -4px 0 #292b6044, 0 5px 16px #24254a55 !important;
+        }
+        &:disabled {
+            opacity: .55;
+        }
+    }
+}
+@media (max-height: 450px) {
+    html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner .starlight_carousel {
+        height: 42dvh !important;
+    }
+}
+
+html[data-theme] body .app.app > section.inventory_room.starlight_inventory {
+    .inventory_navigation {
+        align-self: center;
+        gap: 10px;
+    }
+    .inventory_detail {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 12px;
+    }
+    .inventory_preview_scene {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
+        isolation: isolate;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+    }
+    .inventory_stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        z-index: 1;
+    }
+    .inventory_orbit {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(92%, 60dvh);
+        aspect-ratio: 1;
+        border: 1px dashed var(--theme_border);
+        outline: 1px solid var(--theme_border);
+        outline-offset: 14px;
+        border-radius: 50%;
+        animation: showcase_spin 32s linear infinite;
+        pointer-events: none;
+    }
+    .inventory_stars {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 2;
+    }
+    .inventory_stars span {
+        position: absolute;
+        top: -8%;
+        left: calc(5% + var(--star_index) * 13%);
+        color: var(--theme_primary);
+        font-size: 12px;
+        animation: inventory_star_fall 7s linear infinite;
+        animation-delay: calc(var(--star_index) * -0.91s);
+    }
+    .inventory_detail_info {
+        flex: 0 0 auto;
+        text-align: center;
+    }
+}
+@keyframes inventory_star_fall {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    20% { opacity: .65; }
+    80% { opacity: .45; }
+    100% { transform: translate3d(-16vw, 70dvh, 0); opacity: 0; }
+}
+html[data-motion="off"] .inventory_orbit {
+    animation: none !important;
+    transform: translate(-50%, -50%);
+}
+html[data-motion="off"] .inventory_stars { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .inventory_orbit { animation: none !important; transform: translate(-50%, -50%); }
+    .inventory_stars { display: none; }
+}
+
+/* Semantic lobby accents shared by both themes. */
+html[data-theme="dark"] {
+    --lobby_online_start: #465fa7;
+    --lobby_online_end: #34467f;
+    --lobby_online_edge: #9ab9f4;
+    --lobby_online_ink: #f5f7ff;
+    --lobby_atelier_start: #795b91;
+    --lobby_atelier_end: #51436f;
+    --lobby_atelier_edge: #e1c49b;
+    --lobby_atelier_ink: #fff4df;
+}
+html:not([data-theme="dark"]) {
+    --lobby_online_start: #dce9ff;
+    --lobby_online_end: #b9cef4;
+    --lobby_online_edge: #829ed3;
+    --lobby_online_ink: #263e70;
+    --lobby_atelier_start: #f5e7fa;
+    --lobby_atelier_end: #dfcce9;
+    --lobby_atelier_edge: #b69ac8;
+    --lobby_atelier_ink: #563d70;
+}
+html[data-theme] body .app.app .lobby.lobby_news_v2 {
+    > button.lobby_menu_button.online_match_launch,
+    > nav.lobby_skins > button.lobby_menu_button:last-child {
+        background: linear-gradient(135deg, var(--accent_start), var(--accent_end)) !important;
+        border: 1px solid var(--accent_edge) !important;
+        color: var(--accent_ink) !important;
+        box-shadow: inset 0 1px 0 #ffffff40, inset 0 -3px 0 #20234b30 !important;
+        transition: filter 240ms ease, box-shadow 240ms ease !important;
+        transform: none !important;
+        :is(small, strong, span, b) {
+            color: var(--accent_ink) !important;
+        }
+        &:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--accent_start), var(--accent_end)) !important;
+            filter: brightness(1.1);
+            box-shadow: inset 0 1px 0 #ffffff70, inset 0 -3px 0 #20234b30, 0 3px 12px #20234b40 !important;
+            transform: none !important;
+        }
+    }
+    > button.lobby_menu_button.online_match_launch {
+        --accent_start: var(--lobby_online_start);
+        --accent_end: var(--lobby_online_end);
+        --accent_edge: var(--lobby_online_edge);
+        --accent_ink: var(--lobby_online_ink);
+        .online_queue_card {
+            background: #ffffff18;
+            border: 1px solid #ffffff25;
+        }
+    }
+    > nav.lobby_skins > button.lobby_menu_button:last-child {
+        --accent_start: var(--lobby_atelier_start);
+        --accent_end: var(--lobby_atelier_end);
+        --accent_edge: var(--lobby_atelier_edge);
+        --accent_ink: var(--lobby_atelier_ink);
+    }
+}
+
+// Shared dialog roles: primary, secondary, selected, destructive and icon-only.
+html[data-theme="dark"] {
+    --dialog_action: #bfc9ff;
+    --dialog_action_ink: #252e60;
+    --dialog_selected: #6578c7;
+    --dialog_selected_ink: #ffffff;
+    --dialog_ready_ink: #bce6d8;
+    --dialog_ready_bg: #285b60;
+    --dialog_input: #292f62;
+}
+html:not([data-theme="dark"]) {
+    --dialog_action: #495eae;
+    --dialog_action_ink: #ffffff;
+    --dialog_selected: #d0d9ff;
+    --dialog_selected_ink: #28396e;
+    --dialog_ready_ink: #285b53;
+    --dialog_ready_bg: #d1eee5;
+    --dialog_input: #ffffff;
+}
+html[data-theme] body .app.app {
+    :is(.friend_match_panel, .online_match_panel:not(.online_match_fullscreen), .queue_cancel_dialog) {
+        background: var(--theme_panel) !important;
+        color: var(--theme_text) !important;
+        border: 1px solid var(--theme_border) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 16px 48px #171b4433 !important;
+        :is(h2, h3) {
+            color: var(--theme_text) !important;
+        }
+        input:not([type="checkbox"]) {
+            background: var(--dialog_input) !important;
+        }
+        :is(.friend_match_modes, .online_match_modes:not(.online_match_actions)) > button:is(.is_active, [aria-pressed="true"]) {
+            background: var(--dialog_selected) !important;
+            color: var(--dialog_selected_ink) !important;
+            border-color: var(--dialog_action) !important;
+            box-shadow: inset 0 0 0 1px var(--dialog_action) !important;
+        }
+        :is(.friend_match_primary, .friend_match_join > button, .online_match_actions > button:first-child:not(:last-child)) {
+            background: var(--dialog_action) !important;
+            color: var(--dialog_action_ink) !important;
+            border-color: transparent !important;
+            font-weight: 700;
+            &:hover:not(:disabled) {
+                background: color-mix(in srgb, var(--dialog_action), var(--theme_hover) 15%) !important;
+            }
+        }
+        .queue_cancel_actions > button:last-child,
+        .online_match_arena:not(.online_match_selection) .online_match_actions > button:last-child {
+            background: var(--theme_danger) !important;
+            color: #ffffff !important;
+            border-color: transparent !important;
+            &:hover:not(:disabled) {
+                background: var(--theme_danger_hover) !important;
+            }
+        }
+        button:disabled:not([aria-pressed="true"]) {
+            opacity: .5;
+        }
+    }
+    :is(.online_match_seat.is_ready, .room_player_status.is_ready) {
+        background: var(--dialog_ready) !important;
+        color: var(--dialog_ready_ink) !important;
+        border-color: transparent !important;
+    }
+    :is(button[aria-label="닫기"], button[aria-label="Close"], button.friend_match_close, button[class$="_close"], button[class$="_close_button"]):not(.ui_standard) {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        color: var(--theme_text) !important;
+        &:hover:not(:disabled) {
+            background: transparent !important;
+            color: var(--dialog_action) !important;
+            opacity: .75;
+        }
+        &:focus-visible {
+            outline: 2px solid var(--theme_border);
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Final scoped overrides: preserve the preview box and semantic lobby colors.
+html[data-theme] body .app.app > section.inventory_room.starlight_inventory {
+    .inventory_layout > .inventory_detail > .inventory_preview_scene {
+        display: block !important;
+        position: relative !important;
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        min-height: 0 !important;
+    }
+    .inventory_detail > .inventory_preview_scene > .inventory_stage {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        z-index: 3;
+    }
+    .inventory_detail .inventory_stage > .atelier_art {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+    .inventory_detail .inventory_stage img {
+        opacity: 1 !important;
+        visibility: visible !important;
+        object-fit: contain !important;
+    }
+    .inventory_layout > .inventory_navigation {
+        align-self: start !important;
+        justify-content: flex-start !important;
+    }
+    .inventory_detail_info > button:not(:disabled) {
+        background: var(--dialog_action) !important;
+        color: var(--dialog_action_ink) !important;
+    }
+}
+html[data-theme] body .app.app > section.lobby.lobby_news_v2 {
+    > button.lobby_menu_button.online_match_launch.online_match_launch,
+    > nav.lobby_skins > button.lobby_menu_button.lobby_atelier_accent {
+        background: linear-gradient(135deg, var(--menu_start), var(--menu_end)) !important;
+        border: 1px solid var(--menu_edge) !important;
+        box-shadow: inset 0 1px 0 #ffffff45, inset 0 -3px 0 #00000025 !important;
+        color: #fff !important;
+        :is(small, strong, span, b) { color: #fff !important; }
+        &:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--menu_start), var(--menu_end)) !important;
+            filter: brightness(1.12);
+        }
+    }
+    > button.lobby_menu_button.online_match_launch.online_match_launch {
+        --menu_start: #356eaa;
+        --menu_end: #294b85;
+        --menu_edge: #8ebbe8;
+        align-content: center !important;
+        justify-content: center !important;
+        .online_launch_copy { gap: 8px !important; }
+        .online_launch_heading > div { gap: 3px !important; }
+        .online_queue_card { background: #142f5c66 !important; }
+    }
+    > nav.lobby_skins > button.lobby_menu_button.lobby_atelier_accent {
+        --menu_start: #92649d;
+        --menu_end: #694579;
+        --menu_edge: #e2b8d5;
+    }
+    > .lobby_ad_banner .banner_surface img {
+        object-fit: cover !important;
+        margin: 0 !important;
+    }
+}
+
+// Collection: fixed two-column layout with tabs inside the list panel.
+html[data-theme] body .app.app > section.inventory_room.starlight_inventory {
+    > .inventory_layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+        align-items: stretch !important;
+        gap: clamp(12px, 1.5vw, 28px) !important;
+        > .inventory_detail {
+            grid-area: 1 / 1 !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: clamp(8px, 1vw, 18px) !important;
+            box-sizing: border-box;
+            align-items: center !important;
+            > .inventory_preview_scene {
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+            }
+            > .inventory_detail_info {
+                display: grid !important;
+                justify-items: center;
+                align-content: center;
+                width: 100%;
+                flex: 0 0 clamp(84px, 15dvh, 140px) !important;
+                gap: clamp(4px, .6dvh, 8px);
+                margin: 0 !important;
+                h2, p {
+                    margin: 0 !important;
+                }
+            }
+        }
+        > .inventory_display {
+            grid-area: 1 / 2 !important;
+            width: auto !important;
+            margin: 0 !important;
+            box-sizing: border-box;
+
+            > .inventory_summary {
+                flex: 0 0 auto;
+            }
+            > .inventory_scroll {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+        }
+    }
+}
+
+// Shared game controls: one palette, distinct action roles, no layout movement.
+html[data-theme] body {
+    --game_control_neutral_top: #626aa5;
+    --game_control_neutral_bottom: #414979;
+    --game_control_neutral_edge: #8994c7;
+    --game_control_primary_top: #8c9cdb;
+    --game_control_primary_bottom: #5369b1;
+    --game_control_primary_edge: #c1cff8;
+    --game_control_gold_top: #e3c9a4;
+    --game_control_gold_bottom: #b98baf;
+    --game_control_gold_edge: #f5dfc0;
+    --game_control_danger_top: #a96f91;
+    --game_control_danger_bottom: #77476e;
+    --game_control_danger_edge: #e2abc5;
+    --game_control_ink: #ffffff;
+}
+html[data-theme="light"] body {
+    --game_control_neutral_top: #f2f3ff;
+    --game_control_neutral_bottom: #d4d9ef;
+    --game_control_neutral_edge: #a2abd3;
+    --game_control_ink: #303a67;
+}
+html[data-theme] body :is(.app.app.app.app.app.app.app.app, .friend_match_panel.friend_match_panel.friend_match_panel.friend_match_panel.friend_match_panel.friend_match_panel.friend_match_panel.friend_match_panel, .online_match_panel, .queue_cancel_dialog) :is(button.friend_match_close, button[class$="_close"], button[class$="_close_button"], button[aria-label="닫기"]):not(.lobby_menu_button):not(.battle_profile_close):not(.ui_standard) {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    &:hover:not(:disabled) {
+        background: transparent !important;
+        opacity: .75;
+    }
+}
+
+
+// Drag surfaces and alignment, without changing tile interaction.
+html[data-theme] body .app.app {
+    :is(.banner_surface, .starlight_carousel, .inventory_preview_scene, .lobby_character) {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
+        touch-action: pan-y;
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+    }
+    :is(.banner_surface, .starlight_carousel) {
+        cursor: grab;
+        &:active {
+            cursor: grabbing;
+        }
+    }
+    .lobby.lobby_news_v2 .lobby_menu > button.lobby_menu_button > .lobby_menu_symbol {
+        top: 0;
+        bottom: 0;
+        margin-block: auto;
+        transform: none;
+    }
+    .lobby.lobby_news_v2 .online_match_launch .online_launch_star {
+        position: absolute;
+        right: clamp(18px, 2vw, 36px);
+        top: 50%;
+        transform: translateY(-50%);
+        line-height: 1;
+    }
+    .settings .settings_row > div:first-child {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+    }
+    .settings .settings_row > div:first-child > small {
+        display: block;
+    }
+}
+
+// Shared celestial panels, scoped to the two skin screens.
+html[data-theme] body .app.app > section:is(.starlight_inventory, .atelier_banner) {
+    --showcase_panel: var(--theme_panel);
+    :is(.inventory_display, .starlight_controls) {
+        position: relative;
+        isolation: isolate;
+        background-image: radial-gradient(ellipse at 90% 0%, #a6a9ed30, transparent 55%), linear-gradient(150deg, color-mix(in srgb, var(--theme_panel), var(--theme_primary) 12%), var(--theme_panel));
+        border: 1px solid var(--theme_border);
+        border-radius: 20px;
+        box-shadow: inset 0 1px 0 #ffffff30, 0 12px 32px #171a4230;
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border: 1px solid #b8c1f022;
+            border-radius: 14px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        &::after {
+            content: "✦";
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            color: var(--theme_primary);
+            opacity: .45;
+            pointer-events: none;
+            z-index: -1;
+        }
+    }
+    .inventory_group > h3 {
+        padding-bottom: 6px;
+        border-bottom: 0;
+    }
+}
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+    .starlight_controls {
+        min-height: min(60dvh, 560px);
+        padding: clamp(16px, 2.5vw, 44px);
+        gap: clamp(12px, 2dvh, 24px);
+        justify-content: center;
+        h2 {
+            padding-bottom: 16px;
+            border-bottom: 0;
+        }
+    }
+    .starlight_carousel {
+        width: min(100%, 66dvh);
+    }
+
+    .starlight_prev {
+        left: 0;
+    }
+    .starlight_next {
+        right: 0;
+    }
+    .starlight_controls .atelier_footer .atelier_draws > button {
+        min-height: clamp(64px, 15dvh, 132px);
+    }
+}
+@media (max-height: 450px) {
+    html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+        .starlight_controls {
+            min-height: 0;
+            padding: 10px;
+            gap: 6px;
+            h2 {
+                padding-bottom: 4px;
+            }
+        }
+        .starlight_controls .atelier_footer .atelier_draws > button {
+            min-height: 44px;
+        }
+    }
+}
+
+// Atelier: separate the showcase, collection information and draw actions.
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+    .starlight_controls {
+        min-height: 0;
+        justify-content: flex-start;
+        gap: clamp(12px, 2dvh, 22px);
+        padding: clamp(16px, 2.2vw, 38px);
+        background-image: radial-gradient(ellipse at 95% 0%, #b4a8ee38, transparent 52%), linear-gradient(155deg, color-mix(in srgb, var(--theme_panel), var(--theme_primary) 16%), var(--theme_panel) 72%);
+    }
+    .atelier_intro {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: clamp(14px, 2.2dvh, 24px) 0;
+        border-bottom: 1px solid var(--theme_border);
+        h2 {
+            font-size: clamp(22px, 2.4vw, 42px);
+            padding: 0;
+            border: 0;
+            margin: 6px 0;
+        }
+        p {
+            margin: 0;
+            color: var(--theme_text);
+            opacity: .85;
+        }
+    }
+    .atelier_eyebrow {
+        font-size: 11px;
+        letter-spacing: .18em;
+        color: var(--theme_text);
+        opacity: .75;
+    }
+    .atelier_constellation {
+        position: absolute;
+        right: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: clamp(80px, 14dvh, 150px);
+        line-height: 1;
+        opacity: .14;
+        pointer-events: none;
+        z-index: -1;
+    }
+    .atelier_footer {
+        width: 100%;
+        margin: 0;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--theme_border);
+    }
+    .atelier_footer .atelier_draws {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        > button {
+            min-height: clamp(78px, 16dvh, 145px);
+        }
+    }
+    .atelier_draw_symbol {
+        font-size: clamp(16px, 2.5dvh, 26px);
+        line-height: 1;
+    }
+}
+@media (max-height: 550px) {
+    html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+        .starlight_controls {
+            padding: 10px;
+            gap: 6px;
+        }
+        .atelier_intro {
+            padding: 4px 0;
+            h2 {
+                font-size: 18px;
+                margin: 2px 0;
+            }
+            p {
+                display: none;
+            }
+        }
+    }
+}
+
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+
+    .banner_toolbar:empty {
+        display: none;
+    }
+    .atelier_refund_note {
+        display: block;
+        margin-top: 10px;
+        text-align: center;
+        color: var(--theme_text);
+        opacity: .8;
+    }
+    .atelier_draws > button:hover:not(:disabled) {
+        filter: brightness(1.18);
+    }
+}
+@media (max-height: 550px) {
+    html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner .atelier_refund_note {
+        margin-top: 4px;
+    }
+}
+
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+
+    .starlight_controls .atelier_footer .atelier_draws > button {
+        isolation: isolate;
+        overflow: hidden;
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(115deg, transparent 10%, #ffffff55 48%, transparent 85%);
+            opacity: 0;
+            transform: translateX(-100%);
+            transition: transform 550ms ease, opacity 220ms ease;
+            pointer-events: none;
+        }
+        &:hover:not(:disabled)::after {
+            opacity: 1;
+            transform: translateX(100%);
+        }
+    }
+}
+
+// Atelier navigation: identical controls in resting and interactive states.
+

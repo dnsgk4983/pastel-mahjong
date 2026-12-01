@@ -809,12 +809,6 @@ html[data-theme][data-theme] body .app > section.gacha.skin_workspace.atelier_ba
     }
 
     .atelier_book {
-        scrollbar-width: thin;
-        scrollbar-color: var(--atelier_scroll) transparent;
-        &::-webkit-scrollbar-thumb {
-            background: var(--atelier_scroll) !important;
-            border-radius: 8px;
-        }
     }
 
     .atelier_generation {

@@ -116,6 +116,9 @@
     display: flex;
     align-items: center;
     @include vw(gap, 18);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
 }
 
 .game_result_ready_status {
@@ -186,39 +189,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    @include vw(gap, 12);
-    @include vw(min-width, 270);
-    @include vw(min-height, 56);
-    @include vw(padding-left, 22);
-    @include vw(padding-right, 22);
-    @include vw(border-radius, 12);
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 16px;
     @include vw(font-size, 18);
     font-weight: 700;
-    white-space: nowrap;
-    color: #203653;
-    background: linear-gradient(135deg, #e1ecff, #a8c4f5);
-    border: 1px solid #a8c4f5;
-    box-shadow: 0 4px 12px #0002;
-    cursor: pointer;
-    transition: filter 160ms ease, transform 160ms ease;
-
-    &:hover:not(:disabled) {
-        filter: brightness(1.08);
-        transform: translateY(-2px);
-    }
-
-    &:focus-visible {
-        outline: 2px solid #80a9ff;
-        outline-offset: 3px;
-    }
-
-    &:disabled {
-        color: #e2eaf8;
-        background: #435675;
-        border-color: #7186a5;
-        cursor: default;
-        box-shadow: none;
-    }
+    white-space: normal;
 }
 
 .game_result_wait_spinner {

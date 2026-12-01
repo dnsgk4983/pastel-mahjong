@@ -49,5 +49,13 @@ export function apply_theme(settings = get_settings(), animate = false) {
         return;
     }
 
-    root.dataset.theme = next_theme;
+    const previous_theme = root.dataset.theme;
+    const can_animate = animate && previous_theme && settings.motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (can_animate && typeof document.startViewTransition === "function") {
+        document.startViewTransition(() => {
+            root.dataset.theme = next_theme;
+        });
+    } else {
+        root.dataset.theme = next_theme;
+    }
 }

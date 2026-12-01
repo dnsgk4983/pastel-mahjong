@@ -673,8 +673,12 @@ button.lobby_menu_button.online_match_launch {
 .online_match_floating {
     position: fixed;
     top: 0.8rem;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    transform: none;
     z-index: 9000;
     display: flex;
     align-items: center;

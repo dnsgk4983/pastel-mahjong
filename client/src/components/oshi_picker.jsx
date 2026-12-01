@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { useEffect, useRef, useState } from "react";
@@ -75,7 +76,7 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <h2 id="oshi_title">당신의 오시를 선택해주세요!</h2>
                     {can_cancel && (
-                        <button type="button" disabled={busy} onClick={on_close} aria-label="닫기">×</button>
+                        <UiButton ui_kind="icon" type="button" disabled={busy} onClick={on_close} aria-label="닫기">×</UiButton>
                     )}
                 </div>
             <p>닉네임 위에 오시마크가 표시됩니다.</p>
@@ -85,7 +86,7 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
             {!loading && !ready && (
                 <div className="oshi_v41_load_state">
                     <p>{notice || "멤버 목록을 불러오지 못했습니다."}</p>
-                    <button type="button" onClick={load_members}>다시 불러오기</button>
+                    <UiButton ui_kind="action" type="button" onClick={load_members}>다시 불러오기</UiButton>
                 </div>
             )}
             {ready && !loading && [1, 2, 3, 4].map((generation) => {
@@ -99,22 +100,22 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
                         <div className="oshi_v41_grid">
                             {group.map((member) => (
                                 <div className="oshi_v41_member" key={member.id}>
-                                    <button type="button" disabled={busy} aria-pressed={selected === member.id} onClick={() => set_selected(member.id)}>
+                                    <UiButton ui_kind="selection" type="button" disabled={busy} aria-pressed={selected === member.id} onClick={() => set_selected(member.id)}>
                                         <span className="oshi_v41_mark">{member.oshi_mark}</span>
                                         <span>{member.name}</span>
-                                    </button>
+                                    </UiButton>
                                 </div>
                             ))}
                         </div>
                     </section>
                 );
             })}
-            {ready && !loading && <button className="oshi_v41_none" type="button" disabled={busy || !ready} aria-pressed={selected === null} onClick={() => set_selected(null)}>선택하지 않기</button>}
+            {ready && !loading && <UiButton ui_kind="selection" className="oshi_v41_none" type="button" disabled={busy || !ready} aria-pressed={selected === null} onClick={() => set_selected(null)}>선택하지 않기</UiButton>}
             </div>
             <p className="oshi_v41_notice" role="status">{ready ? notice : ""}</p>
             <div className="oshi_v41_actions">
-                {can_cancel && <button type="button" disabled={busy} onClick={on_close}>취소</button>}
-                <button type="button" disabled={!ready || busy} onClick={save_selection}>{busy ? "저장 중..." : "선택 완료"}</button>
+                {can_cancel && <UiButton ui_kind="action" type="button" disabled={busy} onClick={on_close}>취소</UiButton>}
+                <UiButton ui_kind="action" className="ui_primary_action" type="button" disabled={!ready || busy} onClick={save_selection}>{busy ? "저장 중..." : "선택 완료"}</UiButton>
             </div>
         </dialog>,
         document.body

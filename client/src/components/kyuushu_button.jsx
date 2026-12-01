@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import "../styles/components/_kyuushu_button.scss";
 
 export default function KyuushuButton({
@@ -12,7 +13,7 @@ export default function KyuushuButton({
     }
 
     return (
-        <button
+        <UiButton ui_kind="surface"
             type="button"
             className="game_action_button kyuushu_button"
             onClick={() => {
@@ -22,6 +23,6 @@ export default function KyuushuButton({
             }}
         >
             구종구패
-        </button>
+        </UiButton>
     );
 }

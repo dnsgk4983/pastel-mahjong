@@ -1,7 +1,8 @@
+import { UiButton } from "./ui_controls";
 import use_queue_counts from "../hooks/use_queue_counts";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Entry from "../pages/entry";
 import socket from "../services/socket";
 import "../styles/components/_online_match.scss";
@@ -20,6 +21,7 @@ function request(event, payload = {}) {
 
 export default function OnlineMatch({ on_close, preview = false, visible = true, on_expand, on_minimize, on_waiting, cancel_ref }) {
     const navigate = useNavigate();
+    const in_game = useLocation().pathname.startsWith("/game/");
     const queue_counts = use_queue_counts();
     const dialog = useRef(null);
     const close_ref = useRef(on_close);
@@ -198,11 +200,11 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
     });
     return (
         <>
-        {!visible && waiting && !matched_room && (
-            <button type="button" className="online_match_floating" onClick={on_expand}>
+        {!in_game && !visible && waiting && !matched_room && (
+            <UiButton ui_kind="floating" type="button" className="online_match_floating" onClick={on_expand}>
                 <span className="online_match_floating_dot" aria-hidden="true">✦</span>
                 <span>매칭 중 · {count}/4명 · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>
-            </button>
+            </UiButton>
         )}
         <dialog ref={dialog} className={matched_room ? "online_match_panel online_match_fullscreen app" : "online_match_panel"} onClick={dialog_backdrop(() => { if (!waiting && !busy && !matched_room) cancel(); })} onCancel={(event) => { event.preventDefault(); cancel(); }}>
             {matched_room ? (
@@ -219,8 +221,8 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
                     </div>
                 )}
                 <div className="online_match_modes">
-                    <button disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}><span className="online_mode_name">동풍전</span>{!waiting && <small className="online_mode_description">동장 · 짧고 경쾌한 대국 · {queue_counts ? `${queue_counts.tonpuu}/4` : "—/4"}</small>}</button>
-                    <button disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}><span className="online_mode_name">반장전</span>{!waiting && <small className="online_mode_description">동장 + 남장 · 여유로운 대국 · {queue_counts ? `${queue_counts.hanchan}/4` : "—/4"}</small>}</button>
+                    <UiButton ui_kind="action" disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}><span className="online_mode_name">동풍전</span>{!waiting && <small className="online_mode_description">동장 · 짧고 경쾌한 대국 · {`${queue_counts?.tonpuu ?? 0}/4`}</small>}</UiButton>
+                    <UiButton ui_kind="action" disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}><span className="online_mode_name">반장전</span>{!waiting && <small className="online_mode_description">동장 + 남장 · 여유로운 대국 · {`${queue_counts?.hanchan ?? 0}/4`}</small>}</UiButton>
                 </div>
                 {waiting && (
                     <div className="online_match_stage">
@@ -247,9 +249,9 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
                 {error && <p role="alert">{error}</p>}
                 <div className="online_match_hint">{waiting ? "플레이어 4명이 모이면 자동으로 시작됩니다." : "4인 리치 마작 · 시작 점수 25,000점"}</div>
                 <div className="online_match_modes online_match_actions">
-                    {!waiting && <button disabled={busy} onClick={join}>매칭 시작 <span aria-hidden="true">›</span></button>}
-                    {waiting && on_minimize && <button disabled={busy} onClick={on_minimize}>최소화</button>}
-                    <button disabled={busy} onClick={cancel}>{waiting ? "매칭 취소" : "닫기"}</button>
+                    {!waiting && <UiButton ui_kind="action" disabled={busy} onClick={join}>매칭 시작 <span aria-hidden="true">›</span></UiButton>}
+                    {waiting && on_minimize && <UiButton ui_kind="action" disabled={busy} onClick={on_minimize}>최소화</UiButton>}
+                    <UiButton ui_kind="action" disabled={busy} onClick={cancel}>{waiting ? "매칭 취소" : "닫기"}</UiButton>
                 </div>
             </div>
             </>)}

@@ -1,3 +1,4 @@
+import { UiButton } from "../components/ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { get_equipped_skins } from "../services/skins";
 import {
@@ -18,6 +19,7 @@ import socket from "../services/socket";
 
 import PracticeGame from "../components/practice_game";
 import GameTable from "../components/game_table";
+import GameSettings from "../components/game_settings";
 import RoomCode from "../components/room_code";
 
 import { get_settings, save_settings } from "../services/settings";
@@ -115,10 +117,11 @@ function LocalGame() {
                 ease: "power2.out"
             }, "-=0.2");
 
-            timeline.from(".game_player", {
-                opacity: 0,
+            timeline.fromTo(".game_player", { opacity: 0 }, {
+                opacity: 1,
                 duration: 0.4,
-                stagger: 0.1
+                stagger: 0.1,
+                clearProps: "opacity"
             }, "-=0.2");
         }, game_ref);
 
@@ -180,13 +183,11 @@ function LocalGame() {
                 </div>
 
                 <div className="game_header_actions">
-                    <button type="button" onClick={() => open_dialog("settings")}>
-                        설정
-                    </button>
+                    <GameSettings />
 
-                    <button type="button" onClick={() => open_dialog("leave")}>
+                    <UiButton ui_kind="compact" type="button" onClick={() => open_dialog("leave")}>
                         나가기
-                    </button>
+                    </UiButton>
                 </div>
             </header>
 
@@ -197,33 +198,33 @@ function LocalGame() {
                     is_declaration_test={room_id === "declarations"}
                 />
             </div>
-            <dialog className="game_dialog" ref={dialog_ref} onClick={dialog_backdrop()} aria-labelledby="game_dialog_title">
+            <dialog className="game_dialog battle_popup" ref={dialog_ref} onClick={dialog_backdrop()} aria-labelledby="game_dialog_title">
                 <h2 id="game_dialog_title">{dialog_mode === "leave" ? "대국 나가기" : "환경설정"}</h2>
                 {dialog_mode === "leave" ? (
                     <>
                         <p>대국에서 나가시겠습니까? 현재 대국은 종료됩니다.</p>
                         <div className="game_dialog_actions">
-                            <button type="button" onClick={() => dialog_ref.current.close()}>취소</button>
-                            <button type="button" className="game_dialog_primary danger_action" onClick={() => navigate("/lobby")}>나가기</button>
+                            <UiButton ui_kind="action" type="button" onClick={() => dialog_ref.current.close()}>취소</UiButton>
+                            <UiButton ui_kind="action" type="button" className="danger_action" onClick={() => navigate("/lobby")}>나가기</UiButton>
                         </div>
                     </>
                 ) : (
                     <>
                         <div className="game_dialog_row">
                             <span>다크 모드</span>
-                            <button type="button" className="settings_switch" role="switch" aria-label="다크 모드" aria-checked={settings.dark_mode} onClick={toggle_dark_mode}>
+                            <UiButton ui_kind="surface" type="button" className="settings_switch" role="switch" aria-label="다크 모드" aria-checked={settings.dark_mode} onClick={toggle_dark_mode}>
                                 <span />
-                            </button>
+                            </UiButton>
                         </div>
                         <div className="game_dialog_row">
                             <span>화면 전환 효과</span>
-                            <button type="button" className="settings_switch" role="switch" aria-label="화면 전환 효과" aria-checked={settings.motion} onClick={toggle_motion}>
+                            <UiButton ui_kind="surface" type="button" className="settings_switch" role="switch" aria-label="화면 전환 효과" aria-checked={settings.motion} onClick={toggle_motion}>
                                 <span />
-                            </button>
+                            </UiButton>
                         </div>
                         {notice && <p role="status">{notice}</p>}
                         <div className="game_dialog_actions">
-                            <button type="button" className="game_dialog_primary" onClick={() => dialog_ref.current.close()}>닫기</button>
+                            <UiButton ui_kind="action" type="button" className="game_dialog_primary" onClick={() => dialog_ref.current.close()}>닫기</UiButton>
                         </div>
                     </>
                 )}

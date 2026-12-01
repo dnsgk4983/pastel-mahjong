@@ -1,3 +1,5 @@
+import { UiButton } from "../components/ui_controls";
+import { UiTab, UiSwitch } from "../components/ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { logout } from "../services/auth";
@@ -50,9 +52,7 @@ export default function Settings() {
                     <strong>{title}</strong>
                     <p>{description}</p>
                 </div>
-                <button type="button" className="settings_switch" role="switch" aria-label={title} aria-checked={settings[key]} onClick={() => update_settings({ ...settings, [key]: !settings[key] })}>
-                    <span />
-                </button>
+                <UiSwitch label={title} checked={settings[key]} on_change={() => update_settings({ ...settings, [key]: !settings[key] })} />
             </div>
         );
     }
@@ -61,9 +61,9 @@ export default function Settings() {
         <section className="mypage settings" ref={page_ref}>
             <PageHeader title="환경설정" subtitle="SETTINGS" on_back={() => navigate("/lobby")} />
             <div className="settings_shell">
-                <nav className="settings_tabs" aria-label="설정 분류">
+                <nav className="settings_tabs ui_tab_group ui_tab_group_vertical" aria-label="설정 분류">
                     {[["display", "화면 및 연출"], ["sound", "사운드"], ["game", "게임"], ["account", "계정 관리"]].map(([id, name]) => (
-                        <button key={id} type="button" aria-pressed={tab === id} onClick={() => set_tab(id)}>{name}</button>
+                        <UiTab key={id} aria-pressed={tab === id} onClick={() => set_tab(id)}>{name}</UiTab>
                     ))}
                 </nav>
                 <div className="mypage_card settings_panel">
@@ -71,7 +71,7 @@ export default function Settings() {
                         <h2>화면 및 연출</h2>
                         <div className="settings_row">
                             <div><strong>전체화면</strong><small>지원되는 브라우저에서 화면을 확장합니다.</small></div>
-                            <button type="button" className="settings_action" onClick={async () => {
+                            <UiButton ui_kind="action" type="button" className="settings_action" onClick={async () => {
                                 try {
                                     const target = window.top.document;
                                     if (target.fullscreenElement) {
@@ -82,7 +82,7 @@ export default function Settings() {
                                 } catch {
                                     show_toast("이 브라우저에서는 전체화면을 사용할 수 없습니다.", "error");
                                 }
-                            }}>전환</button>
+                            }}>전환</UiButton>
                         </div>
                         {render_switch("dark_mode", "다크 모드", "어두운 테마로 변경")}
                         {render_switch("motion", "화면 전환 효과", "로비 및 설정 화면 애니메이션")}
@@ -111,11 +111,11 @@ export default function Settings() {
                         <h2>계정 관리</h2>
                         <div className="settings_row">
                             <strong>설정 초기화</strong>
-                            <button type="button" className="settings_action" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</button>
+                            <UiButton ui_kind="action" type="button" className="settings_action" onClick={() => reset_dialog_ref.current.showModal()}>기본 설정 복원</UiButton>
                         </div>
                         <div className="settings_row">
                             <strong>로그아웃</strong>
-                            <button type="button" className="settings_action danger_action" onClick={() => logout_dialog_ref.current.showModal()}>로그아웃</button>
+                            <UiButton ui_kind="action" type="button" className="settings_action danger_action" onClick={() => logout_dialog_ref.current.showModal()}>로그아웃</UiButton>
                         </div>
                     </>}
                 </div>
@@ -129,19 +129,19 @@ export default function Settings() {
                 <p>계정 정보와 게임 기록은 유지됩니다.</p>
                 {logout_notice && <p role="alert">{logout_notice}</p>}
                 <div className="settings_logout_actions">
-                    <button type="button" autoFocus disabled={logout_busy} onClick={() => logout_dialog_ref.current.close()}>취소</button>
-                    <button type="button" className="mypage_primary danger_action" disabled={logout_busy} onClick={submit_logout}>{logout_busy ? "처리 중" : "로그아웃"}</button>
+                    <UiButton ui_kind="action" type="button" autoFocus disabled={logout_busy} onClick={() => logout_dialog_ref.current.close()}>취소</UiButton>
+                    <UiButton ui_kind="action" type="button" className="mypage_primary danger_action" disabled={logout_busy} onClick={submit_logout}>{logout_busy ? "처리 중" : "로그아웃"}</UiButton>
                 </div>
             </dialog>
             <dialog className="settings_reset_dialog" ref={reset_dialog_ref} onClick={dialog_backdrop()} aria-labelledby="settings_reset_title">
                 <h2 id="settings_reset_title">설정 초기화</h2>
                 <p>설정을 초기화하시겠습니까?</p>
                 <div className="settings_reset_actions">
-                    <button type="button" autoFocus onClick={() => reset_dialog_ref.current.close()}>취소</button>
-                    <button type="button" className="mypage_primary" onClick={() => {
+                    <UiButton ui_kind="action" type="button" autoFocus onClick={() => reset_dialog_ref.current.close()}>취소</UiButton>
+                    <UiButton ui_kind="action" type="button" className="mypage_primary" onClick={() => {
                         update_settings({ ...default_settings });
                         reset_dialog_ref.current.close();
-                    }}>초기화</button>
+                    }}>초기화</UiButton>
                 </div>
             </dialog>
         </section>

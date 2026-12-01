@@ -1,3 +1,4 @@
+import { UiButton } from "../components/ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { createPortal } from "react-dom";
 import Entry from "./entry";
@@ -364,27 +365,33 @@ export default function Room() {
                         <div className="room_test_count">
                             <span>AI 플레이어</span>
 
-                            <button
+                            <UiButton ui_kind="surface"
                                 type="button"
                                 onClick={decrease_test_players}
                                 disabled={busy || test_player_count === 0}
+                                className="room_ai_step"
                                 aria-label="AI 플레이어 감소"
                             >
-                                −
-                            </button>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                                    <path d="M6 12H18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                </svg>
+                            </UiButton>
 
                             <strong>
                                 {test_player_count}명
                             </strong>
 
-                            <button
+                            <UiButton ui_kind="surface"
                                 type="button"
                                 onClick={increase_test_players}
                                 disabled={busy || player_count === 4}
+                                className="room_ai_step"
                                 aria-label="AI 플레이어 증가"
                             >
-                                +
-                            </button>
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                                    <path d="M6 12H18 M12 6V18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                </svg>
+                            </UiButton>
 
                         </div>
 
@@ -393,27 +400,27 @@ export default function Room() {
             )}
 
             <footer className="room_footer">
-                <button
+                <UiButton ui_kind="action"
                     className="room_button"
                     onClick={() => leave_dialog_ref.current?.showModal()}
                 >
                     나가기
-                </button>
+                </UiButton>
 
                 <div className="room_footer_center">
                     <p>{get_room_status()}</p>
                 </div>
 
                 {is_host ? (
-                    <button
+                    <UiButton ui_kind="action"
                         className="room_button is_primary"
                         onClick={start_game}
                         disabled={!can_start}
                     >
                         대국 시작
-                    </button>
+                    </UiButton>
                 ) : (
-                    <button
+                    <UiButton ui_kind="action"
                         className="room_button is_primary"
                         onClick={toggle_ready}
                         disabled={busy || !room}
@@ -421,7 +428,7 @@ export default function Room() {
                         {is_ready
                             ? "준비 취소"
                             : "준비 완료"}
-                    </button>
+                    </UiButton>
                 )}
             </footer>
 
@@ -434,20 +441,20 @@ export default function Room() {
                 <h2 id="room_leave_title">방에서 나가시겠습니까?</h2>
                 <p>로비로 돌아갑니다.</p>
                 <div className="room_leave_actions">
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         autoFocus
                         onClick={() => leave_dialog_ref.current?.close()}
                     >
                         취소
-                    </button>
-                    <button
+                    </UiButton>
+                    <UiButton ui_kind="action"
                         type="button"
                         className="room_leave_confirm"
                         onClick={leave_room}
                     >
                         나가기
-                    </button>
+                    </UiButton>
                 </div>
             </dialog>
         </section>

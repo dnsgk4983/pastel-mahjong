@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { useState as use_1sack_state } from "react";
 import { get_equipped_skins as get_1sack_skins, use_skin_revision as use_1sack_revision } from "../services/skins";
 
@@ -549,7 +550,7 @@ export default function MahjongTile({
 
     if (on_click) {
         return (
-            <button
+            <UiButton ui_kind="surface"
                 type="button"
                 className={class_name}
                 disabled={is_disabled}
@@ -561,7 +562,7 @@ export default function MahjongTile({
                 }}
             >
                 {content}
-            </button>
+            </UiButton>
         );
     }
 

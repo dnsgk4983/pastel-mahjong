@@ -1,3 +1,6 @@
+import { UiButton } from "../components/ui_controls";
+import FallingStars from "../components/falling_stars";
+import { UiTab, UiArrow } from "../components/ui_controls";
 import { get_settings } from "../services/settings";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
@@ -27,6 +30,7 @@ export default function Gacha() {
     const [initial_error, set_initial_error] = useState("");
     const [load_attempt, set_load_attempt] = useState(0);
     const [index, set_index] = useState(0);
+    const [slide_direction, set_slide_direction] = useState(1);
     const [busy, set_busy] = useState(false);
     const [notice, set_notice] = useState("");
     const [results, set_results] = useState([]);
@@ -97,12 +101,15 @@ export default function Gacha() {
         if (items.length < 2 || busy || pending) return;
         const timer = window.setInterval(() => {
             if (document.hidden || !get_settings().motion || document.querySelector("dialog[open]")) return;
+            set_slide_direction(1);
             set_index((value) => (value + 1) % items.length);
         }, 5000);
         return () => window.clearInterval(timer);
     }, [category, items.length, busy, pending, index]);
     function move_preview(offset) {
-        if (items.length) set_index((value) => (value + offset + items.length) % items.length);
+        if (items.length < 2) return;
+        set_slide_direction(offset < 0 ? -1 : 1);
+        set_index((value) => (value + offset + items.length) % items.length);
     }
     async function open_history() {
         history_dialog.current?.showModal();
@@ -205,8 +212,8 @@ export default function Gacha() {
                 <Entry loading={!initial_error} error={initial_error} loading_message="별빛공방을 준비하고 있습니다..." />
                 {initial_error && (
                     <div style={{ position: "absolute", bottom: "2rem", left: "2rem", zIndex: 2, display: "flex", gap: "1rem" }}>
-                        <button onClick={() => { set_initial_error(""); set_load_attempt((value) => value + 1); }}>다시 시도</button>
-                        <button onClick={() => navigate("/lobby")}>로비로 돌아가기</button>
+                        <UiButton ui_kind="action" onClick={() => { set_initial_error(""); set_load_attempt((value) => value + 1); }}>다시 시도</UiButton>
+                        <UiButton ui_kind="action" onClick={() => navigate("/lobby")}>로비로 돌아가기</UiButton>
                     </div>
                 )}
             </div>,
@@ -215,25 +222,22 @@ export default function Gacha() {
     }
     return (
         <section className="gacha skin_workspace atelier_banner">
+            <FallingStars />
             <PageHeader title="별빛공방" subtitle="STARLIGHT ATELIER" on_back={() => navigate("/lobby")}>
                 <strong className="atelier_balance">{test_mode ? "TEST · " : ""}✦ {balance.toLocaleString()}</strong>
             </PageHeader>
             <div className="banner_toolbar">
-                <nav className="banner_tabs" aria-label="스킨 종류">
-                    {skin_categories.map((item) => (
-                        <button key={item.id} disabled={busy} aria-pressed={category === item.id} onClick={() => set_category(item.id)}>{item.name}</button>
-                    ))}
-                </nav>
+
                 {(test_mode || (pending && !busy)) && <div className="banner_links">
-                    {test_mode && <button onClick={() => set_test_balance(null)}>테스트 종료</button>}
-                    {pending && !busy && <button onClick={() => recovery_dialog.current?.showModal()}>이전 뽑기 확인</button>}
+                    {test_mode && <UiButton ui_kind="action" onClick={() => set_test_balance(null)}>테스트 종료</UiButton>}
+                    {pending && !busy && <UiButton ui_kind="action" onClick={() => recovery_dialog.current?.showModal()}>이전 뽑기 확인</UiButton>}
 
                 </div>}
             </div>
             <div className="starlight_body">
                 <div className="starlight_stage">
-                    <div className="starlight_carousel" onPointerDown={(event) => {
-                        if (event.target.closest("button") || busy) return;
+                    <div className="starlight_carousel" onDragStart={(event) => event.preventDefault()} onPointerDown={(event) => {
+                        if (event.target.closest("button") || busy || event.button !== 0) return;
                         swipe_start.current = event.clientX;
                         event.currentTarget.setPointerCapture(event.pointerId);
                     }} onPointerUp={(event) => {
@@ -241,43 +245,58 @@ export default function Gacha() {
                         const distance = event.clientX - swipe_start.current;
                         swipe_start.current = null;
                         if (Math.abs(distance) > 35) move_preview(distance < 0 ? 1 : -1);
-                    }} onPointerCancel={() => { swipe_start.current = null; }}>
-                        <div className="showcase_orbit" aria-hidden="true" />
-                        <div className="showcase_stars" aria-hidden="true">
-                            {Array.from({ length: 9 }, (_, i) => <span key={i} style={{ "--star_index": i }}>✦</span>)}
+                    }} onLostPointerCapture={() => { swipe_start.current = null; }} onPointerCancel={() => { swipe_start.current = null; }}>
+                        <div className="starlight_slide_window">
+                            {items.map((item, item_index) => {
+                                const distance = (item_index - index + items.length) % items.length;
+                                const position = distance === 0 ? 0 : distance === 1 ? 1 : distance === items.length - 1 ? -1 : 2 * slide_direction;
+                                return (
+                                    <div className="starlight_slide starlight_track_item" key={item.skin_id} data-position={position} aria-hidden={position !== 0}>
+                                        <SkinArt skin={item} />
+                                    </div>
+                                );
+                            })}
                         </div>
-                        {selected && <div className="starlight_slide starlight_slide_1" key={selected.skin_id}>
-                            <SkinArt skin={selected} />
-                        </div>}
-                        <button className="starlight_prev" aria-label="이전 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(-1)}>‹</button>
-                        <button className="starlight_next" aria-label="다음 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(1)}>›</button>
+                        <UiArrow direction="prev" aria-label="이전 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(-1)} />
+                        <UiArrow direction="next" aria-label="다음 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(1)} />
                     </div>
                     <strong>{selected ? skin_display_name(selected) : "스킨을 불러오는 중..."}</strong>
                     <small>{items.length ? `${index + 1} / ${items.length}` : ""}</small>
                 </div>
                 <aside className="starlight_controls">
-                    <h2>별빛 뽑기</h2>
+                    <nav className="ui_tab_group atelier_category_tabs" aria-label="스킨 종류">
+                    {skin_categories.map((item) => (
+                        <UiTab key={item.id} disabled={busy} aria-pressed={category === item.id} onClick={() => set_category(item.id)}>{item.name}</UiTab>
+                    ))}
+                </nav>
+                    <div className="atelier_intro">
+                        <span className="atelier_eyebrow">STARLIGHT ATELIER</span>
+                        <h2>별빛 뽑기</h2>
+                        <span className="atelier_constellation" aria-hidden="true">✧</span>
+                    </div>
                     <div className="starlight_tools">
-                    <button onClick={() => collection_dialog.current?.showModal()}>수집 현황</button>
-                    <button disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</button>
-                    <button onClick={open_history}>뽑기 내역</button>
+                    <UiButton ui_kind="action" onClick={() => collection_dialog.current?.showModal()}>수집 현황</UiButton>
+                    <UiButton ui_kind="action" disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</UiButton>
+                    <UiButton ui_kind="action" onClick={open_history}>뽑기 내역</UiButton>
                     </div>
                     <footer className="atelier_footer">
-                        <p>1회 100 별빛 · 중복 획득 시 20 별빛 반환</p>
+
                         
                         { (
                             <div className="atelier_draws">
                                 {[1, 10].map((count) => {
                                     const amount = count;
                                     return (
-                                        <button type="button" key={count} disabled={busy || (!test_mode && (!!pending || !ready)) || !items.length || amount < 1 || balance < amount * 100} onClick={() => draw(count)}>
+                                        <UiButton ui_kind="action" type="button" key={count} disabled={busy || (!test_mode && (!!pending || !ready)) || !items.length || amount < 1 || balance < amount * 100} onClick={() => draw(count)}>
+                                            <span className="atelier_draw_symbol" aria-hidden="true">{count === 1 ? "✧" : "✦ ✧ ✦"}</span>
                                             <strong>{`${count}회 뽑기`}</strong>
                                             <span>✦ {(amount * 100).toLocaleString()}</span>
-                                        </button>
+                                        </UiButton>
                                     );
                                 })}
                             </div>
                         )}
+                        <small className="atelier_refund_note">중복 획득 시 20 별빛 반환</small>
                     </footer>
                 </aside>
             </div>
@@ -286,22 +305,22 @@ export default function Gacha() {
                 <div className="atelier_modal_list">
                     <div className="atelier_heading"><h2>스킨 목록</h2><small>{items.length}종</small></div>
                     
-                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button className={(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) ? "atelier_owned" : ""} key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => { set_index(items.indexOf(item)); collection_dialog.current?.close(); }}><div className="atelier_card_art" style={{ position: "relative" }}>
+                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <UiButton ui_kind="surface" className={(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) ? "atelier_owned" : ""} key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => { set_index(items.indexOf(item)); collection_dialog.current?.close(); }}><div className="atelier_card_art" style={{ position: "relative" }}>
                                     <SkinArt skin={item} />
                                     {(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) && (
                                         <span aria-label="획득 완료" title="획득 완료" style={{ position: "absolute", top: 0, right: 0, display: "grid", placeItems: "center", width: "1.35em", height: "1.35em", borderRadius: "50%", background: "#a9e6d3", color: "#174b3c", fontWeight: 800, boxShadow: "0 0 0 1px #174b3c", pointerEvents: "none" }}>✓</span>
                                     )}
-                                </div><strong>{skin_display_name(item)}</strong></button>)}</div></section>)}</div>
+                                </div><strong>{skin_display_name(item)}</strong></UiButton>)}</div></section>)}</div>
                 </div>
-                <button onClick={() => collection_dialog.current?.close()}>닫기</button>
+                <UiButton ui_kind="action" onClick={() => collection_dialog.current?.close()}>닫기</UiButton>
             </dialog>
 
             <dialog className="atelier_modal banner_recovery_modal" ref={recovery_dialog} style={{ position: "fixed", inset: 0, margin: "auto", maxWidth: "calc(100vw - 32px)", maxHeight: "calc(100dvh - 32px)", overflowY: "auto" }}>
                 <h2>{pending ? "이전 뽑기 확인" : "안내"}</h2>
                 <p role="status">{notice || "이전 뽑기 결과를 확인해주세요."}</p>
-                {pending && <button disabled={busy || !ready} onClick={() => draw(pending.count, true)}>동일 요청 다시 확인</button>}
-                {pending && <button type="button" disabled={busy} onClick={cancel_pending_draw}>처리 확인 후 종료</button>}
-                <button type="button" disabled={busy} onClick={() => recovery_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
+                {pending && <UiButton ui_kind="action" disabled={busy || !ready} onClick={() => draw(pending.count, true)}>동일 요청 다시 확인</UiButton>}
+                {pending && <UiButton ui_kind="action" type="button" disabled={busy} onClick={cancel_pending_draw}>처리 확인 후 종료</UiButton>}
+                <UiButton ui_kind="action" type="button" disabled={busy} onClick={() => recovery_dialog.current?.close()}>닫기</UiButton>
             </dialog>
             <dialog className="atelier_modal" ref={history_dialog} onClick={dialog_backdrop()}>
                 <h2>뽑기 내역</h2>
@@ -343,9 +362,9 @@ export default function Gacha() {
                         );
                     })}
                 </div>
-                <button onClick={() => history_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
+                <UiButton ui_kind="action" onClick={() => history_dialog.current?.close()}>닫기</UiButton>
             </dialog>
-            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog} onClick={dialog_backdrop()}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button></dialog>
+            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog} onClick={dialog_backdrop()}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><UiButton ui_kind="action" onClick={() => rate_dialog.current?.close()}>닫기</UiButton></dialog>
             <dialog className="atelier_modal atelier_result_modal" ref={result_dialog}>
                 <h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2>
                 <div className="atelier_modal_list atelier_grid">
@@ -362,7 +381,7 @@ export default function Gacha() {
                         중복 획득 반환 ✦ {results.reduce((total, item) => total + item.refund, 0).toLocaleString()}
                     </p>
                 )}
-                <button onClick={() => result_dialog.current?.close()}>확인</button>
+                <UiButton ui_kind="action" onClick={() => result_dialog.current?.close()}>확인</UiButton>
             </dialog>
         </section>
     );

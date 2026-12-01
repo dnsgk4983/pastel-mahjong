@@ -161,6 +161,11 @@
     );
     background: rgba(10, 20, 17, 0.85);
 
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+
     &.is_current {
         border-color: $color_primary;
         box-shadow: 0 0 20px rgba(

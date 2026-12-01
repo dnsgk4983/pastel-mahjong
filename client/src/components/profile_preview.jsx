@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -35,7 +36,7 @@ export default function ProfilePreview({ skin, on_close }) {
         <dialog ref={dialog_ref} aria-label="프로필 이미지 확대" onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); on_close(); }} onClick={(event) => { event.stopPropagation(); if (event.target === event.currentTarget) on_close(); }} style={{ position: "fixed", inset: 0, margin: "auto", width: "fit-content", height: "fit-content", padding: 0, border: 0, background: "transparent", color: "inherit", maxWidth: "calc(100vw - 24px)", maxHeight: "calc(100dvh - 24px)", overflow: "visible" }}>
             <style>{`dialog[aria-label="프로필 이미지 확대"]::backdrop { background: rgba(15, 19, 33, .76); }`}</style>
             <div ref={panel_ref} style={{ position: "relative", display: "grid", placeItems: "center", padding: "52px 16px 16px", background: "transparent", color: "#eef3ff" }}>
-                <button type="button" aria-label="닫기" onClick={on_close} style={{ position: "absolute", top: 8, right: 8, width: 36, height: 36, border: 0, borderRadius: 12, background: "#263650", color: "inherit", fontSize: 24, cursor: "pointer" }}>×</button>
+                <UiButton ui_kind="icon" type="button" aria-label="닫기" onClick={on_close} style={{ position: "absolute", top: 8, right: 8, fontSize: 24 }}>×</UiButton>
                 {skin?.image ? (
                     <img src={skin.image} alt="장착 중인 프로필 이미지" draggable={false} style={{ display: "block", width: "auto", height: "auto", maxWidth: "min(calc(100vw - 64px), 560px)", maxHeight: "min(calc(100dvh - 96px), 560px)", objectFit: "contain" }} />
                 ) : (

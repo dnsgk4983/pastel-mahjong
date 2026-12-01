@@ -1,3 +1,6 @@
+import PlayerTitle, { use_player_title } from "./player_title";
+import { request as feature_request } from "../services/auth";
+import { UiButton } from "./ui_controls";
 import { createPortal } from "react-dom";
 import use_game_sounds from "../hooks/use_game_sounds";
 import { GameEmoteBubble, GameEmoteMenu, use_game_emotes } from "./game_emotes";
@@ -7,7 +10,7 @@ import Entry from "../pages/entry";
 import { get_waiting_tiles } from "../services/game_hand";
 import WinnerArt from "./winner_art";
 import { get_settings } from "../services/settings";
-import { get_equipped_skins, skin_catalog } from "../services/skins";
+import { get_equipped_skins, skin_catalog, use_skin_revision } from "../services/skins";
 import KyuushuButton from "./kyuushu_button";
 import { get_furiten_reason } from "../services/game_furiten";
 
@@ -100,7 +103,7 @@ const action_names = {
     chi: "치",
     pon: "퐁",
     kan: "깡",
-    daiminkan: "깡",
+    daiminkan: "대명깡",
     ankan: "안깡",
     kakan: "가깡",
     riichi: "리치",
@@ -124,9 +127,11 @@ function get_player_profile_skin(player) {
         return null;
     }
 
-    return player.is_local ? get_equipped_skins().profile : skin_catalog.find(
+    const assigned_skin = skin_catalog.find(
         (skin) => skin.category === "profile" && skin.id === player.profile_skin_id
     );
+    const equipped_skin = player.is_local ? get_equipped_skins().profile : null;
+    return equipped_skin?.image ? equipped_skin : assigned_skin || equipped_skin;
 }
 
 function ProfileSkinImage({ skin }) {
@@ -144,6 +149,7 @@ function PlayerInformation({
     emote_id,
     emote_state
 }) {
+    const equipped_title = use_player_title(player.id, Boolean(player.is_local), Boolean(player.is_bot || player.is_ai));
     const profile_skin = get_player_profile_skin(player);
     const is_dealer =
         player.seat_wind === "east";
@@ -183,7 +189,7 @@ function PlayerInformation({
                     )}
                 </div>
 
-                <strong className="game_player_nickname">{player.nickname}</strong>
+                <strong className="game_player_nickname titled_nickname"><PlayerTitle title={equipped_title} /><span>{player.nickname}</span></strong>
                 <div className="game_player_score">
                     {format_score(player.score)}
                 </div>
@@ -595,12 +601,12 @@ function ActionPanel({
                         리치 선언패를 선택하세요.
                     </strong>
 
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         onClick={on_cancel}
                     >
                         취소
-                    </button>
+                    </UiButton>
                 </div>
 
                 <p>
@@ -620,12 +626,12 @@ function ActionPanel({
                         조합 선택
                     </strong>
 
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         onClick={on_cancel}
                     >
                         취소
-                    </button>
+                    </UiButton>
                 </div>
 
                 <div className="game_action_candidates">
@@ -634,7 +640,7 @@ function ActionPanel({
                         return !candidate.tiles?.length || all.findIndex((item) => key(item) === key(candidate)) === index;
                     }) : action_candidates).map(
                         (candidate, index) => (
-                            <button
+                            <UiButton ui_kind="surface"
                                 key={index}
                                 type="button"
                                 className="game_action_candidate"
@@ -661,7 +667,7 @@ function ActionPanel({
                                 <span>
                                     {action_names[candidate.type]}
                                 </span>
-                            </button>
+                            </UiButton>
                         )
                     )}
                 </div>
@@ -713,7 +719,7 @@ function ActionPanel({
             <div className="game_actions_buttons">
                 {available_buttons.map(
                     (action_type) => (
-                        <button
+                        <UiButton ui_kind="surface"
                             key={action_type}
                             type="button"
                             className={[
@@ -725,20 +731,20 @@ function ActionPanel({
                             }}
                         >
                             {action_names[action_type]}
-                        </button>
+                        </UiButton>
                     )
                 )}
 
                 <KyuushuButton actions={actions} on_select={on_select} />
 
                 {is_reaction_waiting && (
-                    <button
+                    <UiButton ui_kind="surface"
                         type="button"
                         className="game_action_button game_action_button_pass"
                         onClick={on_pass}
                     >
                         패스
-                    </button>
+                    </UiButton>
                 )}
             </div>
         </div>
@@ -847,15 +853,15 @@ function GameControls({
 
             <div className="game_interaction_buttons">
                 {game.status === "round_end" ? (
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         className="is_primary"
                         onClick={on_reset}
                     >
                         다음 국
-                    </button>
+                    </UiButton>
                 ) : (
-                    <button
+                    <UiButton ui_kind="action"
                         type="button"
                         className="is_primary"
                         disabled={
@@ -875,7 +881,7 @@ function GameControls({
                             : is_auto_discarding
                                 ? "자동 타패 중"
                                 : "타패"}
-                    </button>
+                    </UiButton>
                 )}
             </div>
         </div>
@@ -1052,7 +1058,14 @@ function WinnerResult({
                             </div>
                         </div>
 
-                        <DoraPreview indicators={dora_result.dora_indicators || []} />
+                        <div className="game_result_dora_group">
+                            <span>실제 도라</span>
+                            <div className="game_result_dora_tiles">
+                                {get_dora_tiles(dora_result.dora_indicators || []).map((tile, index) => (
+                                    <MahjongTile key={index} tile={tile} size="small" is_dora={true} />
+                                ))}
+                            </div>
+                        </div>
 
                         {(dora_result.ura_dora_indicators || []).length > 0 && (
                             <div className="game_result_dora_group">
@@ -1115,7 +1128,7 @@ function WinnerResult({
 
                 <div className="game_result_points_inline">
                     <strong>
-                        {hand_points === null ? "—" : `${format_score(hand_points)}점`}
+                        {hand_points === null ? "0점" : `${format_score(hand_points)}점`}
                     </strong>
                     {honba_bonus > 0 && (
                         <div className="game_result_points_bonus">
@@ -1255,7 +1268,7 @@ function ScoreChanges({
 
                             <span className={class_name}>
                                 {change > 0 ? "+" : ""}
-                                {change === null ? "—" : change === 0 ? "±0" : format_score(change)}
+                                {change === null ? "0" : change === 0 ? "±0" : format_score(change)}
                             </span>
 
                             <strong>
@@ -1398,7 +1411,7 @@ export function RoundResult({
                                 <span>{ready_count} / {humans.length}명 확인 완료</span>
                             </div>
                         )}
-                        <button
+                        <UiButton ui_kind="action"
                             className="game_result_next_button"
                             type="button"
                             onClick={on_next}
@@ -1407,7 +1420,7 @@ export function RoundResult({
                             {is_waiting && <span className="game_result_wait_spinner" aria-hidden="true" />}
                             <span>{is_waiting ? "다른 플레이어 확인 대기 중" : "다음 국 진행"}</span>
                             {!is_waiting && <span aria-hidden="true">›</span>}
-                        </button>
+                        </UiButton>
                     </div>
                 </div>
             </div>
@@ -1429,12 +1442,15 @@ export function GameTableView({
     server_mode = false,
     players,
     game_mode = "hanchan",
-    is_declaration_test = false
+    is_declaration_test = false,
+    skip_initial_entry = false
 }) {
+    use_skin_revision();
     const table_ref = useRef(null);
     const [profile_id, set_profile_id] = useState(null);
+    const [dev_actor, set_dev_actor] = useState(0);
     const [clock_now, set_clock_now] = useState(Date.now);
-    const [server_offset, set_server_offset] = useState(0);
+    const [server_offset, set_server_offset] = useState(() => Number.isFinite(controller.game.server_now) ? controller.game.server_now - Date.now() : 0);
     useEffect(() => {
         const timer = window.setInterval(() => set_clock_now(Date.now()), 100);
         return () => window.clearInterval(timer);
@@ -1473,7 +1489,9 @@ export function GameTableView({
         }
     }, [game.server_now]);
     const round_remaining = Math.max(0, (game.round_start_at ?? 0) - clock_now - server_offset);
-    const show_round_entry = server_mode && game.round_loading && round_remaining > 1200;
+    const initial_round_key = useRef(`${game.round_wind}_${game.round_number}_${game.honba}`);
+    const suppress_initial_entry = skip_initial_entry && initial_round_key.current === `${game.round_wind}_${game.round_number}_${game.honba}`;
+    const show_round_entry = server_mode && game.round_loading && round_remaining > 1200 && !suppress_initial_entry;
     const deal_key = `${game.round_wind}_${game.round_number}_${game.honba}_${game.dev_fixture_id ?? 0}`;
     useLayoutEffect(() => {
         if (!server_mode || !game.round_loading || show_round_entry || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -2117,11 +2135,18 @@ export function GameTableView({
             {is_declaration_test && (
                 <details className="game_declaration_tests">
                     <summary>DEV · 선언 테스트</summary>
+                    <label className="dev_actor_select">
+                        선언 플레이어
+                        <select value={dev_actor} onChange={(event) => set_dev_actor(Number(event.target.value))}>
+                            {["나", "하가", "대면", "상가"].map((label, index) => <option key={index} value={index}>{label}</option>)}
+                        </select>
+                    </label>
+                    {game.dev_error && <p role="alert">{game.dev_error}</p>}
                     <div className="game_declaration_test_buttons">
-                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "깡", ankan: "안깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉", waiting_preview: "대기패 표시", furiten_preview: "후리텐 표시", danger_preview: "위험패 표시", round_loading: "다음 국 로딩" }).map(([type, label]) => (
-                        <button key={type} type="button" onClick={() => load_declaration_test(type)}>{label}</button>
+                    {Object.entries({ riichi: "리치", double_riichi: "더블 리치", chi: "치", pon: "퐁", daiminkan: "대명깡", ankan: "안깡", kakan: "가깡", ron: "론", tsumo: "쯔모", kyuushu_kyuuhai: "구종구패", exhaustive_draw: "유국", riichi_layout: "4방향 리치봉", waiting_preview: "대기패 표시", furiten_preview: "후리텐 표시", danger_preview: "위험패 표시", round_loading: "다음 국 로딩" }).map(([type, label]) => (
+                        <UiButton ui_kind="action" key={type} type="button" onClick={() => load_declaration_test(type, ["chi", "pon", "daiminkan", "ankan", "kakan", "ron", "tsumo", "riichi", "double_riichi", "kyuushu_kyuuhai"].includes(type) ? dev_actor : 0)}>{label}</UiButton>
                     ))}
-                    <button type="button" onClick={() => window.dispatchEvent(new Event("mahjong_dev_riichi_overlap"))}>리치 중첩 사운드</button>
+                    <UiButton ui_kind="action" type="button" onClick={() => window.dispatchEvent(new Event("mahjong_dev_riichi_overlap"))}>리치 중첩 사운드</UiButton>
                     </div>
                 </details>
             )}
@@ -2167,11 +2192,12 @@ export function GameTableView({
             {result_visible && <RoundResult game={game} on_next={reset_game} />}
             {profile_player && <BattleProfile key={profile_player.id} player={profile_player} on_close={() => set_profile_id(null)} />}
             {game.status !== "match_end" && game.round_loading && (
-                game.round_transition === "cleanup" ? (
+                game.round_transition === "cleanup" && !suppress_initial_entry ? (
                     <div className="game_round_cleanup" role="status">
                         <div className="game_round_cleanup_label">
-                            <span aria-hidden="true">✦</span>
+                            <span className="cleanup_orbit" aria-hidden="true"><span>✦</span></span>
                             <strong>판 정리 중…</strong>
+                            <small>다음 국을 준비하고 있습니다</small>
                             <div className="game_round_cleanup_progress" />
                         </div>
                     </div>
@@ -2195,6 +2221,15 @@ function BattleProfile({ player, on_close }) {
     const [failed, set_failed] = useState(false);
     const dialog_ref = useRef(null);
     const is_ai = player.is_bot || player.is_ai;
+    const [public_profile, set_public_profile] = useState(null);
+    useEffect(() => {
+        if (is_ai) return;
+        let active = true;
+        feature_request(`public-profile/${encodeURIComponent(player.id)}`).then(result => {
+            if (active) set_public_profile(result.profile);
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [player.id, is_ai]);
 
     useEffect(() => {
         dialog_ref.current?.focus();
@@ -2212,16 +2247,16 @@ function BattleProfile({ player, on_close }) {
     const ranks = statistics ? [statistics.first_place, statistics.second_place, statistics.third_place, statistics.fourth_place] : [];
     return (
         <div className="game_result_overlay" onClick={on_close}>
-            <section className="battle_profile_panel" ref={dialog_ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="플레이어 프로필" onClick={(event) => event.stopPropagation()}>
+            <section className="battle_profile_panel battle_popup" ref={dialog_ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="플레이어 프로필" onClick={(event) => event.stopPropagation()}>
                 <header className="battle_profile_header">
-                    <small>PLAYER PROFILE</small>
-                    <button type="button" aria-label="닫기" onClick={on_close}>×</button>
+                    <div><small>PLAYER PROFILE</small><h2>플레이어 프로필</h2></div>
+                    <UiButton ui_kind="icon" type="button" aria-label="닫기" onClick={on_close}>×</UiButton>
                 </header>
                 <div className="battle_profile_identity">
-                    <button type="button" className="battle_profile_avatar battle_profile_preview_button" aria-label="프로필 이미지 크게 보기" onClick={() => set_preview_open(true)}>
+                    <UiButton ui_kind="surface" type="button" className="battle_profile_avatar battle_profile_preview_button" aria-label="프로필 이미지 크게 보기" onClick={() => set_preview_open(true)}>
                         {skin ? <ProfileSkinImage skin={skin} /> : is_ai ? "AI" : player.nickname?.slice(0, 1)}
-                    </button>
-                    <div><h2>{player.oshi_mark} {player.nickname}</h2><span>{is_ai ? "AI 플레이어" : "플레이어"} · {wind_characters[player.seat_wind]}가 {player.seat_wind === "east" ? "· 선" : ""}</span></div>
+                    </UiButton>
+                    <div className="battle_profile_text"><h2 className="titled_nickname">{player.oshi_mark} <PlayerTitle title={public_profile?.title} /><span>{player.nickname}</span></h2>{public_profile?.status_message && <p className="battle_profile_message"><small>상태 메시지</small><span>{public_profile.status_message}</span></p>}<span>{is_ai ? "AI 플레이어" : "플레이어"} · {wind_characters[player.seat_wind]}가 {player.seat_wind === "east" ? "· 선" : ""}</span></div>
                 </div>
                 <div className="battle_profile_metrics">
                     <div><small>현재 점수</small><strong>{format_score(player.score)}</strong></div>
@@ -2230,10 +2265,10 @@ function BattleProfile({ player, on_close }) {
                 <h3>대국 전적</h3>
                 {statistics ? <div className="battle_profile_metrics">
                     <div><small>총 대국</small><strong>{total}전</strong></div>
-                    <div><small>평균 순위</small><strong>{total ? (ranks.reduce((sum, count, index) => sum + count * (index + 1), 0) / total).toFixed(2) : "—"}</strong></div>
+                    <div><small>평균 순위</small><strong>{total ? (ranks.reduce((sum, count, index) => sum + count * (index + 1), 0) / total).toFixed(2) : "0"}</strong></div>
                     <div><small>1위 비율</small><strong>{total ? Math.round(ranks[0] / total * 100) : 0}%</strong></div>
                 </div> : <p className="battle_profile_empty">{is_ai ? "AI 연습 전적은 기록되지 않습니다." : !player.is_local ? "상대방 누적 전적은 아직 제공되지 않습니다." : failed ? "전적을 불러오지 못했습니다." : "전적을 불러오는 중..."}</p>}
-                <button className="battle_profile_close" type="button" onClick={on_close}>닫기</button>
+                <div className="game_dialog_actions"><UiButton ui_kind="action" className="battle_profile_close ui_primary_action" type="button" onClick={on_close}>닫기</UiButton></div>
                 {preview_open && <ProfilePreview skin={skin || { symbol: is_ai ? "AI" : player.nickname?.slice(0, 1) }} on_close={() => set_preview_open(false)} />}
             </section>
         </div>

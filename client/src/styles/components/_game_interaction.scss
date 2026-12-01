@@ -583,8 +583,6 @@
     @include vw(gap, 20);
     @include vw(padding, 24);
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #a78b58 #142d25;
 }
 
 .game_result_winner {

@@ -1,3 +1,4 @@
+import { UiButton } from "../components/ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -236,7 +237,7 @@ export default function Auth({ mode, on_login_pending }) {
             close_auth();
         }}>
             <div className="auth_layout">
-                <button className="auth_close" type="button" aria-label="닫기" onClick={close_auth}>×</button>
+                <UiButton ui_kind="icon" className="auth_close" type="button" aria-label="닫기" onClick={close_auth}>×</UiButton>
                 <div className="auth_panel">
                     {!is_change && <nav className="auth_tabs" aria-label="계정 메뉴">
                         <Link to="/login" aria-current={!is_register ? "page" : undefined} onClick={() => set_notice("")}>로그인</Link>
@@ -271,7 +272,7 @@ export default function Auth({ mode, on_login_pending }) {
                                 </div>
                                 <div className="auth_check_row">
                                 <input id="auth_account_id" value={account_id} onChange={(event) => update_field("account_id", event.target.value)} autoComplete="username" required placeholder={is_register ? "영문과 숫자 조합 4~20자" : "아이디 입력"} />
-                                {is_register && <button type="button" disabled={busy || checks.account_id?.pending || !account_id} onClick={() => check_field("account_id", account_id)}>{checks.account_id?.pending ? "확인 중" : "중복 확인"}</button>}
+                                {is_register && <UiButton ui_kind="action" type="button" disabled={busy || checks.account_id?.pending || !account_id} onClick={() => check_field("account_id", account_id)}>{checks.account_id?.pending ? "확인 중" : "중복 확인"}</UiButton>}
                                 </div>
                                 {is_register && checks.account_id?.message && <p className="auth_check_message" data-available={checks.account_id.available} role="status">{checks.account_id.message}</p>}
                                 </>}
@@ -287,11 +288,11 @@ export default function Auth({ mode, on_login_pending }) {
                                         const value = event.target.value;
                                         update_field("nickname", nickname_composing.current ? value : limit_nickname(value));
                                     }} required />
-                                    <button type="button" disabled={busy || checks.nickname?.pending || !nickname} onClick={() => {
+                                    <UiButton ui_kind="action" type="button" disabled={busy || checks.nickname?.pending || !nickname} onClick={() => {
                                         if (!nickname_composing.current) {
                                             check_field("nickname", nickname);
                                         }
-                                    }}>{checks.nickname?.pending ? "확인 중" : "중복 확인"}</button>
+                                    }}>{checks.nickname?.pending ? "확인 중" : "중복 확인"}</UiButton>
                                     </div>
                                     {checks.nickname?.message && <p className="auth_check_message" data-available={checks.nickname.available} role="status">{checks.nickname.message}</p>}
                                 </>}
@@ -301,7 +302,7 @@ export default function Auth({ mode, on_login_pending }) {
                                         set_password(event.target.value);
                                         set_notice("");
                                     }} aria-invalid={!is_register && !is_change && !!notice} autoComplete={is_register ? "new-password" : "current-password"} required placeholder="비밀번호를 입력해 주세요." aria-describedby={is_register ? "auth_password_rules" : undefined} />
-                                    <button type="button" onClick={() => set_show_password(!show_password)} aria-pressed={show_password}>{show_password ? "숨기기" : "보기"}</button>
+                                    <UiButton ui_kind="action" type="button" onClick={() => set_show_password(!show_password)} aria-pressed={show_password}>{show_password ? "숨기기" : "보기"}</UiButton>
                                 </div>
                                 {is_register && <p className="auth_password_rules" id="auth_password_rules">※ 8자 이상, 특수문자 1개 이상 포함</p>}
                                 {is_change && <>
@@ -312,14 +313,14 @@ export default function Auth({ mode, on_login_pending }) {
                             </>
                         )}
                         {is_register && <div className="auth_join_notice">
-                            <button className="auth_policy_open" type="button" onClick={() => policy_ref.current.showModal()}>가입 및 개인정보 안내 보기 ›</button>
+                            <UiButton ui_kind="action" className="auth_policy_open" type="button" onClick={() => policy_ref.current.showModal()}>가입 및 개인정보 안내 보기 ›</UiButton>
                             <dialog className="auth_policy_dialog" ref={policy_ref} onClick={dialog_backdrop()} aria-label="가입 및 개인정보 안내" onCancel={(event) => {
                                 event.stopPropagation();
                             }}>
                                 <h2>가입 및 개인정보 안내</h2>
                                 <p>스텔라이브 비공식 팬메이드 게임입니다. 이메일·전화번호 인증 및 아이디·비밀번호 찾기를 제공하지 않으며, 운영자에게 요청해도 분실 계정 복구를 지원하지 않습니다.</p>
                                 <p>계정 ID, 닉네임, 비밀번호 해시, 게임 기록 및 아이템 정보를 계정 인증과 게임 운영에 사용합니다. 실제 개인정보가 포함된 ID나 닉네임은 피해주세요. 무료 재화와 아이템은 현금으로 교환할 수 없습니다.</p>
-                            <button className="auth_submit" type="button" onClick={() => policy_ref.current.close()}>닫기</button>
+                            <UiButton ui_kind="action" className="auth_submit" type="button" onClick={() => policy_ref.current.close()}>닫기</UiButton>
                             </dialog>
                             <label className="auth_join_confirm">
                                 <input type="checkbox" checked={accepted} onChange={(event) => set_accepted(event.target.checked)} required />
@@ -327,7 +328,7 @@ export default function Auth({ mode, on_login_pending }) {
                             </label>
                         </div>}
                         <p className="auth_inline_notice" role="status">{notice}</p>
-                        {<button className="auth_submit" type="submit" disabled={busy || (is_register && !accepted)} aria-busy={busy}>{is_change ? (busy ? "처리 중..." : "비밀번호 변경") : is_register ? (busy ? "처리 중..." : "회원가입") : "로그인"}</button>}
+                        {<UiButton ui_kind="action" className="auth_submit" type="submit" disabled={busy || (is_register && !accepted)} aria-busy={busy}>{is_change ? (busy ? "처리 중..." : "비밀번호 변경") : is_register ? (busy ? "처리 중..." : "회원가입") : "로그인"}</UiButton>}
                     </form>
                     {!is_change && <div className="auth_alternative">
                         <span>{is_register ? "이미 계정이 있으신가요?" : "아직 계정이 없으신가요?"}</span>

@@ -102,8 +102,6 @@ html body .app :is(dialog.auth, dialog.auth_dialog, dialog.settings_logout_dialo
     color: var(--ui_text);
     border: 1px solid var(--ui_border);
     box-shadow: 0 20px 80px #07132d60;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui_border) transparent;
 
     &::backdrop {
         background: #071127b8;
@@ -205,15 +203,13 @@ html[data-theme="dark"] body dialog.oshi_v41_picker {
     --oshi_accent: #a9c7ff;
 }
 
-html body dialog.oshi_v41_picker .oshi_v41_actions button:last-child {
+html body dialog.oshi_v41_picker .oshi_v41_actions button:last-child:not(.ui_standard) {
     background: var(--ui_primary);
     color: var(--ui_primary_text);
 }
 
 html body dialog:is(.oshi_v41_picker, .auth, .auth_policy_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog) {
     border-color: var(--ui_border);
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui_border) transparent;
 
     &::backdrop {
         background: #071127b8;
@@ -238,13 +234,13 @@ html body .app :is(.mypage, .collection, .gacha, .room, .settings) .page_header 
     }
 }
 
-html body .app dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog) button {
+html body .app dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:not(.ui_standard):not(.ui_game_switch) {
     background: var(--ui_field);
     color: var(--ui_text);
     border: 1px solid var(--ui_border);
 }
 
-html body .app dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:is(.mypage_primary, .game_dialog_primary) {
+html body .app dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:is(.mypage_primary, .game_dialog_primary):not(.ui_standard) {
     background: var(--ui_primary);
     color: var(--ui_primary_text);
 }
@@ -268,8 +264,8 @@ html[data-theme="dark"] {
     --ui_action: linear-gradient(125deg, #dce9ff, #8da9df);
 }
 
-html body .app :is(.mypage, .settings) button:not(.settings_switch):not(.page_header_back),
-html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .oshi_v41_picker, .auth_policy_dialog, .game_dialog) button {
+html body .app :is(.mypage, .settings) button:not(.settings_switch):not(.ui_game_switch):not(.page_header_back),
+html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .oshi_v41_picker, .auth_policy_dialog, .game_dialog) button:not(.ui_standard):not(.ui_game_switch) {
     background: var(--ui_field);
     color: var(--ui_text);
     border: 1px solid var(--ui_border);
@@ -289,8 +285,8 @@ html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .oshi_v41_p
 }
 
 html body .app :is(.mypage, .settings) button.mypage_primary,
-html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog, .auth_policy_dialog) button:is(.mypage_primary, .game_dialog_primary),
-html body dialog.oshi_v41_picker .oshi_v41_actions button:last-child,
+html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .game_dialog, .auth_policy_dialog) button:is(.mypage_primary, .game_dialog_primary):not(.ui_standard),
+html body dialog.oshi_v41_picker .oshi_v41_actions button:last-child:not(.ui_standard),
 html body dialog.auth_policy_dialog > button {
     background: var(--ui_action);
     color: var(--ui_primary_text);
@@ -298,7 +294,7 @@ html body dialog.auth_policy_dialog > button {
     font-weight: 600;
 }
 
-html body dialog.oshi_v41_picker .oshi_v41_member button[aria-pressed="true"] {
+html body dialog.oshi_v41_picker .oshi_v41_member button[aria-pressed="true"]:not(.ui_standard) {
     background: var(--oshi_selected);
     border-color: var(--oshi_accent);
 }
@@ -990,8 +986,6 @@ html body .app > .mypage {
             max-height: 100%;
             overflow-y: auto;
             overscroll-behavior-y: contain;
-            scrollbar-width: thin;
-            scrollbar-color: var(--ui_border) transparent;
             scrollbar-gutter: stable;
         }
     }
@@ -1003,8 +997,6 @@ html body .app > .mypage {
         align-content: start;
         overflow-y: auto;
         overscroll-behavior-y: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--ui_border) transparent;
 
         > .mypage_card {
             max-height: none;
@@ -1029,7 +1021,7 @@ html[data-theme="dark"] {
 }
 
 html body .app .collection :is(.collection_card, .collection_tabs button),
-html body dialog.oshi_v41_picker :is(.oshi_v41_member button, .oshi_v41_none) {
+html body dialog.oshi_v41_picker :is(.oshi_v41_member button, .oshi_v41_none):not(.ui_standard) {
     outline: none;
     border: 1px solid var(--ui_border);
     transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
@@ -1081,7 +1073,6 @@ html body dialog.oshi_v41_picker {
     }
 
     .oshi_v41_scroll {
-        scrollbar-color: var(--ui_selection) transparent;
     }
 }
 
@@ -1098,7 +1089,7 @@ html body dialog.oshi_v41_picker {
 
 @media (prefers-reduced-motion: reduce) {
     html body .app .collection :is(.collection_card, .collection_tabs button),
-    html body dialog.oshi_v41_picker :is(.oshi_v41_member button, .oshi_v41_none) {
+    html body dialog.oshi_v41_picker :is(.oshi_v41_member button, .oshi_v41_none):not(.ui_standard) {
         transition: none;
         transform: none;
     }
@@ -1120,11 +1111,11 @@ html body .app > .game {
         color: #edf4ff;
 
         .game_header_information > strong {
-            color: #edf4ff;
+            color: inherit;
         }
 
         .game_header_information > span {
-            color: #c6d8f5;
+            color: inherit;
             opacity: 1;
         }
     }
@@ -1503,7 +1494,6 @@ html body .app .game_result_panel {
         min-height: 0;
         flex: 1 1 auto;
         justify-content: flex-start;
-        scrollbar-color: #819cc8 #17243e;
     }
     .game_result_footer > span {
         color: #c4d6f5;
@@ -2037,6 +2027,25 @@ html body .app > .game {
 html body .app > .game .game_table .game_declaration_tests {
     display: block;
 
+    max-height: 55dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    .dev_actor_select {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+
+        select {
+            min-height: 32px;
+            width: 100%;
+            color: #edf4ff;
+            background: #294b7a;
+            border: 1px solid #829bc8;
+            border-radius: 4px;
+        }
+    }
+
     > summary {
         cursor: pointer;
         @include vw(font-size, 15);
@@ -2352,7 +2361,7 @@ html[data-theme="dark"] body .app > .game .game_dialog {
     }
 
     button[aria-checked="true"],
-    button.game_dialog_primary {
+    button.game_dialog_primary:not(.ui_standard) {
         background: #c8daf5;
         color: #172b4b;
     }
@@ -2532,7 +2541,6 @@ html:not([data-theme="dark"]) body .app .game_result_overlay .game_result_panel 
     }
 
     .game_result_content {
-        scrollbar-color: #819cc8 #e2eaf8;
     }
 }
 
@@ -2965,17 +2973,7 @@ html[data-theme="dark"] body .app > .settings {
     }
 }
 
-html[data-theme] body .app .game .game_table_surface::after {
-    position: absolute;
-    inset: -16px;
-    z-index: 1;
-    background-image: var(--table_skin_image, none);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    pointer-events: none;
-    content: "";
-}
+
 
 html[data-theme] body .app .game .mahjong_tile.is_back {
     background-image: var(--tile_skin_image, none), linear-gradient(145deg, var(--tile_back, #8aab80), var(--tile_back_edge, #63865d));
@@ -3296,7 +3294,6 @@ html body .app > .skin_workspace {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         grid-auto-rows: max-content;
         gap: 12px;
-        scrollbar-width: thin;
         overscroll-behavior: contain;
     }
     .atelier_grid > button, .atelier_reward {
@@ -3452,7 +3449,6 @@ html body .app > .skin_workspace {
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
         padding: 3px 8px 8px 3px;
     }
     .atelier_generation {
@@ -3794,7 +3790,6 @@ html body .app > .collection.skin_workspace {
     }
 
     .atelier_book {
-        scrollbar-color: var(--atelier_muted) transparent;
     }
 }
 
@@ -3913,8 +3908,6 @@ html body .app > .collection.skin_workspace.collection_book_v2 {
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--book_line) transparent;
         padding: 12px 8px 12px 0;
     }
 
@@ -4266,8 +4259,6 @@ html body .app > :is(.collection.skin_workspace.collection_book_v2, .gacha.skin_
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--ux_muted) transparent;
     }
 
     .atelier_generation > header {
@@ -5342,8 +5333,6 @@ html[data-theme] body .app > section.gacha.skin_workspace {
         gap: 8px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--ux_muted) transparent;
         > .atelier_hero {
             margin-top: auto;
             flex: 0 0 auto;
@@ -5842,8 +5831,6 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
         --dialog_action_hover: #334c80;
         --dialog_action_ink: #ffffff;
         .atelier_modal_list {
-            scrollbar-width: thin;
-            scrollbar-color: var(--dialog_scroll) transparent;
             scrollbar-gutter: stable;
             padding: 2px 8px 2px 2px;
             border: 0;
@@ -5853,16 +5840,6 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
             &:focus-visible {
                 outline: 1px solid var(--ux_accent);
                 outline-offset: -1px;
-            }
-            &::-webkit-scrollbar {
-                width: 6px;
-            }
-            &::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            &::-webkit-scrollbar-thumb {
-                background: var(--dialog_scroll);
-                border-radius: 8px;
             }
         }
         > button {
@@ -5912,20 +5889,8 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
             }
         }
         > .atelier_modal_list {
-            scrollbar-width: thin;
-            scrollbar-color: var(--dialog_scroll) transparent;
             &:focus-visible {
                 outline: 1px solid var(--ux_line);
-            }
-            &::-webkit-scrollbar {
-                width: 6px;
-            }
-            &::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            &::-webkit-scrollbar-thumb {
-                background: var(--dialog_scroll);
-                border-radius: 6px;
             }
         }
         > .banner_history {
@@ -5990,8 +5955,6 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
 /* Profile dashboard and secondary screen polish. */
 html[data-theme] body .app > .mypage:not(.settings) {
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui_border) transparent;
     > .page_header,
     > .mypage_content {
         width: 100%;
@@ -6049,16 +6012,10 @@ html[data-theme] body .app > .mypage:not(.settings) {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 14px;
-        min-height: 40px;
+        padding-inline: 14px;
         font-size: 14px;
-        background: var(--ui_field);
-        color: var(--ui_text);
-        border: 0;
-        border-radius: 8px;
-        &:hover {
-            background: color-mix(in srgb, var(--ui_field) 80%, var(--ui_selection));
-        }
+        flex-shrink: 0;
+        width: 100%;
     }
     .mypage_statistics {
         gap: 20px;
@@ -6122,8 +6079,6 @@ html[data-theme] body .app > .mypage:not(.settings) {
     .mypage_history {
         max-height: 280px;
         gap: 0;
-        scrollbar-width: thin;
-        scrollbar-color: var(--ui_border) transparent;
     }
     .mypage_history_row {
         background: transparent;
@@ -6164,8 +6119,6 @@ html[data-theme] body .app > .settings {
 }
 html[data-theme] body .app .friend_match_panel {
     border-radius: 16px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui_border) transparent;
     .friend_match_modes button {
         border-radius: 8px;
     }
@@ -6679,8 +6632,6 @@ html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] {
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--news_accent) transparent;
         @include vw(padding-right, 8);
     }
 
@@ -6739,8 +6690,6 @@ html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] {
     border: 1px solid var(--popup_line) !important;
     @include vw(border-radius, 24);
     box-shadow: 0 16px 60px #08152d55, inset 0 0 32px #a6b9e014;
-    scrollbar-width: thin;
-    scrollbar-color: var(--popup_line) transparent;
     max-height: 88dvh;
     overscroll-behavior: contain;
 
@@ -6812,9 +6761,9 @@ html body .app .friend_match_panel {
 }
 
 html body dialog.game_confirm_dialog button,
-html body .app :is(.battle_profile_close, .lobby_admin_panel button),
-html body dialog:is(.room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:not(.settings_switch),
-html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button {
+html body .app .lobby_admin_panel button:not(.ui_standard),
+html body dialog:is(.room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:not(.settings_switch):not(.ui_game_switch):not(.ui_standard),
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:not(.ui_standard) {
     background: var(--popup_field) !important;
     color: var(--popup_text) !important;
     border: 1px solid var(--popup_line) !important;
@@ -6829,7 +6778,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.
 }
 
 html body dialog.game_confirm_dialog .game_confirm_accept,
-html body dialog.game_dialog button.game_dialog_primary {
+html body dialog.game_dialog button.game_dialog_primary:not(.ui_standard) {
     background: var(--popup_primary) !important;
     color: var(--popup_primary_text) !important;
 }
@@ -6865,7 +6814,6 @@ html[data-theme] body .app dialog.auth.auth_compact[open] {
     border: 1px solid var(--popup_line);
     @include vw(border-radius, 24);
     box-shadow: 0 20px 80px #080f3060, inset 0 0 28px var(--popup_glow);
-    scrollbar-color: var(--popup_line) transparent;
 
     .auth_panel {
         background: transparent;
@@ -7564,138 +7512,202 @@ html[data-motion="off"] body :is(.app, dialog, .pastel_portal) :is(button, [role
 }
 
 
-/* Round settlement: clear hand, yaku, payout and player score hierarchy. */
+/* Round settlement: one surface, clear score hierarchy. */
 html body .app .game_result_overlay .game_result_panel {
-    --result_surface: #f8faff;
-    --result_card: #e8edf7;
-    --result_row: #f4f7fc;
-    --result_ink: #24385f;
-    --result_muted: #536783;
-    --result_border: #b8c6db;
+    --result_surface: #f0f1fa;
+    --result_row: #e5e7f4;
+    --result_ink: #292e50;
+    --result_muted: #626985;
+    --result_border: #c9cde1;
+    --round_result_accent: #805819;
+    --round_result_winner_surface: #dce0f2;
     background: var(--result_surface);
     color: var(--result_ink);
-    border-color: var(--result_border);
+    border: 1px solid var(--result_border);
     @include vw(border-radius, 18);
     overflow: hidden;
 
     .game_result_header {
-        flex-shrink: 0;
-        @include vw(padding, 22);
-        border-bottom: 1px solid var(--result_border);
-        background: var(--result_card);
-
+        background: transparent;
+        border: 0;
+        @include vw(padding, 24);
         > strong {
-            @include vw(font-size, 42);
-            font-weight: 800;
+            @include vw(font-size, 46);
+            color: var(--round_result_accent);
         }
     }
 
     .game_result_content {
-        min-height: 0;
-        overflow-y: auto;
-        @include vw(padding, 20);
-        @include vw(gap, 16);
+        background: transparent;
+        @include vw(padding, 24);
+        @include vw(padding-top, 0);
+        @include vw(gap, 24);
     }
 
     .game_result_winner {
-        background: var(--result_card);
-        border: 1px solid var(--result_border);
-        @include vw(border-radius, 12);
-        @include vw(padding, 18);
-        @include vw(gap, 14);
+        background: transparent;
+        border: 0;
+        padding: 0;
+        @include vw(gap, 18);
     }
 
     .game_result_hand_layout {
-        @include vw(gap, 12);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .game_result_hand_main {
+        display: grid;
+        justify-items: start;
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .game_result_hand {
+        justify-content: flex-start;
+        padding-block: 0;
+    }
+
+    .game_result_concealed {
+        justify-content: flex-start;
+    }
+
+    .game_result_winning_tile {
+        margin: 0;
+        line-height: 1.4;
+        text-align: left;
+        color: var(--result_muted);
     }
 
     .game_result_dora {
-        @include vw(padding-top, 8);
-        border-top: 1px solid var(--result_border);
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        border: 0;
+        padding: 0;
+        gap: 12px 20px;
+
+        .game_result_dora_group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            text-align: center;
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 100%;
+            gap: 8px;
+
+            > span {
+                @include vw(font-size, 14);
+                line-height: 1.4;
+                color: var(--result_muted);
+                white-space: nowrap;
+            }
+        }
+
+        .game_result_dora_tiles {
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 0;
+            @include vw(gap, 5);
+        }
     }
 
     .game_result_yaku {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        @include vw(gap, 6);
+        @include vw(gap, 8);
     }
 
     .game_result_yaku_item {
-        background: var(--result_row);
-        @include vw(border-radius, 6);
-        @include vw(padding, 9);
-        @include vw(font-size, 16);
+        background: transparent;
+        border: 0;
+        @include vw(padding, 8);
+        > span {
+            color: var(--result_ink);
+        }
+        > strong {
+            color: var(--round_result_accent);
+        }
     }
 
     .game_result_total {
         background: var(--result_row);
-        border: 1px solid var(--result_border);
+        border: 0;
         @include vw(border-radius, 10);
-        @include vw(padding, 14);
-        @include vw(gap, 10);
-
+        @include vw(padding, 20);
+        @include vw(gap, 12);
         > span {
+            color: var(--round_result_accent);
             @include vw(font-size, 24);
-            font-weight: 800;
         }
-
         .game_result_points_inline > strong {
-            @include vw(font-size, 34);
-            font-weight: 800;
-            color: var(--result_ink);
+            color: var(--round_result_accent);
+            @include vw(font-size, 42);
             font-variant-numeric: tabular-nums;
         }
     }
 
     .game_result_scores {
-        background: var(--result_card);
-        border: 1px solid var(--result_border);
-        @include vw(border-radius, 12);
-        @include vw(padding, 10);
-        @include vw(gap, 5);
-
+        background: transparent;
+        border: 0;
+        padding: 0;
+        @include vw(gap, 6);
         &::before {
             content: "점수 정산";
             color: var(--result_muted);
-            @include vw(font-size, 15);
+            @include vw(font-size, 16);
             font-weight: 700;
-            @include vw(padding, 5);
+            @include vw(padding-bottom, 8);
         }
     }
 
     .game_result_score_player {
-        background: var(--result_row);
-        @include vw(border-radius, 6);
-        @include vw(min-height, 42);
-        @include vw(padding, 9);
+        background: transparent;
+        grid-template-columns: max-content minmax(0, 1fr) minmax(0, .5fr) minmax(0, .6fr);
+        align-items: center;
+        @include vw(min-height, 46);
+        @include vw(padding, 10);
         font-variant-numeric: tabular-nums;
-
         &.is_winner {
             background: var(--round_result_winner_surface);
+            box-shadow: none;
         }
     }
 
     .game_result_footer {
-        flex-shrink: 0;
-        background: var(--result_card);
-        border-top: 1px solid var(--result_border);
-        @include vw(padding, 16);
-
-        .game_result_next_button {
-            @include vw(min-height, 48);
-            @include vw(border-radius, 10);
-            font-weight: 700;
-        }
+        background: transparent;
+        border: 0;
+        @include vw(padding, 24);
     }
 }
 
 html[data-theme="dark"] body .app .game_result_overlay .game_result_panel {
-    --result_surface: #1b2943;
-    --result_card: #23334f;
-    --result_row: #192740;
-    --result_ink: #e5edff;
-    --result_muted: #a8b9d7;
-    --result_border: #465d80;
+    --result_surface: #252943;
+    --result_row: #333956;
+    --result_ink: #f1f2fc;
+    --result_muted: #b9bfd9;
+    --result_border: #505775;
+    --round_result_accent: #f2d99e;
+    --round_result_winner_surface: #383e5e;
+}
+
+html:not([data-theme="dark"]) body .app .game_result_overlay .game_result_panel {
+    background: var(--result_surface);
+    color: var(--result_ink);
+    :is(.game_result_winner, .game_result_scores) {
+        background: transparent;
+    }
+    .game_result_score_player {
+        background: transparent;
+        &.is_winner {
+            background: var(--round_result_winner_surface);
+        }
+    }
 }
 
 @media (max-width: 600px) {
@@ -7703,7 +7715,6 @@ html[data-theme="dark"] body .app .game_result_overlay .game_result_panel {
         .game_result_yaku {
             grid-template-columns: minmax(0, 1fr);
         }
-
         .game_result_points_inline {
             flex-wrap: wrap;
         }
@@ -7769,8 +7780,8 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelie
     z-index: 2;
 }
 
-html[data-theme="light"] body dialog.game_dialog button.game_dialog_primary,
-html[data-theme="light"] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:last-child {
+html[data-theme="light"] body dialog.game_dialog button.game_dialog_primary:not(.ui_standard),
+html[data-theme="light"] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:last-child:not(.ui_standard) {
     background: #dce5f4 !important;
     color: #24385f !important;
     border: 1px solid #a4b5ce !important;
@@ -7824,13 +7835,14 @@ html[data-theme] body .app > .lobby.lobby_news_v2 {
         > .lobby_menu_symbol {
             display: grid;
             place-items: center;
-            top: 50%;
-            bottom: auto;
+            top: 0;
+            bottom: 0;
+            margin-block: auto;
             @include vw(right, 18);
             @include vw(width, 58);
             @include vw(height, 58);
             @include vw(border-radius, 16);
-            transform: translateY(-50%);
+            transform: none;
             font-size: 0;
             opacity: 1;
             background: #829bc21c;

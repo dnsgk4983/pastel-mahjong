@@ -1,7 +1,11 @@
+import PlayerTitle, { use_player_title } from "../components/player_title";
+import PlayerFeatures from "../components/player_features";
+import { UiButton } from "../components/ui_controls";
+import FallingStars from "../components/falling_stars";
+import { UiArrow } from "../components/ui_controls";
 import use_queue_counts from "../hooks/use_queue_counts";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import "../styles/pages/_notice_scroll.scss";
-import "../styles/pages/_lobby_stars.scss";
 import "../styles/pages/_lobby_mobile_fix.scss";
 import OnlineMatch from "../components/online_match";
 import socket from "../services/socket";
@@ -26,6 +30,7 @@ const banner_links = {
     banner3: "https://fanding.kr/@stellive/section/22633/"
 };
 const banner_deadlines = {
+    banner1: "2027-01-01",
     banner2: "2026-12-22",
     banner3: "2026-12-03"
 };
@@ -51,6 +56,7 @@ function LobbyBanner() {
     useEffect(() => () => clearTimeout(transition_timer.current), []);
     const gesture = useRef(null);
     const dragged = useRef(false);
+    const pending_direction = useRef(0);
     const count = lobby_banners.length;
     const [, refresh_date] = useState(0);
     useEffect(() => {
@@ -58,7 +64,11 @@ function LobbyBanner() {
         return () => clearInterval(timer);
     }, []);
     function move(direction) {
-        if (count < 2 || transition_lock.current) return;
+        if (count < 2) return;
+        if (transition_lock.current) {
+            pending_direction.current = direction;
+            return;
+        }
         transition_lock.current = true;
         set_previous(index);
         set_direction(direction);
@@ -68,15 +78,49 @@ function LobbyBanner() {
             transition_lock.current = false;
         }, 720);
     }
+    useEffect(() => {
+        if (previous === null && pending_direction.current) {
+            const next_direction = pending_direction.current;
+            pending_direction.current = 0;
+            move(next_direction);
+        }
+    }, [previous]);
+    useEffect(() => {
+        if (count < 2) return;
+        const timer = setTimeout(() => {
+            if (!document.hidden && gesture.current === null) move(1);
+        }, 5000);
+        const retry = setInterval(() => {
+            if (!document.hidden && gesture.current === null) move(1);
+        }, 10000);
+        return () => {
+            clearTimeout(timer);
+            clearInterval(retry);
+        };
+    }, [index, count]);
+    const banner_ref = useRef(null);
+    useEffect(() => {
+        const element = banner_ref.current;
+        if (!element || count < 2) return;
+        const wheel = event => {
+            event.preventDefault();
+            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+            if (Math.abs(delta) > 2) move(delta > 0 ? 1 : -1);
+        };
+        element.addEventListener("wheel", wheel, { passive: false });
+        return () => element.removeEventListener("wheel", wheel);
+    }, [index, count]);
     if (!count) return null;
     const banner = lobby_banners[index];
     const remaining = banner_remaining(banner.name);
     return (
-        <div className="lobby_ad_joke lobby_ad_banner">
-            <a className="banner_surface" href={banner.href} target="_blank" rel="noopener noreferrer"
+        <div className="lobby_ad_joke lobby_ad_banner" ref={banner_ref}>
+            <a className="banner_surface" href={banner.href} target="_blank" rel="noopener noreferrer" draggable={false}
+                onDragStart={event => event.preventDefault()}
                 onPointerDown={event => {
                     dragged.current = false;
                     if (count > 1 && event.button === 0) {
+                        event.preventDefault();
                         gesture.current = event.clientX;
                         event.currentTarget.setPointerCapture(event.pointerId);
                     }
@@ -90,6 +134,7 @@ function LobbyBanner() {
                     if (Math.abs(distance) > 35) move(distance < 0 ? 1 : -1);
                     gesture.current = null;
                 }}
+                onLostPointerCapture={() => { gesture.current = null; }}
                 onPointerCancel={() => { gesture.current = null; dragged.current = true; }}
                 onClick={event => { if (dragged.current || !banner.href) event.preventDefault(); dragged.current = false; }}>
                 {previous !== null && <img className={direction > 0 ? "banner_exit_next" : "banner_exit_prev"} key={lobby_banners[previous].name} src={lobby_banners[previous].src} alt="" aria-hidden="true" draggable={false} />}
@@ -97,15 +142,40 @@ function LobbyBanner() {
             </a>
             {remaining && <span className="banner_deadline">{remaining}</span>}
             {count > 1 && <div className="banner_pager">
-                <button type="button" aria-label="이전 배너" onClick={() => move(-1)}>‹</button>
+                <UiArrow direction="prev" aria-label="이전 배너" onClick={() => move(-1)} />
                 <span aria-live="polite">{index + 1} / {count}</span>
-                <button type="button" aria-label="다음 배너" onClick={() => move(1)}>›</button>
+                <UiArrow direction="next" aria-label="다음 배너" onClick={() => move(1)} />
             </div>}
         </div>
     );
 }
 
 const notices = [
+    {
+        id: "2026-12-02-v0.1.5-hotfix",
+        date: "2026.12.02",
+        title: "Ver. 0.1.5 Hotfix",
+        items: [
+            "출석: 월간 별빛 출석부 추가 (매일 200 별빛, 연속 7일마다 추가 500 별빛)",
+            "출석: 로그인 후 공지사항에 이어 출석부 표시 및 로비 상단 바로가기 추가",
+            "출석: 보상 수령 토스트 및 팝업 종료 처리 개선",
+            "프로필: 칭호 및 상태 메시지 기능 추가",
+            "칭호: 멤버 프로필 보유 및 누적 출석 업적에 따른 칭호 추가",
+            "칭호: 멤버별 고유 색상과 닉네임 앞 칭호 표시 적용",
+            "마이페이지: 계정 아이디 표시 제거 및 상태 메시지 영역 분리",
+            "로비: 매칭 상태 표시 위치 및 메뉴 SVG 정렬 개선",
+            "로비: 캐릭터 선택 및 자동 전환 버튼 디자인 개선",
+            "대국: 최초 AI 연습 대국 중복 로딩 표시 조건 개선",
+            "대국: 마작판 프레임 배치 및 플레이어 카드 디자인 개선",
+            "대국: 도라 정보, 중앙 점수판, 행동 선택 및 상태 패널 입체감 개선",
+            "대국: 상세 프로필 및 환경설정 팝업 디자인 개선",
+            "DEV: 대국 선언 테스트 기능 개선",
+            "UI: 공통 버튼 및 팝업 스타일 정비, 닫기 버튼 색상 구분",
+            "UI: 별빛공방, 스킨 보관함, 대기실, 마이페이지 및 환경설정 디자인 개선",
+            "UI: 라이트·다크 모드 가독성 및 스크롤바 개선",
+            "모바일: 화면별 내부 스크롤, 팝업 높이 및 반응형 배치 개선",
+        ]
+    },
     {
         id: "2026-12-01-v0.1.5-ui",
         date: "2026.12.01",
@@ -270,10 +340,10 @@ function NoticeDialog({ on_close }) {
             <div className="notice_body">
                 <nav className="notice_list" aria-label="공지 목록">
                     {notices.map((notice) => (
-                        <button type="button" key={notice.id} aria-pressed={selected_id === notice.id} onClick={() => set_selected_id(notice.id)}>
+                        <UiButton ui_kind="action" type="button" key={notice.id} aria-pressed={selected_id === notice.id} onClick={() => set_selected_id(notice.id)}>
                             <small>{notice.date}</small>
                             <strong>{notice.title}</strong>
-                        </button>
+                        </UiButton>
                     ))}
                 </nav>
                 <article className="notice_detail" ref={detail_ref}>
@@ -289,10 +359,23 @@ function NoticeDialog({ on_close }) {
                     <input type="checkbox" checked={hide_notice} onChange={(event) => set_hide_notice(event.target.checked)} />
                     하루 동안 보지 않기
                 </label>
-                <button type="button" className="notice_confirm" onClick={() => on_close(hide_notice)}>확인</button>
+                <UiButton ui_kind="action" type="button" className="notice_confirm" onClick={() => on_close(hide_notice)}>확인</UiButton>
             </footer>
         </dialog>
     );
+}
+
+function set_online_queue_surface(element) {
+    if (element) {
+        element.style.setProperty("background", "#293D70", "important");
+    }
+}
+
+function set_online_card_ink(element) {
+    if (element) {
+        element.style.setProperty("color", "#FFFFFF", "important");
+        element.style.setProperty("opacity", "1", "important");
+    }
 }
 
 export default function Lobby({ on_online_open, online_waiting = false, on_cancel_waiting }) {
@@ -374,6 +457,7 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
     const [is_dev_console_open, set_is_dev_console_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
+    const equipped_title = use_player_title(profile.id, true);
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [pending_mode, set_pending_mode] = useState(null);
     const [cancel_busy, set_cancel_busy] = useState(false);
@@ -419,6 +503,13 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
             return true;
         }
     });
+
+    const [attendance_ready, set_attendance_ready] = useState(false);
+    useEffect(() => {
+        if (!notice_open && profile.oshi_selected_at != null && get_token()) {
+            set_attendance_ready(true);
+        }
+    }, [notice_open, profile.oshi_selected_at]);
 
     function close_notice(hide) {
         try {
@@ -599,18 +690,9 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
     return (
         <section className={`lobby lobby_news_v2 ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
             
-            <div className="lobby_falling_stars" aria-hidden="true">
-                {Array.from({ length: 12 }, (_, index) => (
-                    <span key={index} style={{
-                        "--star_x": -15 + ((index * 37) % 115),
-                        "--star_delay": -index * 2.7,
-                        "--star_duration": 5 + (index % 4) * 1.4,
-                        "--star_size": 2 + (index % 3)
-                    }} />
-                ))}
-            </div>
+            <FallingStars />
             <header className="lobby_header">
-                <button className="lobby_profile" onClick={() => navigate("/mypage")}>
+                <UiButton ui_kind="surface" className="lobby_profile" onClick={() => navigate("/mypage")}>
                     <span className="lobby_avatar" style={{ background: profile_skin?.color, overflow: "hidden" }} aria-hidden="true">
                         {profile_skin?.image ? (
                             <img src={profile_skin.image} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
@@ -621,33 +703,34 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                     <span className="lobby_identity">
                         <span className="lobby_identity_name">
                             {profile.oshi?.oshi_mark && <span className="lobby_oshi">{profile.oshi.oshi_mark}</span>}
-                            <strong>{profile.nickname || "플레이어"}</strong>
+                            <strong className="titled_nickname"><PlayerTitle title={equipped_title} /><span>{profile.nickname || "플레이어"}</span></strong>
                         </span>
                         <small>마이페이지 ›</small>
                     </span>
-                </button>
+                </UiButton>
                 <div className="lobby_brand" aria-label="Pastel Mahjong">
                     <strong>PASTEL MAHJONG</strong>
                     <small>R I I C H I  ·  M A H J O N G</small>
                 </div>
-                <button className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
+                <UiButton ui_kind="surface" className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
                     <span className="lobby_currency_icon" aria-hidden="true">✦</span>
                     <span className="lobby_currency_value">
                         <small>별빛</small>
                         <strong>{get_rewards().balance.toLocaleString()}</strong>
                     </span>
-                </button>
-                {admin_players !== null && <button type="button" className="lobby_news_button" onClick={() => set_admin_open(true)}>접속 관리</button>}
-                <button type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
+                </UiButton>
+                {admin_players !== null && <UiButton ui_kind="surface" type="button" className="lobby_news_button" onClick={() => set_admin_open(true)}>접속 관리</UiButton>}
+                <UiButton ui_kind="surface" type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
                     <span aria-hidden="true">✦</span> 공지사항
-                </button>
-                {(import.meta.env.DEV || admin_players !== null) && <button type="button" className="lobby_news_button lobby_dev_menu" onClick={() => set_is_dev_console_open(true)}>DEV</button>}
-                <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </UiButton>
+                <PlayerFeatures mode="attendance" lobby automatic={attendance_ready && !notice_open} />
+                {(import.meta.env.DEV || admin_players !== null) && <UiButton ui_kind="surface" type="button" className="lobby_news_button lobby_dev_menu" onClick={() => set_is_dev_console_open(true)}>DEV</UiButton>}
+                <UiButton ui_kind="surface" className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></UiButton>
             </header>
             {admin_open && admin_players !== null && (
                 <div className="lobby_admin_overlay" onClick={(event) => { if (event.target === event.currentTarget) set_admin_open(false); }} role="dialog" aria-modal="true" aria-label="접속 관리">
                     <section className="lobby_admin_panel">
-                        <header><strong>접속 관리 · {admin_players.length}명</strong><button type="button" onClick={() => set_admin_open(false)}>닫기</button></header>
+                        <header><strong>접속 관리 · {admin_players.length}명</strong><UiButton ui_kind="action" type="button" onClick={() => set_admin_open(false)}>닫기</UiButton></header>
                         <div className="lobby_admin_list">
                             {admin_players.map((player, index) => <div key={index}><strong>{player.nickname}</strong><span>{player.status}</span></div>)}
                         </div>
@@ -699,17 +782,17 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                     </div>
                 ))}
                 <div className="lobby_character_controls">
-                    <button aria-label="이전 캐릭터" onClick={() => change_character(-1)}>‹</button>
+                    <UiButton ui_kind="surface" aria-label="이전 캐릭터" onClick={() => change_character(-1)}>‹</UiButton>
                     <div className="lobby_character_counter" aria-live="polite">
                         <strong>{character.name || "캐릭터"}</strong>
                         <span>{character_index + 1} / {lobby_characters.length}</span>
                         <progress max={lobby_characters.length} value={character_index + 1} aria-label="캐릭터 순서" />
                     </div>
-                    <button aria-label="다음 캐릭터" onClick={() => change_character(1)}>›</button>
-                    <button aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</button>
+                    <UiButton ui_kind="surface" aria-label="다음 캐릭터" onClick={() => change_character(1)}>›</UiButton>
+                    <UiButton ui_kind="surface" aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</UiButton>
                 </div>
             </div>
-            <button className="lobby_menu_button online_match_launch" onClick={on_online_open}>
+            <UiButton ui_kind="menu" className="lobby_menu_button online_match_launch" onClick={on_online_open}>
                 <div className="online_launch_copy">
                     <div className="online_launch_heading">
                         <div><small>ONLINE MATCH</small><strong>온라인 대국</strong></div>
@@ -717,24 +800,24 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                     </div>
                     <div className="online_launch_queues">
                         {[["동풍전", queue_counts?.tonpuu], ["반장전", queue_counts?.hanchan]].map(([label, count]) => (
-                            <div className="online_queue_card" key={label}>
-                                <div><span>{label}</span><b>{count ?? 0} / 4</b></div>
+                            <div className="online_queue_card" key={label} ref={set_online_queue_surface}>
+                                <div><span ref={set_online_card_ink}>{label}</span><b ref={set_online_card_ink}>{count ?? 0} / 4</b></div>
                             </div>
                         ))}
                     </div>
                     <div className="online_launch_footer">
-                        <span role="status">● 접속 중 {`${(online_count ?? 0).toLocaleString()}명`}</span>
+                        <span role="status" ref={set_online_card_ink}>● 접속 중 {`${(online_count ?? 0).toLocaleString()}명`}</span>
 
                     </div>
                 </div>
-            </button>
+            </UiButton>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
-                <button className="lobby_menu_button" onClick={() => open_mode("friend")}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
-                <button className="lobby_menu_button" onClick={() => open_mode("practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
+                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => open_mode("friend")}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></UiButton>
+                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => open_mode("practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></UiButton>
                 </nav>
             <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
-                <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
-                <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
+                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></UiButton>
+                <UiButton ui_kind="menu" className="lobby_menu_button lobby_atelier_accent" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></UiButton>
             </nav>
             <LobbyBanner />
             <dialog ref={cancel_dialog} className="queue_cancel_dialog" onCancel={(event) => { if (cancel_busy) event.preventDefault(); }}>
@@ -742,11 +825,12 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                 <p>현재 온라인 매칭을 취소하고 이동합니다.</p>
                 {cancel_error && <p role="alert">{cancel_error}</p>}
                 <div className="queue_cancel_actions">
-                    <button disabled={cancel_busy} onClick={() => cancel_dialog.current.close()}>계속 대기</button>
-                    <button disabled={cancel_busy} onClick={confirm_cancel}>대기 취소</button>
+                    <UiButton ui_kind="action" disabled={cancel_busy} onClick={() => cancel_dialog.current.close()}>계속 대기</UiButton>
+                    <UiButton ui_kind="action" disabled={cancel_busy} onClick={confirm_cancel}>대기 취소</UiButton>
                 </div>
             </dialog>
             {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
+            
             
             {(import.meta.env.DEV || admin_players !== null) && (
                 <>
@@ -790,6 +874,7 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                             ]
                         }
                     }}
+                    reward_status="✦ +200 별빛 (미리보기 · 실제 지급 없음)"
                     on_close={() => set_is_result_preview_open(false)}
                 />
             )}
@@ -837,7 +922,7 @@ function DevTestConsole({ on_close, on_action }) {
                     <h2 id="dev_test_console_title">테스트 콘솔</h2>
                     <p>화면 미리보기와 개발용 대국 진입을 한곳에서 실행</p>
                 </div>
-                <button type="button" className="dev_test_console_close" onClick={on_close} aria-label="테스트 콘솔 닫기">×</button>
+                <UiButton ui_kind="icon" type="button" className="dev_test_console_close" onClick={on_close} aria-label="테스트 콘솔 닫기">×</UiButton>
             </header>
 
             <div className="dev_test_console_body">
@@ -847,15 +932,15 @@ function DevTestConsole({ on_close, on_action }) {
                         <small>로컬 테스트 대국으로 이동</small>
                     </div>
                     <div className="dev_test_actions">
-                        <button type="button" className="is_primary" onClick={() => choose("declarations")}>
+                        <UiButton ui_kind="action" type="button" className="is_primary" onClick={() => choose("declarations")}>
                             <span>宣</span><strong>선언·행동 테스트</strong><small>리치 · 더블 리치 · 치퐁깡 · 론 · 쯔모 · 유국</small>
-                        </button>
-                        <button type="button" onClick={() => choose("game_demo")}>
+                        </UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("game_demo")}>
                             <span>牌</span><strong>기본 대국 화면</strong><small>로컬 대국 테이블 및 플레이어 UI</small>
-                        </button>
-                        <button type="button" onClick={() => choose("practice")}>
+                        </UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("practice")}>
                             <span>AI</span><strong>AI 연습 대국</strong><small>타이머 · AI 진행 · 대국 흐름</small>
-                        </button>
+                        </UiButton>
                     </div>
                 </section>
 
@@ -865,9 +950,9 @@ function DevTestConsole({ on_close, on_action }) {
                         <small>서버 기록을 생성하지 않는 미리보기</small>
                     </div>
                     <div className="dev_test_actions dev_test_actions_compact">
-                        <button type="button" onClick={() => choose("ron_result")}><strong>론 결과</strong><small>화료 캐릭터 · 역 · 점수 정산</small></button>
-                        <button type="button" onClick={() => choose("match_result")}><strong>대국 종료 결과</strong><small>최종 순위 · 점수 · 보상</small></button>
-                        <button type="button" onClick={() => choose("match_found")}><strong>매칭 완료</strong><small>매칭 완료 로딩 및 전환</small></button>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("ron_result")}><strong>론 결과</strong><small>화료 캐릭터 · 역 · 점수 정산</small></UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("match_result")}><strong>대국 종료 결과</strong><small>최종 순위 · 점수 · 보상</small></UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("match_found")}><strong>매칭 완료</strong><small>매칭 완료 로딩 및 전환</small></UiButton>
                     </div>
                 </section>
 
@@ -877,18 +962,18 @@ function DevTestConsole({ on_close, on_action }) {
                         <small>각 화면으로 바로 이동</small>
                     </div>
                     <div className="dev_test_quick_links">
-                        <button type="button" onClick={() => choose("friend_match")}>친선전 대기실</button>
-                        <button type="button" onClick={() => choose("settings")}>환경설정</button>
-                        <button type="button" onClick={() => choose("mypage")}>마이페이지</button>
-                        <button type="button" onClick={() => choose("collection")}>스킨 보관함</button>
-                        <button type="button" onClick={() => choose("atelier")}>별빛공방</button>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("friend_match")}>친선전 대기실</UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("settings")}>환경설정</UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("mypage")}>마이페이지</UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("collection")}>스킨 보관함</UiButton>
+                        <UiButton ui_kind="action" type="button" onClick={() => choose("atelier")}>별빛공방</UiButton>
                     </div>
                 </section>
             </div>
 
             <footer className="dev_test_console_footer">
                 <span><i aria-hidden="true" /> 개발 환경 및 관리자 전용</span>
-                <button type="button" onClick={on_close}>닫기</button>
+                <UiButton ui_kind="compact" type="button" onClick={on_close}>닫기</UiButton>
             </footer>
         </dialog>
     );

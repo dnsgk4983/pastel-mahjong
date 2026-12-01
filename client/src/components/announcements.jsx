@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { request } from "../services/auth";
@@ -90,7 +91,7 @@ export default function Announcements() {
                 </div>
                 {popup && (
                     <footer className="announcement_footer">
-                        <button type="button" onClick={() => set_dismissed((previous) => [...previous, key(notice)])}>확인</button>
+                        <UiButton ui_kind="action" type="button" onClick={() => set_dismissed((previous) => [...previous, key(notice)])}>확인</UiButton>
                     </footer>
                 )}
             </section>

@@ -116,8 +116,6 @@
         overflow-y: auto;
         flex: 1;
         min-height: 0;
-        scrollbar-width: thin;
-        scrollbar-color: var(--pastel_accent) transparent;
         @include vw(padding, 4);
     }
     .inventory_group {

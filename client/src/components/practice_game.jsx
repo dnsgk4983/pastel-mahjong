@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import GameSettings from "./game_settings";
 import Entry from "../pages/entry";
@@ -7,6 +8,7 @@ import { GameTableView } from "./game_table";
 import MatchResult from "./match_result";
 import socket from "../services/socket";
 import { get_player, get_token, restore_auth } from "../services/auth";
+import { get_matches } from "../services/matches";
 import { use_game_skins } from "../hooks/use_game_skins";
 
 function request_event(event, payload = {}) {
@@ -25,6 +27,7 @@ export default function PracticeGame({ friend_room_id = null }) {
     const navigate = useNavigate();
     const match_type = friend_room_id ? "friend" : "practice";
     const [state, set_state] = useState(null);
+    const [saved_reward, set_saved_reward] = useState(null);
     const [room_profiles, set_room_profiles] = useState({});
     const [error, set_error] = useState("");
     const [busy, set_busy] = useState(false);
@@ -42,9 +45,34 @@ export default function PracticeGame({ friend_room_id = null }) {
     const player_id = get_player()?.id;
 
     const active_room_id = state?.room_id;
+    const [initial_deal_ready, set_initial_deal_ready] = useState(Boolean(friend_room_id));
 
     useEffect(() => {
-        if (!active_room_id || !friend_room_id) {
+        if (initial_deal_ready || !state || state.begun === false) {
+            return;
+        }
+        const server_now = Number.isFinite(state.server_now) ? state.server_now : Date.now();
+        const delay = state.round_loading ? Math.max(0, (state.round_start_at ?? server_now) - server_now - 1100) : 0;
+        const timer = window.setTimeout(() => set_initial_deal_ready(true), delay);
+        return () => window.clearTimeout(timer);
+    }, [initial_deal_ready, state?.room_id, state?.begun, state?.round_loading, state?.round_start_at]);
+
+
+    useEffect(() => {
+        set_saved_reward(null);
+        if (state?.status !== "match_end" || !state.reward_confirmed || !state.match_id || state.match_type === "practice") return;
+        let active = true;
+        get_matches().then((data) => {
+            const match = data.history?.find((item) => item.match_id === state.match_id);
+            if (active && match && match.reward != null && Number.isFinite(Number(match.reward))) {
+                set_saved_reward(Number(match.reward));
+            }
+        }).catch(() => {});
+        return () => { active = false; };
+    }, [state?.status, state?.reward_confirmed, state?.match_id, state?.match_type]);
+
+    useEffect(() => {
+        if (!active_room_id) {
             return;
         }
 
@@ -236,7 +264,7 @@ export default function PracticeGame({ friend_room_id = null }) {
         }
     }
 
-    if (!state || (state.begun === false && !error)) {
+    if (!state || (state.begun === false && !error) || (!initial_deal_ready && !error)) {
         if (!error) {
             return <Entry loading loading_message="대국을 준비하고 있습니다..." />;
         }
@@ -246,8 +274,8 @@ export default function PracticeGame({ friend_room_id = null }) {
                     <h2>대국 연결 안내</h2>
                     <p role="alert">{error === "NOT_IN_ROOM" ? "대국 참가 정보를 찾을 수 없습니다." : error === "ALREADY_IN_ROOM" ? "이미 다른 대국에 참가 중입니다." : "대국에 연결하지 못했습니다."}</p>
                     <div className="game_dialog_actions">
-                        <button type="button" onClick={() => navigate("/lobby", { replace: true })}>로비로 돌아가기</button>
-                        <button type="button" className="game_dialog_primary" onClick={() => { set_error(""); set_retry_count((count) => count + 1); }}>다시 연결</button>
+                        <UiButton ui_kind="action" type="button" onClick={() => navigate("/lobby", { replace: true })}>로비로 돌아가기</UiButton>
+                        <UiButton ui_kind="action" type="button" className="game_dialog_primary" onClick={() => { set_error(""); set_retry_count((count) => count + 1); }}>다시 연결</UiButton>
                     </div>
                 </div>
             </section>
@@ -358,22 +386,22 @@ export default function PracticeGame({ friend_room_id = null }) {
     return (
         <section className="game" style={skin_style}>
             <div className="game_orientation_notice" role="status"><strong>기기를 가로로 돌려주세요.</strong></div>
-            <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><button onClick={request_leave}>나가기</button></div></header>
-            <dialog className="game_dialog" ref={leave_dialog_ref} onClick={dialog_backdrop(() => { if (!leaving) leave_dialog_ref.current?.close(); })} aria-labelledby="practice_leave_title" onCancel={(event) => { if (leaving) event.preventDefault(); }}>
+            <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><UiButton ui_kind="compact" onClick={request_leave}>나가기</UiButton></div></header>
+            <dialog className="game_dialog battle_popup" ref={leave_dialog_ref} onClick={dialog_backdrop(() => { if (!leaving) leave_dialog_ref.current?.close(); })} aria-labelledby="practice_leave_title" onCancel={(event) => { if (leaving) event.preventDefault(); }}>
                 <h2 id="practice_leave_title">대국 나가기</h2>
                 <p>{state.match_type === "online" ? "탈주 시 보상 미지급 및 온라인 매칭 5분 제한이 적용됩니다. 나가시겠습니까?" : "대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?"}</p>
                 <div className="game_dialog_actions">
-                    <button type="button" disabled={leaving} onClick={() => leave_dialog_ref.current?.close()}>취소</button>
-                    <button type="button" className="game_dialog_primary danger_action" disabled={leaving} onClick={leave}>나가기</button>
+                    <UiButton ui_kind="action" type="button" disabled={leaving} onClick={() => leave_dialog_ref.current?.close()}>취소</UiButton>
+                    <UiButton ui_kind="action" type="button" className="danger_action" disabled={leaving} onClick={leave}>나가기</UiButton>
                 </div>
             </dialog>
             {error && <p role="alert">{error}</p>}
-            <div className="game_content"><GameTableView controller={controller} server_mode /></div>
+            <div className="game_content"><GameTableView controller={controller} server_mode skip_initial_entry={!friend_room_id} /></div>
             {game.status === "match_end" && (
                 <MatchResult
                     game={game}
                     on_close={leave}
-                    reward_status={!friend_room_id ? (state.reward_confirmed ? "별빛 +200P 획득" : "보상 지급 확인 중...") : null}
+                    reward_status={state.match_type === "practice" ? (state.reward_confirmed ? "✦ +200 별빛 획득" : "보상 지급 확인 중…") : saved_reward !== null ? `✦ +${saved_reward.toLocaleString()} 별빛 획득` : "보상 내역은 마이페이지에서 확인할 수 있습니다."}
                     close_disabled={!friend_room_id && !state.reward_confirmed}
                     error={error}
                 />

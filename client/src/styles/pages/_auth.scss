@@ -473,8 +473,6 @@ html body .app dialog.auth.auth_compact[open] {
     height: fit-content;
     overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #9aabc9 transparent;
     overscroll-behavior: contain;
 
     .auth_panel {
@@ -615,8 +613,6 @@ html body .app .entry dialog.auth.auth_compact[open] {
     @include vw(max-height, 900);
     max-height: calc(100dvh - 32px);
     max-width: calc(100vw - 32px);
-    scrollbar-width: thin;
-    scrollbar-color: #9aabc9 transparent;
 
     .auth_panel {
         @include vw(padding, 36);

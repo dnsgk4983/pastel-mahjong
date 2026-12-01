@@ -22,10 +22,8 @@ html[data-theme] body .app .game {
             position: absolute;
             content: "";
 
-            @include vw(top, -80);
-            @include vw(right, -80);
-            @include vw(bottom, -80);
-            @include vw(left, -80);
+            // Expand only the artwork so its rail crosses the table edge.
+            inset: calc(-1 * var(--frame_outset, 5%)) !important;
 
             width: auto !important;
             height: auto !important;
@@ -37,7 +35,7 @@ html[data-theme] body .app .game {
             border-image: none !important;
             border-radius: 0 !important;
 
-            background: var(--table_skin_image, none) center / contain no-repeat !important;
+            background: var(--table_skin_image, none) center / 100% 100% no-repeat !important;
 
             transform: none !important;
             scale: none !important;
@@ -58,6 +56,63 @@ html[data-theme] body .app .game {
         > .game_center_dashboard {
             z-index: 2;
         }
+    }
+
+    // Rail centers measured from the current 1254px frame PNGs.
+    &[style*="frame_hina"] {
+        --frame_outset: 3.18%;
+    }
+
+    &[style*="frame_hiyori"] {
+        --frame_outset: 3.46%;
+    }
+
+    &[style*="frame_huya"] {
+        --frame_outset: 4.68%;
+    }
+
+    &[style*="frame_lize"] {
+        --frame_outset: 5.24%;
+    }
+
+    &[style*="frame_mary"] {
+        --frame_outset: 4.90%;
+    }
+
+    &[style*="frame_mashiro"] {
+        --frame_outset: 4.62%;
+    }
+
+    &[style*="frame_nana"] {
+        --frame_outset: 5.93%;
+    }
+
+    &[style*="frame_rang"] {
+        --frame_outset: 6.08%;
+    }
+
+    &[style*="frame_riko"] {
+        --frame_outset: 4.71%;
+    }
+
+    &[style*="frame_rin"] {
+        --frame_outset: 2.97%;
+    }
+
+    &[style*="frame_shibuki"] {
+        --frame_outset: 3.26%;
+    }
+
+    &[style*="frame_tabi"] {
+        --frame_outset: 3.99%;
+    }
+
+    &[style*="frame_toa"] {
+        --frame_outset: 2.72%;
+    }
+
+    &[style*="frame_yuni"] {
+        --frame_outset: 3.12%;
     }
 
     .game_player_avatar:has(img),

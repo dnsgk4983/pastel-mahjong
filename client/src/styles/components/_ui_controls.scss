@@ -1,0 +1,368 @@
+html[data-theme] body .app .ui_tab_group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    align-self: stretch;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+
+    > .ui_tab {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: clamp(34px, calc(5dvh + 6px), 54px);
+        padding: 4px 8px;
+        font-weight: 700;
+        font-size: clamp(12px, 1vw, 16px);
+    }
+
+    &.ui_tab_group_vertical {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+
+        > .ui_tab {
+            justify-content: flex-start;
+            min-height: 50px;
+            padding: 12px 16px;
+            font-size: clamp(14px, 1.2vw, 18px);
+        }
+    }
+}
+
+html[data-theme] body .app button.ui_game_switch[role="switch"] {
+    position: relative;
+    display: block;
+    flex: 0 0 88px;
+    width: 88px;
+    min-width: 88px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #394363;
+    color: #eef1ff;
+    box-shadow: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: background 200ms ease;
+
+    .ui_switch_state {
+        position: absolute;
+        top: 0;
+        left: 32px;
+        right: 6px;
+        line-height: 32px;
+        text-align: center;
+    }
+
+    .ui_switch_thumb {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        background: #e5edff;
+        box-shadow: 0 2px 4px #17203b40;
+        transition: transform 200ms ease;
+    }
+
+    &[aria-checked="true"] {
+        background: #6288c4;
+        color: #fff;
+
+        .ui_switch_state {
+            left: 6px;
+            right: 32px;
+        }
+
+        .ui_switch_thumb {
+            transform: translateX(56px);
+        }
+    }
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+}
+
+html[data-motion="off"] .ui_switch_thumb {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui_switch_thumb {
+        transition: none;
+    }
+}
+
+html[data-theme] body .app button.ui_arrow {
+    display: grid;
+    place-items: center;
+    width: clamp(32px, 5dvh, 48px);
+    height: clamp(32px, 5dvh, 48px);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--game_control_ink);
+    box-shadow: none;
+    transform: none;
+    translate: none;
+    transition: none;
+
+    > svg {
+        width: 60%;
+        height: 60%;
+        pointer-events: none;
+    }
+
+    &:hover:not(:disabled), &:active:not(:disabled) {
+        background: transparent;
+        filter: none;
+        transform: none;
+    }
+
+    &:disabled {
+        opacity: .35;
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -3px;
+    }
+}
+
+html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner .starlight_carousel > .ui_arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    margin-block: auto;
+    z-index: 2;
+}
+
+
+// Shared button appearance; page classes are retained for placement only where possible.
+html[data-theme] body .ui_button.ui_standard {
+    --control_top: var(--game_control_neutral_top);
+    --control_bottom: var(--game_control_neutral_bottom);
+    --control_edge: var(--game_control_neutral_edge);
+    --control_ink: var(--game_control_ink);
+    &:is(.online_match_launch, .friend_match_primary, .friend_match_join > button, .online_match_selection .online_match_actions > button:first-child, .inventory_detail_info > button:not(:disabled), .room_button.is_primary, .settings_action:not(.danger_action), .auth_submit, .game_dialog_primary, .game_interaction_buttons > .is_primary, .game_result_next_button, .ui_primary_action, .match_result_footer > button, .atelier_draws > button:first-child, [aria-pressed="true"]:not(.ui_button_icon), .is_active) {
+        --control_top: var(--game_control_primary_top);
+        --control_bottom: var(--game_control_primary_bottom);
+        --control_edge: var(--game_control_primary_edge);
+        --control_ink: #ffffff;
+    }
+    &:is(.lobby_atelier_accent, .atelier_draws > button:last-child) {
+        --control_top: var(--game_control_gold_top);
+        --control_bottom: var(--game_control_gold_bottom);
+        --control_edge: var(--game_control_gold_edge);
+        --control_ink: #392c50;
+    }
+    &:is(.online_match_arena:not(.online_match_selection) .online_match_actions > button:last-child, .queue_cancel_actions > button:last-child, .room_leave_confirm, .room_button:not(.is_primary), .danger_action) {
+        --control_top: var(--game_control_danger_top);
+        --control_bottom: var(--game_control_danger_bottom);
+        --control_edge: var(--game_control_danger_edge);
+        --control_ink: #ffffff;
+    }
+    background: linear-gradient(155deg, var(--control_top), var(--control_bottom)) !important;
+    color: var(--control_ink) !important;
+    border: 1px solid var(--control_edge) !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 0 #ffffff65, inset 0 -4px 0 #22234838, 0 3px 8px #20234435 !important;
+    transform: none !important;
+    transition: filter 240ms ease, box-shadow 240ms ease !important;
+    &.room_ai_step {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: clamp(32px, 2.8vw, 44px);
+        height: clamp(32px, 2.8vw, 44px);
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        border-radius: 7px !important;
+        line-height: 1;
+
+        > svg {
+            display: block;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+    }
+    :is(small, strong, span, b) {
+        color: inherit !important;
+    }
+    &:hover:not(:disabled) {
+        background: linear-gradient(155deg, var(--control_top), var(--control_bottom)) !important;
+        filter: brightness(1.14);
+        transform: none !important;
+    }
+    &:active:not(:disabled) {
+        filter: brightness(.94);
+        box-shadow: inset 0 2px 5px #20234455 !important;
+    }
+    &:disabled:not([aria-pressed="true"]) {
+        opacity: .48 !important;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--control_edge);
+        outline-offset: 3px;
+    }
+}
+
+html[data-theme] body .ui_button_action {
+    min-height: var(--ui_action_height, clamp(46px, calc(6dvh + 6px), 62px));
+    flex-shrink: 0;
+    line-height: 1.25;
+}
+
+html[data-theme] body .ui_button_tab {
+    min-height: var(--ui_tab_height, clamp(42px, calc(6dvh + 6px), 58px));
+    flex-shrink: 0;
+}
+
+html[data-theme] body .app .ui_tab_group_vertical {
+    --ui_tab_height: clamp(50px, 8dvh, 69px);
+    align-content: start;
+    grid-auto-rows: max-content;
+}
+
+html[data-theme] body .ui_button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+html[data-theme] body .ui_button_action.battle_profile_close {
+    --ui_action_height: clamp(46px, 7dvh, 60px);
+    height: auto;
+    padding-block: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// Compact text controls and square icon controls are separate from action buttons.
+html[data-theme] body .ui_button_compact.ui_standard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 36px;
+    min-height: 36px;
+    min-width: 76px;
+    padding: 0 14px;
+    flex-shrink: 0;
+    line-height: 1.2;
+}
+
+html[data-theme] body .ui_button_icon.ui_standard {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+    padding: 0;
+    line-height: 1;
+
+    > svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+html[data-theme] body .ui_button_selection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 76px;
+    padding: 12px;
+}
+
+html[data-theme] body .ui_button:is(.ui_button_bare_icon, .ui_button_image) {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    transform: none;
+    transition: opacity 160ms ease;
+    &:hover:not(:disabled), &:active:not(:disabled) {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        transform: none;
+        opacity: .8;
+    }
+    &:focus:not(:focus-visible) {
+        outline: none;
+    }
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}
+html[data-theme] body .ui_button_bare_icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+    line-height: 1;
+    > svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+}
+html[data-theme] body .app .mypage_name_line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+html[data-theme] body .app .mypage_name_line .ui_button_bare_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    flex-basis: 28px;
+}
+html[data-theme] body .app .mypage button.ui_button_image {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-radius: 50%;
+    &:hover, &:active {
+        background: transparent;
+        box-shadow: none;
+        opacity: 1;
+    }
+}

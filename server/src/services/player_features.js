@@ -18,7 +18,18 @@ function fail(message) {
 }
 async function get_features(id) {
     const data = await read(id);
-    return { ...data, today: today(), titles: titles.map(title => ({ ...title, unlocked: data.attendance_total >= title.days })) };
+    const [catalog, owned, history] = await Promise.all([
+        supabase.from("skins").select("id,name,image_path").eq("category", "profile"),
+        supabase.from("player_skins").select("skin_id").eq("player_id", id),
+        supabase.from("player_attendance_days").select("day").eq("player_id", String(id)).order("day", { ascending: false }).limit(366)
+    ]);
+    for (const result of [catalog, owned, history]) {
+        if (result.error) throw result.error;
+    }
+    const members = new Set("yuni huya hina mashiro lize tabi shibuki rin nana riko toa rang hiyori mary".split(" "));
+    const owned_ids = new Set(owned.data.map(item => item.skin_id));
+    const medals = catalog.data.filter(item => members.has(item.id.replace(/^profile_/, ""))).map(item => ({ ...item, member: item.id.replace(/^profile_/, ""), id: `medal_${item.id}`, unlocked: owned_ids.has(item.id) }));
+    return { ...data, today: today(), attendance_dates: history.data.map(item => item.day), titles: [...titles.map(title => ({ ...title, unlocked: data.attendance_total >= title.days })), ...medals] };
 }
 async function claim(id) {
     const { data, error } = await supabase.rpc("claim_daily_attendance", { p_player_id: String(id) });
@@ -32,8 +43,8 @@ async function update(id, body) {
         patch.status_message = body.status_message.trim();
     }
     if (Object.hasOwn(body, "equipped_title")) {
-        const data = await read(id);
-        if (body.equipped_title !== null && !titles.some(title => title.id === body.equipped_title && data.attendance_total >= title.days)) fail("획득하지 않은 칭호입니다.");
+        const data = await get_features(id);
+        if (body.equipped_title !== null && !data.titles.some(title => title.id === body.equipped_title && title.unlocked)) fail("획득하지 않은 칭호입니다.");
         patch.equipped_title = body.equipped_title;
     }
     if (Object.keys(patch).length) {
@@ -43,7 +54,7 @@ async function update(id, body) {
     return get_features(id);
 }
 async function public_profile(id) {
-    const data = await read(id);
-    return { status_message: data.status_message, title: titles.find(title => title.id === data.equipped_title && data.attendance_total >= title.days)?.name || null };
+    const data = await get_features(id);
+    return { status_message: data.status_message, title: data.titles.find(title => title.id === data.equipped_title && title.unlocked)?.name || null };
 }
 module.exports = { get_features, claim, update, public_profile };

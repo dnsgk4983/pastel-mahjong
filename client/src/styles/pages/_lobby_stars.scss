@@ -1,4 +1,4 @@
-.lobby {
+:is(.lobby, .gacha, .inventory_room) {
     isolation: isolate;
 }
 
@@ -68,4 +68,9 @@ html body .app > .lobby > :is(.lobby_header, .lobby_stage, .lobby_primary, .lobb
 
 html[data-motion="off"] .lobby_falling_stars {
     display: none;
+}
+
+html body .app > :is(.gacha, .inventory_room) > :not(.lobby_falling_stars):not(dialog) {
+    position: relative;
+    z-index: 1;
 }

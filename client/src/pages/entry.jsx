@@ -1,3 +1,4 @@
+import { UiButton } from "../components/ui_controls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import gsap from "gsap";
@@ -96,15 +97,15 @@ export default function Entry({ loading = false, error = "", loading_message = "
                     ) : error ? (
                         <div className="entry_loading" role="alert">
                             <span className="entry_loading_label">{error}</span>
-                            <button className="entry_button" onClick={() => window.location.reload()}>
+                            <UiButton ui_kind="action" className="entry_button" onClick={() => window.location.reload()}>
                                 <span className="entry_button_label">재시도</span>
-                            </button>
+                            </UiButton>
                         </div>
                     ) : (
-                        <button className="entry_button" onClick={() => navigate(get_player() && !get_player().must_change_password ? "/lobby" : "/login")}>
+                        <UiButton ui_kind="action" className="entry_button" onClick={() => navigate(get_player() && !get_player().must_change_password ? "/lobby" : "/login")}>
                                 <span className="entry_button_shine" aria-hidden="true" />
                                 <span className="entry_button_label">별빛 대국 시작하기</span>
-                            </button>
+                            </UiButton>
                     )}
                 </div>
             </div>

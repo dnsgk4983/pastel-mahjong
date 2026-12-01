@@ -158,11 +158,7 @@ html[data-theme="dark"] body .app :is(.settings, .battle_settings_dialog) .setti
     --volume_accent: #91b6f0;
 }
 
-html body .app .settings .mypage_card > .settings_row:last-child {
-    border-bottom: 0 !important;
-}
-
-html[data-theme] body .app > section.mypage.settings {
+html[data-theme] body #root > .app > section.mypage.settings {
     display: flex;
     flex-direction: column;
     height: 100dvh;
@@ -187,34 +183,33 @@ html[data-theme] body .app > section.mypage.settings {
         @include vw(gap, 24);
         @include vw(padding, 16);
         @include vw(max-width, 1400);
+        box-sizing: border-box;
+        flex: 1 1 0;
+        grid-template-rows: minmax(0, 1fr);
         align-self: stretch;
         margin-inline: auto;
         width: min(100%, 1000px);
         min-height: 0;
-        overflow: auto;
+        overflow: hidden;
         align-items: start;
     }
 
     .settings_tabs {
         display: grid;
         @include vw(gap, 10);
+        align-content: start;
+        grid-auto-rows: max-content;
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
 
-        > button {
-            text-align: start;
-            font-size: clamp(14px, 1.2vw, 18px);
-            font-weight: 600;
-            @include vw(padding, 16);
-            min-height: 44px;
-            border-radius: 10px;
-            background: transparent;
-            color: var(--ui_muted);
-            border: 0;
-            box-shadow: none;
-
-            &[aria-pressed="true"] {
-                background: var(--ui_primary);
-                color: var(--ui_primary_text);
-            }
+        > .ui_tab {
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            height: var(--ui_tab_height, clamp(50px, 8dvh, 69px));
+            padding-block: 6px;
         }
     }
 
@@ -226,7 +221,19 @@ html[data-theme] body .app > section.mypage.settings {
         @include vw(border-radius, 18);
         @include vw(padding, 24);
         @include vw(gap, 12);
+        box-sizing: border-box;
         min-width: 0;
+        min-height: 0;
+        height: auto;
+        max-height: 100%;
+        align-self: start;
+        align-content: start;
+        grid-auto-rows: max-content;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
         font-size: clamp(14px, 1.2vw, 18px);
 
         h2 {
@@ -300,6 +307,7 @@ html[data-theme] body .app > section.mypage.settings {
     @media (max-width: 760px) and (orientation: portrait) {
         .settings_shell {
             grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, max-content) minmax(0, 1fr);
         }
 
         .settings_tabs {

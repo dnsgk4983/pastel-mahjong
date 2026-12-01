@@ -1,3 +1,4 @@
+import { UiButton } from "./ui_controls";
 import { show_toast } from "../components/toast_host";
 import { useState } from "react";
 
@@ -31,7 +32,7 @@ export default function RoomCode({ room_id }) {
                 {is_visible ? (room_id || "확인 중") : "●●●●●●"}
             </strong>
 
-            <button
+            <UiButton ui_kind="icon"
                 type="button"
                 className="room_code_display_toggle"
                 onClick={toggle_visibility}
@@ -63,9 +64,9 @@ export default function RoomCode({ room_id }) {
                         <path d="M3 3l18 18" />
                     )}
                 </svg>
-            </button>
+            </UiButton>
 
-            <button
+            <UiButton ui_kind="compact"
                 type="button"
                 className="room_code_display_copy"
                 onClick={copy_room_code}
@@ -73,7 +74,7 @@ export default function RoomCode({ room_id }) {
                 aria-live="polite"
             >
                 복사
-            </button>
+            </UiButton>
         </div>
     );
 }

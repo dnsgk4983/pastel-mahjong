@@ -25,7 +25,7 @@
         flex-shrink: 0;
         align-items: center;
         justify-content: space-between;
-        @include vw(height, 70);
+        height: clamp(48px, 7dvh, 70px);
         @include vw(padding-left, 40);
         @include vw(padding-right, 40);
         border-bottom: 1px solid rgba(128, 151, 190,
@@ -41,7 +41,7 @@
 
             > strong {
                 @include vw(font-size, 22);
-                color: #46556f;
+                color: inherit;
             }
 
             > span {
@@ -79,7 +79,9 @@
         }
 
         .room_code_display {
-            @include vw(padding, 8);
+            padding: 2px 8px;
+            gap: 8px;
+            min-height: 0;
         }
     }
 
@@ -138,7 +140,7 @@
         margin-top: 20px;
     }
 
-    button {
+    button:not(.ui_button) {
         min-height: 44px;
         padding: 8px 18px;
         border-radius: 10px;
@@ -150,7 +152,7 @@
         flex: 1;
     }
 
-    button.game_dialog_primary,
+    button.game_dialog_primary:not(.ui_standard),
     button[aria-checked="true"] {
         background: #768cb3;
         color: white;

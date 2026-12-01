@@ -209,9 +209,11 @@ html[data-theme] body .app > .room.room_polished {
 
 html[data-theme] body .app > .room.room_polished.room_shared_layout {
     box-sizing: border-box;
-    height: 100dvh;
+    height: 100%;
     min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     justify-content: flex-start;
     @include vw(padding, 40);
     @include vw(gap, 20);
@@ -311,7 +313,25 @@ html[data-theme] body .app > .room.room_polished.room_shared_layout {
         height: auto;
         @include vw(min-height, 340);
         @include vw(padding, 24);
-        @include vw(gap, 12);
+        @include vw(gap, 18);
+        border: 0;
+        box-shadow: none;
+        background: linear-gradient(180deg, var(--ui_field), var(--ui_surface));
+
+        &.is_empty {
+            background: transparent;
+            border: 0;
+        }
+
+        &.is_ready_card {
+            box-shadow: inset 0 -3px 0 #79bda9;
+        }
+
+        &.is_empty .room_player_avatar {
+            background: transparent;
+            border: 1px dashed var(--ui_border);
+            color: var(--ui_muted);
+        }
 
         .room_player_number {
             position: static;
@@ -334,8 +354,15 @@ html[data-theme] body .app > .room.room_polished.room_shared_layout {
         }
 
         .room_player_status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             margin: 0;
             text-align: center;
+            line-height: 1.4;
+            background: var(--dialog_field);
+            color: var(--dialog_muted);
+            opacity: 1;
         }
     }
 }
@@ -345,5 +372,80 @@ html[data-theme] body .app > .room.room_polished.room_shared_layout {
         min-height: 230px;
         padding: 16px 8px;
         gap: 8px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    html[data-theme] body .app > .room.room_polished.room_shared_layout {
+        --layout_unit: min(1vw, calc(100dvh / 13));
+        display: grid;
+        grid-template-rows: auto auto auto minmax(min-content, 1fr) auto auto;
+        align-content: start;
+        justify-content: stretch;
+        gap: 8px;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+
+        > .page_header {
+            min-height: 28px;
+            padding: 0;
+        }
+
+        .room_header {
+            padding-top: 0;
+        }
+
+        .room_information,
+        .room_test_settings {
+            padding: 8px 12px;
+        }
+
+        .room_players {
+            gap: 8px;
+        }
+
+        .room_player {
+            min-height: 0;
+            padding: 8px 4px;
+            gap: 5px;
+            grid-template-rows: auto auto minmax(min-content, 1fr) auto auto;
+
+            .room_player_avatar {
+                width: clamp(38px, 13dvh, 72px);
+                height: clamp(38px, 13dvh, 72px);
+            }
+
+            h2 {
+                font-size: clamp(11px, 2.8dvh, 16px);
+            }
+
+            .room_player_number,
+            .room_player_status {
+                font-size: 10px;
+            }
+
+            .room_player_status {
+                padding: 3px 8px;
+            }
+
+            .room_player_badges {
+                min-height: 12px;
+            }
+        }
+
+        .room_footer {
+            gap: 8px;
+            padding-bottom: 4px;
+        }
+
+        .room_footer_center {
+            min-width: 0;
+            text-align: center;
+        }
+
+        .room_button {
+            min-height: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
     }
 }
