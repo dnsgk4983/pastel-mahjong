@@ -3,11 +3,25 @@ import { useLocation } from "react-router-dom";
 import { get_settings } from "../services/settings";
 import lobby_music from "../assets/sounds/pastel_lounge.mp3";
 
+const sound_assets = import.meta.glob("../assets/sounds/*.mp3", { eager: true, query: "?url", import: "default" });
+const riichi_music = sound_assets["../assets/sounds/riichi_heartbeat.mp3"];
+
 const lobby_paths = new Set(["/lobby", "/mypage", "/gacha", "/collection", "/settings"]);
 
 export default function LobbyBgm({ enabled }) {
     const { pathname } = useLocation();
     const audio_ref = useRef(null);
+    const [riichi_active, set_riichi_active] = useState(false);
+    const music = riichi_active && pathname.startsWith("/game/") ? riichi_music || lobby_music : lobby_music;
+
+    useEffect(() => {
+        function sync_riichi(event) {
+            set_riichi_active(Boolean(event.detail));
+        }
+
+        window.addEventListener("mahjong_riichi_bgm", sync_riichi);
+        return () => window.removeEventListener("mahjong_riichi_bgm", sync_riichi);
+    }, []);
     const [settings, set_settings] = useState(get_settings);
     const [visible, set_visible] = useState(() => !document.hidden && document.hasFocus());
     const active = visible && enabled && (pathname.startsWith("/game/") ? settings.game_bgm_enabled : lobby_paths.has(pathname) || pathname.startsWith("/room/")) && settings.bgm_enabled && settings.bgm_volume > 0;
@@ -123,7 +137,7 @@ export default function LobbyBgm({ enabled }) {
             window.removeEventListener("pointerdown", attempt_play);
             window.removeEventListener("keydown", attempt_play);
         };
-    }, [active, visible, settings.bgm_volume]);
+    }, [active, visible, settings.bgm_volume, music]);
 
-    return <audio ref={audio_ref} src={lobby_music} loop preload="none" />;
+    return <audio ref={audio_ref} src={music} loop preload="none" />;
 }

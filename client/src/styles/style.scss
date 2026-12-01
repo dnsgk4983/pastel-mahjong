@@ -756,3 +756,71 @@ html[data-theme] body .app :is(dialog.game_dialog, dialog.settings_logout_dialog
         }
     }
 }
+
+
+html body .app .match_result .match_result_panel {
+    background: #f6f3fa;
+    color: #383247;
+    border-color: #c9bedb;
+
+    .match_result_overview {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .match_result_summary,
+    .match_result_reward {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        border-radius: 10px;
+        background: #e9e1f3;
+        color: #79551f;
+        font-weight: 700;
+    }
+
+    .match_result_player {
+        background: #eeebf4;
+        border-color: #d8d0e4;
+    }
+
+    .match_result_footer > button {
+        background: #d2c6e8;
+        color: #30283f;
+    }
+}
+
+html[data-theme="dark"] body .app .match_result .match_result_panel {
+    background: #1c2030;
+    color: #f2edf8;
+    border-color: #55516b;
+
+    .match_result_summary,
+    .match_result_reward {
+        background: #302c40;
+        color: #f2d6a1;
+    }
+
+    .match_result_summary > strong {
+        color: #f2d6a1;
+    }
+
+    .match_result_player {
+        background: #272b3b;
+        border-color: #45465b;
+    }
+
+    .match_result_player.rank_1 {
+        background: #393345;
+        border-color: #89764e;
+    }
+
+    .match_result_footer > button {
+        background: #c9bce3;
+        color: #30283f;
+    }
+}

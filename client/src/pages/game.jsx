@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { get_equipped_skins } from "../services/skins";
 import {
     useEffect,
@@ -196,7 +197,7 @@ function LocalGame() {
                     is_declaration_test={room_id === "declarations"}
                 />
             </div>
-            <dialog className="game_dialog" ref={dialog_ref} aria-labelledby="game_dialog_title">
+            <dialog className="game_dialog" ref={dialog_ref} onClick={dialog_backdrop()} aria-labelledby="game_dialog_title">
                 <h2 id="game_dialog_title">{dialog_mode === "leave" ? "대국 나가기" : "환경설정"}</h2>
                 {dialog_mode === "leave" ? (
                     <>

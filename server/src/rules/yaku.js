@@ -311,6 +311,14 @@ function evaluate_yaku(game, candidate) {
         );
     }
 
+    if (candidate.type === "tsumo" && game.live_wall.length === 0 && !player.is_rinshan) {
+        add_yaku("haitei", "해저로월", 1);
+    }
+
+    if (candidate.type === "ron" && game.last_discard?.is_houtei === true && !candidate.is_chankan) {
+        add_yaku("houtei", "하저로어", 1);
+    }
+
     if (candidate.type === "ron" && candidate.is_chankan === true) {
         add_yaku("chankan", "창깡", 1);
     }

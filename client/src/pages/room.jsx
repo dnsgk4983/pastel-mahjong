@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { createPortal } from "react-dom";
 import Entry from "./entry";
 import {
@@ -426,6 +427,7 @@ export default function Room() {
 
             <dialog
                 ref={leave_dialog_ref}
+                onClick={dialog_backdrop()}
                 className="room_leave_dialog"
                 aria-labelledby="room_leave_title"
             >

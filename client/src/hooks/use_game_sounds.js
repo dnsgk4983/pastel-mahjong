@@ -45,7 +45,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
     });
     const current = state.current;
     const active = game.status === "playing" && !game.round_loading;
-    const heartbeat_needed = active && Boolean(local_player?.is_riichi);
+    const heartbeat_needed = active && game.players.some((player) => player.is_riichi);
     const heartbeat_ref = useRef(heartbeat_needed);
     heartbeat_ref.current = heartbeat_needed;
 
@@ -81,16 +81,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
     }
 
     function sync_heartbeat() {
-        const settings = get_settings();
-
-        if (!heartbeat_ref.current || !settings.sfx_enabled || !settings.sfx_volume) {
-            stop_heartbeat();
-            return;
-        }
-
-        if (!current.heartbeat) {
-            current.heartbeat = play(["riichi_silent_heartbeat", "riichi_heartbeat"], true);
-        }
+        window.dispatchEvent(new CustomEvent("mahjong_riichi_bgm", { detail: heartbeat_ref.current }));
     }
 
     useEffect(() => {
@@ -123,6 +114,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
             window.removeEventListener("mahjong_settings_changed", update);
             window.removeEventListener("pointerdown", sync_heartbeat);
             stop_heartbeat();
+            window.dispatchEvent(new CustomEvent("mahjong_riichi_bgm", { detail: false }));
 
             for (const audio of current.audio) {
                 audio.pause();

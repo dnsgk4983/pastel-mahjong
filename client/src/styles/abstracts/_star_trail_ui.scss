@@ -7533,19 +7533,19 @@ html[data-theme] body .app > .lobby.lobby_news_v2 {
 }
 
 html:not([data-motion="off"]) body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]) {
-    transition-property: background-color, border-color, color, box-shadow, opacity, translate, scale;
+    transition-property: background-color, border-color, color, box-shadow, opacity, filter;
     transition-duration: 160ms;
     transition-timing-function: ease-out;
 
     &:active {
-        scale: 0.98;
-        transition-duration: 80ms;
+        filter: brightness(0.96);
+        transition-duration: 160ms;
     }
 }
 
 @media (hover: hover) and (pointer: fine) {
     html:not([data-motion="off"]) body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]):hover {
-        translate: 0 -2px;
+        translate: none;
     }
 }
 
@@ -7873,4 +7873,29 @@ html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_skins > button:nth-ch
 /* Exact profile avatar-to-name spacing; keep header-to-brand spacing unchanged. */
 html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header > button.lobby_profile {
     gap: 8px !important;
+}
+
+// Stable controls: preserve tile movement and all non-button animations.
+html body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]) {
+    &:hover,
+    &:active {
+        scale: none !important;
+        translate: none !important;
+    }
+}
+
+html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] .notice_list > button {
+    box-sizing: border-box;
+    transform: none !important;
+    border-width: 1px;
+    transition-property: background-color, border-color, color, box-shadow, filter;
+
+    &[aria-pressed="true"] {
+        &,
+        &:hover,
+        &:active,
+        &:focus-visible {
+            box-shadow: inset 3px 0 #8ed9ce;
+        }
+    }
 }

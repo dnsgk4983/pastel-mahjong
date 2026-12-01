@@ -117,6 +117,7 @@ function discard_tile(game, player_id, tile_id) {
 
     player.forbidden_discard_indices = [];
 
+    const is_houtei = game.live_wall.length === 0 && !player.is_rinshan;
     player.is_rinshan = false;
 
     if (player.is_riichi) {
@@ -126,6 +127,7 @@ function discard_tile(game, player_id, tile_id) {
     const discard = {
         tile: discarded_tile,
         is_tsumogiri: is_tsumogiri,
+        is_houtei: is_houtei,
         is_called: false,
         is_riichi_declaration: false,
         turn_number: game.turn_number

@@ -214,6 +214,7 @@ function settle_win(game, evaluations, from_player_id = null) {
     game.round_result = {
         type: type,
         winners: winners,
+        dealer_continues: winners.some((winner) => winner.player_id === game.players[game.dealer_index].id),
         from_player_id: from_player_id,
         score_changes: score_changes,
         total_before: total_before,

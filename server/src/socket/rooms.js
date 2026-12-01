@@ -20,6 +20,20 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     const online_penalty_ms = 5 * 60 * 1000;
     const queues = new Map([["tonpuu", new Map()], ["hanchan", new Map()]]);
 
+    function queue_counts() {
+        return Object.fromEntries(Array.from(queues, ([mode, queue]) => [mode, queue.size]));
+    }
+
+    let last_queue_counts = "";
+    function publish_queue_counts() {
+        const counts = queue_counts();
+        const signature = JSON.stringify(counts);
+        if (signature !== last_queue_counts) {
+            last_queue_counts = signature;
+            io.emit("online_queue_counts", counts);
+        }
+    }
+
     let last_notice = "";
     async function publish_announcements() {
         try {
@@ -28,6 +42,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             const signature = JSON.stringify([items, blocked]);
             if (blocked) {
                 for (const queue of queues.values()) queue.clear();
+                publish_queue_counts();
             }
             if (signature !== last_notice) {
                 last_notice = signature;
@@ -269,6 +284,9 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
         connections.add(socket.id);
         online_accounts.set(id, connections);
         io.emit("online_count", online_accounts.size);
+        socket.on("online_queue_counts_get", (ack) => {
+            if (typeof ack === "function") ack(queue_counts());
+        });
         socket.on("online_count_get", (ack) => {
             if (typeof ack === "function") ack(online_accounts.size);
         });
@@ -366,6 +384,8 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                     ack({ success: true, ...result });
                 } catch (error) {
                     ack({ success: false, code: error.message });
+                } finally {
+                    publish_queue_counts();
                 }
             });
         }
@@ -714,7 +734,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             }
             const game = structuredClone(room.game);
             room.game = game;
-            room.round_start_at = Date.now() + 5000;
+            room.round_start_at = Date.now() + 3700;
             room.begun = true;
             schedule_action(room);
             publish(room);
@@ -757,6 +777,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
 
         socket.on("disconnect", function() {
             dequeue(id, socket);
+            publish_queue_counts();
             const room = memberships.get(id);
             const player = room?.players.find(function(item) {
                 return item.id === id;

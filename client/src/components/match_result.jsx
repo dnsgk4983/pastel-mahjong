@@ -142,6 +142,7 @@ export default function MatchResult({
                     </p>
                 </header>
 
+                <div className="match_result_overview">
                 {local_player && (
                     <div className="match_result_summary">
                         <span>나의 최종 순위</span>
@@ -151,6 +152,9 @@ export default function MatchResult({
                         </strong>
                     </div>
                 )}
+
+                {reward_status && <p className="match_result_reward" role="status">{reward_status}</p>}
+                </div>
 
                 <div className="match_result_rankings">
                     {result.rankings.map(
@@ -237,7 +241,6 @@ export default function MatchResult({
                     </p>
                 )}
 
-                {reward_status && <p className="match_result_reward" role="status">{reward_status}</p>}
                 {error && <p role="alert">{error}</p>}
                 <footer className="match_result_footer">
                     <button

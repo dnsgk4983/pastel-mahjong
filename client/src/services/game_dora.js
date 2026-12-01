@@ -260,7 +260,7 @@ export function get_dora_yaku(dora_result) {
     if (dora_result.ura_dora > 0) {
         yaku.push({
             id: "ura_dora",
-            name: "우라도라",
+            name: "뒷도라",
             han: dora_result.ura_dora,
             is_bonus: true
         });

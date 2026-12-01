@@ -1,3 +1,6 @@
+import use_queue_counts from "../hooks/use_queue_counts";
+import { dialog_backdrop } from "../services/dialog_backdrop";
+import "../styles/pages/_notice_scroll.scss";
 import "../styles/pages/_lobby_stars.scss";
 import "../styles/pages/_lobby_mobile_fix.scss";
 import OnlineMatch from "../components/online_match";
@@ -17,6 +20,30 @@ import { get_profile } from "../services/profile";
 import { lobby_characters } from "../config/lobby_characters";
 
 const notices = [
+    {
+        id: "2026-12-01-v0.1.4-hotfix-2",
+        date: "2026.12.01",
+        title: "Ver. 0.1.4 Hotfix 2",
+        items: [
+            "대국: 부로패 배치 순서 개선",
+            "대국: 유국 텐파이 및 노텐 표시 수정",
+            "대국: 친 화료 시 선 연장 처리 개선",
+            "대국: 해저로월 및 하저로어 판정 개선",
+            "대국: 일반 도라, 적도라, 뒷도라 상세 표시",
+            "대국: 우라도라 명칭을 뒷도라로 변경",
+            "대국: 리치 선언 컷인 중복 표시 개선",
+            "사운드: 리치 환경음 및 기본 BGM 전환 개선",
+            "온라인: 실시간 매칭 대기 인원 표시",
+            "온라인: 동풍전 및 반장전 매칭 인원 구분",
+            "결과: 최종 순위 및 별빛 보상 배치 개선",
+            "결과: 라이트 및 다크모드 가독성 개선",
+            "결과: 라벤더 및 골드 계열 색상 적용",
+            "공지사항: 목록과 상세 내용 독립 스크롤 적용",
+            "공지사항: 선택 항목 테두리 잘림 개선",
+            "UI: 팝업 외부 클릭 및 ESC 닫기 개선",
+            "UI: 버튼 호버 시 크기 및 위치 변화 개선",
+        ]
+    },
     {
         id: "2026-12-01-v0.1.4-mobile-hotfix",
         date: "2026.12.01",
@@ -137,6 +164,7 @@ const notice_version = notices.map((notice) => notice.id).join("|");
 function NoticeDialog({ on_close }) {
     const [selected_id, set_selected_id] = useState(notices[0].id);
     const dialog_ref = useRef(null);
+    const detail_ref = useRef(null);
     const [hide_notice, set_hide_notice] = useState(false);
     const selected = notices.find((notice) => notice.id === selected_id) || notices[0];
 
@@ -146,8 +174,14 @@ function NoticeDialog({ on_close }) {
         return () => dialog.close();
     }, []);
 
+    useEffect(() => {
+        if (detail_ref.current) {
+            detail_ref.current.scrollTop = 0;
+        }
+    }, [selected_id]);
+
     return (
-        <dialog className="lobby_notice_v2" ref={dialog_ref} onCancel={(event) => {
+        <dialog className="lobby_notice_v2" ref={dialog_ref} onClick={dialog_backdrop(() => on_close(hide_notice))} onCancel={(event) => {
             event.preventDefault();
             on_close(false);
         }} aria-labelledby="notice_title">
@@ -166,7 +200,7 @@ function NoticeDialog({ on_close }) {
                         </button>
                     ))}
                 </nav>
-                <article className="notice_detail">
+                <article className="notice_detail" ref={detail_ref}>
                     <small>{selected.date}</small>
                     <h3>{selected.title}</h3>
                     <ul>
@@ -187,6 +221,8 @@ function NoticeDialog({ on_close }) {
 
 export default function Lobby({ on_online_open, online_waiting = false }) {
     const [online_count, set_online_count] = useState(null);
+    const queue_counts = use_queue_counts();
+    const queue_mode = queue_counts?.hanchan > queue_counts?.tonpuu ? "hanchan" : "tonpuu";
     const [admin_players, set_admin_players] = useState(null);
     const [admin_open, set_admin_open] = useState(false);
     useEffect(() => {
@@ -501,7 +537,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                 <button className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </header>
             {admin_open && admin_players !== null && (
-                <div className="lobby_admin_overlay" role="dialog" aria-modal="true" aria-label="접속 관리">
+                <div className="lobby_admin_overlay" onClick={(event) => { if (event.target === event.currentTarget) set_admin_open(false); }} role="dialog" aria-modal="true" aria-label="접속 관리">
                     <section className="lobby_admin_panel">
                         <header><strong>접속 관리 · {admin_players.length}명</strong><button type="button" onClick={() => set_admin_open(false)}>닫기</button></header>
                         <div className="lobby_admin_list">
@@ -570,7 +606,7 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                     <small>ONLINE MATCH</small>
                     <strong>온라인 대국</strong>
                     <span>실시간 4인 매칭 · 동풍전 / 반장전</span>
-                    <span className="online_launch_presence" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`}</span>
+                    <span className="online_launch_presence" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`} · {queue_counts ? `${queue_mode === "tonpuu" ? "동풍" : "반장"} ${queue_counts[queue_mode]}/4` : "매칭 —"}</span>
                 </div>
             </button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
@@ -664,9 +700,7 @@ function DevTestConsole({ on_close, on_action }) {
                 event.preventDefault();
                 on_close();
             }}
-            onClick={(event) => {
-                if (event.target === event.currentTarget) on_close();
-            }}
+            onClick={dialog_backdrop(on_close)}
         >
             <header className="dev_test_console_header">
                 <div>

@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { logout } from "../services/auth";
 import PageHeader from "../components/page_header";
@@ -119,7 +120,7 @@ export default function Settings() {
                     </>}
                 </div>
             </div>
-            <dialog className="settings_logout_dialog" ref={logout_dialog_ref} aria-labelledby="settings_logout_title" onCancel={(event) => {
+            <dialog className="settings_logout_dialog" ref={logout_dialog_ref} onClick={dialog_backdrop(() => { if (!logout_busy) logout_dialog_ref.current?.close(); })} aria-labelledby="settings_logout_title" onCancel={(event) => {
                 if (logout_busy) {
                     event.preventDefault();
                 }
@@ -132,7 +133,7 @@ export default function Settings() {
                     <button type="button" className="mypage_primary danger_action" disabled={logout_busy} onClick={submit_logout}>{logout_busy ? "처리 중" : "로그아웃"}</button>
                 </div>
             </dialog>
-            <dialog className="settings_reset_dialog" ref={reset_dialog_ref} aria-labelledby="settings_reset_title">
+            <dialog className="settings_reset_dialog" ref={reset_dialog_ref} onClick={dialog_backdrop()} aria-labelledby="settings_reset_title">
                 <h2 id="settings_reset_title">설정 초기화</h2>
                 <p>설정을 초기화하시겠습니까?</p>
                 <div className="settings_reset_actions">

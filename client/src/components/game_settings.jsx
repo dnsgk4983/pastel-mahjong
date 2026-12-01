@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { useRef, useState } from "react";
 import { get_settings, save_settings } from "../services/settings";
 
@@ -23,7 +24,7 @@ export default function GameSettings() {
                 set_settings(get_settings());
                 dialog_ref.current.showModal();
             }}>설정</button>
-            <dialog className="game_dialog battle_settings_dialog" ref={dialog_ref} aria-label="대국 환경설정">
+            <dialog className="game_dialog battle_settings_dialog" ref={dialog_ref} onClick={dialog_backdrop()} aria-label="대국 환경설정">
                 <h2>대국 환경설정</h2>
                 {[
                     ["tile_labels", "패 숫자 및 문자 표시"],

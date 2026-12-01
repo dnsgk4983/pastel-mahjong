@@ -426,7 +426,7 @@ function PlayerMelds({
         <div
             className={`game_melds game_melds_${position}`}
         >
-            {player.melds.map(
+            {[...player.melds].reverse().map(
                 (meld, index) => (
                     <MeldGroup
                         key={meld.id || index}
@@ -995,6 +995,28 @@ function WinnerResult({
             ura_dora_indicators: evaluation?.dora?.ura_dora_indicators || []
         };
 
+    const result_yaku = [...(evaluation?.yaku || [])];
+    const bonus_types = [
+        { id: "dora", name: "도라" },
+        { id: "red_dora", name: "적도라" },
+        { id: "ura_dora", name: "뒷도라" }
+    ];
+
+    if (!evaluation?.yakuman && !score?.yakuman) {
+        for (const bonus of bonus_types) {
+            const existing = result_yaku.find((item) => item.id === bonus.id || item.name === bonus.name || (bonus.id === "ura_dora" && item.name === "우라도라"));
+            const count = Number(evaluation?.dora?.[bonus.id] ?? existing?.han ?? 0);
+
+            if (existing) {
+                result_yaku.splice(result_yaku.indexOf(existing), 1);
+            }
+
+            if (Number.isInteger(count) && count > 0) {
+                result_yaku.push({ ...bonus, han: count, is_bonus: true });
+            }
+        }
+    }
+
     return (
         <div className="game_result_winner">
             {show_identity && <WinnerIdentity player={player} />}
@@ -1034,7 +1056,7 @@ function WinnerResult({
 
                         {(dora_result.ura_dora_indicators || []).length > 0 && (
                             <div className="game_result_dora_group">
-                                <span>우라도라 표시패</span>
+                                <span>뒷도라 표시패</span>
 
                                 <div className="game_result_dora_tiles">
                                     {dora_result.ura_dora_indicators.map(
@@ -1055,14 +1077,14 @@ function WinnerResult({
             </div>
 
             <div className="game_result_yaku">
-                {(evaluation?.yaku || []).map(
+                {result_yaku.map(
                     (item) => (
                         <div
                             key={item.id}
                             className="game_result_yaku_item"
                         >
                             <span>
-                                {item.name}
+                                {item.name}{item.is_bonus ? ` ×${item.han}` : ""}
                             </span>
 
                             <strong>
@@ -1772,9 +1794,13 @@ export function GameTableView({
     const declaration_major = ["riichi", "double_riichi", "ron", "tsumo", "exhaustive_draw", "abortive_draw"].includes(declaration_type);
 
 
+    const is_riichi_declaration = ["riichi", "double_riichi"].includes(declaration_type);
     const declaration_key = declaration_label
-        ? declaration.key ?? `${deal_key}_${game.status}_${game.turn_number}_${declaration_type}_${declaration.player_index}`
+        ? is_riichi_declaration
+            ? `${deal_key}_riichi_${declaration.player_index}`
+            : declaration.key ?? `${deal_key}_${game.status}_${game.turn_number}_${declaration_type}_${declaration.player_index}`
         : null;
+    const [finished_riichi, set_finished_riichi] = useState({ deal: null, keys: [] });
     const [finished_declaration_key, set_finished_declaration_key] = useState(null);
     const [cutin_particles, set_cutin_particles] = useState([]);
     useEffect(() => {
@@ -1793,7 +1819,7 @@ export function GameTableView({
     }, [declaration_key, declaration_type]);
 
     const motion_enabled = get_settings().motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const declaration_visible = Boolean(declaration_key && motion_enabled && finished_declaration_key !== declaration_key);
+    const declaration_visible = Boolean(declaration_key && motion_enabled && finished_declaration_key !== declaration_key && !(is_riichi_declaration && finished_riichi.deal === deal_key && finished_riichi.keys.includes(declaration_key)));
     const result_visible = game.status === "round_end" && !declaration_visible;
 
     useEffect(() => {
@@ -1808,16 +1834,32 @@ export function GameTableView({
                 : 1100;
         const timer = window.setTimeout(() => {
             set_finished_declaration_key(declaration_key);
+            if (is_riichi_declaration) {
+                set_finished_riichi((previous) => ({
+                    deal: deal_key,
+                    keys: [...(previous.deal === deal_key ? previous.keys : []), declaration_key]
+                }));
+            }
         }, duration);
 
         return () => window.clearTimeout(timer);
-    }, [declaration_key, declaration_visible, declaration_type]);
+    }, [declaration_key, declaration_visible, declaration_type, is_riichi_declaration, deal_key]);
 
+    const previous_riichi_flash = useRef(null);
     useEffect(() => {
+        const previous = previous_riichi_flash.current;
+        const current = is_riichi_declaration && declaration_key ? declaration_key : null;
+        if (previous && previous.deal === deal_key && previous.key !== current) {
+            set_finished_riichi((state) => ({
+                deal: deal_key,
+                keys: [...new Set([...(state.deal === deal_key ? state.keys : []), previous.key])]
+            }));
+        }
+        previous_riichi_flash.current = current ? { deal: deal_key, key: current } : null;
         if (!declaration_key) {
             set_finished_declaration_key(null);
         }
-    }, [declaration_key]);
+    }, [declaration_key, is_riichi_declaration, deal_key]);
 
     useLayoutEffect(
         () => {

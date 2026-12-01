@@ -1,0 +1,58 @@
+html body .app .lobby dialog.lobby_notice_v2[open] {
+    display: flex !important;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: 88dvh;
+    overflow: hidden !important;
+
+    .notice_header,
+    .notice_footer {
+        flex: 0 0 auto;
+    }
+
+    .notice_body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+        grid-template-rows: minmax(0, 1fr);
+        overflow: hidden !important;
+        outline: none;
+    }
+
+    .notice_list,
+    .notice_detail {
+        min-height: 0;
+        min-width: 0;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .notice_list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        box-sizing: border-box;
+        padding: 8px 10px 8px 8px;
+        scrollbar-gutter: stable;
+    }
+
+    .notice_list > button {
+        flex: 0 0 auto;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .notice_detail {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+    html body .app .lobby dialog.lobby_notice_v2[open] .notice_body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
+    }
+}

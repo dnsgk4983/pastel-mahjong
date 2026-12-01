@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
@@ -230,7 +231,7 @@ export default function Auth({ mode, on_login_pending }) {
     }
 
     return (
-        <dialog className={`auth auth_compact ${is_register ? "auth_register_dialog" : ""}`} ref={panel_ref} aria-label="계정 인증" onCancel={(event) => {
+        <dialog className={`auth auth_compact ${is_register ? "auth_register_dialog" : ""}`} ref={panel_ref} onClick={dialog_backdrop(close_auth)} aria-label="계정 인증" onCancel={(event) => {
             event.preventDefault();
             close_auth();
         }}>
@@ -312,7 +313,7 @@ export default function Auth({ mode, on_login_pending }) {
                         )}
                         {is_register && <div className="auth_join_notice">
                             <button className="auth_policy_open" type="button" onClick={() => policy_ref.current.showModal()}>가입 및 개인정보 안내 보기 ›</button>
-                            <dialog className="auth_policy_dialog" ref={policy_ref} aria-label="가입 및 개인정보 안내" onCancel={(event) => {
+                            <dialog className="auth_policy_dialog" ref={policy_ref} onClick={dialog_backdrop()} aria-label="가입 및 개인정보 안내" onCancel={(event) => {
                                 event.stopPropagation();
                             }}>
                                 <h2>가입 및 개인정보 안내</h2>

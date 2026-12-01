@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import GameSettings from "./game_settings";
 import Entry from "../pages/entry";
 import { useEffect, useRef, useState } from "react";
@@ -358,7 +359,7 @@ export default function PracticeGame({ friend_room_id = null }) {
         <section className="game" style={skin_style}>
             <div className="game_orientation_notice" role="status"><strong>기기를 가로로 돌려주세요.</strong></div>
             <header className="game_header"><div className="game_header_information"><strong>{state.match_type === "online" ? "온라인 대국" : friend_room_id ? "친선 대국" : "AI 연습 대국 · 동풍전"}</strong>{!friend_room_id && <span>완주 보상 200</span>}</div><div className="game_header_actions"><GameSettings /><button onClick={request_leave}>나가기</button></div></header>
-            <dialog className="game_dialog" ref={leave_dialog_ref} aria-labelledby="practice_leave_title" onCancel={(event) => { if (leaving) event.preventDefault(); }}>
+            <dialog className="game_dialog" ref={leave_dialog_ref} onClick={dialog_backdrop(() => { if (!leaving) leave_dialog_ref.current?.close(); })} aria-labelledby="practice_leave_title" onCancel={(event) => { if (leaving) event.preventDefault(); }}>
                 <h2 id="practice_leave_title">대국 나가기</h2>
                 <p>{state.match_type === "online" ? "탈주 시 보상 미지급 및 온라인 매칭 5분 제한이 적용됩니다. 나가시겠습니까?" : "대국에서 나가면 보상을 받을 수 없습니다. 나가시겠습니까?"}</p>
                 <div className="game_dialog_actions">

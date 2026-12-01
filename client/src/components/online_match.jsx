@@ -1,3 +1,5 @@
+import use_queue_counts from "../hooks/use_queue_counts";
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Entry from "../pages/entry";
@@ -18,6 +20,7 @@ function request(event, payload = {}) {
 
 export default function OnlineMatch({ on_close, preview = false, visible = true, on_expand, on_minimize, on_waiting }) {
     const navigate = useNavigate();
+    const queue_counts = use_queue_counts();
     const dialog = useRef(null);
     const close_ref = useRef(on_close);
     close_ref.current = on_close;
@@ -192,7 +195,7 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
                 <span>매칭 중 · {count}/4명 · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>
             </button>
         )}
-        <dialog ref={dialog} className={matched_room ? "online_match_panel online_match_fullscreen app" : "online_match_panel"} onCancel={(event) => { event.preventDefault(); cancel(); }}>
+        <dialog ref={dialog} className={matched_room ? "online_match_panel online_match_fullscreen app" : "online_match_panel"} onClick={dialog_backdrop(() => { if (!waiting && !busy && !matched_room) cancel(); })} onCancel={(event) => { event.preventDefault(); cancel(); }}>
             {matched_room ? (
                 <Entry loading loading_message="매칭 완료! 대국을 준비하고 있습니다." />
             ) : (<>
@@ -207,8 +210,8 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
                     </div>
                 )}
                 <div className="online_match_modes">
-                    <button disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}><span className="online_mode_name">동풍전</span>{!waiting && <small className="online_mode_description">동장 · 짧고 경쾌한 대국</small>}</button>
-                    <button disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}><span className="online_mode_name">반장전</span>{!waiting && <small className="online_mode_description">동장 + 남장 · 여유로운 대국</small>}</button>
+                    <button disabled={waiting || busy} aria-pressed={mode === "tonpuu"} onClick={() => set_mode("tonpuu")}><span className="online_mode_name">동풍전</span>{!waiting && <small className="online_mode_description">동장 · 짧고 경쾌한 대국 · {queue_counts ? `${queue_counts.tonpuu}/4` : "—/4"}</small>}</button>
+                    <button disabled={waiting || busy} aria-pressed={mode === "hanchan"} onClick={() => set_mode("hanchan")}><span className="online_mode_name">반장전</span>{!waiting && <small className="online_mode_description">동장 + 남장 · 여유로운 대국 · {queue_counts ? `${queue_counts.hanchan}/4` : "—/4"}</small>}</button>
                 </div>
                 {waiting && (
                     <div className="online_match_stage">

@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -66,7 +67,7 @@ export default function OshiPicker({ on_close, allow_cancel = false }) {
     }
 
     return createPortal(
-        <dialog className="oshi_v41_picker" data-ui-version="41" ref={dialog_ref} onCancel={(event) => {
+        <dialog className="oshi_v41_picker" data-ui-version="41" ref={dialog_ref} onClick={dialog_backdrop(() => { if (can_cancel && !busy) on_close(); })} onCancel={(event) => {
             event.preventDefault();
             if (can_cancel && !busy) on_close();
         }} aria-labelledby="oshi_title">

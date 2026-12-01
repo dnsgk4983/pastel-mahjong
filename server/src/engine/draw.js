@@ -117,6 +117,7 @@ function settle_exhaustive_draw(game) {
     game.round_result = {
         type: "exhaustive_draw",
         tenpai_ids: tenpai_ids,
+        tenpai_indices: game.players.flatMap((player, index) => tenpai_ids.includes(player.id) ? [index] : []),
         noten_ids: noten_ids,
         tenpai_count: tenpai_count,
         noten_count: noten_count,

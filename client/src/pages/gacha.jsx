@@ -1,3 +1,4 @@
+import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { createPortal } from "react-dom";
 import Entry from "./entry";
@@ -279,7 +280,7 @@ export default function Gacha() {
                 {pending && <button type="button" disabled={busy} onClick={cancel_pending_draw}>처리 확인 후 종료</button>}
                 <button type="button" disabled={busy} onClick={() => recovery_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
             </dialog>
-            <dialog className="atelier_modal" ref={history_dialog}>
+            <dialog className="atelier_modal" ref={history_dialog} onClick={dialog_backdrop()}>
                 <h2>뽑기 내역</h2>
                 <div className="atelier_modal_list banner_history">
                     <p role="status">{history_status}</p>
@@ -321,7 +322,7 @@ export default function Gacha() {
                 </div>
                 <button onClick={() => history_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button>
             </dialog>
-            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button></dialog>
+            <dialog className="atelier_modal atelier_probability_modal" ref={rate_dialog} onClick={dialog_backdrop()}><h2>획득 확률</h2><div className="atelier_modal_list">{items.map((item) => <div className="atelier_rate" key={item.skin_id}><SkinArt skin={item} /><strong>{skin_display_name(item)}</strong><span>{Number(item.probability).toFixed(2)}%</span></div>)}</div><button onClick={() => rate_dialog.current?.close()} style={{ background: "transparent", color: "inherit", border: "1px solid currentColor", boxShadow: "none" }}>닫기</button></dialog>
             <dialog className="atelier_modal atelier_result_modal" ref={result_dialog}>
                 <h2>{test_mode ? "테스트 획득 결과" : "획득 결과"}</h2>
                 <div className="atelier_modal_list atelier_grid">
