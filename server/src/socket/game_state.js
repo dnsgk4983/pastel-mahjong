@@ -52,6 +52,7 @@ function game_snapshot(room, viewer_id) {
     return {
         code: room.code,
         room_id: room.room_id,
+        match_id: room.match_id ?? null,
         revision: get_revision(game),
         begun: Boolean(room.begun),
         match_type: room.match_type ?? "friend",

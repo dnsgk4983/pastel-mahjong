@@ -1,0 +1,49 @@
+const supabase = require("../config/supabase");
+const fields = "status_message, attendance_day, attendance_total, attendance_streak, equipped_title";
+const titles = [
+    { id: "first_star", name: "첫 번째 별빛", days: 1 },
+    { id: "seven_stars", name: "일곱 번의 별빛", days: 7 },
+    { id: "steady_star", name: "별빛의 동반자", days: 30 }
+];
+function today() {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+async function read(id) {
+    const { data, error } = await supabase.from("players").select(fields).eq("id", id).single();
+    if (error) throw error;
+    return data;
+}
+function fail(message) {
+    throw Object.assign(new Error(message), { status: 400 });
+}
+async function get_features(id) {
+    const data = await read(id);
+    return { ...data, today: today(), titles: titles.map(title => ({ ...title, unlocked: data.attendance_total >= title.days })) };
+}
+async function claim(id) {
+    const { data, error } = await supabase.rpc("claim_daily_attendance", { p_player_id: String(id) });
+    if (error) throw error;
+    return { claimed: data, features: await get_features(id) };
+}
+async function update(id, body) {
+    const patch = {};
+    if (Object.hasOwn(body, "status_message")) {
+        if (typeof body.status_message !== "string" || [...body.status_message].length > 40 || /[\u0000-\u001f\u007f]/.test(body.status_message)) fail("상태 메시지는 40자 이내로 입력해주세요.");
+        patch.status_message = body.status_message.trim();
+    }
+    if (Object.hasOwn(body, "equipped_title")) {
+        const data = await read(id);
+        if (body.equipped_title !== null && !titles.some(title => title.id === body.equipped_title && data.attendance_total >= title.days)) fail("획득하지 않은 칭호입니다.");
+        patch.equipped_title = body.equipped_title;
+    }
+    if (Object.keys(patch).length) {
+        const { error } = await supabase.from("players").update(patch).eq("id", id);
+        if (error) throw error;
+    }
+    return get_features(id);
+}
+async function public_profile(id) {
+    const data = await read(id);
+    return { status_message: data.status_message, title: titles.find(title => title.id === data.equipped_title && data.attendance_total >= title.days)?.name || null };
+}
+module.exports = { get_features, claim, update, public_profile };

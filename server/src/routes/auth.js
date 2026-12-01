@@ -142,4 +142,17 @@ router.post(
     }
 );
 
+const features = require("../services/player_features");
+router.get("/features", require_auth(), async function(req, res, next) {
+    try { res.json({ success: true, features: await features.get_features(req.player.id) }); } catch (error) { next(error); }
+});
+router.post("/attendance", require_auth(), async function(req, res, next) {
+    try { res.json({ success: true, ...await features.claim(req.player.id) }); } catch (error) { next(error); }
+});
+router.post("/features", require_auth(), async function(req, res, next) {
+    try { res.json({ success: true, features: await features.update(req.player.id, req.body || {}) }); } catch (error) { next(error); }
+});
+router.get("/public-profile/:id", require_auth(), async function(req, res, next) {
+    try { res.json({ success: true, profile: await features.public_profile(req.params.id) }); } catch (error) { next(error); }
+});
 module.exports = router;
