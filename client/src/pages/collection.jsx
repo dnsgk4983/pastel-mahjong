@@ -36,7 +36,7 @@ export default function Collection() {
         }
     }
     return (
-        <section className="inventory_room">
+        <section className="inventory_room starlight_inventory">
             <PageHeader title="스킨 보관함" on_back={() => navigate("/lobby")} />
             <div className="inventory_layout">
                 <aside className="inventory_navigation">
@@ -49,7 +49,7 @@ export default function Collection() {
                 </aside>
                 <main className="inventory_display">
                     <div className="inventory_summary">
-                        <div><span className="inventory_eyebrow">MY COLLECTION</span><h2>{all.filter((skin) => skin.owned).length} / {all.length} 보유</h2></div>
+                        <div><h2>{all.filter((skin) => skin.owned).length} / {all.length} 보유</h2></div>
                         <label><input type="checkbox" checked={owned_only} onChange={(event) => set_owned_only(event.target.checked)} /> 보유만 보기</label>
                     </div>
                     <div className="inventory_scroll">
@@ -59,8 +59,9 @@ export default function Collection() {
                                 <h3>{group.name}</h3>
                                 <div className="inventory_tiles">
                                     {group.items.map((skin) => (
-                                        <button key={skin.id} disabled={busy} aria-pressed={selected?.id === skin.id} className={skin.owned ? "inventory_owned" : "inventory_locked"} onClick={() => { set_selected_id(skin.id); }} onDoubleClick={() => apply(skin)}>
+                                        <button key={skin.id} disabled={busy} aria-pressed={selected?.id === skin.id} className={`${skin.owned ? "inventory_owned" : "inventory_locked"}${equipped[category]?.id === skin.id ? " inventory_equipped" : ""}`} onClick={() => { set_selected_id(skin.id); }} onDoubleClick={() => apply(skin)}>
                                             <SkinArt skin={skin} />
+                                            {equipped[category]?.id === skin.id && <span className="inventory_check" aria-label="장착 중">✓</span>}
                                             <strong>{skin_display_name(skin)}</strong>
                                             <small>{equipped[category]?.id === skin.id ? "✓ 장착 중" : skin.owned ? "보유" : "미보유"}</small>
                                         </button>
@@ -71,7 +72,7 @@ export default function Collection() {
                     </div>
                 </main>
                 <aside className="inventory_detail">
-                    <span className="inventory_eyebrow">SKIN PREVIEW</span>
+                    
                     {selected && (
                         <>
                             <div className={`inventory_stage ${selected.owned ? "" : "inventory_locked"}`} key={selected.id}>

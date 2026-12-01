@@ -18,7 +18,7 @@ function request(event, payload = {}) {
     });
 }
 
-export default function OnlineMatch({ on_close, preview = false, visible = true, on_expand, on_minimize, on_waiting }) {
+export default function OnlineMatch({ on_close, preview = false, visible = true, on_expand, on_minimize, on_waiting, cancel_ref }) {
     const navigate = useNavigate();
     const queue_counts = use_queue_counts();
     const dialog = useRef(null);
@@ -172,21 +172,30 @@ export default function OnlineMatch({ on_close, preview = false, visible = true,
             set_busy(false);
         }
     }
-    async function cancel() {
+    async function cancel(throw_error = false) {
         if (preview) {
             on_close();
             return;
         }
-        if (busy || matched_ref.current) return;
+        if (busy || matched_ref.current) return false;
         set_busy(true);
         try {
-            if (!enter(await request("online_cancel"))) on_close();
+            if (enter(await request("online_cancel"))) return false;
+            on_close();
+            return true;
         } catch (failure) {
             set_error(failure.message);
+            if (throw_error === true) throw failure;
+            return false;
         } finally {
             set_busy(false);
         }
     }
+    useEffect(() => {
+        if (!cancel_ref) return;
+        cancel_ref.current = () => cancel(true);
+        return () => { cancel_ref.current = null; };
+    });
     return (
         <>
         {!visible && waiting && !matched_room && (

@@ -19,29 +19,105 @@ import { get_settings } from "../services/settings";
 import { get_profile } from "../services/profile";
 import { lobby_characters } from "../config/lobby_characters";
 
+const banner_images = import.meta.glob("../assets/images/banner/*.{png,jpg,jpeg,webp}", { eager: true, query: "?url", import: "default" });
+const banner_links = {
+    banner1: "https://fanding.kr/@stellive/section/22829/?utm_source=fanding_post&utm_medium=fanding&utm_campaign=stellive_2026christmasmd&utm_id=261129_6&af_force_deeplink=true&source_caller=ui&af_xp=custom&shortlink=stellive_2026_christmas&af_dp=fanding%3A%2F%2F%40stellive%2Fsection%2F22829%2F%3Futm_source%3Dfanding_post%26utm_medium%3Dfanding%26utm_campaign%3Dstellive_2026christmasmd%26utm_id%3D261129_6&onelink_id=JfMY&c=stellive_2026christmasmd&pid=fanding_post",
+    banner2: "https://fanding.kr/@stellive/section/22742/?utm_source=fanding_post&utm_medium=fanding&utm_campaign=stellive_toa2026bdmd&utm_id=261119_6&af_xp=custom&af_force_deeplink=true&shortlink=shizuki_toa_2026_md&af_dp=fanding%3A%2F%2F%40stellive%2Fsection%2F22742%2F%3Futm_source%3Dfanding_post%26utm_medium%3Dfanding%26utm_campaign%3Dstellive_toa2026bdmd%26utm_id%3D261119_6&source_caller=ui&c=stellive_toa2026bdmd&pid=fanding_post&onelink_id=JfMY",
+    banner3: "https://fanding.kr/@stellive/section/22633/"
+};
+const banner_deadlines = {
+    banner2: "2026-12-22",
+    banner3: "2026-12-03"
+};
+
+function banner_remaining(name) {
+    const deadline = banner_deadlines[name];
+    if (!deadline) return null;
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const days = Math.round((Date.parse(deadline) - Date.parse(today)) / 86400000);
+    return days > 0 ? `${days}일 남음` : days === 0 ? "오늘 마감" : "판매 종료";
+}
+const lobby_banners = Object.entries(banner_images).map(([path, src]) => {
+    const name = path.split("/").pop().replace(/\.[^.]+$/, "");
+    return { name, src, href: banner_links[name] };
+}).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+function LobbyBanner() {
+    const [index, set_index] = useState(0);
+    const [direction, set_direction] = useState(1);
+    const [previous, set_previous] = useState(null);
+    const transition_lock = useRef(false);
+    const transition_timer = useRef(null);
+    useEffect(() => () => clearTimeout(transition_timer.current), []);
+    const gesture = useRef(null);
+    const dragged = useRef(false);
+    const count = lobby_banners.length;
+    const [, refresh_date] = useState(0);
+    useEffect(() => {
+        const timer = setInterval(() => refresh_date(value => value + 1), 30000);
+        return () => clearInterval(timer);
+    }, []);
+    function move(direction) {
+        if (count < 2 || transition_lock.current) return;
+        transition_lock.current = true;
+        set_previous(index);
+        set_direction(direction);
+        set_index((index + direction + count) % count);
+        transition_timer.current = setTimeout(() => {
+            set_previous(null);
+            transition_lock.current = false;
+        }, 720);
+    }
+    if (!count) return null;
+    const banner = lobby_banners[index];
+    const remaining = banner_remaining(banner.name);
+    return (
+        <div className="lobby_ad_joke lobby_ad_banner">
+            <a className="banner_surface" href={banner.href} target="_blank" rel="noopener noreferrer"
+                onPointerDown={event => {
+                    dragged.current = false;
+                    if (count > 1 && event.button === 0) {
+                        gesture.current = event.clientX;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                    }
+                }}
+                onPointerMove={event => {
+                    if (gesture.current !== null && Math.abs(event.clientX - gesture.current) > 12) dragged.current = true;
+                }}
+                onPointerUp={event => {
+                    if (gesture.current === null) return;
+                    const distance = event.clientX - gesture.current;
+                    if (Math.abs(distance) > 35) move(distance < 0 ? 1 : -1);
+                    gesture.current = null;
+                }}
+                onPointerCancel={() => { gesture.current = null; dragged.current = true; }}
+                onClick={event => { if (dragged.current || !banner.href) event.preventDefault(); dragged.current = false; }}>
+                {previous !== null && <img className={direction > 0 ? "banner_exit_next" : "banner_exit_prev"} key={lobby_banners[previous].name} src={lobby_banners[previous].src} alt="" aria-hidden="true" draggable={false} />}
+                <img className={previous === null ? "banner_current" : direction > 0 ? "banner_enter_next" : "banner_enter_prev"} key={banner.name} src={banner.src} alt={banner.name === "banner1" ? "스텔라이브 크리스마스 MD" : banner.name} draggable={false} />
+            </a>
+            {remaining && <span className="banner_deadline">{remaining}</span>}
+            {count > 1 && <div className="banner_pager">
+                <button type="button" aria-label="이전 배너" onClick={() => move(-1)}>‹</button>
+                <span aria-live="polite">{index + 1} / {count}</span>
+                <button type="button" aria-label="다음 배너" onClick={() => move(1)}>›</button>
+            </div>}
+        </div>
+    );
+}
+
 const notices = [
     {
-        id: "2026-12-01-v0.1.4-hotfix-2",
+        id: "2026-12-01-v0.1.5-ui",
         date: "2026.12.01",
-        title: "Ver. 0.1.4 Hotfix 2",
+        title: "Ver. 0.1.5 업데이트",
         items: [
-            "대국: 부로패 배치 순서 개선",
-            "대국: 유국 텐파이 및 노텐 표시 수정",
-            "대국: 친 화료 시 선 연장 처리 개선",
-            "대국: 해저로월 및 하저로어 판정 개선",
-            "대국: 일반 도라, 적도라, 뒷도라 상세 표시",
-            "대국: 우라도라 명칭을 뒷도라로 변경",
-            "대국: 리치 선언 컷인 중복 표시 개선",
-            "사운드: 리치 환경음 및 기본 BGM 전환 개선",
-            "온라인: 실시간 매칭 대기 인원 표시",
-            "온라인: 동풍전 및 반장전 매칭 인원 구분",
-            "결과: 최종 순위 및 별빛 보상 배치 개선",
-            "결과: 라이트 및 다크모드 가독성 개선",
-            "결과: 라벤더 및 골드 계열 색상 적용",
-            "공지사항: 목록과 상세 내용 독립 스크롤 적용",
-            "공지사항: 선택 항목 테두리 잘림 개선",
-            "UI: 팝업 외부 클릭 및 ESC 닫기 개선",
-            "UI: 버튼 호버 시 크기 및 위치 변화 개선",
+            "UI: 로비 및 공통 다크 모드 색상 개선",
+            "로비: 광고 배너 슬라이드 및 외부 링크 추가",
+            "로비: 배너 판매 기간 및 페이지 이동 표시",
+            "로비: 동풍전 및 반장전 매칭 인원 표시 개선",
+            "로비: 온라인 대국 버튼 레이아웃 개선",
+            "로비: 매칭 대기 중 다른 대국 진입 시 취소 확인 추가",
+            "스킨 보관함 및 별빛공방: 화면 구성과 미리보기 개선",
         ]
     },
     {
@@ -219,10 +295,10 @@ function NoticeDialog({ on_close }) {
     );
 }
 
-export default function Lobby({ on_online_open, online_waiting = false }) {
+export default function Lobby({ on_online_open, online_waiting = false, on_cancel_waiting }) {
     const [online_count, set_online_count] = useState(null);
     const queue_counts = use_queue_counts();
-    const queue_mode = queue_counts?.hanchan > queue_counts?.tonpuu ? "hanchan" : "tonpuu";
+
     const [admin_players, set_admin_players] = useState(null);
     const [admin_open, set_admin_open] = useState(false);
     useEffect(() => {
@@ -299,6 +375,38 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
     const [is_dev_console_open, set_is_dev_console_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
+    const [pending_mode, set_pending_mode] = useState(null);
+    const [cancel_busy, set_cancel_busy] = useState(false);
+    const [cancel_error, set_cancel_error] = useState("");
+    const cancel_dialog = useRef(null);
+
+    function open_mode(mode) {
+        if (online_waiting) {
+            set_cancel_error("");
+            set_pending_mode(mode);
+            cancel_dialog.current.showModal();
+            return;
+        }
+        if (mode === "friend") set_is_friend_match_open(true);
+        else navigate("/game/practice");
+    }
+
+    async function confirm_cancel() {
+        set_cancel_busy(true);
+        try {
+            if (await on_cancel_waiting()) {
+                cancel_dialog.current.close();
+                if (pending_mode === "friend") set_is_friend_match_open(true);
+                else navigate("/game/practice");
+            } else {
+                cancel_dialog.current.close();
+            }
+        } catch (error) {
+            set_cancel_error(error.message);
+        } finally {
+            set_cancel_busy(false);
+        }
+    }
     const [notice_open, set_notice_open] = useState(() => {
         try {
             const hidden = JSON.parse(localStorage.getItem("pastel_notice_hidden_24h") || "null");
@@ -601,22 +709,43 @@ export default function Lobby({ on_online_open, online_waiting = false }) {
                     <button aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</button>
                 </div>
             </div>
-            <button className="lobby_menu_button lobby_primary online_match_launch" onClick={on_online_open}>
+            <button className="lobby_menu_button online_match_launch" onClick={on_online_open}>
                 <div className="online_launch_copy">
-                    <small>ONLINE MATCH</small>
-                    <strong>온라인 대국</strong>
-                    <span>실시간 4인 매칭 · 동풍전 / 반장전</span>
-                    <span className="online_launch_presence" role="status">● 접속 중 {online_count === null ? "—" : `${online_count.toLocaleString()}명`} · {queue_counts ? `${queue_mode === "tonpuu" ? "동풍" : "반장"} ${queue_counts[queue_mode]}/4` : "매칭 —"}</span>
+                    <div className="online_launch_heading">
+                        <div><small>ONLINE MATCH</small><strong>온라인 대국</strong></div>
+                        <span className="online_launch_star" aria-hidden="true">✦</span>
+                    </div>
+                    <div className="online_launch_queues">
+                        {[["동풍전", queue_counts?.tonpuu], ["반장전", queue_counts?.hanchan]].map(([label, count]) => (
+                            <div className="online_queue_card" key={label}>
+                                <div><span>{label}</span><b>{count ?? 0} / 4</b></div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="online_launch_footer">
+                        <span role="status">● 접속 중 {`${(online_count ?? 0).toLocaleString()}명`}</span>
+
+                    </div>
                 </div>
             </button>
             <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
-                <button className="lobby_menu_button" disabled={online_waiting} onClick={() => set_is_friend_match_open(true)}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
-                <button className="lobby_menu_button" disabled={online_waiting} onClick={() => navigate("/game/practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
+                <button className="lobby_menu_button" onClick={() => open_mode("friend")}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></button>
+                <button className="lobby_menu_button" onClick={() => open_mode("practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></button>
                 </nav>
             <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
                 <button className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></button>
                 <button className="lobby_menu_button" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></button>
             </nav>
+            <LobbyBanner />
+            <dialog ref={cancel_dialog} className="queue_cancel_dialog" onCancel={(event) => { if (cancel_busy) event.preventDefault(); }}>
+                <h2>매칭 대기를 취소하시겠습니까?</h2>
+                <p>현재 온라인 매칭을 취소하고 이동합니다.</p>
+                {cancel_error && <p role="alert">{cancel_error}</p>}
+                <div className="queue_cancel_actions">
+                    <button disabled={cancel_busy} onClick={() => cancel_dialog.current.close()}>계속 대기</button>
+                    <button disabled={cancel_busy} onClick={confirm_cancel}>대기 취소</button>
+                </div>
+            </dialog>
             {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
             
             {(import.meta.env.DEV || admin_players !== null) && (

@@ -49,7 +49,7 @@ export default function Mypage() {
                 <aside className="mypage_card mypage_identity">
                     <span className="mypage_avatar" style={{ background: profile_skin?.image ? "transparent" : profile_skin?.color, position: "relative" }}>
                         {profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : profile_skin?.symbol || "✦"}
-                        <button type="button" aria-label="프로필 이미지 확대" aria-haspopup="dialog" onClick={() => set_preview_open(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: 0, border: 0, borderRadius: "inherit", background: "transparent", cursor: "zoom-in" }} />
+                        <button type="button" className="mypage_avatar_trigger" aria-label="프로필 이미지 확대" aria-haspopup="dialog" onClick={() => set_preview_open(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: 0, border: 0, borderRadius: "inherit", background: "transparent", cursor: "zoom-in" }} />
                     </span>
                     <h2 className="player_display_name">{profile.oshi?.oshi_mark && <span className="player_display_oshi">{profile.oshi.oshi_mark}</span>}<span>{profile.nickname || "플레이어"}</span></h2>
                     <span className="mypage_account">{profile.account_id}</span>

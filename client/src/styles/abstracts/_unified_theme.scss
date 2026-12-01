@@ -1,0 +1,71 @@
+/* Shared semantic tokens. Page styles must consume these, not local palettes. */
+html[data-theme="dark"] {
+    --theme_bg: #343d88;
+    --theme_glow: #6269bd;
+    --theme_panel: #353c78;
+    --theme_field: #454e91;
+    --theme_hover: #5964ac;
+    --theme_selected: #737dc9;
+    --theme_primary: #c4c9f4;
+    --theme_primary_text: #252c59;
+    --theme_text: #f4f3ff;
+    --theme_muted: #d0d4f4;
+    --theme_border: #858dc7;
+}
+html:not([data-theme="dark"]) {
+    --theme_bg: #e5e7f6;
+    --theme_glow: #f4f3fc;
+    --theme_panel: #f3f2fa;
+    --theme_field: #e0e3f4;
+    --theme_hover: #d0d5ef;
+    --theme_selected: #bfc7ed;
+    --theme_primary: #5966a8;
+    --theme_primary_text: #ffffff;
+    --theme_text: #30375d;
+    --theme_muted: #565e82;
+    --theme_border: #a2acd2;
+}
+html[data-theme] {
+    --theme_radius: 10px;
+    --theme_transition: 200ms ease;
+    --theme_danger: #ad3e55;
+    --theme_danger_hover: #c34d65;
+    --theme_background: radial-gradient(ellipse at 65% 0%, var(--theme_glow), var(--theme_bg) 80%);
+}
+html[data-theme] body .app {
+    .lobby_ad_joke {
+        grid-area: 2 / 2;
+        align-self: center;
+        justify-self: center;
+        color: var(--theme_muted);
+        font-size: clamp(11px, 1.1vw, 18px);
+        text-align: center;
+        pointer-events: none;
+        small { display: block; font-size: .72em; opacity: .8; }
+    }
+    .online_launch_queues {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        font-size: clamp(10px, .9vw, 15px);
+    }
+    .queue_cancel_dialog {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: min(440px, calc(100vw - 32px));
+        padding: 24px;
+        border: 1px solid var(--theme_border);
+        border-radius: 16px;
+        background: var(--theme_panel);
+        color: var(--theme_text);
+        h2 { font-size: 20px; margin-bottom: 12px; }
+        p { font-size: 14px; margin-bottom: 16px; }
+        &::backdrop { background: #14173599; }
+        .queue_cancel_actions { display: flex; gap: 10px; }
+        button { flex: 1; min-height: 40px; }
+    }
+}
+@media (orientation: portrait) {
+    html[data-theme] body .app .lobby_ad_joke { display: none; }
+}

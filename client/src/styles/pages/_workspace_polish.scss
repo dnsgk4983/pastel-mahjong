@@ -10,11 +10,11 @@ html[data-theme] body .app > section:is(.collection.skin_workspace.collection_bo
     --workspace_accent: var(--pastel_accent);
     --workspace_button: var(--pastel_button);
     --workspace_button_text: var(--pastel_button_text);
-    --ux_ink: var(--workspace_ink);
-    --ux_muted: var(--workspace_muted);
-    --ux_selected: var(--workspace_selected);
+    --ux_ink: var(--theme_text);
+    --ux_muted: var(--theme_muted);
+    --ux_selected: var(--theme_selected);
     --ux_accent: var(--workspace_accent);
-    --ux_primary: var(--workspace_button);
+    --ux_primary: var(--theme_primary);
     --ux_primary_text: var(--workspace_button_text);
     background: var(--workspace_bg);
     color: var(--workspace_ink);
@@ -275,23 +275,23 @@ html[data-theme="dark"] {
 }
 
 html[data-theme] {
-    --ui_text: var(--pastel_ink);
-    --ui_muted: var(--pastel_muted);
-    --ui_surface: var(--pastel_card);
-    --ui_field: var(--pastel_panel);
-    --ui_border: var(--pastel_line);
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
     --ui_selection: var(--pastel_selected);
     --ui_shadow: var(--pastel_shadow);
-    --ui_primary: var(--pastel_button);
-    --ui_primary_text: var(--pastel_button_text);
+    --ui_primary: var(--theme_primary);
+    --ui_primary_text: var(--theme_primary_text);
 }
 
 /* The two skin workspaces share the same components and palette. */
 html[data-theme] body .app > section.skin_workspace:is(.gacha.atelier_banner, .collection.collection_book_v2) {
-    --ux_selected: var(--pastel_selected);
+    --ux_selected: var(--theme_selected);
     --ux_accent: var(--pastel_accent);
-    --ux_line: var(--pastel_line);
-    --ux_primary: var(--pastel_button);
+    --ux_line: var(--theme_border);
+    --ux_primary: var(--theme_primary);
     --ux_primary_text: var(--pastel_button_text);
     color: var(--pastel_ink);
 

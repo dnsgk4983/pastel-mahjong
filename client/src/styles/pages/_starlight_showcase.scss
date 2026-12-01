@@ -1,0 +1,242 @@
+html[data-theme] body .app > section:is(.starlight_inventory, .atelier_banner) {
+    --showcase_panel: var(--theme_panel);
+    --showcase_text: var(--theme_text);
+    --showcase_button: var(--theme_field);
+    --showcase_edge: var(--theme_border);
+    color: var(--showcase_text);
+    :is(.inventory_navigation, .banner_tabs) {
+        justify-content: flex-start !important;
+        width: fit-content !important;
+        > button {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 76px;
+        }
+    }
+    .starlight_body {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        flex: 1 1 0;
+        min-height: 0;
+        gap: clamp(8px, 2vw, 28px);
+        overflow: hidden;
+    }
+    .starlight_stage, .starlight_controls {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        gap: clamp(4px, 1vh, 12px);
+        padding: clamp(8px, 1.5vw, 24px);
+        box-sizing: border-box;
+    }
+    .starlight_stage {
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse, #a49cdd35, transparent 70%);
+        h2, strong, small { margin: 0; }
+    }
+    .starlight_kicker { font-size: 11px; letter-spacing: .15em; }
+    .starlight_carousel {
+        position: relative;
+        width: 100%;
+        flex: 1 1 0;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.6fr 1fr;
+        align-items: stretch;
+        gap: 6px;
+        padding-inline: 28px;
+        box-sizing: border-box;
+    }
+    .starlight_slide {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        opacity: .55;
+        transform: scale(.8);
+        .atelier_art {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-height: none !important;
+            display: grid;
+            place-items: center;
+            img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain;
+                position: static !important;
+            }
+        }
+    }
+    .starlight_slide_1 {
+        opacity: 1;
+        transform: none;
+        animation: starlight_arrive 550ms ease both;
+    }
+    .starlight_prev, .starlight_next {
+        position: absolute;
+        top: 50%;
+        translate: 0 -50%;
+        width: 28px;
+        height: 36px;
+        padding: 0;
+        z-index: 2;
+        font-size: 24px;
+    }
+    .starlight_prev { left: 0; }
+    .starlight_next { right: 0; }
+    .starlight_controls {
+        background: var(--showcase_panel);
+        border: 1px solid var(--showcase_edge);
+        border-radius: 14px;
+        justify-content: center;
+        overflow-y: auto;
+        h2 { margin: 0; }
+        > button, .atelier_draws > button {
+            background: var(--showcase_button) !important;
+            color: var(--showcase_text) !important;
+            border: 1px solid var(--showcase_edge) !important;
+            border-radius: 8px;
+            min-height: 32px;
+            padding: 6px 10px;
+            transform: none !important;
+            scale: 1 !important;
+        }
+        .atelier_footer { position: static !important; margin: 0 !important; }
+        .atelier_draws { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+    }
+    &.starlight_inventory {
+        .inventory_layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) !important; }
+        .inventory_detail { grid-area: 2 / 1 !important; }
+        .inventory_display { grid-area: 2 / 2 !important; }
+        .inventory_detail, .inventory_display { background: var(--showcase_panel) !important; color: var(--showcase_text); }
+    }
+}
+html[data-theme="dark"] body .app > section:is(.starlight_inventory, .atelier_banner) {
+    --showcase_panel: var(--theme_panel);
+    --showcase_text: var(--theme_text);
+    --showcase_button: var(--theme_field);
+    --showcase_edge: var(--theme_border);
+}
+@keyframes starlight_arrive {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: none; }
+}
+html[data-motion="off"] .starlight_slide_1 { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .starlight_slide_1 { animation: none !important; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+    html[data-theme] body .app > section.atelier_banner {
+        .starlight_stage, .starlight_controls { padding: 6px; gap: 4px; }
+        .starlight_controls { justify-content: flex-start; }
+        .starlight_controls h2, .starlight_stage h2 { font-size: 15px; }
+        .starlight_controls > button { min-height: 27px; padding: 3px 8px; font-size: 12px; }
+        .starlight_controls .atelier_footer p { font-size: 10px; margin: 3px 0; }
+    }
+}
+
+/* Independent collection layout; no dependency on the workshop grid. */
+html[data-theme] body .app .inventory_room.starlight_inventory {
+    .inventory_layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        gap: clamp(8px, 1.4vw, 24px) !important;
+        min-height: 0;
+    }
+    .inventory_navigation {
+        grid-area: 1 / 1 / 2 / 3 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center;
+        width: max-content !important;
+        max-width: 100%;
+        gap: 6px;
+        .inventory_eyebrow { display: none; }
+        > button {
+            min-width: 76px;
+            justify-content: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+    }
+    .inventory_detail {
+        grid-area: 2 / 1 !important;
+        background: transparent !important;
+        border: 0;
+        padding: 8px 16px;
+    }
+    .inventory_display {
+        grid-area: 2 / 2 !important;
+        background: var(--showcase_panel) !important;
+        border: 1px solid var(--showcase_edge);
+        border-radius: 16px;
+        padding: clamp(8px, 1.2vw, 20px);
+        overflow: hidden;
+    }
+    .inventory_detail_info button { max-width: 220px; }
+    .inventory_tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    button { translate: none !important; scale: 1 !important; }
+}
+html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
+    .starlight_body { align-items: center; }
+    .starlight_stage { height: 100%; gap: 8px; }
+    .starlight_carousel { max-height: 48dvh; }
+    .starlight_controls {
+        align-self: center;
+        height: auto !important;
+        max-height: 100%;
+        padding: clamp(14px, 2vw, 36px);
+        gap: clamp(8px, 1.5vh, 18px);
+        background: var(--showcase_panel) !important;
+        border-radius: 20px;
+        box-shadow: 0 12px 36px #15152b20;
+        h2 { font-size: clamp(18px, 2vw, 30px); }
+    }
+    .starlight_tools {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        > button {
+            min-width: 0;
+            min-height: clamp(36px, 7vh, 64px);
+            padding: 6px;
+            border: 1px solid var(--showcase_edge) !important;
+            border-radius: 10px;
+            background: var(--showcase_button) !important;
+            color: var(--showcase_text) !important;
+            font-size: clamp(11px, 1vw, 15px);
+            transform: none !important;
+        }
+    }
+    .starlight_controls .atelier_footer .atelier_draws > button {
+        background: #7771b3 !important;
+        color: #fff !important;
+        border: 1px solid #a59bd7 !important;
+        border-radius: 12px;
+        &:nth-child(2) {
+            background: #c4b8ed !important;
+            color: #362b55 !important;
+        }
+    }
+    .banner_tabs > button[aria-pressed="true"] {
+        background: #c4b8ed !important;
+        color: #362b55 !important;
+        box-shadow: none !important;
+    }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+    html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
+        .starlight_controls { padding: 8px; gap: 5px; }
+        .starlight_tools > button { min-height: 30px; }
+        .starlight_controls .atelier_footer .atelier_draws > button { min-height: 42px; padding: 4px; }
+    }
+    html[data-theme] body .app .inventory_room.starlight_inventory {
+        .inventory_tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .inventory_navigation > button { padding: 4px 10px; }
+    }
+}

@@ -1,3 +1,4 @@
+import { get_settings } from "../services/settings";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "../components/toast_host";
 import { createPortal } from "react-dom";
@@ -46,8 +47,10 @@ export default function Gacha() {
     const history_dialog = useRef(null);
     const recovery_dialog = useRef(null);
     const lock = useRef(false);
+    const swipe_start = useRef(null);
     const rate_dialog = useRef(null);
     const book_ref = useRef(null);
+    const collection_dialog = useRef(null);
     const result_dialog = useRef(null);
     useEffect(() => {
         if (results.length && result_dialog.current && !result_dialog.current.open) {
@@ -90,6 +93,17 @@ export default function Gacha() {
         });
         return () => { active = false; };
     }, [category, load_attempt]);
+    useEffect(() => {
+        if (items.length < 2 || busy || pending) return;
+        const timer = window.setInterval(() => {
+            if (document.hidden || !get_settings().motion || document.querySelector("dialog[open]")) return;
+            set_index((value) => (value + 1) % items.length);
+        }, 5000);
+        return () => window.clearInterval(timer);
+    }, [category, items.length, busy, pending, index]);
+    function move_preview(offset) {
+        if (items.length) set_index((value) => (value + offset + items.length) % items.length);
+    }
     async function open_history() {
         history_dialog.current?.showModal();
         set_history_status("불러오는 중...");
@@ -216,32 +230,37 @@ export default function Gacha() {
 
                 </div>}
             </div>
-            <div className="atelier_body">
-                <div className="atelier_showcase atelier_purchase_panel">
-                    <div className="atelier_panel_actions">
+            <div className="starlight_body">
+                <div className="starlight_stage">
+                    <div className="starlight_carousel" onPointerDown={(event) => {
+                        if (event.target.closest("button") || busy) return;
+                        swipe_start.current = event.clientX;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                    }} onPointerUp={(event) => {
+                        if (swipe_start.current === null) return;
+                        const distance = event.clientX - swipe_start.current;
+                        swipe_start.current = null;
+                        if (Math.abs(distance) > 35) move_preview(distance < 0 ? 1 : -1);
+                    }} onPointerCancel={() => { swipe_start.current = null; }}>
+                        <div className="showcase_orbit" aria-hidden="true" />
+                        <div className="showcase_stars" aria-hidden="true">
+                            {Array.from({ length: 9 }, (_, i) => <span key={i} style={{ "--star_index": i }}>✦</span>)}
+                        </div>
+                        {selected && <div className="starlight_slide starlight_slide_1" key={selected.skin_id}>
+                            <SkinArt skin={selected} />
+                        </div>}
+                        <button className="starlight_prev" aria-label="이전 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(-1)}>‹</button>
+                        <button className="starlight_next" aria-label="다음 스킨" disabled={busy || items.length < 2} onClick={() => move_preview(1)}>›</button>
+                    </div>
+                    <strong>{selected ? skin_display_name(selected) : "스킨을 불러오는 중..."}</strong>
+                    <small>{items.length ? `${index + 1} / ${items.length}` : ""}</small>
+                </div>
+                <aside className="starlight_controls">
+                    <h2>별빛 뽑기</h2>
+                    <div className="starlight_tools">
+                    <button onClick={() => collection_dialog.current?.showModal()}>수집 현황</button>
                     <button disabled={!items.length} onClick={() => rate_dialog.current?.showModal()}>확률 정보</button>
                     <button onClick={open_history}>뽑기 내역</button>
-                    </div>
-                    
-                    <div className="atelier_feature">
-                        <div className="atelier_meteor_field" aria-hidden="true">
-                            {Array.from({ length: 9 }, (_, index) => (
-                                <span key={index} style={{
-                                    "--star_x": `${12 + (index * 29) % 88}%`,
-                                    "--star_delay": `${-index * 2.1}s`,
-                                    "--star_duration": `${8 + index % 4}s`
-                                }}>✦</span>
-                            ))}
-                        </div>
-                        {selected ? (
-                            <div className="atelier_feature_content" key={`${category}_${selected.skin_id}`}>
-                                <div className="atelier_feature_stage">
-                                    <div className="atelier_hero"><SkinArt skin={selected} /></div>
-                                </div>
-                                <h2>{skin_display_name(selected)}</h2>
-                                <p>{Number(selected.probability).toFixed(2)}% · 획득 확률</p>
-                            </div>
-                        ) : <p>스킨을 불러오는 중...</p>}
                     </div>
                     <footer className="atelier_footer">
                         <p>1회 100 별빛 · 중복 획득 시 20 별빛 반환</p>
@@ -260,18 +279,22 @@ export default function Gacha() {
                             </div>
                         )}
                     </footer>
-                </div>
-                <div className="atelier_gallery">
+                </aside>
+            </div>
+            <dialog className="atelier_modal starlight_collection_dialog" ref={collection_dialog} onClick={dialog_backdrop()}>
+                <h2>수집 현황 · {items.filter((item) => owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))).length} / {items.length}</h2>
+                <div className="atelier_modal_list">
                     <div className="atelier_heading"><h2>스킨 목록</h2><small>{items.length}종</small></div>
                     
-                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button className={(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) ? "atelier_owned" : ""} key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => set_index(items.indexOf(item))}><div className="atelier_card_art" style={{ position: "relative" }}>
+                    <div className="atelier_book" ref={book_ref}>{group_skins(items).map((group) => <section className="atelier_generation" key={group.name}><header><h3>{group.name}</h3><small>{group.items.length}종</small></header><div className="atelier_grid">{group.items.map((item) => <button className={(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) ? "atelier_owned" : ""} key={item.skin_id} aria-pressed={item.skin_id === selected?.skin_id} onClick={() => { set_index(items.indexOf(item)); collection_dialog.current?.close(); }}><div className="atelier_card_art" style={{ position: "relative" }}>
                                     <SkinArt skin={item} />
                                     {(owned?.includes(item.skin_id) || (test_mode && test_owned.current.has(item.skin_id))) && (
                                         <span aria-label="획득 완료" title="획득 완료" style={{ position: "absolute", top: 0, right: 0, display: "grid", placeItems: "center", width: "1.35em", height: "1.35em", borderRadius: "50%", background: "#a9e6d3", color: "#174b3c", fontWeight: 800, boxShadow: "0 0 0 1px #174b3c", pointerEvents: "none" }}>✓</span>
                                     )}
                                 </div><strong>{skin_display_name(item)}</strong></button>)}</div></section>)}</div>
                 </div>
-            </div>
+                <button onClick={() => collection_dialog.current?.close()}>닫기</button>
+            </dialog>
 
             <dialog className="atelier_modal banner_recovery_modal" ref={recovery_dialog} style={{ position: "fixed", inset: 0, margin: "auto", maxWidth: "calc(100vw - 32px)", maxHeight: "calc(100dvh - 32px)", overflowY: "auto" }}>
                 <h2>{pending ? "이전 뽑기 확인" : "안내"}</h2>

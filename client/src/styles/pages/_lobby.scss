@@ -328,11 +328,11 @@ html body .app > .lobby.lobby_news_v2 {
 html body .app .lobby dialog.lobby_notice_v2 {
     --news_bg: #f8faff;
     --news_panel: #edf2fc;
-    --news_text: #263b60;
-    --news_muted: #617595;
-    --news_line: #d4dfef;
-    --news_active: #dce7fc;
-    --news_accent: #5879b6;
+    --news_text: var(--theme_text);
+    --news_muted: var(--theme_muted);
+    --news_line: var(--theme_border);
+    --news_active: var(--theme_selected);
+    --news_accent: var(--theme_border);
     position: fixed;
     inset: 0;
     margin: auto;
@@ -491,11 +491,11 @@ html body .app .lobby dialog.lobby_notice_v2 {
 html[data-theme="dark"] body .app .lobby dialog.lobby_notice_v2 {
     --news_bg: #152138;
     --news_panel: #1b2b46;
-    --news_text: #edf3ff;
-    --news_muted: #b3c4df;
-    --news_line: #354967;
-    --news_active: #2b4164;
-    --news_accent: #a9c6fa;
+    --news_text: var(--theme_text);
+    --news_muted: var(--theme_muted);
+    --news_line: var(--theme_border);
+    --news_active: var(--theme_selected);
+    --news_accent: var(--theme_border);
 }
 
 @keyframes news_reveal {

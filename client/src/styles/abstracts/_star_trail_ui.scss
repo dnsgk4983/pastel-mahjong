@@ -1,30 +1,30 @@
 @use "./mixins" as *;
 
 html {
-    --ui_text: #24385f;
-    --ui_muted: #53688e;
-    --ui_surface: #dfe5ef;
-    --ui_field: #e1e9f8;
-    --ui_border: #b4c0d2;
-    --ui_primary: linear-gradient(120deg, #e8f0ff, #a9bce9);
-    --ui_primary_text: #23375f;
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
+    --ui_primary: var(--theme_primary);
+    --ui_primary_text: var(--theme_primary_text);
     --ui_shadow: #334e8420;
 }
 
 html[data-theme="dark"] {
-    --ui_text: #e5edff;
-    --ui_muted: #b2c5e9;
-    --ui_surface: #203254e8;
-    --ui_field: #2b4068;
-    --ui_border: #7189b4;
-    --ui_primary: linear-gradient(120deg, #dce9ff, #8da9df);
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
+    --ui_primary: var(--theme_primary);
     --ui_shadow: #07132d50;
-    --dark_text: var(--ui_text);
-    --dark_muted: var(--ui_muted);
-    --dark_surface: var(--ui_surface);
-    --dark_field: var(--ui_field);
-    --dark_border: var(--ui_border);
-    --dark_accent: #5879b6;
+    --dark_text: var(--theme_text);
+    --dark_muted: var(--theme_muted);
+    --dark_surface: var(--theme_panel);
+    --dark_field: var(--theme_field);
+    --dark_border: var(--theme_border);
+    --dark_accent: var(--theme_selected);
 }
 
 html body .app > :is(.lobby, .mypage, .collection, .gacha, .room, .settings) {
@@ -640,21 +640,21 @@ html body .app .mypage .profile_link {
 /* Celestial game interface — entry screen intentionally excluded. */
 // Shared palette: light is the default; dark values are scoped to the root theme.
 html {
-    --ui_text: #23375f;
-    --ui_muted: #425779;
-    --ui_surface: #f3f6ff;
-    --ui_field: #e1e9f8;
-    --ui_border: #8fa6cc;
-    --ui_primary: linear-gradient(115deg, #eef4ff, #a7bce9, #d1def4);
-    --ui_primary_text: #192b51;
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
+    --ui_primary: var(--theme_primary);
+    --ui_primary_text: var(--theme_primary_text);
     --ui_shadow: #334e8420;
 }
 html[data-theme="dark"] {
-    --ui_text: #edf3ff;
-    --ui_muted: #c4d3ee;
-    --ui_surface: #233354;
-    --ui_field: #192746;
-    --ui_border: #738bb8;
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
     --ui_shadow: #07132d55;
 }
 html body .app > :is(.lobby, .mypage, .collection, .gacha, .room, .settings) {
@@ -2614,11 +2614,11 @@ html[data-theme="dark"] body .app .room {
 
 // Friend room: isolate theme colors from the shared celestial palette.
 html body .app > .room {
-    --ui_text: #203454;
-    --ui_muted: #425779;
-    --ui_surface: #f5f8ff;
-    --ui_field: #dce7f8;
-    --ui_border: #8fa6cc;
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
     --ui_shadow: #334e8420;
     --room_label_contrast: #344665;
     --room_ready_contrast: #14583e;
@@ -2657,11 +2657,11 @@ html body .app > .room {
 }
 
 html[data-theme="dark"] body .app > .room {
-    --ui_text: #edf3ff;
-    --ui_muted: #c4d3ee;
-    --ui_surface: #233354;
-    --ui_field: #192746;
-    --ui_border: #738bb8;
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
     --ui_shadow: #07132d55;
     --room_label_contrast: #dce8ff;
     --room_ready_contrast: #9ce8bd;
@@ -4160,15 +4160,15 @@ html body .app .lobby .lobby_currency_icon {
 }
 
 html body .app > :is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace) {
-    --ux_ink: #233957;
-    --ux_muted: #526786;
-    --ux_line: #a9bbd7;
-    --ux_card: #f3f6fc;
-    --ux_selected: #d5e2f8;
+    --ux_ink: var(--theme_text);
+    --ux_muted: var(--theme_muted);
+    --ux_line: var(--theme_border);
+    --ux_card: var(--theme_field);
+    --ux_selected: var(--theme_selected);
     --ux_accent: #405f9b;
-    --ux_primary: #405f9b;
+    --ux_primary: var(--theme_primary);
     --ux_primary_text: #ffffff;
-    --ux_panel: #e7eef9;
+    --ux_panel: var(--theme_panel);
     display: grid;
     grid-template-columns: 148px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -4427,15 +4427,15 @@ html body .app > .gacha.skin_workspace {
 }
 
 html[data-theme="dark"] body .app > :is(.collection.skin_workspace.collection_book_v2, .gacha.skin_workspace) {
-    --ux_ink: #edf3ff;
-    --ux_muted: #b1c1db;
-    --ux_line: #526583;
-    --ux_card: #26354f;
-    --ux_selected: #34496e;
+    --ux_ink: var(--theme_text);
+    --ux_muted: var(--theme_muted);
+    --ux_line: var(--theme_border);
+    --ux_card: var(--theme_field);
+    --ux_selected: var(--theme_selected);
     --ux_accent: #b5c6f0;
-    --ux_primary: #7160a2;
+    --ux_primary: var(--theme_primary);
     --ux_primary_text: #ffffff;
-    --ux_panel: #1d2940;
+    --ux_panel: var(--theme_panel);
 }
 
 @media (max-width: 768px) {
@@ -6595,11 +6595,11 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .banner
 
 /* Lobby and matchmaking share the same celestial visual language. */
 html body .app > .lobby.lobby_news_v2 {
-    --lobby_card_bg: radial-gradient(ellipse at top right, #e0def8, transparent 72%), linear-gradient(145deg, #f5f8ff, #dce6f8);
-    --lobby_card_text: #23375f;
-    --lobby_card_muted: #52688d;
-    --lobby_card_line: #9eb4d5;
-    --lobby_card_active: linear-gradient(120deg, #d3eee9, #d9d5f5);
+    --lobby_card_bg: var(--theme_field);
+    --lobby_card_text: var(--theme_text);
+    --lobby_card_muted: var(--theme_muted);
+    --lobby_card_line: var(--theme_border);
+    --lobby_card_active: var(--theme_selected);
     --lobby_card_glow: #72b9ad55;
     background: radial-gradient(ellipse at 28% 24%, #f3f5ff, transparent 65%), linear-gradient(145deg, #dbe6f8, #c8d4ed);
 
@@ -6653,11 +6653,11 @@ html body .app > .lobby.lobby_news_v2 {
 }
 
 html[data-theme="dark"] body .app > .lobby.lobby_news_v2 {
-    --lobby_card_bg: radial-gradient(ellipse at top right, #354665, transparent 78%), linear-gradient(145deg, #23334f, #17243b);
-    --lobby_card_text: #edf3ff;
-    --lobby_card_muted: #b8c8e4;
-    --lobby_card_line: #8199be;
-    --lobby_card_active: linear-gradient(120deg, #34565e, #3c426c);
+    --lobby_card_bg: var(--theme_field);
+    --lobby_card_text: var(--theme_text);
+    --lobby_card_muted: var(--theme_muted);
+    --lobby_card_line: var(--theme_border);
+    --lobby_card_active: var(--theme_selected);
     --lobby_card_glow: #9de5d83b;
     background: radial-gradient(ellipse at 30% 18%, #35476d, transparent 68%), linear-gradient(145deg, #202e49, #111b30);
 }
@@ -6707,25 +6707,25 @@ html[data-motion="off"] body .app > .lobby.lobby_news_v2 button.lobby_menu_butto
 
 /* Shared matchmaking-inspired dialog palette. */
 html {
-    --popup_surface: radial-gradient(ellipse at top, #e2e5fa, #f4f7ff);
-    --popup_text: #23375f;
-    --popup_muted: #53688e;
-    --popup_field: #e3eaf8;
-    --popup_line: #9eb4d5;
-    --popup_selected: linear-gradient(120deg, #d3eee9, #d9d5f5);
-    --popup_primary: linear-gradient(120deg, #dbe8ff, #bcb9eb);
-    --popup_primary_text: #203454;
+    --popup_surface: var(--theme_panel);
+    --popup_text: var(--theme_text);
+    --popup_muted: var(--theme_muted);
+    --popup_field: var(--theme_field);
+    --popup_line: var(--theme_border);
+    --popup_selected: var(--theme_selected);
+    --popup_primary: var(--theme_primary);
+    --popup_primary_text: var(--theme_primary_text);
     --popup_glow: #72b9ad55;
 }
 
 html[data-theme="dark"] {
-    --popup_surface: radial-gradient(ellipse at top, #304362, #17243b);
-    --popup_text: #edf3ff;
-    --popup_muted: #bdcce5;
-    --popup_field: #263650;
-    --popup_line: #8199be;
-    --popup_selected: linear-gradient(120deg, #34565e, #3c426c);
-    --popup_primary: linear-gradient(120deg, #c8d9fa, #bbb8ed);
+    --popup_surface: var(--theme_panel);
+    --popup_text: var(--theme_text);
+    --popup_muted: var(--theme_muted);
+    --popup_field: var(--theme_field);
+    --popup_line: var(--theme_border);
+    --popup_selected: var(--theme_selected);
+    --popup_primary: var(--theme_primary);
     --popup_glow: #9de5d83b;
 }
 
@@ -7034,14 +7034,14 @@ html[data-theme] body .app dialog.battle_settings_dialog[open] {
 
 /* Primary actions: mint and navy, matching the online selection cards. */
 html {
-    --popup_primary: linear-gradient(120deg, #ccece5, #dce8fa);
-    --popup_primary_text: #203b50;
+    --popup_primary: var(--theme_primary);
+    --popup_primary_text: var(--theme_primary_text);
     --action_edge: #77b9b1;
 }
 
 html[data-theme="dark"] {
-    --popup_primary: linear-gradient(120deg, #34565e, #344765);
-    --popup_primary_text: #f0faff;
+    --popup_primary: var(--theme_primary);
+    --popup_primary_text: var(--theme_primary_text);
     --action_edge: #9de5d8;
 }
 
@@ -7712,10 +7712,10 @@ html[data-theme="dark"] body .app .game_result_overlay .game_result_panel {
 
 /* Unified light workspace controls and unclipped ownership indicators. */
 html[data-theme="light"] body .app > section:is(.gacha.skin_workspace.atelier_banner, .collection.skin_workspace.collection_book_v2) {
-    --ux_selected: #d6e1f2;
+    --ux_selected: var(--theme_selected);
     --ux_accent: #5274a5;
-    --ux_line: #b4c0d2;
-    --ux_primary: #d6e1f2;
+    --ux_line: var(--theme_border);
+    --ux_primary: var(--theme_primary);
     --ux_primary_text: #24385f;
 
     .atelier_balance {

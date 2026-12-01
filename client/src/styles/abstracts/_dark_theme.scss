@@ -1,11 +1,11 @@
 html[data-theme="dark"] {
     color-scheme: dark;
-    --dark_text: #e9eff9;
-    --dark_muted: #b5c3da;
-    --dark_surface: #343c4a;
-    --dark_field: #424b5b;
-    --dark_border: #667287;
-    --dark_accent: #7992bc;
+    --dark_text: var(--theme_text);
+    --dark_muted: var(--theme_muted);
+    --dark_surface: var(--theme_panel);
+    --dark_field: var(--theme_field);
+    --dark_border: var(--theme_border);
+    --dark_accent: var(--theme_selected);
 
     body,
     .entry,

@@ -18,6 +18,8 @@
 @use "./abstracts/responsive";
 @use "./abstracts/star_trail_ui";
 @use "./pages/workspace_polish";
+@use "./pages/starlight_showcase";
+@use "./abstracts/unified_theme";
 
 * {
     box-sizing: border-box;
@@ -824,3 +826,95 @@ html[data-theme="dark"] body .app .match_result .match_result_panel {
         color: #30283f;
     }
 }
+
+
+/* Final shared component contract, after legacy page styles. */
+html[data-theme] body .app.app {
+    --ui_text: var(--theme_text);
+    --ui_muted: var(--theme_muted);
+    --ui_surface: var(--theme_panel);
+    --ui_field: var(--theme_field);
+    --ui_border: var(--theme_border);
+    --ui_primary: var(--theme_primary);
+    --ui_primary_text: var(--theme_primary_text);
+    :is(.entry, .mypage, .settings, .room, .collection, .gacha, .inventory_room, .game) {
+        background: var(--theme_background) !important;
+        &::after { background: var(--theme_background) !important; }
+    }
+    :is(dialog, .match_result_panel, .game_result_panel, .inventory_detail, .inventory_display, .starlight_controls, .game_header, .game_dora, .game_interaction, .mypage_card, .settings_card, .room_information, .room_player, .notice_detail, .dev_test_console, .battle_profile_panel):not(.online_match_fullscreen) {
+        background: var(--theme_panel) !important;
+        color: var(--theme_text) !important;
+        border-color: var(--theme_border) !important;
+    }
+    :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) {
+        background: var(--theme_field) !important;
+        color: var(--theme_text) !important;
+        border-color: var(--theme_border) !important;
+    }
+    :is(button, [role="button"]):not(.mahjong_tile):not(.settings_switch):not(.game_action_button):not(.game_tile):not(.game_emote_button):not(.lobby_profile):not(.lobby_currency):not(.lobby_quick_settings):not(.lobby_news_button) {
+        background: var(--theme_field) !important;
+        color: var(--theme_text) !important;
+        border-color: var(--theme_border) !important;
+        border-radius: var(--theme_radius);
+        box-shadow: none !important;
+        transition: background-color var(--theme_transition), color var(--theme_transition), border-color var(--theme_transition), opacity var(--theme_transition) !important;
+        &:hover:not(:disabled) { background: var(--theme_hover) !important; }
+        &:is([aria-pressed="true"], [aria-current="page"], .is_selected, .is_active) { background: var(--theme_selected) !important; }
+        &:is(.lobby_primary, .auth_submit, .mypage_primary, .notice_confirm, .collection_equip, .game_dialog_primary) {
+            background: var(--theme_primary) !important;
+            color: var(--theme_primary_text) !important;
+            &:hover:not(:disabled) { background: color-mix(in srgb, var(--theme_primary), var(--theme_hover) 20%) !important; }
+        }
+        &:is(.danger_action, .game_confirm_danger, .is_danger, .game_dialog_danger, .room_leave_confirm, .settings_logout_confirm) {
+            background: var(--theme_danger) !important;
+            color: white !important;
+            &:hover:not(:disabled) { background: var(--theme_danger_hover) !important; }
+        }
+        &:focus-visible { outline: 2px solid var(--theme_border); outline-offset: 2px; }
+    }
+    .lobby.lobby_news_v2 {
+        .online_match_launch .online_launch_copy { gap: 4px; }
+        .online_launch_presence, .online_launch_queues { color: var(--theme_primary_text) !important; }
+        dialog.lobby_notice_v2[open] {
+            .notice_body { display: grid; grid-template-rows: minmax(0, 1fr); overflow: hidden !important; }
+            :is(.notice_list, .notice_detail) { min-height: 0; overflow-y: auto !important; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: var(--theme_border) transparent; }
+            .notice_list { display: flex; flex-direction: column; padding: 4px 8px 4px 4px; }
+            .notice_list > button { flex: 0 0 auto; }
+        }
+    }
+    > section.gacha.skin_workspace.atelier_banner {
+        --showcase_panel: var(--theme_panel);
+        --showcase_button: var(--theme_field);
+        --showcase_edge: var(--theme_border);
+        --showcase_text: var(--theme_text);
+        .starlight_body { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr) !important; }
+        .starlight_controls { width: 100% !important; max-width: none !important; height: auto !important; padding: clamp(12px, 2vw, 32px); }
+        .starlight_tools > button { min-height: clamp(36px, 6vh, 56px); }
+        .atelier_draws > button { min-height: clamp(48px, 9vh, 76px); background: var(--theme_primary) !important; color: var(--theme_primary_text) !important; }
+        :is(.starlight_prev, .starlight_next) { width: clamp(28px, 3vw, 44px); height: clamp(28px, 3vw, 44px); border-radius: 50% !important; display: grid; place-items: center; line-height: 1; translate: 0 -50% !important; transform: none !important; }
+        .atelier_modal_list { min-height: 0; overflow-y: auto !important; touch-action: pan-y; }
+        .atelier_book { min-height: 0; overflow: visible !important; }
+    }
+    > section.inventory_room.starlight_inventory {
+        --showcase_panel: var(--theme_panel);
+        --showcase_button: var(--theme_field);
+        --showcase_edge: var(--theme_border);
+        --showcase_text: var(--theme_text);
+        .inventory_layout { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr) !important; }
+        .inventory_display { display: flex; flex-direction: column; min-height: 0; }
+        .inventory_scroll { flex: 1 1 0; min-height: 0; overflow-y: auto !important; touch-action: pan-y; }
+    }
+}
+html[data-motion="off"] body .app.app button { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body .app.app button { transition: none !important; }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+    html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner {
+        .starlight_controls { padding: 8px; gap: 5px; }
+        .starlight_tools > button { min-height: 28px; }
+        .atelier_draws > button { min-height: 40px; }
+    }
+}
+
+@import "pages/game_showcase_refine";
