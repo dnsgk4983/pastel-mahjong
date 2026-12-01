@@ -1,1 +1,0 @@
-import{_t as e,dt as t,r as n,vt as r}from"./index-DSE1iYaI.js";var i=r(e(),1);function a(e,r){(0,i.useLayoutEffect)(()=>{if(!t().motion||window.matchMedia(`(prefers-reduced-motion: reduce)`).matches)return;let i=n.context(()=>{n.from(r,{opacity:0,y:18,duration:.5,stagger:.09,ease:`power2.out`,clearProps:`opacity,transform`})},e);return()=>i.revert()},[e,r])}export{a as t};

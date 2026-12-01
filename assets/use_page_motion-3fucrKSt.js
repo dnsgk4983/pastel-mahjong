@@ -1,0 +1,1 @@
+import{M as e,R as t,l as n,z as r}from"./index-DgFwpU5z.js";var i=r(t(),1);function a(t,r){(0,i.useLayoutEffect)(()=>{if(!e().motion||window.matchMedia(`(prefers-reduced-motion: reduce)`).matches)return;let i=n.context(()=>{n.from(r,{opacity:0,y:18,duration:.5,stagger:.09,ease:`power2.out`,clearProps:`opacity,transform`})},t);return()=>i.revert()},[t,r])}export{a as t};
