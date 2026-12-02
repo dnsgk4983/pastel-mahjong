@@ -4,6 +4,7 @@ import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { apply_theme } from "./services/settings";
 import "./styles/style.scss";
+import "./styles/mobile_viewport.css";
 
 // Keep a real landscape viewport for the game, including native dialogs.
 const is_mobile = window.matchMedia("(pointer: coarse)").matches
@@ -26,8 +27,8 @@ function mount_landscape_frame() {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100dvw;
-            height: 100dvh;
+            width: var(--frame_width, 100dvw);
+            height: var(--frame_height, 100dvh);
             border: 0;
             display: block;
             transform-origin: top left;
@@ -39,9 +40,9 @@ function mount_landscape_frame() {
         }
         @media (orientation: portrait) {
             #root > .landscape_frame:not(.native_auth_frame) {
-                width: 100dvh;
-                height: 100dvw;
-                transform: translateX(100dvw) rotate(90deg);
+                width: var(--frame_height, 100dvh);
+                height: var(--frame_width, 100dvw);
+                transform: translateX(var(--frame_width, 100dvw)) rotate(90deg);
             }
         }
     `;
@@ -73,6 +74,16 @@ function mount_landscape_frame() {
 
     frame.addEventListener("load", () => {
         frame.contentWindow.addEventListener("hashchange", sync_route);
+        frame.contentWindow.addEventListener("popstate", sync_route);
+        for (const method of ["pushState", "replaceState"]) {
+            const history = frame.contentWindow.history;
+            const original = history[method];
+            history[method] = function (...args) {
+                const result = original.apply(this, args);
+                sync_route();
+                return result;
+            };
+        }
         sync_route();
     });
 
@@ -85,6 +96,8 @@ function mount_landscape_frame() {
 
     function update_frame_viewport() {
         const viewport = window.visualViewport;
+        frame.style.setProperty("--frame_width", `${viewport?.width ?? window.innerWidth}px`);
+        frame.style.setProperty("--frame_height", `${viewport?.height ?? window.innerHeight}px`);
         frame.style.setProperty("--native_auth_height", `${viewport?.height ?? window.innerHeight}px`);
         frame.style.setProperty("--native_auth_top", `${viewport?.offsetTop ?? 0}px`);
     }

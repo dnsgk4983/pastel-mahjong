@@ -8,6 +8,17 @@ const { apply_action, progress } = require("./game_actions");
 const { authenticate } = require("../services/auth");
 const { create_match_writer } = require("../services/matches");
 
+function is_admin_player(player_id) {
+    const admin_ids = new Set(
+        [process.env.ADMIN_PLAYER_ID, process.env.ADMIN_PLAYER_IDS]
+            .filter(Boolean)
+            .flatMap((value) => value.split(","))
+            .map((value) => value.trim())
+            .filter(Boolean)
+    );
+    return typeof player_id === "string" && admin_ids.has(player_id);
+}
+
 function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     const writer = create_match_writer(function(name, args) {
         return require("../config/supabase").rpc(name, args);
@@ -299,7 +310,7 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             if (typeof ack !== "function") return;
             try {
                 const account = await authenticate(socket.data.auth_token, false);
-                if (!socket.connected || account.id !== id || !process.env.ADMIN_PLAYER_ID || id !== process.env.ADMIN_PLAYER_ID) {
+                if (!socket.connected || account.id !== id || !is_admin_player(id)) {
                     return ack({ success: false });
                 }
                 const players = [];
