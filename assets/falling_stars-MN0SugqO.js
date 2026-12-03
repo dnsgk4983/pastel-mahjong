@@ -1,0 +1,1 @@
+import{W as e}from"./index-BtbmRg0d.js";var t=e();function n(){return(0,t.jsx)(`div`,{className:`lobby_falling_stars`,"aria-hidden":`true`,children:Array.from({length:12},(e,n)=>(0,t.jsx)(`span`,{style:{"--star_x":-15+n*37%115,"--star_delay":-n*2.7,"--star_duration":5+n%4*1.4,"--star_size":2+n%3}},n))})}export{n as t};
