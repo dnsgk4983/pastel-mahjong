@@ -2459,9 +2459,21 @@ html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_qu
         margin: 0;
     }
 }
-/* The seat figures stay in their own cells at every panel size. */
-html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
-    grid-template-columns: minmax(0, .91fr) minmax(0, 1.18fr) minmax(0, .91fr);
+/* Scoreboard geometry is the same before the theme loads and in every game mode. */
+html:root:is([data-theme], :not([data-theme])) body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+    container: score_panel / inline-size;
+    min-inline-size: 76px;
+    min-block-size: 65px;
+    padding-inline: clamp(4px, 1.15cqh, 8px);
+    display: grid;
+    grid-template:
+        "top top top" minmax(0, 1fr)
+        "left core right" minmax(0, 1.4fr)
+        "bottom bottom bottom" minmax(0, 1fr) /
+        minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(2px, 2cqw, 5px);
 
     > :is(.game_center_seat, .game_center_core) {
         position: relative;
@@ -2471,37 +2483,86 @@ html[data-theme]:root body .app .game > .game_content > .game_table.arena_live >
         transform: none;
         min-inline-size: 0;
         max-inline-size: 100%;
-        justify-self: stretch;
+        margin: 0;
+        padding: 0;
+        align-self: center;
+        justify-self: center;
         text-align: center;
         writing-mode: horizontal-tb;
+        white-space: nowrap;
+    }
+
+    > .game_center_seat_top {
+        grid-area: top;
+    }
+
+    > .game_center_seat_bottom {
+        grid-area: bottom;
+    }
+
+    > .game_center_seat_left {
+        grid-area: left;
+    }
+
+    > .game_center_seat_right {
+        grid-area: right;
+    }
+
+    > .game_center_seat {
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: clamp(1px, 1.9cqw, 4px);
+
+        > strong {
+            display: block;
+            font-size: clamp(6px, 7.4cqw, 12px);
+            line-height: 1.12;
+            letter-spacing: -.035em;
+            font-variant-numeric: tabular-nums;
+        }
     }
 
     > :is(.game_center_seat_left, .game_center_seat_right) {
         flex-direction: column;
-        overflow: hidden;
-
-        > strong {
-            font-size: clamp(5px, 5.75cqw, 10px);
-            line-height: 1.12;
-            letter-spacing: -.04em;
-        }
     }
 
     > .game_center_core {
-        overflow: hidden;
+        grid-area: core;
+        inline-size: 100%;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: clamp(2px, 3cqw, 5px);
 
         > .game_center_round_title {
-            font-size: clamp(7px, 8.3cqw, 14px);
+            padding: 0;
+            font-size: clamp(7px, 9.4cqw, 16px);
+            line-height: 1.08;
             letter-spacing: -.04em;
-            white-space: nowrap;
         }
 
         > span {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            align-items: baseline;
             justify-content: center;
-            font-size: clamp(5px, 6.05cqw, 9px);
-            gap: 1px 2px;
+            margin: 0;
+            font-size: clamp(5px, 6.45cqw, 10px);
+            line-height: 1.1;
+            gap: clamp(1px, 1.65cqw, 3px);
+        }
+    }
+}
+
+@container score_panel (max-width: 96px) {
+    html:root:is([data-theme], :not([data-theme])) body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard > .game_center_core {
+        gap: 1px;
+
+        > span.game_center_wall {
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
         }
     }
 }

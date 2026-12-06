@@ -220,35 +220,9 @@
     color: #f8d198;
 }
 
-.game_center_seat_top {
-    inset: 3px 0 auto;
-    justify-content: center;
-}
-
-.game_center_seat_bottom {
-    inset: auto 0 3px;
-    justify-content: center;
-}
-
-.game_center_seat_left {
-    inset: 50% auto auto 2px;
-    writing-mode: vertical-rl;
-    translate: 0 -50%;
-    rotate: 180deg;
-}
-
-.game_center_seat_right {
-    inset: 50% 2px auto auto;
-    writing-mode: vertical-rl;
-    translate: 0 -50%;
-}
-
 .game_center_core {
-    position: absolute;
-    inset: 50% auto auto 50%;
     display: grid;
     justify-items: center;
-    translate: -50% -50%;
     white-space: nowrap;
 }
 

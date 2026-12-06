@@ -586,7 +586,10 @@ function TableCenter({ game }) {
             })}
             <div className="game_center_core">
                 <strong className="game_center_round_title">{wind_names[game.round_wind]}{game.round_number}국</strong>
-                <span>남은 패 <b>{game.live_wall.length}</b></span>
+                <span className="game_center_wall">
+                    <span>남은 패</span>
+                    <b>{game.live_wall.length}</b>
+                </span>
             </div>
         </div>
     );

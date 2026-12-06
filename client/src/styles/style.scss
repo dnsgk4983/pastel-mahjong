@@ -578,10 +578,6 @@ body {
     background: #30283e;
     border: 0;
 }
-.app .game .game_center_seat_top { top: 8%; }
-.app .game .game_center_seat_bottom { bottom: 8%; }
-.app .game .game_center_seat_left { left: 7%; }
-.app .game .game_center_seat_right { right: 7%; }
 .app .game_result_overlay {
     padding: clamp(12px, 3dvh, 28px) clamp(12px, 3vw, 36px);
     background: #161023b8;
