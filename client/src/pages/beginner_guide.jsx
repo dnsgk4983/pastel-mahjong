@@ -14,20 +14,37 @@ import board_dark from "../assets/images/guide/board_dark.jpg";
 import quick_dark from "../assets/images/guide/quick_dark.jpg";
 import { get_settings } from "../services/settings";
 
-const onboarding_choices = new Map();
+const onboarding_choices = new Set();
 
 function onboarding_key(player_id) {
     return `pastel_beginner_v1:${player_id}`;
 }
 
 function has_onboarded(player_id) {
-    try {
-        return onboarding_choices.has(player_id) || localStorage.getItem(onboarding_key(player_id)) === "done";
-    } catch {
-        return onboarding_choices.has(player_id);
-    }
+    if (!player_id) return false;
+    if (onboarding_choices.has(player_id)) return true;
+
+    return ["localStorage", "sessionStorage"].some((storage) => {
+        try {
+            return window[storage].getItem(onboarding_key(player_id)) === "done";
+        } catch {
+            return false;
+        }
+    });
 }
 
+function remember_onboarding(player_id) {
+    if (!player_id) return;
+
+    onboarding_choices.add(player_id);
+    for (const storage of ["localStorage", "sessionStorage"]) {
+        try {
+            window[storage].setItem(onboarding_key(player_id), "done");
+        } catch {
+            // The other storage or the in-memory flag can still keep the choice.
+        }
+    }
+}
 export function LobbyOnboarding({ player_id, children }) {
     const navigate = useNavigate();
     const dialog_ref = useRef(null);
@@ -46,12 +63,6 @@ export function LobbyOnboarding({ player_id, children }) {
             return;
         }
         const timer = window.setTimeout(() => {
-            onboarding_choices.set(player_id, true);
-            try {
-                localStorage.setItem(onboarding_key(player_id), "done");
-            } catch {
-                // Keep the choice in memory when storage is unavailable.
-            }
             if (choice === "guide") {
                 navigate("/guide", { replace: true });
             } else {
@@ -59,7 +70,12 @@ export function LobbyOnboarding({ player_id, children }) {
             }
         }, 420);
         return () => window.clearTimeout(timer);
-    }, [choice, navigate, player_id]);
+    }, [choice, navigate]);
+
+    function choose(destination) {
+        remember_onboarding(player_id);
+        set_choice(destination);
+    }
 
     if (complete) {
         return children;
@@ -77,8 +93,8 @@ export function LobbyOnboarding({ player_id, children }) {
                 <h1 id="beginner_gate_title" autoFocus tabIndex={-1}>리치마작 해보셨나요?</h1>
                 <p>처음이라면 패 한 장부터 같이 시작해요.</p>
                 <div className="beginner_gate_choices">
-                    <UiButton ui_kind="primary" onClick={() => set_choice("guide")}>처음이에요</UiButton>
-                    <UiButton ui_kind="action" onClick={() => set_choice("lobby")}>해봤어요</UiButton>
+                    <UiButton ui_kind="primary" onClick={() => choose("guide")}>처음이에요</UiButton>
+                    <UiButton ui_kind="action" onClick={() => choose("lobby")}>해봤어요</UiButton>
                 </div>
                 <p className="beginner_gate_replay">나중에도 설정 → 도움말에서 다시 볼 수 있어요.</p>
             </dialog>
@@ -112,7 +128,11 @@ function GuideTile({ code }) {
     return <MahjongTile tile={{ type, number: number ? Number(number) : null }} size="small" />;
 }
 
-export default function BeginnerGuide() {
+export default function BeginnerGuide({ player_id }) {
+    useEffect(() => {
+        remember_onboarding(player_id);
+    }, [player_id]);
+
     const navigate = useNavigate();
     const heading = useRef(null);
     const overview = useRef(null);

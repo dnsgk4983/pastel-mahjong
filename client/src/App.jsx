@@ -73,7 +73,7 @@ export default function App() {
                         <Route path="/collection" element={protect(<Collection />)} />
                         <Route path="/settings" element={protect(<Settings />)} />
                         <Route path="/mypage" element={protect(<Mypage />)} />
-                        <Route path="/guide" element={protect(<BeginnerGuide />)} />
+                        <Route path="/guide" element={protect(<BeginnerGuide player_id={player?.id} />)} />
                         <Route path="/lobby" element={protect(<LobbyOnboarding key={player?.id} player_id={player?.id}><Lobby on_online_open={() => set_online_open(true)} online_waiting={online_waiting} on_cancel_waiting={() => online_cancel_ref.current?.()} /></LobbyOnboarding>)} />
                         <Route path="/room/:room_id" element={protect(<Room />)} />
                         <Route path="/game/:room_id" element={protect(<Game />)} />

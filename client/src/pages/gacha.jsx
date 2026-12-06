@@ -726,10 +726,11 @@ export default function Gacha() {
                 <div className="skin_dialog_body atelier_result_body" role="region" aria-labelledby="atelier_reveal_title" tabIndex={0}>
                     <ul className="atelier_result_grid" data-single={results.length === 1}>
                         {results.map((item, i) => (
-                            <li key={item.skin.skin_id ?? item.skin.id ?? i}>
+                            <li key={item.skin.skin_id ?? item.skin.id ?? i} data-fresh={item.fresh > 0 || undefined}>
+                                {item.fresh > 0 && <span className="atelier_result_new" aria-label={`신규 ${item.fresh}개`}>신규{item.fresh > 1 ? ` ${item.fresh}` : ""}</span>}
                                 <SkinArt skin={item.skin} />
                                 <strong>{skin_display_name(item.skin)}</strong>
-                                <small>×{item.count}{item.fresh > 0 && <b> · 신규 {item.fresh}</b>}</small>
+                                <small>×{item.count}</small>
                             </li>
                         ))}
                     </ul>
