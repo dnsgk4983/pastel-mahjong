@@ -1,3 +1,4 @@
+const { remote_christmas_profiles } = require("../services/christmas");
 const { randomInt, randomUUID } = require("node:crypto");
 
 const { create_game } = require("../engine/game");
@@ -595,8 +596,9 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
                     .eq("category", "profile")
                     .in("player_id", ids);
                 if (error) fail("PROFILE_LOOKUP_FAILED");
+                const seasonal = await remote_christmas_profiles(ids);
                 if (current_room() !== room) fail("ROOM_NOT_FOUND");
-                const profiles = Object.fromEntries((data || [])
+                const profiles = Object.fromEntries([...(data || []), ...seasonal]
                     .filter((item) => room.players.some((player) => player.id === item.player_id && !player.is_ai))
                     .map((item) => [item.player_id, item.skin_id]));
                 ack({ success: true, profiles });

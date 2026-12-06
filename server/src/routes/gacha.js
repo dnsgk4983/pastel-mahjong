@@ -7,6 +7,9 @@ const {
     get_history
 } = require("../services/gacha");
 
+const { get_christmas_catalog } = require("../services/christmas_catalog");
+const { get_christmas, claim_christmas, window_config } = require("../services/christmas");
+
 const router = express.Router();
 
 const draw_limit = rateLimit({
@@ -28,6 +31,42 @@ router.use(function(req, res, next) {
 
     next();
 });
+
+router.get(
+    "/christmas",
+    require_auth(),
+    async function(req, res, next) {
+        try {
+            const catalog = await get_christmas_catalog();
+            if (!window_config().members.length) return res.json(catalog);
+
+            const event = await get_christmas(req.player);
+            return res.json(event.available || event.claimed ? {
+                ...catalog,
+                ...event
+            } : {
+                ...catalog,
+                opens_at: event.opens_at,
+                closes_at: event.closes_at
+            });
+        } catch (error) {
+            return next(error);
+        }
+    }
+);
+
+router.post(
+    "/christmas",
+    require_auth(),
+    draw_limit,
+    async function(req, res, next) {
+        try {
+            return res.json(await claim_christmas(req.player));
+        } catch (error) {
+            return next(error);
+        }
+    }
+);
 
 router.get(
     "/rates",
