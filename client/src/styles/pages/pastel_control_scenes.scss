@@ -1305,3 +1305,76 @@ html[data-theme]:root body .app .pastel_settings .pastel_support_form > fieldset
         margin: 0;
     }
 }
+
+/* Keep the scene alive without moving the portrait or the dialog. */
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    .pastel_gate_art .auth_starlight {
+        z-index: 1;
+    }
+
+    .pastel_gate_art .auth_starlight span {
+        inset-block-start: var(--auth_light_top, 22%);
+        color: var(--control_focus);
+        opacity: .62;
+        animation: none;
+    }
+
+    .pastel_gate_art .auth_starlight span:nth-child(2n) {
+        --auth_light_top: 54%;
+    }
+
+    .pastel_gate_art .auth_starlight span:nth-child(3n) {
+        --auth_light_top: 76%;
+    }
+
+    .auth_login_indicator {
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+        inline-size: 16px;
+        block-size: 3px;
+        margin-inline-end: 6px;
+        border-radius: 3px;
+        background: color-mix(in srgb, currentColor 24%, transparent);
+        vertical-align: .18em;
+    }
+
+    .auth_login_indicator::after {
+        display: block;
+        inline-size: 7px;
+        block-size: 100%;
+        border-radius: inherit;
+        background: currentColor;
+        content: "";
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme]:not([data-motion="off"]):root body .app .entry > dialog.auth.hall_gate[open] {
+        .pastel_gate_art .auth_starlight span {
+            animation: auth_hall_glint var(--star_duration, 9s) ease-in-out var(--star_delay, -3s) infinite alternate;
+        }
+
+        .auth_login_indicator::after {
+            animation: auth_hall_check 880ms ease-in-out infinite alternate;
+        }
+    }
+}
+
+@keyframes auth_hall_glint {
+    from {
+        opacity: .18;
+        transform: translate(0, 0);
+    }
+
+    to {
+        opacity: .92;
+        transform: translate(-10px, 27px);
+    }
+}
+
+@keyframes auth_hall_check {
+    to {
+        transform: translateX(9px);
+    }
+}

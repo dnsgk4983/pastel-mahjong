@@ -269,8 +269,6 @@ export default function Auth({ mode }) {
         }
         submit_lock.current = true;
         set_busy(true);
-        if (mode === "login") {
-        }
         set_notice("");
         try {
             if (is_change) {
@@ -288,8 +286,6 @@ export default function Auth({ mode }) {
             set_new_password("");
             submit_lock.current = false;
             set_busy(false);
-            if (mode === "login") {
-            }
         }
     }
 
@@ -449,7 +445,7 @@ export default function Auth({ mode }) {
                         <Link className="hall_gate_link" to={is_register ? "/login" : "/register"} onClick={() => set_notice("")}>{is_register ? "로그인" : "계정 만들기"}</Link>
                     </div>
                 )}
-                <p className="auth_inline_notice" data-pending={login_pending || undefined} role="status">{login_pending ? (login_delayed ? "응답을 기다리고 있어요." : "계정 확인 중") : notice}</p>
+                <p className="auth_inline_notice" data-pending={login_pending || undefined} role="status">{login_pending && <span className="auth_login_indicator" aria-hidden="true" />}{login_pending ? (login_delayed ? "응답을 기다리고 있어요." : "계정 확인 중") : notice}</p>
             </form>
         </dialog>
     );
