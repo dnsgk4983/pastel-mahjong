@@ -7,7 +7,7 @@ const {
     get_history
 } = require("../services/gacha");
 
-const { get_christmas_catalog } = require("../services/christmas_catalog");
+const christmas_draw = require("../services/christmas_draw");
 
 const router = express.Router();
 
@@ -31,30 +31,29 @@ router.use(function(req, res, next) {
     next();
 });
 
-router.get(
-    "/christmas",
-    require_auth(),
-    async function(req, res, next) {
-        try {
-            return res.json(await get_christmas_catalog());
-        } catch (error) {
-            return next(error);
-        }
+router.get("/christmas", require_auth(), async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.status());
+    } catch (error) {
+        return next(error);
     }
-);
+});
 
-router.post(
-    "/christmas",
-    require_auth(),
-    draw_limit,
-    async function(req, res, next) {
-        try {
-            return res.status(409).json({ success: false, message: "CHRISTMAS_DRAW_UPDATING" });
-        } catch (error) {
-            return next(error);
-        }
+router.post("/christmas", require_auth(), draw_limit, async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.draw(req.player, req.body));
+    } catch (error) {
+        return next(error);
     }
-);
+});
+
+router.get("/christmas/history", require_auth(), async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.history(req.player.id));
+    } catch (error) {
+        return next(error);
+    }
+});
 
 router.get(
     "/rates",

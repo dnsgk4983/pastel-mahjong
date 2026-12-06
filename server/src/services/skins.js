@@ -1,4 +1,5 @@
 const supabase = require("../config/supabase");
+const christmas_draw = require("./christmas_draw");
 const { inventory_christmas, equip_christmas, clear_christmas_equipment } = require("./christmas");
 
 function rpc_error(error) {
@@ -121,14 +122,15 @@ async function get_skins(player) {
         });
     }
 
-    const seasonal = await inventory_christmas(player.id);
-    const seasonal_categories = new Set(seasonal.equipped_skins.map((item) => item.category));
+    const [seasonal, paid] = await Promise.all([inventory_christmas(player.id), christmas_draw.inventory(player.id)]);
+    const seasonal_equipped = [...new Map([...seasonal.equipped_skins, ...paid.equipped_skins].map((item) => [item.category, item])).values()];
+    const seasonal_categories = new Set(seasonal_equipped.map((item) => item.category));
     return {
         success: true,
         balance: results[0].data.balance,
-        skins: [...new Map([...results[1].data, ...seasonal.skins].map((skin) => [skin.id, skin])).values()],
-        owned_skins: [...new Map([...results[2].data, ...seasonal.owned_skins].map((skin) => [skin.skin_id, skin])).values()],
-        equipped_skins: [...results[3].data.filter((item) => !seasonal_categories.has(item.category)), ...seasonal.equipped_skins]
+        skins: [...new Map([...results[1].data, ...seasonal.skins, ...paid.skins].map((skin) => [skin.id, skin])).values()],
+        owned_skins: [...new Map([...results[2].data, ...seasonal.owned_skins, ...paid.owned_skins].map((skin) => [skin.skin_id, skin])).values()],
+        equipped_skins: [...results[3].data.filter((item) => !seasonal_categories.has(item.category)), ...seasonal_equipped]
     };
 }
 
@@ -144,8 +146,13 @@ async function equip_skin(player, skin_id) {
     }
 
     if (skin_id.startsWith("christmas_")) {
+        const paid = await christmas_draw.equip(player.id, skin_id);
+        if (paid) return paid;
         const seasonal = await equip_christmas(player.id, skin_id);
-        if (seasonal) return seasonal;
+        if (seasonal) {
+            await christmas_draw.clear(player.id, seasonal.category);
+            return seasonal;
+        }
     }
 
     const { data, error } = await supabase.rpc(
@@ -163,7 +170,7 @@ async function equip_skin(player, skin_id) {
 
     const { data: current_skin, error: lookup_error } = await supabase.from("skins").select("category").eq("id", skin_id).maybeSingle();
     if (lookup_error || !current_skin?.category) throw rpc_error(lookup_error || { message: "SKIN_NOT_OWNED_OR_INACTIVE" });
-    await clear_christmas_equipment(player.id, current_skin.category);
+    await Promise.all([clear_christmas_equipment(player.id, current_skin.category), christmas_draw.clear(player.id, current_skin.category)]);
     return data;
 }
 
