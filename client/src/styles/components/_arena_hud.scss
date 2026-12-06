@@ -2566,3 +2566,27 @@ html:root:is([data-theme], :not([data-theme])) body .app .game > .game_content >
         }
     }
 }
+
+// Light seats need a stable edge and dark text over the illuminated arena.
+html[data-theme="light"]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live > .game_player_strip > .game_player {
+    --arena_card_base: #eef2fa;
+    --arena_card_rim: #ffffff6b;
+    --arena_card_outline: #6c7c99;
+    --arena_card_shadow: #263a5d40;
+    --arena_card_hover: #e2ebfa;
+    --arena_card_turn: #d9e6f8;
+    --arena_card_turn_hover: #cddff7;
+
+    box-shadow: inset 0 0 0 1px var(--arena_card_outline), 0 2px 5px var(--arena_card_shadow);
+
+    &.is_current {
+        box-shadow: inset 3px 0 #405b82, inset 0 0 0 1px var(--arena_card_outline), 0 3px 6px var(--arena_card_shadow);
+    }
+
+    > .game_player_information {
+        > .game_player_identity .game_player_nickname,
+        > .game_player_score {
+            color: #22324b;
+        }
+    }
+}
