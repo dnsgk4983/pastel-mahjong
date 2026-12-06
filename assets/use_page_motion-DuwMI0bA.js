@@ -1,1 +1,0 @@
-import{$ as e,K as t,Q as n,h as r}from"./index-BtbmRg0d.js";var i=e(n(),1);function a(e,n){(0,i.useLayoutEffect)(()=>{if(!t().motion||window.matchMedia(`(prefers-reduced-motion: reduce)`).matches)return;let i=r.context(()=>{r.from(n,{opacity:0,duration:.5,stagger:.09,ease:`power2.out`,clearProps:`opacity,transform`})},e);return()=>i.revert()},[e,n])}export{a as t};
