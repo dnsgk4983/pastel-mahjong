@@ -1,82 +1,82 @@
-html body > .pastel_toast_host {
+.pastel_toast_host {
+    --toast_side: max(clamp(8px, 2.2vw, 22px), calc(env(safe-area-inset-left) + 8px), calc(env(safe-area-inset-right) + 8px));
     position: fixed;
-    inset: max(24px, calc(env(safe-area-inset-top) + 16px)) 0 auto 0;
-    width: auto;
-    max-width: none;
-    margin: 0;
-    padding: 0 16px;
-    transform: none;
+    inset-block-start: calc(env(safe-area-inset-top) + clamp(8px, 1.65dvh, 18px));
+    inset-inline: var(--toast_side);
     z-index: 2147483646;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    justify-items: center;
     gap: 8px;
     pointer-events: none;
-    box-sizing: border-box;
-    --toast_background: #f1f4fa;
-    --toast_text: #24385f;
-    --toast_border: #b4c0d2;
-    --toast_accent: #376b62;
-    --toast_error: #a63d50;
 }
 
-html[data-theme="dark"] body > .pastel_toast_host {
-    --toast_background: #29364b;
-    --toast_text: #f0f4fc;
-    --toast_border: #61738e;
-    --toast_accent: #91d5bc;
-    --toast_error: #f3a0ad;
-}
-
-html body > .pastel_toast_host .pastel_toast {
+.pastel_toast {
+    --toast_accent: var(--hall_signal, #485b86);
+    --toast_surface: color-mix(in srgb, var(--hall_face, #f4f5f8) 97%, var(--toast_accent));
     box-sizing: border-box;
-    width: max-content;
-    max-width: min(420px, 100%);
-    min-width: min(220px, 100%);
-    padding: 12px 24px;
-    border: 1px solid var(--toast_border);
-    border-left: 4px solid var(--toast_accent);
-    border-radius: 10px;
-    background: var(--toast_background);
-    color: var(--toast_text);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    font-size: 14px;
-    font-weight: 600;
+    display: grid;
+    grid-template-columns: 1.1em minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    inline-size: min(100%, 320px);
+    padding: 10px 14px;
+    border-radius: 7px;
+    background-color: var(--toast_surface);
+    color: var(--hall_ink, #222833);
+    box-shadow: 0 6px 20px color-mix(in srgb, #151c28 21%, transparent);
+    font-size: clamp(12px, 1.4vw, 14px);
+    font-weight: 560;
     line-height: 1.5;
-    text-align: center;
     overflow-wrap: anywhere;
+    word-break: keep-all;
 }
 
-html body > .pastel_toast_host .pastel_toast_error {
-    border-left-color: var(--toast_error);
+.pastel_toast_error {
+    --toast_accent: var(--hall_rose, #854763);
 }
 
-.pastel_toast_host[data-motion="true"] .pastel_toast {
-    animation: pastel_toast_motion 2.5s ease both;
+.pastel_toast_icon {
+    display: block;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    margin-block-start: .2em;
+    color: var(--toast_accent);
 }
 
-@keyframes pastel_toast_motion {
-    0% {
-        opacity: 0;
-        transform: translateY(-8px);
+.pastel_toast strong {
+    color: var(--toast_accent);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.pastel_toast_message {
+    font-weight: 660;
+}
+
+.pastel_toast[data-reward="true"] {
+    grid-template-columns: 1.1em minmax(0, 1fr) auto;
+}
+
+.pastel_toast_amount {
+    font-size: .94em;
+    text-align: end;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pastel_toast_host[data-motion="true"] .pastel_toast {
+        animation: toast_hud_fade var(--toast_duration, 2500ms) ease-in-out both;
     }
-    10%, 88% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+}
+
+@keyframes toast_hud_fade {
+    0%,
     100% {
         opacity: 0;
-        transform: translateY(-4px);
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    .pastel_toast_host[data-motion="true"] .pastel_toast {
-        animation: none;
+    8%,
+    91% {
+        opacity: 1;
     }
-}
-
-html body:has(.app > .game) > .pastel_toast_host {
-    top: max(64px, calc(env(safe-area-inset-top) + 48px));
-    bottom: auto;
 }

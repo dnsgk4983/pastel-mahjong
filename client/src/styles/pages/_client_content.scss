@@ -1,0 +1,1134 @@
+.inventory_layout,
+.starlight_body,
+.settings_shell,
+.profile_workspace {
+    display: grid;
+    align-items: start;
+    gap: 16px;
+}
+
+.inventory_layout,
+.starlight_body {
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 34%);
+}
+
+.settings_shell,
+.profile_workspace {
+    grid-template-columns: minmax(160px, 26%) minmax(0, 1fr);
+}
+
+:where(.settings_panel, .settings_tabs, .mypage_statistics, .mypage_identity, .mypage_identity_actions, .inventory_display, .inventory_detail, .inventory_detail_info, .starlight_controls, .starlight_tools, .atelier_intro, .atelier_footer) {
+    display: grid;
+    gap: 10px;
+}
+
+.settings_tabs {
+    align-content: start;
+}
+
+.settings_tabs .ui_tab {
+    justify-content: flex-start;
+}
+
+.settings_row,
+.settings_bgm_volume {
+    min-width: 0;
+    padding-block: 12px;
+    border-bottom: 0;
+}
+
+.settings_row,
+.settings_bgm_volume label,
+.inventory_summary,
+.room_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings_row small,
+.settings_row p {
+    display: block;
+    color: var(--muted);
+}
+
+.settings_volume_slider {
+    width: 100%;
+    min-height: 30px;
+}
+
+.settings_logout_actions,
+.settings_reset_actions,
+.room_leave_actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.mypage_identity {
+    justify-items: center;
+    text-align: center;
+}
+
+.mypage_identity_actions {
+    width: 100%;
+}
+
+.mypage_avatar {
+    aspect-ratio: 1;
+    width: min(142px, 100%);
+    padding: 0;
+    overflow: hidden;
+}
+
+.mypage_avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mypage_name_line,
+.titled_nickname {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.ui_button_bare_icon svg {
+    width: 18px;
+}
+
+.profile_metrics,
+.mypage_ranks,
+.mypage_history_heading,
+.mypage_history_row,
+.room_information,
+.room_players {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.profile_metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile_metrics > div,
+.mypage_ranks > span,
+.room_information > div {
+    display: grid;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--raised);
+}
+
+.mypage_history_row,
+.mypage_history_heading {
+    padding-block: 8px;
+    border-bottom: 0;
+}
+
+.mypage_history_heading,
+.inventory_summary,
+.room_information span,
+.atelier_offer_note {
+    color: var(--muted);
+}
+
+.inventory_summary {
+    flex-wrap: wrap;
+}
+
+.inventory_summary h2 {
+    font-size: 16px;
+}
+
+.inventory_group {
+    margin-bottom: 16px;
+}
+
+.inventory_tiles,
+.atelier_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.inventory_tiles .ui_button,
+.atelier_grid .ui_button,
+.atelier_reward {
+    display: grid;
+    position: relative;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    padding: 9px;
+    text-align: center;
+}
+
+.atelier_reward {
+    background: var(--raised);
+    border-radius: 12px;
+    animation: reward_enter var(--motion_time, 360ms) ease var(--delay, 0ms) both;
+}
+
+@keyframes reward_enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.inventory_check {
+    position: absolute;
+    inset: 4px 6px auto auto;
+    color: var(--accent);
+}
+
+.inventory_locked .atelier_art {
+    opacity: .6;
+}
+
+.inventory_preview_scene {
+    display: grid;
+    justify-items: center;
+    padding: 12px;
+}
+
+.atelier_art {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.atelier_art img {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.inventory_stage {
+    width: min(100%, 240px);
+}
+
+.inventory_detail {
+    position: sticky;
+    top: 12px;
+}
+
+.starlight_stage {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+.starlight_carousel {
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+}
+
+.starlight_slide_window {
+    position: relative;
+    height: clamp(190px, 50dvh, 510px);
+    overflow: hidden;
+}
+
+.starlight_track_item {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity var(--motion_time, 340ms) ease;
+}
+
+.starlight_track_item .atelier_art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(56%, 420px);
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 0;
+}
+
+.starlight_track_item[data-position="0"] {
+    opacity: 1;
+}
+
+.starlight_track_item[data-position="-1"] {
+    inset: 15% 74% 15% 8%;
+    opacity: .36;
+}
+
+.starlight_track_item[data-position="1"] {
+    inset: 15% 8% 15% 74%;
+    opacity: .36;
+}
+
+.starlight_carousel .ui_arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+}
+
+.starlight_prev {
+    left: 0;
+}
+
+.starlight_next {
+    right: 0;
+}
+
+.atelier_category_tabs,
+.banner_toolbar {
+    margin-bottom: 12px;
+}
+
+.atelier_draws,
+.banner_links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.atelier_draws > button {
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 98px;
+}
+
+.atelier_modal_list,
+.history_entry {
+    margin-block: 12px;
+}
+
+.atelier_rate,
+.history_entry_header,
+.history_item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block: 4px;
+}
+
+.atelier_rate .atelier_art {
+    width: 42px;
+}
+
+.atelier_rate > :last-child,
+.history_entry_header time {
+    margin-inline-start: auto;
+}
+
+.room_header,
+.room_information,
+.room_players,
+.room_test_settings {
+    margin-bottom: 16px;
+}
+
+.room_players article {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    text-align: center;
+}
+
+.room_player_avatar {
+    display: grid;
+    place-items: center;
+    width: min(65px, 100%);
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--raised);
+}
+
+.room_player_avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.room_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 1420px;
+    margin-inline: auto;
+}
+
+@media (max-width: 690px) {
+    .settings_shell,
+    .profile_workspace,
+    .inventory_layout,
+    .starlight_body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings_tabs {
+        display: flex;
+    }
+
+    .starlight_slide_window {
+        height: clamp(170px, 32dvh, 310px);
+    }
+
+    .inventory_detail {
+        position: static;
+        order: -1;
+        grid-template-columns: minmax(70px, 28%) minmax(0, 1fr);
+        align-items: center;
+    }
+
+    .inventory_detail_info {
+        justify-items: start;
+    }
+
+    .inventory_stage {
+        width: 100%;
+    }
+
+    .room_players,
+    .room_information {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mypage_history_row,
+    .mypage_history_heading {
+        font-size: 12px;
+    }
+}
+
+.starlight_stage,
+.inventory_preview_scene {
+    background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 19%, var(--surface)), var(--surface) 74%);
+}
+
+.inventory_preview_scene {
+    border-radius: 12px;
+}
+
+.atelier_balance {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--gold);
+}
+
+.atelier_card_art {
+    position: relative;
+}
+
+.history_new {
+    margin-inline-start: 6px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    color: var(--accent);
+    background: var(--surface);
+}
+
+.atelier_refund_total {
+    margin-block: 12px;
+    font-weight: 700;
+}
+
+.banner_recovery_modal > p {
+    margin-block: 10px;
+}
+
+body:has(.app > :is(.client_screen, .entry, .lobby)) {
+    overflow: hidden;
+}
+
+.app > .client_screen {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow: clip;
+}
+
+.client_screen > .page_header {
+    inline-size: 100%;
+    margin-block-end: clamp(6px, 1.8dvh, 18px);
+}
+
+.client_screen > :is(.inventory_layout, .starlight_body, .profile_workspace, .settings_shell, .room_workspace) {
+    inline-size: 100%;
+    min-block-size: 0;
+    min-inline-size: 0;
+}
+
+.client_screen :is(.inventory_scroll, .settings_panel, .mypage_statistics, .starlight_controls, .room_workspace) {
+    min-block-size: 0;
+    overscroll-behavior: contain;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+.client_screen :is(.inventory_layout, .starlight_body, .profile_workspace, .settings_shell) {
+    align-items: stretch;
+    gap: clamp(8px, 1.6vw, 22px);
+}
+
+.client_screen :is(.ui_tab_group:not(.mypage_mode_tabs), .starlight_tools) {
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 86%, var(--accent));
+}
+
+.client_screen :is(.ui_card, .inventory_display) {
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent), 0 8px 24px var(--shadow);
+}
+
+.inventory_room .inventory_display {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-block-size: 0;
+    padding: clamp(6px, 1.2vw, 14px);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.inventory_room .inventory_detail {
+    position: relative;
+    top: auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: 0;
+}
+
+.inventory_room .inventory_preview_scene,
+.inventory_room .inventory_stage,
+.inventory_room .inventory_stage .atelier_art {
+    min-block-size: 0;
+    block-size: 100%;
+    aspect-ratio: auto;
+}
+
+.inventory_room .inventory_stage {
+    animation: client_scene_enter var(--motion_time, 240ms) ease-out;
+}
+
+.app > .gacha,
+.app > .room {
+    grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.app > .room {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.atelier_command_bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    inline-size: 100%;
+    gap: 5px;
+    margin-block-end: 8px;
+}
+
+.atelier_command_bar .atelier_category_tabs {
+    margin: 0;
+}
+
+.gacha .starlight_stage {
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+}
+
+.gacha .starlight_carousel,
+.gacha .starlight_slide_window {
+    min-block-size: 0;
+    block-size: 100%;
+}
+
+.gacha .starlight_tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mypage .mypage_card {
+    display: grid;
+    min-block-size: 0;
+}
+
+.mypage .mypage_statistics {
+    align-content: start;
+}
+
+
+.mypage .mypage_identity {
+    align-content: start;
+    overflow: auto;
+}
+
+.room .room_footer {
+    inline-size: 100%;
+    padding-block-start: 5px;
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .app > .client_screen {
+        padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+    }
+
+    .client_screen > .page_header {
+        padding-block: 3px;
+    }
+
+    .client_screen .page_header h1 {
+        font-size: 22px;
+    }
+
+    .client_screen .page_header_label {
+        display: none;
+    }
+
+    .client_screen > :is(.inventory_layout, .starlight_body) {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 38%);
+    }
+
+    .client_screen > :is(.profile_workspace, .settings_shell) {
+        grid-template-columns: minmax(120px, 25%) minmax(0, 1fr);
+    }
+
+    .inventory_room .inventory_detail {
+        order: initial;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings .settings_tabs {
+        display: grid;
+        overflow: auto;
+    }
+
+    .client_screen :is(.ui_card, .inventory_preview_scene) {
+        padding: 8px;
+    }
+
+    .mypage .mypage_avatar {
+        width: 70px;
+    }
+
+    .gacha .starlight_tools {
+        grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+    }
+
+    .gacha .starlight_tools .ui_button {
+        padding-inline: 4px;
+        font-size: 12px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .gacha .starlight_controls,
+    .gacha .atelier_footer {
+        align-content: start;
+        gap: 5px;
+    }
+
+    .gacha .atelier_intro > h2 {
+        font-size: 16px;
+    }
+
+    .gacha .atelier_offer_note {
+        display: none;
+    }
+
+    .gacha .atelier_draws > .ui_button {
+        flex-wrap: nowrap;
+        align-content: center;
+        min-inline-size: 70px;
+        min-block-size: 52px;
+        gap: 2px;
+        padding: 4px 6px;
+        font-size: 12px;
+    }
+
+    .gacha .atelier_draw_symbol {
+        display: none;
+    }
+
+    .gacha .starlight_tools .ui_button {
+        min-block-size: 36px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 440px) {
+    .mypage .mypage_identity {
+        gap: 5px;
+    }
+
+    .mypage .mypage_avatar {
+        width: 52px;
+    }
+
+    .mypage .player_display_name {
+        font-size: 15px;
+    }
+
+    .mypage .player_display_oshi {
+        font-size: 12px;
+    }
+
+    .mypage .mypage_identity_actions {
+        gap: 4px;
+    }
+
+    .mypage .mypage_profile_action {
+        min-block-size: 34px;
+        padding-block: 4px;
+    }
+
+    .mypage .mypage_statistics {
+        gap: 6px;
+    }
+
+    .mypage :is(.profile_metrics > div, .mypage_ranks > span) {
+        gap: 2px;
+        padding: 5px 7px;
+    }
+
+    .settings :is(.settings_row, .settings_bgm_volume) {
+        padding-block: 8px;
+    }
+}
+
+// Profile hub: independent identity and record panels share the utility palette.
+html[data-theme] body .app .mypage_board {
+    --profile_panel_gap: clamp(10px, 1.55vw, 22px);
+    --profile_panel_pad: clamp(11px, 2.1dvh, 21px);
+
+    .mypage_deck {
+        display: grid;
+        grid-template-columns: minmax(190px, 31%) minmax(0, 1fr);
+        align-items: start;
+        gap: var(--profile_panel_gap);
+        inline-size: min(100%, 1190px);
+        min-inline-size: 0;
+        min-block-size: 0;
+        margin-inline: auto;
+        padding-block-end: clamp(8px, 2dvh, 18px);
+    }
+
+    :is(.mypage_hero, .mypage_dashboard) {
+        min-inline-size: 0;
+        max-block-size: 100%;
+        box-sizing: border-box;
+        border-radius: 11px;
+        background: var(--nova_surface);
+        color: var(--nova_ink);
+    }
+
+    .mypage_hero {
+        display: grid;
+        gap: clamp(10px, 1.85dvh, 20px);
+        align-content: start;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--nova_dim) transparent;
+        padding: var(--profile_panel_pad);
+        background: linear-gradient(145deg, var(--nova_soft), var(--nova_surface) 47%);
+    }
+
+    .mypage_player {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(8px, 1.45vw, 17px);
+    }
+
+    .mypage_player > div {
+        display: grid;
+        justify-items: start;
+        gap: 4px;
+        min-inline-size: 0;
+    }
+
+    .mypage_player .equipped_title_tag {
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: clamp(10px, 1.7dvh, 14px);
+        color: color-mix(in srgb, var(--title_dark, var(--nova_accent)) 72%, var(--nova_ink));
+    }
+
+    .mypage_player h2 {
+        margin: 0;
+        color: var(--nova_ink);
+        font-size: clamp(15px, 3.2dvh, 24px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .mypage_portrait.ui_button {
+        display: grid;
+        place-items: center;
+        inline-size: clamp(52px, 12dvh, 104px);
+        block-size: clamp(52px, 12dvh, 104px);
+        min-block-size: 0;
+        padding: 0;
+        overflow: hidden;
+        background: var(--nova_surface);
+        color: var(--nova_accent);
+        border: 0;
+        border-radius: 50%;
+        font-size: clamp(20px, 4.2dvh, 34px);
+    }
+
+    .mypage_portrait img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    .mypage_note {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px;
+        align-items: start;
+        min-inline-size: 0;
+        padding: 8px 6px 8px 10px;
+        border-radius: 7px;
+        background: var(--nova_surface);
+    }
+
+    .mypage_note small {
+        color: var(--nova_dim);
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .mypage_note p {
+        min-inline-size: 0;
+        margin: 3px 0 0;
+        color: var(--nova_ink);
+        font-size: clamp(11px, 2.2dvh, 14px);
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+    }
+
+    .mypage_note .ui_button {
+        display: grid;
+        place-items: center;
+        inline-size: 32px;
+        block-size: 32px;
+        min-block-size: 0;
+        padding: 6px;
+        color: var(--nova_accent);
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+    }
+
+    .mypage_note svg {
+        inline-size: 17px;
+        block-size: 17px;
+    }
+
+    .mypage_shortcuts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .mypage_shortcuts > .ui_button {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 3px;
+        min-inline-size: 0;
+        min-block-size: clamp(33px, 5.2dvh, 43px);
+        margin: 0;
+        padding: 4px clamp(5px, .8vw, 11px);
+        border: 0;
+        border-radius: 6px;
+        background: var(--nova_bg);
+        color: var(--nova_ink);
+        box-shadow: none;
+        font-size: clamp(10px, 1.85dvh, 13px);
+        white-space: nowrap;
+    }
+
+    .mypage_shortcuts > .ui_button span {
+        color: var(--nova_accent);
+    }
+
+    .mypage_dashboard {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        block-size: 100%;
+        overflow: hidden;
+    }
+
+    .mypage_dashboard_head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 7px 12px;
+        padding: var(--profile_panel_pad) var(--profile_panel_pad) 8px;
+    }
+
+    .mypage_dashboard_head h2 {
+        margin: 0;
+        color: var(--nova_ink);
+        font-size: clamp(17px, 3.1dvh, 25px);
+        line-height: 1.19;
+    }
+
+    .mypage_modes {
+        display: flex;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 7px;
+        background: var(--nova_bg);
+    }
+
+    .mypage_modes > .ui_tab {
+        min-block-size: clamp(29px, 4.4dvh, 36px);
+        padding: 4px clamp(7px, .85vw, 13px);
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--nova_dim);
+        box-shadow: none;
+        font-size: clamp(11px, 1.9dvh, 13px);
+        white-space: nowrap;
+    }
+
+    .mypage_modes > .ui_tab[aria-pressed="true"] {
+        background: var(--nova_soft);
+        color: var(--nova_ink);
+        box-shadow: inset 0 -2px var(--nova_accent);
+    }
+
+    .mypage_report {
+        display: grid;
+        align-content: start;
+        gap: clamp(10px, 2.25dvh, 23px);
+        min-block-size: 0;
+        padding: 6px var(--profile_panel_pad) var(--profile_panel_pad);
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--nova_dim) transparent;
+        scrollbar-gutter: stable;
+    }
+
+    .mypage_report:focus-visible {
+        outline: none;
+        outline-offset: -3px;
+        border-radius: 6px;
+    }
+
+    :is(.mypage_scores, .mypage_distribution) {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(5px, .95vw, 12px);
+        padding: 0;
+        margin: 0;
+    }
+
+    .mypage_scores > div {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        min-inline-size: 0;
+        padding: clamp(7px, 1.55dvh, 14px) clamp(5px, 1.2vw, 13px);
+        border-radius: 7px;
+        background: var(--nova_bg);
+    }
+
+    .mypage_scores dt {
+        color: var(--nova_dim);
+        font-size: clamp(9px, 1.85dvh, 13px);
+        font-weight: 650;
+        line-height: 1.25;
+    }
+
+    .mypage_scores dd {
+        margin: 0;
+        color: var(--nova_ink);
+        font-size: clamp(12px, 3.1dvh, 28px);
+        font-weight: 800;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    .mypage_scores dd small {
+        margin-inline-start: 3px;
+        color: var(--nova_dim);
+        font-size: .55em;
+    }
+
+    .mypage_report_section {
+        display: grid;
+        gap: 7px;
+    }
+
+    .mypage_report_section h3 {
+        margin: 0;
+        color: var(--nova_ink);
+        font-size: clamp(13px, 2.7dvh, 18px);
+    }
+
+    .mypage_distribution li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 3px;
+        min-inline-size: 0;
+        padding: 6px clamp(4px, .8vw, 11px);
+        border-radius: 6px;
+        background: var(--nova_bg);
+        color: var(--nova_ink);
+        font-size: clamp(10px, 1.9dvh, 13px);
+        list-style: none;
+    }
+
+    .mypage_distribution li > span:nth-child(2) {
+        justify-self: end;
+        color: var(--nova_dim);
+        white-space: nowrap;
+    }
+
+    .mypage_distribution small {
+        grid-column: 1 / -1;
+        color: var(--nova_dim);
+        font-size: 10px;
+    }
+
+    .mypage_rank_meter {
+        grid-column: 1 / -1;
+        display: block;
+        block-size: 4px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: var(--nova_soft);
+    }
+
+    .mypage_rank_meter i {
+        display: block;
+        inline-size: var(--rank_share);
+        block-size: 100%;
+        background: var(--nova_accent);
+    }
+
+    .mypage_record_table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0 3px;
+        table-layout: fixed;
+        color: var(--nova_ink);
+        font-size: clamp(10px, 2dvh, 13px);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mypage_record_table :is(th, td) {
+        padding: 5px 4px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .mypage_record_table th {
+        color: var(--nova_dim);
+        font-weight: 650;
+    }
+
+    .mypage_record_table td {
+        background: var(--nova_bg);
+    }
+
+    .mypage_record_table td:first-child {
+        border-radius: 5px 0 0 5px;
+    }
+
+    .mypage_record_table td:last-child {
+        border-radius: 0 5px 5px 0;
+    }
+
+    .mypage_empty {
+        margin: 0;
+        padding: 11px 8px;
+        border-radius: 6px;
+        background: var(--nova_bg);
+        color: var(--nova_dim);
+        font-size: clamp(11px, 2dvh, 14px);
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
+
+html[data-theme="dark"] body .app .mypage_board .mypage_player .equipped_title_tag {
+    color: color-mix(in srgb, var(--title_light, var(--nova_accent)) 72%, var(--nova_ink));
+}
+
+html[data-theme] body .app:has(.mypage_board) .online_match_floating {
+    inset: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto auto;
+    translate: none;
+    max-inline-size: clamp(118px, 23vw, 240px);
+    min-inline-size: 0;
+    min-block-size: clamp(28px, 5dvh, 38px);
+    padding: 4px 7px;
+    font-size: clamp(9px, 1.7dvh, 12px);
+}
+
+html[data-theme] body .app:has(.mypage_board) .online_match_floating > span:last-child {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    html[data-theme] body .app .mypage_board {
+        .mypage_deck {
+            grid-template-columns: minmax(0, 1fr);
+            overflow: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--nova_dim) transparent;
+        }
+
+        .mypage_hero {
+            max-block-size: none;
+            overflow: visible;
+        }
+
+        .mypage_dashboard {
+            block-size: auto;
+            max-block-size: none;
+        }
+
+        .mypage_report {
+            max-block-size: 62dvh;
+        }
+    }
+}

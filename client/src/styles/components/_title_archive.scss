@@ -1,0 +1,529 @@
+html[data-theme]:root body dialog.title_archive {
+    --title_canvas: var(--hall_face);
+    --title_matte: var(--hall_bg);
+    --title_hover: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+    --title_ink: var(--hall_ink);
+    --title_dim: var(--hall_dim);
+    --title_accent: var(--hall_signal);
+    --title_outline: transparent;
+    --title_action: var(--hall_signal);
+    --title_action_face: var(--hall_face);
+    --title_remove_ink: #702d36;
+    --title_remove_face: #f1dbe0;
+    --title_remove_hover: #ebcdd4;
+    --title_remove_active: #e4bec6;
+    --title_private_pad: clamp(10px, 2.6dvh, 26px);
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: min(860px, calc(100vw - 20px));
+    height: min(560px, calc(100dvh - 16px));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    min-width: 0;
+    padding: var(--title_private_pad);
+    color: var(--title_ink);
+    background: var(--title_canvas);
+    border: 1px solid var(--title_outline);
+    border-radius: 12px;
+    overflow: visible;
+    opacity: 0;
+    box-shadow: var(--dialog_shadow);
+    transition: opacity 170ms ease, display 170ms allow-discrete, overlay 170ms allow-discrete;
+
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(5px, 1.15dvh, 12px);
+
+    &[open] {
+        display: grid;
+        opacity: 1;
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+        }
+    }
+
+    &::backdrop {
+        background: #25171787;
+        opacity: 0;
+        transition: opacity 170ms ease, display 170ms allow-discrete, overlay 170ms allow-discrete;
+    }
+
+    &[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        &[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    :is(h2, h3, p) {
+        margin: 0;
+    }
+
+    .title_archive_head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        min-width: 0;
+        gap: clamp(4px, 1.1vw, 13px);
+    }
+
+    .title_archive_head > div:first-child > span,
+    .title_archive_current > span {
+        color: var(--title_dim);
+        font-size: clamp(10px, 1.1vw, 13px);
+    }
+
+    .title_archive_head h2 {
+        color: var(--title_ink);
+        font-size: clamp(19px, 4.6dvh, 34px);
+        line-height: 1.08;
+        letter-spacing: -.045em;
+        outline: 0;
+    }
+
+    .title_archive_current {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        gap: 4px;
+        white-space: nowrap;
+        font-size: clamp(11px, 1.22vw, 15px);
+        font-weight: 750;
+    }
+
+    .title_archive_current button {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        min-height: 29px;
+        padding: 1px 5px;
+        border: 0;
+        border-radius: 4px;
+        color: var(--title_ink);
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .title_archive_current button:hover {
+        background: var(--title_hover);
+    }
+
+    .title_archive_current .equipped_title_tag {
+        font-size: 1em;
+    }
+
+    .title_archive_close.ui_button {
+        appearance: none;
+        position: static;
+        display: grid;
+        place-items: center;
+        width: 35px;
+        min-width: 35px;
+        height: 35px;
+        min-height: 35px;
+        padding: 7px;
+        border: 0;
+        border-radius: 5px;
+        color: var(--title_dim);
+        background: transparent;
+        box-shadow: none;
+        transform: none;
+        translate: none;
+        scale: none;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .title_archive_showcase {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(7px, 1.8vw, 24px);
+        min-height: min(112px, 25dvh);
+        min-width: 0;
+        padding: clamp(5px, 1.1dvh, 12px);
+        padding-inline: clamp(8px, 2.8vw, 28px);
+        border: 1px solid var(--title_outline);
+        border-radius: 8px;
+        background:
+            radial-gradient(ellipse at 17% 110%, color-mix(in srgb, var(--title_hover) 80%, var(--title_canvas)), transparent 59%),
+            var(--title_matte);
+    }
+
+    .title_archive_art,
+    .title_archive_icon {
+        display: grid;
+        place-items: center;
+        min-width: 0;
+
+        :is(img, svg) {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    .title_archive_art {
+        width: clamp(49px, 13.4dvh, 91px);
+        height: clamp(49px, 13.4dvh, 91px);
+    }
+
+    .title_archive_details {
+        min-width: 0;
+        display: grid;
+        justify-items: start;
+        gap: clamp(1px, .4dvh, 4px);
+    }
+
+    .title_archive_details h3 {
+        color: var(--title_ink);
+        line-height: 1.08;
+        font-size: clamp(19px, 5.2dvh, 38px);
+        overflow-wrap: anywhere;
+    }
+
+    .title_archive_details h3 .equipped_title_tag {
+        font-size: 1em;
+    }
+
+    .title_archive_details p {
+        color: var(--title_dim);
+        font-size: clamp(11px, 1.23vw, 15px);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .title_archive_state {
+        font-size: clamp(10px, 1.02vw, 13px);
+        line-height: 1.15;
+        font-weight: 800;
+        color: var(--title_dim);
+    }
+
+    [data-state="equipped"] {
+        color: var(--title_accent);
+        font-weight: 840;
+    }
+
+    .title_archive_actions > button,
+    .title_archive_loading button {
+        appearance: none;
+        min-height: clamp(34px, 5dvh, 42px);
+        min-width: clamp(71px, 10vw, 101px);
+        padding: 3px clamp(5px, .9vw, 11px);
+        background: var(--title_canvas);
+        color: var(--title_ink);
+        border: 1px solid var(--title_outline);
+        border-radius: 5px;
+        font: inherit;
+        font-size: clamp(11px, 1.2vw, 15px);
+        font-weight: 770;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+        transition: background-color 160ms ease, filter 160ms ease;
+    }
+
+    .title_archive_actions > button[data-action="equip"] {
+        color: var(--title_action_face);
+        background: var(--title_action);
+        border-color: transparent;
+    }
+
+    .title_archive_actions > button[data-action="remove"] {
+        color: var(--title_remove_ink);
+        background: var(--title_remove_face);
+        border: 0;
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--title_remove_active) 62%, transparent);
+        transition: background-color 180ms ease, box-shadow 180ms ease;
+
+        &:focus-visible {
+            outline: 2px solid var(--title_accent);
+            outline-offset: 3px;
+        }
+
+        &:active:not(:disabled) {
+            background: var(--title_remove_active);
+            box-shadow: inset 0 1px color-mix(in srgb, var(--title_remove_active) 70%, transparent);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:active, :disabled) {
+                background: var(--title_remove_hover);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    .title_archive_actions > button:disabled {
+        opacity: .6;
+        cursor: default;
+    }
+
+    :is(.title_archive_actions, .title_archive_loading) > button:hover:not(:disabled, [data-action="remove"]) {
+        filter: brightness(1.12);
+    }
+
+    .title_archive_notice {
+        grid-column: 1 / -1;
+        color: var(--title_accent);
+        font-size: 12px;
+    }
+
+    .title_archive_catalog {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .title_archive_tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        padding: clamp(2px, .6dvh, 6px) 0;
+    }
+
+    .title_archive_tools h3 {
+        font-size: clamp(14px, 2.6dvh, 21px);
+        letter-spacing: -.035em;
+    }
+
+    .title_archive_tools h3 small {
+        margin-inline-start: 5px;
+        color: var(--title_dim);
+        white-space: nowrap;
+        font-size: clamp(10px, 1vw, 13px);
+        font-weight: 570;
+    }
+
+    .title_archive_select.hall_select {
+        --select_match_trigger: 1;
+        --select_surface: var(--title_canvas);
+        --select_ink: var(--title_ink);
+        --select_signal: var(--title_accent);
+        --select_edge: var(--title_outline);
+        --select_hover: var(--title_hover);
+        color: var(--title_ink);
+        background: var(--title_matte);
+        border: 1px solid var(--title_outline);
+        min-width: clamp(80px, 11vw, 108px);
+        min-height: clamp(29px, 4.9dvh, 38px);
+        font-size: clamp(11px, 1.1vw, 14px);
+    }
+
+    .title_archive_grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: start;
+        align-items: start;
+        gap: clamp(5px, 1dvh, 10px) clamp(6px, 1.1vw, 12px);
+        min-width: 0;
+        min-height: 0;
+        padding: 3px 7px 4px 2px;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--title_outline) transparent;
+    }
+
+    .title_archive_item {
+        appearance: none;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        width: 100%;
+        min-height: clamp(41px, 6.5dvh, 64px);
+        min-width: 0;
+        gap: clamp(6px, 1vw, 11px);
+        align-items: center;
+        padding: 4px clamp(5px, .95vw, 11px);
+        color: var(--title_ink);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 6px 12px 6px 12px;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .title_archive_item:is(:hover, :focus-visible) {
+        background: color-mix(in srgb, var(--title_hover) 65%, var(--title_canvas));
+    }
+
+    .title_archive_item[aria-pressed="true"] {
+        background: var(--title_hover);
+        border-color: var(--title_outline);
+    }
+
+    .title_archive_icon {
+        width: clamp(28px, 5.7dvh, 47px);
+        height: clamp(28px, 5.7dvh, 47px);
+    }
+
+    .title_archive_item_copy {
+        display: grid;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .title_archive_item_copy strong {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: clamp(11px, 1.18vw, 15px);
+        letter-spacing: -.02em;
+        line-height: 1.15;
+    }
+
+    .title_archive_item_copy > span {
+        color: var(--title_dim);
+        font-size: clamp(10px, .97vw, 12px);
+        line-height: 1.1;
+    }
+
+    .title_archive_item_copy > [data-state="equipped"] {
+        color: var(--title_accent);
+        font-weight: 820;
+    }
+
+    .title_archive_loading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+        color: var(--title_dim);
+    }
+
+    :is(button, .title_archive_grid):focus-visible {
+        outline: 2px solid var(--title_accent);
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 750px) {
+        .title_archive_grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 442px) {
+        .title_archive_grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        :is(button, .title_archive_item) {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body dialog.title_archive {
+    --title_canvas: var(--hall_face);
+    --title_matte: var(--hall_bg);
+    --title_hover: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+    --title_ink: var(--hall_ink);
+    --title_dim: var(--hall_dim);
+    --title_accent: var(--hall_signal);
+    --title_outline: transparent;
+    --title_action: var(--hall_signal);
+    --title_action_face: var(--hall_face);
+    --title_remove_face: #9a5d75;
+    --title_remove_hover: #8c526b;
+    --title_remove_active: #844c64;
+}
+
+html[data-motion="off"]:root body dialog.title_archive,
+html[data-motion="off"]:root body dialog.title_archive::backdrop,
+html[data-motion="off"]:root body dialog.title_archive button {
+    transition: none;
+}
+
+
+html[data-theme="dark"]:root body dialog.title_archive {
+    --title_remove_ink: #ffe9eb;
+    --title_remove_face: #60343d;
+    --title_remove_hover: #72404a;
+    --title_remove_active: #502a33;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body dialog.title_archive::backdrop {
+        transition: none;
+    }
+}
+
+
+html[data-theme]:root body dialog.title_archive {
+    .title_archive_catalog {
+        grid-template-rows: auto minmax(0, 1fr) 27px;
+    }
+
+    .title_archive_grid {
+        scrollbar-color: color-mix(in srgb, var(--title_accent) 48%, transparent) transparent;
+    }
+
+    .title_archive_foot {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .title_archive_more {
+        border: 0;
+        padding: 2px 10px;
+        min-height: 24px;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--title_accent);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 730;
+        cursor: pointer;
+        transition: background-color 180ms var(--hall_curve), color 180ms var(--hall_curve);
+
+        &:hover {
+            background-color: var(--title_hover);
+            color: var(--title_ink);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    .title_archive_actions > button[data-action="remove"] {
+        min-inline-size: 108px;
+        border: 1px solid color-mix(in srgb, var(--title_remove_ink) 26%, transparent);
+        border-radius: 7px;
+        background: linear-gradient(144deg, #fff2, transparent 75%) var(--title_remove_face);
+        box-shadow: inset 0 1px #fff2, inset 0 -2px var(--title_remove_active), 0 3px 8px #20263226;
+
+        &:hover:not(:disabled, :active) {
+            background-color: var(--title_remove_hover);
+        }
+
+        &:active:not(:disabled) {
+            background-color: var(--title_remove_active);
+            box-shadow: inset 0 2px #20263226;
+        }
+    }
+}

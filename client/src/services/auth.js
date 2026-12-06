@@ -44,7 +44,8 @@ export async function request(path, body, authenticated = true, namespace = "aut
             clear_auth();
         }
         throw Object.assign(new Error(result.message || "요청에 실패했습니다."), {
-            status: response.status
+            status: response.status,
+            ...(result.oshi_policy ? { oshi_policy: result.oshi_policy } : {})
         });
     }
     return result;
@@ -84,9 +85,8 @@ export async function register(account_id, password, nickname) {
     await login(account_id, password);
 }
 
-export async function get_oshi_members() {
-    const result = await request("members", undefined, true, "oshi");
-    return result.members;
+export function get_oshi_members() {
+    return request("members", undefined, true, "oshi");
 }
 
 export async function select_oshi(oshi_id, member) {

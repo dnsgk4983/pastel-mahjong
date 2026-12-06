@@ -1,0 +1,159 @@
+/* Response is confined to the control surface. No layout or hitbox movement. */
+html[data-theme]:root body {
+    --control_response_time: 190ms;
+    --control_response_curve: cubic-bezier(.22, .68, .23, 1);
+    --control_response_edge: var(--hall_signal, var(--control_focus));
+
+    :is(.app, dialog) .hall_select:is(.identity_hall_select, .title_archive_select, .cabinet_category),
+    .app :is(.hall_settings, .profile_station, .vault_scene) .hall_select {
+        transition:
+            background-color var(--control_response_time) var(--control_response_curve),
+            box-shadow var(--control_response_time) var(--control_response_curve),
+            color var(--control_response_time) var(--control_response_curve);
+
+        &:not(:disabled, [aria-disabled="true"]):is(:focus-visible, [aria-expanded="true"]) {
+            background-color: var(--select_hover);
+            box-shadow: inset 0 -2px var(--select_signal);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled, [aria-disabled="true"], :active) {
+                background-color: var(--select_hover);
+                box-shadow: inset 0 -2px var(--select_signal);
+                filter: none;
+            }
+        }
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+            box-shadow: inset 0 1px var(--select_edge);
+        }
+    }
+
+    .app .entry .hall_gate .hall_gate_link {
+        text-decoration-line: underline;
+        text-decoration-color: transparent;
+        text-underline-offset: 4px;
+        transition:
+            text-decoration-color var(--control_response_time) var(--control_response_curve),
+            color var(--control_response_time) var(--control_response_curve);
+
+        &:focus-visible {
+            text-decoration-color: currentColor;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                text-decoration-color: currentColor;
+            }
+        }
+    }
+
+    .app .pastel_support :is(.pastel_support_category > .hall_select, #support_subject, #support_body):focus-visible {
+        box-shadow: inset 0 -2px var(--control_response_edge);
+    }
+
+    .app .game_header_actions > .battle_quick_settings > .battle_quick_trigger {
+        transition:
+            background-color var(--control_response_time) var(--control_response_curve),
+            box-shadow var(--control_response_time) var(--control_response_curve);
+
+        &:not(:disabled, [aria-disabled="true"]):focus-visible {
+            box-shadow: inset 0 -2px var(--nova_accent);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled, [aria-disabled="true"], :active) {
+                background-color: color-mix(in srgb, var(--nova_soft) 81%, var(--nova_accent));
+                box-shadow: inset 0 -2px var(--nova_accent);
+                filter: none;
+            }
+        }
+    }
+
+    /* A close glyph keeps its idle appearance under a pointer, but not at the expense of Tab navigation. */
+    :is(.app, dialog) .ui_button.ui_close_icon:hover:not(:active, :focus-visible) {
+        filter: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        --control_response_time: 0ms;
+    }
+
+    @media (forced-colors: active) {
+        :is(.app, dialog) .hall_select:focus-visible,
+        .app .pastel_support :is(#support_subject, #support_body):focus-visible {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+    }
+}
+
+// Decorative particles may be off; touch and button feedback are core UI.
+html[data-theme]:root body {
+    --core_button_duration: 250ms;
+    --core_button_curve: cubic-bezier(.42, 0, .28, 1);
+    --control_response_time: var(--core_button_duration);
+
+    :is(.app, dialog, .pastel_portal, .nova_result) :is(
+        .ui_standard, .hall_button, .ui_arrow, .hall_select,
+        .atelier_pool_choice, .atelier_pool_choices button, .hall_gate_link
+    ):not(.ui_close_icon, .ui_close_text, .mahjong_tile, .ui_game_switch, .scene_lobby_return) {
+        transition-property: background-color, border-color, color, box-shadow, filter, opacity, text-decoration-color !important;
+        transition-duration: var(--core_button_duration) !important;
+        transition-timing-function: var(--core_button_curve) !important;
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled, [aria-disabled="true"], :active) {
+                scale: none;
+                translate: none;
+            }
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        :is(.app, dialog, .nova_result) :is(
+            .ui_button_action:not(.danger_action, .ui_close_text, .game_action_button),
+            .ui_button_compact:not(.lobby_news_button),
+            .atelier_pool_choice, .atelier_pool_choices button
+        ):hover:not(:disabled, [aria-disabled="true"], :active, [aria-pressed="true"], [aria-selected="true"]) {
+            filter: brightness(1.06);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        --core_button_duration: 0ms;
+    }
+}
+
+// The X is still deliberately quiet; don't borrow the action feedback.
+html[data-theme]:root body :is(.app, dialog) .ui_close_icon:hover:not(:disabled, :active, :focus-visible) {
+    transition: none;
+    filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app .hall_lobby .hall_dock > .hall_button[data-tone="quiet"]::after {
+        transition: opacity var(--core_button_duration) var(--core_button_curve), scale var(--core_button_duration) var(--core_button_curve);
+    }
+}
+
+html[data-theme]:root body .app .hall_lobby .hall_dock > .hall_button[data-tone="quiet"]::after {
+    transition-duration: var(--core_button_duration);
+}
+
+// These controls are not all rendered through UiButton. Their existing hover
+// colors still apply; decorative motion must not turn the transition off.
+html[data-theme]:root body {
+    :is(.app, dialog, .pastel_portal) :is(
+        .options_deck_channels button,
+        .learning_exit,
+        .learning_text_button,
+        .learning_overview_options button,
+        .arena_action_shelf .game_actions_buttons > .game_action_button
+    ):not(:disabled, [aria-disabled="true"]) {
+        transition-property: background-color, border-color, color, box-shadow, filter !important;
+        transition-duration: var(--core_button_duration) !important;
+        transition-timing-function: var(--core_button_curve) !important;
+        transition-delay: 0ms !important;
+    }
+}

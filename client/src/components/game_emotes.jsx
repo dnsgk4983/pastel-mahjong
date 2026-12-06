@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import socket from "../services/socket";
 import { get_settings } from "../services/settings";
-import hurry_image from "../assets/images/skin/shibuki/chat_shibuki1.png";
-import sad_image from "../assets/images/skin/shibuki/chat_shibuki2.png";
-import laugh_image from "../assets/images/skin/shibuki/chat_shibuki3.png";
+import hurry_image from "../assets/images/skin/default/shibuki/chat_shibuki1.png";
+import sad_image from "../assets/images/skin/default/shibuki/chat_shibuki2.png";
+import laugh_image from "../assets/images/skin/default/shibuki/chat_shibuki3.png";
 import "./game_emotes.scss";
 
 const emotes = {
@@ -11,6 +12,18 @@ const emotes = {
     sad: { image: sad_image, label: "슬픔" },
     laugh: { image: laugh_image, label: "웃음" }
 };
+
+let emote_art_warmed = false;
+
+function warm_emote_art() {
+    if (emote_art_warmed) return;
+    emote_art_warmed = true;
+    for (const { image } of Object.values(emotes)) {
+        const preload = new Image();
+        preload.src = image;
+        preload.decode?.().catch(() => {});
+    }
+}
 
 export function use_game_emotes(room_id, local_id, server_mode) {
     const [enabled, set_enabled] = useState(() => get_settings().emotes_enabled !== false);
@@ -21,6 +34,10 @@ export function use_game_emotes(room_id, local_id, server_mode) {
     const deadline = useRef(0);
     const pending = useRef(false);
     const scope = useRef(null);
+
+    useEffect(() => {
+        if (enabled) warm_emote_art();
+    }, [enabled]);
 
     useEffect(() => {
         function refresh() {
@@ -52,7 +69,7 @@ export function use_game_emotes(room_id, local_id, server_mode) {
                     delete next[id];
                     return next;
                 });
-            }, 3000));
+            }, 3950));
         }
         session.receive = receive;
         if (server_mode) socket.on("game_emote", receive);
@@ -110,10 +127,38 @@ export function use_game_emotes(room_id, local_id, server_mode) {
 
 export function GameEmoteBubble({ emote_id }) {
     const emote = emotes[emote_id];
-    if (!emote) return null;
+    return emote ? <DecodedEmote key={emote_id} emote={emote} /> : null;
+}
+
+function DecodedEmote({ emote }) {
+    const image_ref = useRef(null);
+    const [ready, set_ready] = useState(false);
+
+    useEffect(() => {
+        const image = image_ref.current;
+        if (!image) return;
+        let cancelled = false;
+
+        function reveal() {
+            if (!cancelled && image.naturalWidth) set_ready(true);
+        }
+
+        if (image.complete && image.naturalWidth) {
+            if (typeof image.decode === "function") image.decode().then(reveal, reveal);
+            else reveal();
+        } else {
+            image.addEventListener("load", reveal, { once: true });
+        }
+
+        return () => {
+            cancelled = true;
+            image.removeEventListener("load", reveal);
+        };
+    }, []);
+
     return (
         <div className="game_emote_bubble" role="status">
-            <img src={emote.image} alt={emote.label} />
+            <img className={ready ? "is_ready" : undefined} ref={image_ref} src={emote.image} alt={emote.label} />
         </div>
     );
 }
@@ -121,13 +166,63 @@ export function GameEmoteBubble({ emote_id }) {
 export function GameEmoteMenu({ state }) {
     const [open, set_open] = useState(false);
     const menu_ref = useRef(null);
+    const toggle_ref = useRef(null);
+    const choices_ref = useRef(null);
+    const choices_id = useId();
+
+    useLayoutEffect(() => {
+        if (!open || !state.enabled) return;
+        const choices = choices_ref.current;
+        const anchor = toggle_ref.current;
+        if (!choices || !anchor) return;
+        const viewport = window.visualViewport;
+
+        function position_choices() {
+            const trigger = anchor.getBoundingClientRect();
+            const edge = 8;
+            const gap = 8;
+            const x = viewport?.offsetLeft ?? 0;
+            const y = viewport?.offsetTop ?? 0;
+            const right = x + (viewport?.width ?? window.innerWidth);
+            const bottom = y + (viewport?.height ?? window.innerHeight);
+            const width = choices.offsetWidth;
+            const height = choices.offsetHeight;
+            const above = trigger.top - gap - height;
+            const below = trigger.bottom + gap;
+            choices.style.left = `${Math.round(Math.max(x + edge, Math.min(trigger.right - width, right - width - edge)))}px`;
+            choices.style.top = `${Math.round(Math.max(y + edge, Math.min(above >= y + edge ? above : below, bottom - height - edge)))}px`;
+        }
+
+        position_choices();
+        if (anchor.matches(":focus-visible")) {
+            (choices.querySelector("button:not(:disabled)") || choices).focus({ preventScroll: true });
+        }
+        window.addEventListener("resize", position_choices);
+        window.addEventListener("scroll", position_choices, true);
+        viewport?.addEventListener("resize", position_choices);
+        viewport?.addEventListener("scroll", position_choices);
+        const observer = new ResizeObserver(position_choices);
+        observer.observe(anchor);
+        observer.observe(choices);
+        return () => {
+            window.removeEventListener("resize", position_choices);
+            window.removeEventListener("scroll", position_choices, true);
+            viewport?.removeEventListener("resize", position_choices);
+            viewport?.removeEventListener("scroll", position_choices);
+            observer.disconnect();
+        };
+    }, [open, state.enabled]);
+
     useEffect(() => {
         if (!open) return;
         function close_outside(event) {
-            if (!menu_ref.current?.contains(event.target)) set_open(false);
+            if (!menu_ref.current?.contains(event.target) && !choices_ref.current?.contains(event.target)) set_open(false);
         }
         function close_escape(event) {
-            if (event.key === "Escape") set_open(false);
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            set_open(false);
+            toggle_ref.current?.focus({ preventScroll: true });
         }
         document.addEventListener("pointerdown", close_outside, true);
         document.addEventListener("keydown", close_escape, true);
@@ -142,21 +237,23 @@ export function GameEmoteMenu({ state }) {
     if (!state.enabled) return null;
     return (
         <div ref={menu_ref} className="game_emote_menu" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-            {open && (
-                <div className="game_emote_choices">
+            {open && createPortal(
+                <div ref={choices_ref} id={choices_id} className="game_emote_choices is_portalled" role="group" aria-label="채팅 이모티콘 선택" tabIndex={-1} onClick={(event) => event.stopPropagation()}>
                     {Object.entries(emotes).map(([id, emote]) => (
                         <button key={id} type="button" disabled={state.cooldown > 0} onClick={() => {
                             state.send(id);
                             set_open(false);
+                            toggle_ref.current?.focus({ preventScroll: true });
                         }} aria-label={emote.label}>
                             <img src={emote.image} alt="" />
                             <span>{emote.label}</span>
                         </button>
                     ))}
-                </div>
+                </div>,
+                document.body
             )}
             {state.error && <span className="game_emote_error" role="status">{state.error}</span>}
-            <button type="button" className="game_emote_toggle" aria-expanded={open} aria-label="채팅 이모티콘" title="채팅 이모티콘" onClick={() => set_open((previous) => !previous)}>
+            <button ref={toggle_ref} type="button" className="game_emote_toggle" aria-controls={open ? choices_id : undefined} aria-expanded={open} aria-label="채팅 이모티콘" title="채팅 이모티콘" onClick={() => set_open((previous) => !previous)}>
                 
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />

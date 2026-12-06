@@ -1,0 +1,408 @@
+.stellar_settings {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: clamp(16px, 3vw, 48px);
+    color: var(--stellar_ink);
+    background: radial-gradient(ellipse at 12% 0%, #b6b8ed, transparent 65%), #e2e5f5;
+}
+:root {
+    --stellar_ink: #293454;
+    --stellar_muted: #566582;
+    --stellar_card: #f2f4fc;
+    --stellar_edge: #a7b4d3;
+    --stellar_gold: #94702e;
+}
+:root[data-theme="dark"] {
+    --stellar_ink: #f0f2ff;
+    --stellar_muted: #b7c2df;
+    --stellar_card: #303b60;
+    --stellar_edge: #52628c;
+    --stellar_gold: #f0d59a;
+}
+:root[data-theme="dark"] .stellar_settings {
+    background: radial-gradient(ellipse at 15% 0%, #535da1, transparent 65%), #19233f;
+}
+.stellar_settings_header {
+    max-width: 1240px;
+    margin: 0 auto 24px;
+}
+.stellar_settings_header .page_header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: var(--stellar_ink);
+}
+.stellar_settings_deck {
+    max-width: 1240px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr);
+    gap: clamp(16px, 3vw, 36px);
+    align-items: start;
+}
+.stellar_settings_nav {
+    display: grid;
+    gap: 12px;
+}
+.stellar_settings_nav .ui_tab {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    text-align: left;
+}
+.stellar_nav_index {
+    color: var(--stellar_gold);
+    font-size: 12px;
+    font-weight: 800;
+}
+.stellar_settings_panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-content: start;
+}
+.stellar_settings_panel > h2 {
+    grid-column: 1 / -1;
+    font-size: clamp(22px, 2vw, 32px);
+    margin: 0 0 8px;
+    color: var(--stellar_ink);
+}
+.stellar_setting_card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--stellar_card);
+    color: var(--stellar_ink);
+    box-shadow: inset 0 1px 0 #ffffff30, 0 3px 0 var(--stellar_edge), 0 8px 18px #101a3420;
+}
+.stellar_setting_copy strong {
+    font-size: 17px;
+    line-height: 1.4;
+}
+.stellar_setting_copy p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--stellar_muted);
+    line-height: 1.5;
+}
+.stellar_setting_control {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.stellar_switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+.stellar_switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.stellar_switch_track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 88px;
+    height: 36px;
+    padding: 4px 8px;
+    border-radius: 18px;
+    background: #53617b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: inset 0 2px 4px #14213a50;
+}
+.stellar_switch_track i {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #e5e9f6;
+}
+.stellar_switch input:checked + .stellar_switch_track {
+    background: #426d9f;
+}
+.stellar_switch input:checked + .stellar_switch_track i {
+    background: #f5dba3;
+}
+.stellar_switch input:focus-visible + .stellar_switch_track {
+    outline: none;
+    outline-offset: 4px;
+}
+.stellar_volume_card label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 700;
+}
+.stellar_volume_card input {
+    width: 100%;
+    min-height: 44px;
+    accent-color: #718bc9;
+}
+.battle_settings_body .stellar_setting_card {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 12px;
+}
+@media (max-width: 700px) {
+    .stellar_settings_deck {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .stellar_settings_nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stellar_settings_nav .ui_tab {
+        min-height: 48px;
+    }
+    .stellar_settings_panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.battle_settings_body .stellar_volume_card {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.app :is(.settings_panel, .battle_settings_body) .stellar_setting_card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    box-shadow: none;
+}
+.app :is(.settings_panel, .battle_settings_body) .stellar_volume_card {
+    flex-direction: column;
+    align-items: stretch;
+}
+.app .stellar_setting_copy p { color: inherit; opacity: .72; }
+.app .stellar_switch_track { position: relative; transition: background 220ms ease; }
+.app .stellar_switch_track > span { position: absolute; right: 9px; }
+.app .stellar_switch_track i { position: absolute; left: 6px; transition: transform 220ms ease, background 220ms ease; }
+.app .stellar_switch input:checked + .stellar_switch_track { background: #8069ae; }
+.app .stellar_switch input:checked + .stellar_switch_track > span { left: 10px; right: auto; }
+.app .stellar_switch input:checked + .stellar_switch_track i { transform: translateX(51px); }
+[data-motion="off"] .stellar_switch_track, [data-motion="off"] .stellar_switch_track i { transition: none; }
+
+/* One settings layout and one volume control for both entry points. */
+.app .settings.client_screen > :is(.page_header, .settings_shell) {
+    inline-size: min(100%, 970px);
+    margin-inline: auto;
+}
+
+.app .settings.client_screen > .settings_shell {
+    grid-template-columns: minmax(132px, .32fr) minmax(0, 1fr);
+    gap: clamp(8px, 2.1vw, 25px);
+}
+
+.app .settings .settings_tabs {
+    display: grid;
+    align-content: start;
+    grid-template-columns: 1fr;
+    gap: 5px;
+}
+
+.app .settings .settings_tabs .ui_tab {
+    justify-content: flex-start;
+    min-height: 36px;
+    text-align: start;
+    padding: 6px 11px;
+}
+
+.app .settings .settings_panel {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    padding: clamp(12px, 2.5vw, 26px);
+    background: var(--game_modal);
+    border: 0;
+    box-shadow: none;
+    border-radius: 10px;
+}
+
+.app .settings :is(.settings_row, .stellar_setting_card) {
+    min-height: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.app .settings .settings_action.ui_button {
+    min-block-size: 32px;
+    block-size: auto;
+    padding: 5px 11px;
+    white-space: nowrap;
+}
+
+.app dialog.battle_settings_dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    inline-size: min(92vw, 690px);
+    max-inline-size: 92vw;
+    max-block-size: calc(100dvh - 24px);
+    min-inline-size: 0;
+    overflow: hidden;
+    padding: clamp(12px, 3dvh, 24px);
+}
+
+dialog.battle_settings_dialog > h2:focus {
+    outline: none;
+}
+
+.app dialog .battle_settings_body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 7px 17px;
+    min-inline-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 9px;
+}
+
+.app dialog .battle_settings_body .stellar_setting_card {
+    min-width: 0;
+    gap: 6px;
+    padding: 5px 2px;
+}
+
+.app .battle_settings_body .stellar_setting_copy strong {
+    font-size: clamp(11px, 1.8dvh, 15px);
+    line-height: 1.25;
+}
+
+.app .battle_settings_body .stellar_switch_track {
+    inline-size: 66px;
+    block-size: 28px;
+}
+
+.app .battle_settings_body .stellar_switch {
+    min-block-size: 34px;
+}
+
+.app .battle_settings_body .stellar_switch_track i {
+    inline-size: 18px;
+    block-size: 18px;
+}
+
+.app .battle_settings_body .stellar_switch input:checked + .stellar_switch_track i {
+    transform: translateX(36px);
+}
+
+.app .battle_settings_dialog .game_dialog_actions {
+    margin: 0;
+    justify-content: end;
+}
+
+.app .battle_settings_dialog .game_dialog_actions > button {
+    flex: 0 0 auto;
+    min-block-size: 34px;
+    padding: 5px 18px;
+}
+
+.app .stellar_volume_card .stellar_volume_slider {
+    --track_rest: color-mix(in srgb, var(--game_modal_ink) 19%, transparent);
+    --track_full: #8067b3;
+    --thumb: #c7b5e8;
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 30px;
+    min-block-size: 0;
+    background: transparent;
+    cursor: pointer;
+    border: 0;
+    outline-offset: 3px;
+}
+
+.app .stellar_volume_slider::-webkit-slider-runnable-track {
+    block-size: 7px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--track_full) var(--volume_level), var(--track_rest) var(--volume_level));
+}
+
+.app .stellar_volume_slider::-moz-range-track {
+    block-size: 7px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--track_full) var(--volume_level), var(--track_rest) var(--volume_level));
+}
+
+.app .stellar_volume_slider::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 15px;
+    block-size: 15px;
+    margin-block-start: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--thumb);
+    box-shadow: 0 0 0 2px var(--track_full);
+}
+
+.app .stellar_volume_slider::-moz-range-thumb {
+    inline-size: 15px;
+    block-size: 15px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--thumb);
+    box-shadow: 0 0 0 2px var(--track_full);
+}
+
+@media (max-width: 540px) {
+    .app .settings.client_screen > .settings_shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .app .settings .settings_tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .app dialog .battle_settings_body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (orientation: landscape) and (min-width: 541px) and (max-height: 540px) {
+    .app dialog .battle_settings_body {
+        gap: 4px 17px;
+    }
+
+    .app dialog .battle_settings_body .stellar_setting_card {
+        padding-block: 2px;
+        gap: 4px;
+    }
+
+    .app .battle_settings_body .stellar_switch {
+        min-block-size: 29px;
+    }
+
+    .app .battle_settings_body .stellar_volume_card:first-of-type,
+    .app .battle_settings_body .stellar_volume_card:nth-of-type(8) {
+        grid-column: 1;
+    }
+
+    .app .battle_settings_body .stellar_volume_card label {
+        font-size: 12px;
+    }
+
+    .app .battle_settings_body .stellar_volume_slider {
+        block-size: 25px;
+    }
+}

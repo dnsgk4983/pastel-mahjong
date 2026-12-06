@@ -1,0 +1,69 @@
+[data-profile-frame] {
+    position: relative;
+    isolation: isolate;
+}
+
+[data-profile-frame] > .profile_frame_rim {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+:is(.atelier_art, .hall_player_portrait, .passport_portrait, .profile_preview_mount, .identity_oshi_emblem, .title_archive_art, .title_archive_icon, .shared_profile_portrait)[data-profile-frame] > img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: auto;
+    object-fit: contain;
+    clip-path: none;
+    border-radius: 0;
+    scale: none;
+}
+
+// The original classic PNGs have a nearly edge-to-edge baked ring. Their
+// visual diameter should match the shared 94.45%-wide ring, not the hit area.
+[data-profile-frame="native"] > img[src*="/profile_"]:not([src*="_classic"], [src*="_medallion"]) {
+    scale: .955;
+}
+
+[data-profile-frame]:is([data-profile-frame="winter"], [data-profile-frame="standard"]):has(> img, .identity_oshi_art_window)::before {
+    content: "";
+    position: absolute;
+    inset: 5.7%;
+    mask-image: radial-gradient(circle closest-side, black 99.4%, transparent 100%);
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 48% 72%, var(--profile_rim_light), transparent 78%),
+        radial-gradient(ellipse at 28% 30%, color-mix(in srgb, var(--profile_rim_color) 74%, white), var(--profile_rim_dark));
+}
+
+:is(.atelier_art, .hall_player_portrait, .passport_portrait, .profile_preview_mount, .identity_oshi_emblem, .title_archive_art, .title_archive_icon, .shared_profile_portrait):is([data-profile-frame="winter"], [data-profile-frame="standard"]) > img {
+    clip-path: circle(44.6%);
+}
+
+.profile_preview_mount {
+    display: grid;
+    place-items: center;
+    width: min(calc(100vw - 64px), calc(100dvh - 96px), 560px);
+    aspect-ratio: 1;
+}
+
+.profile_preview_mount > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.shared_profile_portrait {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+}

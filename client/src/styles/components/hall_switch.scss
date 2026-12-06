@@ -1,0 +1,78 @@
+.hall_state_switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 44px;
+    align-items: center;
+    column-gap: 7px;
+    min-block-size: 38px;
+    color: var(--hall_dim, #59687d);
+    cursor: pointer;
+}
+
+.hall_state_switch > input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+}
+
+.hall_state_switch_track {
+    position: relative;
+    display: block;
+    inline-size: 44px;
+    block-size: 24px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--hall_face, #3a4251) 67%, var(--hall_dim, #59687d));
+    box-shadow: inset 0 1px 2px color-mix(in srgb, #131924 30%, transparent);
+}
+
+.hall_state_switch_track > i {
+    position: absolute;
+    inset: 4px auto auto 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: #edf0f8;
+    box-shadow: 0 1px 3px #222a414d, inset 0 -2px #8090b144;
+}
+
+.hall_state_switch[data-feedback] .hall_state_switch_track {
+    transition: background-color 190ms ease, box-shadow 190ms ease;
+}
+
+.hall_state_switch[data-feedback] .hall_state_switch_track > i {
+    transition: transform 220ms var(--hall_curve, cubic-bezier(.2,.73,.23,1)), background-color 180ms ease, box-shadow 190ms ease;
+}
+
+.hall_state_switch :checked + .hall_state_switch_track {
+    background: color-mix(in srgb, var(--hall_signal, #b8c7e6) 59%, #4d6491);
+    box-shadow: inset 0 -2px #31447361;
+}
+
+.hall_state_switch :checked + .hall_state_switch_track > i {
+    transform: translateX(20px);
+}
+
+.hall_state_switch :focus-visible + .hall_state_switch_track {
+    outline: none;
+    outline-offset: 2px;
+}
+
+.hall_state_switch :active + .hall_state_switch_track {
+    box-shadow: inset 0 2px 4px color-mix(in srgb, #131924 40%, transparent);
+}
+
+html[data-theme="dark"] .hall_state_switch :checked + .hall_state_switch_track > i {
+    background: #394457;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_state_switch[data-feedback] :is(.hall_state_switch_track, .hall_state_switch_track > i) {
+        transition: none;
+    }
+}
+

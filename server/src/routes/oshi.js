@@ -2,6 +2,7 @@ const express = require("express");
 
 const {
     get_oshi_members,
+    get_oshi_policy,
     select_oshi
 } = require("../services/oshi");
 
@@ -43,7 +44,8 @@ router.get(
 
             return res.json({
                 success: true,
-                members
+                members,
+                oshi_policy: get_oshi_policy(req.player.oshi_selected_at)
             });
         } catch (error) {
             return next(error);
@@ -59,14 +61,17 @@ router.post(
         try {
             const { oshi_id } = req.body || {};
 
-            const result = await select_oshi(
-                req.player.id,
-                oshi_id,
-                req.player.token_version
-            );
+            const result = await select_oshi(req.player, oshi_id);
 
             return res.json(result);
         } catch (error) {
+            if (error.oshi_policy) {
+                return res.status(error.status).json({
+                    success: false,
+                    message: error.message,
+                    oshi_policy: error.oshi_policy
+                });
+            }
             return next(error);
         }
     }

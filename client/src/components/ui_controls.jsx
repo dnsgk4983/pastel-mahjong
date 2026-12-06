@@ -1,15 +1,26 @@
 import { forwardRef } from "react";
+import "../styles/components/_ui_checkbox.scss";
 
-export const UiButton = forwardRef(function UiButton({ children, className = "", ui_kind = "action", ...props }, ref) {
-    if (ui_kind === "icon" && /닫기|close/i.test(props["aria-label"] || "")) ui_kind = "bare_icon";
-    const is_close = (typeof children === "string" && children.trim() === "닫기") || /닫기|close/i.test(props["aria-label"] || "");
-    const classes = [is_close && "ui_close_control","ui_button", `ui_button_${ui_kind}`, !["surface", "floating", "bare_icon", "image"].includes(ui_kind) && "ui_standard", className].filter(Boolean).join(" ");
+export const UiButton = forwardRef(function UiButton({ children, className = "", ui_kind = "action", type = "button", ...props }, ref) {
+    const is_command = ["primary", "action", "compact"].includes(ui_kind);
+    const classes = ["ui_button", is_command && "ui_command", `ui_button_${ui_kind}`, ui_kind !== "surface" && "ui_standard", className].filter(Boolean).join(" ");
     return (
-        <button {...props} ref={ref} className={classes}>
+        <button type={type} {...props} ref={ref} className={classes} data-control-family={is_command ? ui_kind : undefined}>
             {children}
         </button>
     );
 });
+
+export function LobbyReturnButton({ className = "", ...props }) {
+    return (
+        <UiButton ui_kind="bare_icon" className={["scene_lobby_return", className].filter(Boolean).join(" ")} {...props}>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path d="m10.5 5-5 5 5 5M6 10h9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>로비로</span>
+        </UiButton>
+    );
+}
 
 export function UiTab({ children, className = "", ...props }) {
     return (
@@ -35,5 +46,37 @@ export function UiArrow({ direction, ...props }) {
                 <path d={direction === "prev" ? "M15 5L8 12L15 19" : "M9 5L16 12L9 19"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
         </UiButton>
+    );
+}
+
+export function UiClose({ className = "", "aria-label": label = "닫기", ...props }) {
+    return (
+        <UiButton {...props} type="button" ui_kind="icon" aria-label={label} className={["ui_close_icon", className].filter(Boolean).join(" ")}>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path d="m4.5 4.5 11 11m0-11-11 11" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+            </svg>
+        </UiButton>
+    );
+}
+
+export function UiCard({ as: Element = "div", className = "", children, ...props }) {
+    return (
+        <Element {...props} className={`ui_card ${className}`.trim()}>
+            {children}
+        </Element>
+    );
+}
+
+export function UiCheckbox({ children, className = "", ...input_props }) {
+    return (
+        <label className={["ui_checkbox", className].filter(Boolean).join(" ")}>
+            <input {...input_props} type="checkbox" className="ui_checkbox_input" />
+            <span className="ui_checkbox_mark" aria-hidden="true">
+                <svg viewBox="0 0 16 16" focusable="false">
+                    <path d="m3.5 8 3 3 6-6" />
+                </svg>
+            </span>
+            <span>{children}</span>
+        </label>
     );
 }

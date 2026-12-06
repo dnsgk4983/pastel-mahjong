@@ -39,6 +39,10 @@ const io = new Server(server, {
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors(cors_options));
+app.use("/api/support", express.json({ limit: "260kb" }), require("./src/routes/support").create_support_router({
+    auth: require("./src/middleware/auth").require_auth(),
+    db: require("./src/config/supabase")
+}));
 app.use(express.json({ limit: "16kb" }));
 app.get("/api/health", function(req, res) {
     return res.json({ success: true, service: "PASTEL MAHJONG", status: "online" });
@@ -49,6 +53,7 @@ app.use("/api/oshi", oshi_router);
 app.use("/api/skins", skins_router);
 app.use("/api/gacha", gacha_router);
 app.use("/api/matches", matches_router);
+
 app.use(function(req, res) {
     return res.status(404).json({ success: false, message: "존재하지 않는 API입니다." });
 });

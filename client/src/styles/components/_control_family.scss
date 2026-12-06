@@ -1,0 +1,290 @@
+
+/* One family for push buttons, segmented switches, and combo triggers.
+   Layout, navigation glyphs, selectable cards, and tiles are not part of the finish. */
+html[data-theme] {
+    --control_radius: 7px;
+    --control_hover_time: 250ms;
+    --control_hover_curve: cubic-bezier(.42, 0, .28, 1);
+    --control_neutral: #dce5f1;
+    --control_neutral_hover: #c5d4e8;
+    --control_neutral_ink: #23334a;
+    --control_neutral_edge: #a9bad1;
+    --control_primary: #527094;
+    --control_primary_hover: #405e82;
+    --control_primary_ink: #fff;
+    --control_primary_edge: #354f70;
+    --control_exit: #925369;
+    --control_exit_hover: #7d4058;
+    --control_exit_ink: #fff;
+    --control_exit_edge: #6d394f;
+    --control_combo: #e3eaf4;
+    --control_combo_hot: #cfdbed;
+    --control_combo_ink: #253950;
+    --control_combo_edge: #abbcd2;
+    --control_blocked: #e0e6ef;
+    --control_blocked_ink: #4b5b72;
+}
+
+html[data-theme="dark"] {
+    --control_neutral: #405068;
+    --control_neutral_hover: #4c607c;
+    --control_neutral_ink: #f1f5fc;
+    --control_neutral_edge: #303e56;
+    --control_primary: #bbcce6;
+    --control_primary_hover: #d3e0f3;
+    --control_primary_ink: #24354e;
+    --control_primary_edge: #819abb;
+    --control_exit_hover: #ab647f;
+    --control_combo: #45556e;
+    --control_combo_hot: #50637f;
+    --control_combo_ink: #fff;
+    --control_combo_edge: #344258;
+    --control_blocked: #394457;
+    --control_blocked_ink: #bdc9db;
+}
+
+html[data-theme]:root body :is(.app, .nova_result, dialog) :is(
+    button.ui_command[data-control-family],
+    button.hall_select[role="combobox"],
+    .game_header_actions button.battle_quick_trigger,
+    .passport_commands > button.ui_button,
+    button.auth_availability
+):not(.game_action_button, .ui_close_icon, .lobby_news_button, [aria-pressed], [aria-selected], [role="tab"], [role="switch"]) {
+    --control_surface: var(--control_neutral);
+    --control_hot_surface: var(--control_neutral_hover);
+    --control_surface_ink: var(--control_neutral_ink);
+    --control_lip: var(--control_neutral_edge);
+    --core_button_duration: var(--control_hover_time);
+    --core_button_curve: var(--control_hover_curve);
+
+    &:is([data-control-family="primary"], .is_primary) {
+        --control_surface: var(--control_primary);
+        --control_hot_surface: var(--control_primary_hover);
+        --control_surface_ink: var(--control_primary_ink);
+        --control_lip: var(--control_primary_edge);
+    }
+
+    &:is(.danger_action, .ui_close_text, .match_hall_danger, .match_hall_request_cancel) {
+        --control_surface: var(--control_exit);
+        --control_hot_surface: var(--control_exit_hover);
+        --control_surface_ink: var(--control_exit_ink);
+        --control_lip: var(--control_exit_edge);
+    }
+
+    &:is([aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+        --control_surface: var(--control_neutral_hover);
+        --control_hot_surface: color-mix(in srgb, var(--control_neutral_hover) 70%, var(--control_primary));
+    }
+
+    /* Retire page-local paint only; keep each component's sizing and layout. */
+    border-radius: var(--control_radius) !important;
+    border-color: transparent !important;
+    background-image: none !important;
+    background-color: var(--control_surface) !important;
+    color: var(--control_surface_ink) !important;
+    box-shadow: inset 0 -2px var(--control_lip) !important;
+    text-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    transition: background-color var(--control_hover_time) var(--control_hover_curve),
+        color var(--control_hover_time) var(--control_hover_curve),
+        box-shadow var(--control_hover_time) var(--control_hover_curve) !important;
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled, [aria-disabled="true"], .ui_close_text, :active) {
+            background-color: var(--control_hot_surface) !important;
+            box-shadow: inset 0 -2px var(--control_lip), 0 3px 9px #15253b2d !important;
+        }
+    }
+
+    &:active:not(:disabled, [aria-disabled="true"], .ui_close_text) {
+        box-shadow: inset 0 2px var(--control_lip) !important;
+    }
+
+    &:is(:disabled, [aria-disabled="true"]) {
+        background-color: var(--control_blocked) !important;
+        color: var(--control_blocked_ink) !important;
+        box-shadow: none !important;
+        opacity: 1;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 2px;
+    }
+}
+
+html[data-theme]:root body .app .settings {
+    .stellar_setting_control > .hall_select,
+    .settings_action.ui_button {
+        min-block-size: 36px;
+    }
+
+    .settings_action.ui_button {
+        min-inline-size: 76px !important;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+html[data-theme]:root body .app .hall_state_switch[data-feedback] {
+    grid-template-columns: 48px;
+    min-block-size: 36px;
+
+    .hall_state_switch_track {
+        inline-size: 48px;
+        block-size: 26px;
+        border-radius: 999px;
+        background-color: var(--control_neutral);
+        color: var(--control_neutral_ink);
+        box-shadow: inset 0 -2px var(--control_neutral_edge);
+        transition: background-color var(--control_hover_time) var(--control_hover_curve),
+            color var(--control_hover_time) var(--control_hover_curve), box-shadow var(--control_hover_time) var(--control_hover_curve);
+    }
+
+    .hall_state_switch_track > i {
+        inset: 4px auto auto 4px;
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: 50%;
+        background-color: var(--control_neutral_ink);
+        box-shadow: none;
+        transition: transform var(--control_hover_time) var(--control_hover_curve),
+            background-color var(--control_hover_time) var(--control_hover_curve);
+    }
+
+    > input:checked + .hall_state_switch_track {
+        background-color: var(--control_primary);
+        color: var(--control_primary_ink);
+        box-shadow: inset 0 -2px var(--control_primary_edge);
+
+        > i {
+            transform: translateX(22px);
+            background-color: var(--control_primary_ink);
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        > input:hover:not(:disabled) + .hall_state_switch_track {
+            background-color: var(--control_neutral_hover);
+        }
+
+        > input:checked:hover:not(:disabled) + .hall_state_switch_track {
+            background-color: var(--control_primary_hover);
+        }
+    }
+
+    > input:focus-visible + .hall_state_switch_track {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] {
+        --control_hover_time: 0ms;
+    }
+}
+
+
+html[data-theme]:root body :is(.app, dialog) button.hall_select[role="combobox"] {
+    --control_surface: var(--control_combo) !important;
+    --control_hot_surface: var(--control_combo_hot) !important;
+    --control_surface_ink: var(--control_combo_ink) !important;
+    --control_lip: var(--control_combo_edge) !important;
+
+    &[aria-expanded="true"]:not(:disabled) {
+        --control_surface: var(--control_combo_hot) !important;
+        --control_hot_surface: var(--control_combo_hot) !important;
+    }
+
+    > svg {
+        inline-size: 16px;
+        block-size: 16px;
+        color: inherit !important;
+        opacity: 1;
+        justify-self: end;
+
+        > path {
+            stroke-width: 2.15px;
+        }
+    }
+}
+
+html[data-theme]:root body .app :is(.hall_settings .hall_settings_controls, dialog.battle_settings_dialog .battle_settings_body) {
+    --setting_label_size: clamp(13px, 1.2vw, 16px);
+    --setting_caption_size: clamp(11px, 1.04vw, 13px);
+
+    :is(.stellar_setting_copy > strong, .settings_row > div > strong, .stellar_volume_card > label, .battle_audio_caption > label) {
+        font-size: var(--setting_label_size);
+        font-weight: 760;
+        line-height: 1.35;
+    }
+
+    :is(.stellar_setting_copy > p, .settings_row > div > small, .stellar_volume_card output) {
+        font-size: var(--setting_caption_size);
+        line-height: 1.4;
+    }
+}
+
+
+/* A semantic command uses the shared face, edge and color easing. Illustrations,
+   tiles, selectable cards and the five existing lobby doors keep their own styles. */
+html[data-theme]:root body :is(dialog, .nova_result) :is(
+    .ui_command,
+    button.hall_button:not([aria-pressed], [role="switch"])
+):not(.game_action_button, .ui_close_icon, .ui_close_text) {
+    background-image: none !important;
+}
+
+html[data-theme]:root body dialog.title_archive[open] .title_archive_showcase {
+    background-color: var(--popup_well);
+}
+
+html[data-theme]:root body dialog.title_archive[open] .title_archive_actions > .ui_command {
+    min-inline-size: clamp(76px, 11vw, 128px);
+    min-block-size: clamp(34px, 5.4dvh, 44px);
+    justify-content: center;
+    text-align: center;
+}
+
+
+/* Unequipping is reversible: lower emphasis without hiding the action. */
+html[data-theme]:root body dialog.title_archive[open] .title_archive_actions > .ui_command[data-action="remove"]:not(:disabled, [aria-disabled="true"]) {
+    --title_remove_ink: var(--popup_ink, var(--hall_ink));
+    --title_remove_rim: color-mix(in srgb, var(--title_remove_ink) 42%, transparent);
+    --title_remove_hover: color-mix(in srgb, var(--popup_well, var(--hall_face)) 86%, var(--title_remove_ink));
+    background-color: transparent !important;
+    color: var(--title_remove_ink) !important;
+    box-shadow: inset 0 0 0 1px var(--title_remove_rim) !important;
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active) {
+            background-color: var(--title_remove_hover) !important;
+            box-shadow: inset 0 0 0 1px var(--title_remove_ink) !important;
+        }
+    }
+
+    &:active {
+        background-color: var(--title_remove_hover) !important;
+        box-shadow: inset 0 0 0 2px var(--title_remove_rim) !important;
+    }
+}
+
+html[data-theme]:root body dialog.hall_oshi_stage[open] .identity_hall_actions > .ui_command[data-action="clear"]:not(:disabled, [aria-disabled="true"]) {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--popup_ink) !important;
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active) {
+            background-color: color-mix(in srgb, var(--hall_signal) 14%, transparent) !important;
+        }
+    }
+
+    &:active {
+        background-color: color-mix(in srgb, var(--hall_signal) 22%, transparent) !important;
+    }
+}

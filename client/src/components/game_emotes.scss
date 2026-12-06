@@ -27,7 +27,8 @@
 }
 
 .game_emote_menu {
-    position: relative;
+    position: absolute;
+    inset: auto 4px 4px auto;
     flex-shrink: 0;
     z-index: 35;
 }
@@ -228,8 +229,6 @@ html[data-theme="dark"] .game_emote_choices button {
 .game_table .game_table_surface .game_discards .mahjong_tile.is_matching_discard {
     outline: 2px solid #65b9ff;
     outline-offset: 1px;
-    filter: brightness(1.12);
-    z-index: 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -240,7 +239,7 @@ html[data-theme="dark"] .game_emote_choices button {
 }
 
 .game_table .game_player:has(> .game_emote_menu) {
-    overflow: visible !important;
+    overflow: visible;
     z-index: 35;
 }
 
@@ -249,19 +248,47 @@ html[data-theme="dark"] .game_emote_choices button {
 }
 
 .game_table .game_player .game_emote_bubble img {
+    opacity: 0;
     transform-origin: center bottom;
-    animation: game_emote_pop 3s both;
 }
 
-@keyframes game_emote_pop {
-    0% { opacity: 0; transform: translateY(14px) scale(0.65); }
-    12% { opacity: 1; transform: translateY(-5px) scale(1.08); }
-    20%, 86% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-10px) scale(0.94); }
+.game_table .game_player .game_emote_bubble img.is_ready {
+    opacity: 1;
+    animation: game_emote_soft_reveal 2.95s both, game_emote_float 2.95s cubic-bezier(.32, .1, .57, 1) both;
+}
+
+@keyframes game_emote_soft_reveal {
+    0% {
+        opacity: 0;
+        animation-timing-function: ease-out;
+    }
+
+    14%, 77% {
+        opacity: 1;
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes game_emote_float {
+    from {
+        transform: translateY(2px) scale(.93);
+    }
+
+    26% {
+        transform: translateY(-3px) scale(1);
+    }
+
+    to {
+        transform: translateY(-8px) scale(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .game_table .game_player .game_emote_bubble img {
+    .game_table .game_player .game_emote_bubble img.is_ready {
         animation: none;
     }
 }
@@ -308,6 +335,7 @@ html[data-theme="dark"] .game_emote_choices button {
     place-items: center;
     background: rgba(12, 22, 42, 0.65);
     color: #eef3ff;
+    animation: cleanup_fade 240ms ease-out both;
 }
 
 .game_round_cleanup_label {
@@ -318,57 +346,31 @@ html[data-theme="dark"] .game_emote_choices button {
     font-size: 18px;
 }
 
-.game_round_cleanup_label > span {
+.game_round_cleanup_label > .cleanup_orbit {
     font-size: 32px;
-    animation: cleanup_star 1.4s ease-in-out infinite alternate;
 }
 
-.game_round_cleanup_progress {
-    width: 100%;
-    height: 2px;
-    background: #b7c9ee;
-    transform-origin: left;
-    animation: cleanup_progress 3s linear both;
+@keyframes cleanup_fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
-@keyframes cleanup_star {
-    from { opacity: 0.45; transform: scale(0.85); }
-    to { opacity: 1; transform: scale(1.1); }
-}
-
-@keyframes cleanup_progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+[data-motion="off"] .game_round_cleanup {
+    animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .game_round_cleanup_label > span,
-    .game_round_cleanup_progress {
+    .game_round_cleanup {
         animation: none;
     }
 }
 
-/* Player cards and emotes are dedicated game surfaces, not dialog buttons. */
-html body .app .game .game_table .game_player {
-    background: linear-gradient(145deg, #f5f8ff, #dce6f6);
-    box-shadow: inset 0 1px 0 #ffffffb0, 0 3px 0 #8da2c366, 0 6px 14px #182c5026;
-    align-items: center;
-}
-
-html[data-theme="dark"] body .app .game .game_table .game_player {
-    background: linear-gradient(145deg, #46547d, #293654);
-    box-shadow: inset 0 1px 0 #a8b9e340, 0 3px 0 #17213b99, 0 6px 14px #10192f55;
-}
-
-html body .app .game .game_table .game_player.is_current {
-    border-color: var(--game_turn, #8bbcff);
-    box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 2px var(--game_turn, #8bbcff), 0 5px 16px #467fbd55;
-}
-
-html body .app .game .game_table .game_player.is_riichi {
-    border-color: #c75c75;
-}
-
+/* Emotes use the shared player card surface. */
 html body .app .game .game_table .game_player > .game_emote_menu {
     position: static;
     order: 3;
@@ -397,7 +399,7 @@ html body .app .game .game_table .game_player > .game_emote_menu > .game_emote_t
 }
 
 html body .app .game .game_table .game_emote_toggle:focus-visible {
-    outline: 2px solid currentColor;
+    outline: none;
     outline-offset: 2px;
 }
 
@@ -432,4 +434,38 @@ html body .app .game .game_table .game_emote_choices > button {
 
 html body .app .game .game_table .game_emote_choices > button:hover:not(:disabled) {
     background: #8da2c32b;
+}
+
+.game_emote_choices.is_portalled {
+    position: fixed;
+    z-index: 1250;
+    inset: auto;
+    gap: 4px;
+    max-inline-size: calc(100vw - 16px);
+    padding: 6px;
+    border-radius: 7px;
+    background: var(--nova_surface, #edf2fa);
+    color: var(--nova_ink, #24385f);
+    box-shadow: 0 5px 16px #17243b42;
+}
+
+html[data-theme="dark"] .game_emote_choices.is_portalled {
+    background: var(--nova_surface, #233451);
+    color: var(--nova_ink, #edf2ff);
+}
+
+.game_emote_choices.is_portalled > button {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    inline-size: clamp(48px, 7vw, 84px);
+    max-inline-size: 84px;
+    border-radius: 5px;
+    color: inherit;
+    transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .game_emote_choices.is_portalled > button:hover:not(:disabled) {
+        background: var(--nova_soft, #bccbdf38);
+    }
 }

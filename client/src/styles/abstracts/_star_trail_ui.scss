@@ -279,7 +279,7 @@ html body dialog:is(.settings_logout_dialog, .settings_reset_dialog, .oshi_v41_p
     }
 
     &:focus-visible {
-        outline: 2px solid #6389cc;
+        outline: none;
         outline-offset: 3px;
     }
 }
@@ -810,7 +810,7 @@ html body .app dialog.auth.auth_compact[open] {
         }
         &:focus {
             border-color: #d3e3ff;
-            box-shadow: 0 0 0 2px #9dbdff55, 0 0 16px #8aaeff44;
+            box-shadow: none;
         }
         &[aria-invalid="true"] {
             border-color: #ff9da9;
@@ -915,7 +915,7 @@ html body .app .settings button.settings_switch {
         outline: none;
     }
     &:focus-visible {
-        outline: 2px solid #9db9ed;
+        outline: none;
         outline-offset: 3px;
     }
 }
@@ -931,7 +931,7 @@ html body .app dialog:is(.settings_logout_dialog, .settings_reset_dialog) {
                 outline: none;
             }
             &:focus-visible {
-                outline: 2px solid #9db9ed;
+                outline: none;
                 outline-offset: 3px;
             }
             &:not(:disabled):active {
@@ -1048,7 +1048,7 @@ html body dialog.oshi_v41_picker :is(.oshi_v41_member button, .oshi_v41_none):no
     }
 
     &:focus-visible {
-        outline: 2px solid var(--ui_selection);
+        outline: none;
         outline-offset: 3px;
     }
 }
@@ -1383,7 +1383,7 @@ html body dialog.room_leave_dialog {
                 transform: scale(0.97);
             }
             &:focus-visible {
-                outline: 2px solid #81a7e9;
+                outline: none;
                 outline-offset: 3px;
             }
         }
@@ -2410,7 +2410,7 @@ html body .app > .game .game_dialog button.settings_switch {
         outline: none;
     }
     &:focus-visible {
-        outline: 2px solid #9db9ed;
+        outline: none;
         outline-offset: 3px;
     }
 }
@@ -2986,7 +2986,7 @@ html[data-theme] body .app .game .mahjong_tile.is_back {
 /* Viewport shell and collection atelier */
 html, body, #root {
     height: 100%;
-    min-height: 0 !important;
+    min-height: 0;
     overflow: hidden;
 }
 html body #root .app {
@@ -3144,7 +3144,7 @@ html body .app > .skin_workspace {
         overflow-wrap: anywhere;
     }
     .atelier_grid small {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--atelier_muted);
     }
     .atelier_footer {
@@ -3253,11 +3253,11 @@ html[data-theme="dark"] body .app > .skin_workspace {
 }
 @media (prefers-reduced-motion: reduce) {
     .skin_workspace :is(.atelier_hero, .atelier_reward) {
-        animation: none !important;
+        animation: none;
     }
 }
 html[data-motion="off"] .skin_workspace :is(.atelier_hero, .atelier_reward) {
-    animation: none !important;
+    animation: none;
 }
 
 
@@ -3468,7 +3468,7 @@ html body .app > .skin_workspace {
                 color: inherit;
             }
             small {
-                font-size: 11px;
+                font-size: 12px;
                 color: inherit;
                 opacity: .75;
             }
@@ -3698,7 +3698,7 @@ html body .app > .collection.skin_workspace {
         gap: 4px;
 
         small {
-            font-size: 10px;
+            font-size: 12px;
             letter-spacing: .1em;
             opacity: .85;
         }
@@ -3784,7 +3784,7 @@ html body .app > .collection.skin_workspace {
         }
 
         input:focus-visible + .collection_switch {
-            outline: 2px solid var(--atelier_accent);
+            outline: none;
             outline-offset: 3px;
         }
     }
@@ -3810,7 +3810,7 @@ html[data-theme="dark"] body .app > .collection.skin_workspace {
         }
 
         .collection_tab_label small {
-            font-size: 8px;
+            font-size: 12px;
         }
 
         .collection_tab_label strong {
@@ -4408,7 +4408,7 @@ html body .app > :is(.collection.skin_workspace.collection_book_v2, .gacha.skin_
     }
 
     button:focus-visible {
-        outline: 2px solid var(--ux_accent);
+        outline: none;
         outline-offset: 2px;
     }
 }
@@ -4559,7 +4559,7 @@ html body .app > .collection.skin_workspace.collection_book_v2 {
         }
 
         &:focus-visible {
-            outline: 2px solid var(--ux_accent);
+            outline: none;
             outline-offset: 2px;
         }
     }
@@ -4767,7 +4767,7 @@ html body .app > .gacha.skin_workspace {
         box-shadow: none;
         transform: none;
         &:focus-visible {
-            outline: 2px solid var(--ux_accent);
+            outline: none;
             outline-offset: 2px;
         }
     }
@@ -5195,7 +5195,7 @@ html[data-theme] body .app > :is(.collection.skin_workspace.collection_book_v2, 
                     border-color: var(--ux_accent);
                 }
                 &:focus-visible {
-                    outline: 2px solid var(--ux_accent);
+                    outline: none;
                     outline-offset: 2px;
                 }
                 > strong {
@@ -5230,7 +5230,7 @@ html[data-theme] body .app > :is(.collection.skin_workspace.collection_book_v2, 
             color: var(--ux_ink);
         }
         &:focus-visible {
-            outline: 2px solid var(--ux_accent);
+            outline: none;
             outline-offset: -2px;
         }
     }
@@ -5267,20 +5267,20 @@ html[data-motion="off"] body .app > :is(.collection.skin_workspace.collection_bo
 html[data-theme] body .app > section:is(.gacha.skin_workspace, .collection.skin_workspace.collection_book_v2) {
     .atelier_generation > div.atelier_grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 160px)) !important;
-        justify-content: start !important;
-        justify-items: stretch !important;
-        gap: 10px !important;
+        grid-template-columns: repeat(4, minmax(0, 160px));
+        justify-content: start;
+        justify-items: stretch;
+        gap: 10px;
         > button {
-            width: 100% !important;
-            max-width: none !important;
+            width: 100%;
+            max-width: none;
             min-height: 164px;
             margin: 0;
         }
     }
     nav.atelier_tabs > button {
         .collection_tab_symbol {
-            display: none !important;
+            display: none;
         }
         &[aria-pressed="true"] {
             color: var(--ux_ink);
@@ -5299,7 +5299,7 @@ html[data-theme] body .app > section.gacha.skin_workspace {
 }
 @media (max-width: 768px) {
     html[data-theme] body .app > section:is(.gacha.skin_workspace, .collection.skin_workspace.collection_book_v2) .atelier_generation > div.atelier_grid {
-        grid-template-columns: repeat(2, minmax(0, 160px)) !important;
+        grid-template-columns: repeat(2, minmax(0, 160px));
     }
 }
 
@@ -5434,7 +5434,7 @@ html[data-theme] body .app > section.gacha.skin_workspace {
         outline: none;
         box-shadow: none;
         &:focus-visible {
-            outline: 2px solid var(--ux_accent);
+            outline: none;
             outline-offset: 2px;
         }
         > strong {
@@ -5603,7 +5603,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
     .atelier_generation {
         margin: 0 0 14px;
         > div.atelier_grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 6px;
             > button {
                 width: 100%;
@@ -5613,7 +5613,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
                 padding: 6px 2px;
                 gap: 4px;
                 > strong {
-                    font-size: 11px;
+                    font-size: 12px;
                     line-height: 1.35;
                     white-space: normal;
                 }
@@ -5774,8 +5774,8 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
 /* Compact banner cards and keyed showcase motion. */
 html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
     .atelier_generation > div.atelier_grid {
-        grid-template-columns: repeat(4, minmax(0, 112px)) !important;
-        gap: 8px !important;
+        grid-template-columns: repeat(4, minmax(0, 112px));
+        gap: 8px;
         > button {
             padding: 6px 4px;
             > .atelier_card_art {
@@ -5815,11 +5815,11 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
     }
 }
 html[data-motion="off"][data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_feature_content * {
-    animation: none !important;
+    animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
     html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_feature_content * {
-        animation: none !important;
+        animation: none;
     }
 }
 
@@ -5838,7 +5838,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
                 outline: none;
             }
             &:focus-visible {
-                outline: 1px solid var(--ux_accent);
+                outline: none;
                 outline-offset: -1px;
             }
         }
@@ -5855,7 +5855,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
                 background: var(--dialog_action_hover);
             }
             &:focus-visible {
-                outline: 2px solid var(--ux_accent);
+                outline: none;
                 outline-offset: 3px;
             }
         }
@@ -5890,7 +5890,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
         }
         > .atelier_modal_list {
             &:focus-visible {
-                outline: 1px solid var(--ux_line);
+                outline: none;
             }
         }
         > .banner_history {
@@ -6193,7 +6193,7 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner {
             position: absolute;
             top: -24px;
             left: var(--star_x);
-            font-size: 11px;
+            font-size: 12px;
             line-height: 1;
             opacity: 0;
             animation: atelier_star_fall var(--star_duration) var(--star_delay) linear infinite;
@@ -6246,7 +6246,7 @@ html[data-theme] body .app .lobby .lobby_character_controls {
             background: var(--ui_surface);
         }
         &:focus-visible {
-            outline: 2px solid var(--ui_border);
+            outline: none;
             outline-offset: -2px;
         }
         &.lobby_dot::after {
@@ -6685,9 +6685,9 @@ html body .app :is(.battle_profile_panel, .lobby_admin_panel),
 html body dialog:is(.game_confirm_dialog, .room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog, .oshi_v41_picker, .auth_policy_dialog),
 html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal[open],
 html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] {
-    background: var(--popup_surface) !important;
-    color: var(--popup_text) !important;
-    border: 1px solid var(--popup_line) !important;
+    background: var(--popup_surface);
+    color: var(--popup_text);
+    border: 1px solid var(--popup_line);
     @include vw(border-radius, 24);
     box-shadow: 0 16px 60px #08152d55, inset 0 0 32px #a6b9e014;
     max-height: 88dvh;
@@ -6764,33 +6764,31 @@ html body dialog.game_confirm_dialog button,
 html body .app .lobby_admin_panel button:not(.ui_standard),
 html body dialog:is(.room_leave_dialog, .settings_logout_dialog, .settings_reset_dialog, .game_dialog) button:not(.settings_switch):not(.ui_game_switch):not(.ui_standard),
 html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:not(.ui_standard) {
-    background: var(--popup_field) !important;
-    color: var(--popup_text) !important;
-    border: 1px solid var(--popup_line) !important;
+    background: var(--popup_field);
+    color: var(--popup_text);
+    border: 1px solid var(--popup_line);
     @include vw(border-radius, 12);
     transition: box-shadow 200ms ease, border-color 200ms ease;
 
     &:hover:not(:disabled),
     &:focus-visible {
-        border-color: #9de5d8 !important;
+        border-color: #9de5d8;
         box-shadow: 0 0 14px var(--popup_glow);
     }
 }
 
 html body dialog.game_confirm_dialog .game_confirm_accept,
 html body dialog.game_dialog button.game_dialog_primary:not(.ui_standard) {
-    background: var(--popup_primary) !important;
-    color: var(--popup_primary_text) !important;
+    background: var(--popup_primary);
+    color: var(--popup_primary_text);
 }
 
 @keyframes shared_popup_enter {
     from {
         opacity: 0;
-        scale: .97;
     }
     to {
         opacity: 1;
-        scale: 1;
     }
 }
 
@@ -6802,8 +6800,8 @@ html:not([data-motion="off"]) body .app :is(.battle_profile_panel, .lobby_admin_
 @media (prefers-reduced-motion: reduce) {
     html body dialog[open],
     html body .app :is(.battle_profile_panel, .lobby_admin_panel, .friend_match_panel) {
-        animation: none !important;
-        transition: none !important;
+        animation: none;
+        transition: none;
     }
 }
 
@@ -6847,7 +6845,7 @@ html[data-theme] body .app dialog.auth.auth_compact[open] {
         border-color: var(--popup_line);
         &:focus {
             border-color: #9de5d8;
-            box-shadow: 0 0 0 2px var(--popup_glow), 0 0 14px var(--popup_glow);
+            box-shadow: none;
         }
         &[aria-invalid="true"] {
             border-color: #ff9da9;
@@ -6875,7 +6873,7 @@ html[data-theme] body .app dialog.auth.auth_compact[open] {
     }
 
     :is(a, button, input):focus-visible {
-        outline: 2px solid #80cfc0;
+        outline: none;
         outline-offset: 2px;
     }
 }
@@ -6973,10 +6971,9 @@ html[data-theme] body .app dialog.battle_settings_dialog[open] {
         }
     }
     .game_dialog_actions {
-        position: sticky;
-        bottom: 0;
-        background: var(--popup_surface);
-        @include vw(padding-top, 8);
+        position: static;
+        background: transparent;
+        padding: 0;
     }
 }
 
@@ -6994,9 +6991,9 @@ html[data-theme="dark"] {
 }
 
 html[data-theme] body .app dialog.auth.auth_compact[open] .auth_submit:not(:disabled) {
-    background: var(--popup_primary) !important;
-    color: var(--popup_primary_text) !important;
-    border: 1px solid var(--action_edge) !important;
+    background: var(--popup_primary);
+    color: var(--popup_primary_text);
+    border: 1px solid var(--action_edge);
     @include vw(min-height, 60);
     @include vw(border-radius, 14);
 }
@@ -7013,9 +7010,9 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelie
         @include vw(padding-bottom, 12);
         @include vw(gap, 6);
         @include vw(border-radius, 14);
-        background: var(--popup_field) !important;
-        color: var(--popup_text) !important;
-        border: 1px solid var(--popup_line) !important;
+        background: var(--popup_field);
+        color: var(--popup_text);
+        border: 1px solid var(--popup_line);
         transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms ease;
         > strong {
             @include vw(font-size, 20);
@@ -7027,13 +7024,13 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelie
             font-variant-numeric: tabular-nums;
         }
         &:nth-child(2) {
-            background: var(--popup_primary) !important;
-            color: var(--popup_primary_text) !important;
-            border-color: var(--action_edge) !important;
+            background: var(--popup_primary);
+            color: var(--popup_primary_text);
+            border-color: var(--action_edge);
             box-shadow: 0 0 16px var(--popup_glow);
         }
         &:hover:not(:disabled), &:focus-visible {
-            border-color: var(--action_edge) !important;
+            border-color: var(--action_edge);
             box-shadow: 0 0 20px var(--popup_glow);
         }
         &:disabled {
@@ -7058,14 +7055,14 @@ html[data-theme] body .app dialog.auth.auth_compact[open] {
     .auth_form .auth_submit:disabled {
         @include vw(border-radius, 14);
         @include vw(min-height, 60);
-        border: 1px solid var(--action_edge) !important;
+        border: 1px solid var(--action_edge);
         font-weight: 700;
     }
     .auth_form .auth_submit:disabled {
-        background: var(--popup_field) !important;
-        color: var(--popup_muted) !important;
-        border-color: var(--popup_line) !important;
-        box-shadow: none !important;
+        background: var(--popup_field);
+        color: var(--popup_muted);
+        border-color: var(--popup_line);
+        box-shadow: none;
         animation: none;
         opacity: .75;
         cursor: not-allowed;
@@ -7294,7 +7291,7 @@ html[data-theme] body .app .battle_profile_panel button.battle_profile_preview_b
         }
         .lobby_menu_button small,
         .online_launch_copy span {
-            font-size: clamp(10px, 1.35vw, 14px);
+            font-size: clamp(12px, 1.35vw, 14px);
             line-height: 1.3;
         }
         .lobby_header button {
@@ -7498,16 +7495,16 @@ html:not([data-motion="off"]) body :is(.app, dialog, .pastel_portal) :is(button,
 }
 
 html[data-motion="off"] body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a) {
-    translate: none !important;
-    scale: none !important;
-    transition: none !important;
+    translate: none;
+    scale: none;
+    transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     html body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a) {
-        translate: none !important;
-        scale: none !important;
-        transition: none !important;
+        translate: none;
+        scale: none;
+        transition: none;
     }
 }
 
@@ -7730,51 +7727,51 @@ html[data-theme="light"] body .app > section:is(.gacha.skin_workspace.atelier_ba
     --ux_primary_text: #24385f;
 
     .atelier_balance {
-        background: #dfe5ef !important;
-        color: #24385f !important;
+        background: #dfe5ef;
+        color: #24385f;
         border: 1px solid #b4c0d2;
         box-shadow: none;
     }
 
     :is(.banner_tabs, .atelier_tabs, .banner_links) > button {
-        color: #405779 !important;
-        border-color: transparent !important;
-        box-shadow: none !important;
+        color: #405779;
+        border-color: transparent;
+        box-shadow: none;
 
         &[aria-pressed="true"] {
-            background: #d6e1f2 !important;
-            color: #24385f !important;
-            box-shadow: inset 0 -2px #5274a5 !important;
+            background: #d6e1f2;
+            color: #24385f;
+            box-shadow: inset 0 -2px #5274a5;
         }
 
         &:hover:not(:disabled) {
-            background: #e0e7f3 !important;
+            background: #e0e7f3;
         }
     }
 
     .atelier_generation > div.atelier_grid > button {
-        background: #e5eaf3 !important;
-        border: 1px solid #b4c0d2 !important;
-        box-shadow: none !important;
-        color: #24385f !important;
+        background: #e5eaf3;
+        border: 1px solid #b4c0d2;
+        box-shadow: none;
+        color: #24385f;
 
         &[aria-pressed="true"] {
-            background: #d6e1f2 !important;
-            border: 2px solid #5274a5 !important;
+            background: #d6e1f2;
+            border: 2px solid #5274a5;
         }
     }
 }
 
 html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelier_generation > div.atelier_grid > button .atelier_card_art > span[aria-label="획득 완료"] {
-    top: 4px !important;
-    right: 4px !important;
-    width: 22px !important;
-    height: 22px !important;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
     box-sizing: border-box;
     border: 1px solid #587e70;
-    background: #d1e9df !important;
-    color: #245747 !important;
-    box-shadow: none !important;
+    background: #d1e9df;
+    color: #245747;
+    box-shadow: none;
     font-size: 14px;
     line-height: 1;
     z-index: 2;
@@ -7782,18 +7779,18 @@ html[data-theme] body .app > section.gacha.skin_workspace.atelier_banner .atelie
 
 html[data-theme="light"] body dialog.game_dialog button.game_dialog_primary:not(.ui_standard),
 html[data-theme="light"] body .app > section.gacha.skin_workspace.atelier_banner dialog.atelier_modal > button:last-child:not(.ui_standard) {
-    background: #dce5f4 !important;
-    color: #24385f !important;
-    border: 1px solid #a4b5ce !important;
-    box-shadow: none !important;
+    background: #dce5f4;
+    color: #24385f;
+    border: 1px solid #a4b5ce;
+    box-shadow: none;
 
     &:hover:not(:disabled) {
-        background: #cbd9ed !important;
-        border-color: #7894bc !important;
+        background: #cbd9ed;
+        border-color: #7894bc;
     }
 
     &:focus-visible {
-        outline: 2px solid #5274a5;
+        outline: none;
         outline-offset: 2px;
     }
 }
@@ -7807,14 +7804,14 @@ html[data-theme] body .app > .lobby.lobby_news_v2 {
         @include vw(padding-inline, 8);
 
         > button.lobby_profile {
-            background: transparent !important;
-            border: 1px solid transparent !important;
-            box-shadow: none !important;
+            background: transparent;
+            border: 1px solid transparent;
+            box-shadow: none;
 
             &:hover:not(:disabled),
             &:focus-visible {
-                background: #829bc21c !important;
-                border-color: #829bc24d !important;
+                background: #829bc21c;
+                border-color: #829bc24d;
             }
         }
 
@@ -7884,21 +7881,21 @@ html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_skins > button:nth-ch
 
 /* Exact profile avatar-to-name spacing; keep header-to-brand spacing unchanged. */
 html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header > button.lobby_profile {
-    gap: 8px !important;
+    gap: 8px;
 }
 
 // Stable controls: preserve tile movement and all non-button animations.
 html body :is(.app, dialog, .pastel_portal) :is(button, [role="button"], [role="tab"], .auth_tabs a):not(.mahjong_tile):not(:disabled):not([aria-disabled="true"]) {
     &:hover,
     &:active {
-        scale: none !important;
-        translate: none !important;
+        scale: none;
+        translate: none;
     }
 }
 
 html body .app > .lobby.lobby_news_v2 dialog.lobby_notice_v2[open] .notice_list > button {
     box-sizing: border-box;
-    transform: none !important;
+    transform: none;
     border-width: 1px;
     transition-property: background-color, border-color, color, box-shadow, filter;
 

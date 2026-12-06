@@ -102,7 +102,7 @@ html body .app :is(.settings, .battle_settings_dialog) .settings_bgm_volume inpu
     cursor: pointer;
 
     &:focus-visible {
-        outline: 2px solid var(--volume_accent);
+        outline: none;
         outline-offset: 3px;
         border-radius: 8px;
     }
@@ -185,12 +185,13 @@ html[data-theme] body #root > .app > section.mypage.settings {
         @include vw(max-width, 1400);
         box-sizing: border-box;
         flex: 1 1 0;
-        grid-template-rows: minmax(0, 1fr);
+        grid-template-rows: auto;
         align-self: stretch;
         margin-inline: auto;
         width: min(100%, 1000px);
         min-height: 0;
-        overflow: hidden;
+        overflow-y: auto;
+        touch-action: pan-y;
         align-items: start;
     }
 
@@ -200,9 +201,8 @@ html[data-theme] body #root > .app > section.mypage.settings {
         align-content: start;
         grid-auto-rows: max-content;
         min-height: 0;
-        max-height: 100%;
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        max-height: none;
+        overflow: visible;
 
         > .ui_tab {
             box-sizing: border-box;
@@ -225,14 +225,11 @@ html[data-theme] body #root > .app > section.mypage.settings {
         min-width: 0;
         min-height: 0;
         height: auto;
-        max-height: 100%;
+        max-height: none;
         align-self: start;
         align-content: start;
         grid-auto-rows: max-content;
-        overflow-x: hidden;
-        overflow-y: auto;
-        scrollbar-gutter: stable;
-        overscroll-behavior: contain;
+        overflow: visible;
         touch-action: pan-y;
         font-size: clamp(14px, 1.2vw, 18px);
 
@@ -262,11 +259,7 @@ html[data-theme] body #root > .app > section.mypage.settings {
             padding: 8px 14px;
             font-size: 14px;
             font-weight: 600;
-            border-radius: 10px;
-            border: 0;
-            background: var(--ui_field);
-            color: var(--ui_text);
-            box-shadow: none;
+
         }
     }
 
@@ -307,7 +300,7 @@ html[data-theme] body #root > .app > section.mypage.settings {
     @media (max-width: 760px) and (orientation: portrait) {
         .settings_shell {
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: minmax(0, max-content) minmax(0, 1fr);
+            grid-template-rows: auto auto;
         }
 
         .settings_tabs {

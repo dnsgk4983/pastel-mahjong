@@ -2,10 +2,26 @@
 @use "./variables" as *;
 
 @mixin vw($property, $value) {
+    @if $property == font-size {
+        @if $value <= 12 {
+            font-size: var(--type_caption, 12px);
+        } @else if $value <= 15 {
+            font-size: var(--type_body, 14px);
+        } @else if $value <= 19 {
+            font-size: var(--type_control, 16px);
+        } @else if $value <= 24 {
+            font-size: var(--type_subheading, 20px);
+        } @else if $value <= 32 {
+            font-size: var(--type_heading, 24px);
+        } @else {
+            font-size: clamp(22px, #{math.div($value * 100, $design_width)}vw, #{$value}px);
+        }
+    } @else {
     #{$property}: calc(
         var(--layout_unit, 1vw) *
         #{math.div($value * 100, $design_width)}
     );
+    }
 }
 
 @mixin flex_center {

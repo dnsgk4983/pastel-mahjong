@@ -1,0 +1,433 @@
+/* Friend entry stays above the lobby, within the shared dialog surface. */
+html[data-theme]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] {
+    --friend_scene_ink: #23364e;
+    --friend_scene_dim: #425b76;
+    --friend_scene_field: #e9eff7;
+    --friend_scene_focus: #346390;
+    --friend_rail: #e0ecfa;
+    --friend_rail_hover: #c7dcf3;
+    --friend_scene_selected_face: #305d91;
+    --friend_scene_selected_ink: #fff;
+    --friend_scene_selected_edge: #20436d;
+    --friend_scene_rose_face: #f6e5ef;
+    --friend_scene_rose_hover: #edcfe0;
+    --friend_scene_rose_selected: #843f68;
+    --friend_scene_rose_edge: #65304f;
+    position: fixed;
+    inset: 0;
+    width: min(580px, calc(100vw - 32px));
+    height: fit-content;
+    block-size: fit-content;
+    min-height: 0;
+    min-block-size: 0;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 28px);
+    border-radius: var(--dialog_radius);
+    border: 0;
+    padding: 0;
+    box-shadow: var(--dialog_shadow);
+    margin: auto;
+    display: block;
+    color: var(--friend_scene_ink);
+    background: var(--dialog_face);
+    overflow: auto;
+    overscroll-behavior: contain;
+
+
+    .friend_scene_layout {
+        width: 100%;
+        isolation: isolate;
+        position: relative;
+        margin: auto;
+        padding: clamp(16px, 4vw, 27px);
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
+        row-gap: 18px;
+    }
+
+    .friend_scene_title {
+        position: relative;
+        align-self: center;
+        display: grid;
+        align-items: center;
+        justify-items: center;
+        gap: clamp(4px, 1.2dvh, 10px);
+        min-width: 0;
+
+        h2 {
+            margin: 0;
+            z-index: 1;
+            color: var(--friend_scene_ink);
+            line-height: 1.08;
+            font-size: clamp(22px, 4vw, 28px);
+            letter-spacing: -.072em;
+            font-weight: 830;
+            outline: 0;
+        }
+    }
+
+    .friend_scene_close.ui_button {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 44px;
+        height: 44px;
+        color: var(--friend_scene_ink);
+        background: none;
+        box-shadow: none;
+        transition: none;
+    }
+
+    .friend_scene_commands {
+        display: grid;
+        gap: 0;
+        min-width: 0;
+    }
+
+    .friend_scene_host {
+        display: grid;
+        min-width: 0;
+        gap: clamp(7px, 2dvh, 13px);
+    }
+
+    .friend_scene_mode_group {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+
+        legend {
+            margin-block-end: clamp(6px, 1.65dvh, 13px);
+            padding: 0;
+            color: var(--friend_scene_dim);
+            font-size: clamp(12px, 2.4dvh, 15px);
+            font-weight: 740;
+        }
+    }
+
+    .friend_scene_modes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(7px, 1.65vw, 13px);
+    }
+
+    .friend_scene_mode {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        cursor: pointer;
+
+        > input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            opacity: 0;
+            cursor: inherit;
+        }
+
+        &:has(> input:disabled) {
+            cursor: default;
+        }
+    }
+
+    .friend_scene_mode:has(> input[value="hanchan"]) {
+        --friend_rail: var(--friend_scene_rose_face);
+        --friend_rail_hover: var(--friend_scene_rose_hover);
+        --friend_scene_selected_face: var(--friend_scene_rose_selected);
+        --friend_scene_selected_edge: var(--friend_scene_rose_edge);
+    }
+
+    .friend_scene_mode_card {
+        position: relative;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        min-height: clamp(53px, 12dvh, 75px);
+        box-sizing: border-box;
+        gap: clamp(3px, .8dvh, 6px);
+        padding: 6px clamp(9px, 2.6vw, 15px);
+        padding-inline-end: 36px;
+        border-radius: 8px;
+        color: var(--friend_scene_ink);
+        background: var(--friend_rail);
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--friend_scene_dim) 22%, transparent);
+        pointer-events: none;
+        transition:
+            background-color var(--control_hover_time, 250ms) var(--control_hover_curve, ease),
+            color var(--control_hover_time, 250ms) var(--control_hover_curve, ease),
+            box-shadow var(--control_hover_time, 250ms) var(--control_hover_curve, ease);
+
+        strong {
+            font-size: clamp(16px, 3.7vw, 22px);
+            font-weight: 800;
+            letter-spacing: -.035em;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+
+        small {
+            color: inherit;
+            opacity: .9;
+            font-size: clamp(10px, 2.15vw, 13px);
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+    }
+
+    .friend_scene_mode_mark {
+        position: absolute;
+        top: 9px;
+        right: 8px;
+        width: 20px;
+        height: 20px;
+        box-sizing: border-box;
+        padding: 2px;
+        border-radius: 50%;
+        color: var(--friend_scene_selected_face);
+        background: var(--friend_scene_selected_ink);
+        opacity: 0;
+        transition: opacity 165ms var(--hall_curve, ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .friend_scene_mode:hover > input:not(:checked, :disabled) + .friend_scene_mode_card {
+            background-color: var(--friend_rail_hover);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--friend_scene_dim) 40%, transparent);
+        }
+
+        .friend_scene_mode:hover > input:checked:not(:disabled) + .friend_scene_mode_card {
+            background-color: color-mix(in srgb, var(--friend_scene_selected_face) 80%, var(--friend_scene_selected_ink));
+        }
+    }
+
+    .friend_scene_mode > input:checked + .friend_scene_mode_card {
+        color: var(--friend_scene_selected_ink);
+        background: var(--friend_scene_selected_face);
+        box-shadow: inset 0 0 0 2px var(--friend_scene_selected_edge), inset 0 -4px var(--friend_scene_selected_edge);
+
+        .friend_scene_mode_mark {
+            opacity: 1;
+        }
+    }
+
+    .friend_scene_mode > input:focus-visible + .friend_scene_mode_card,
+    .friend_scene_create.ui_button:focus-visible {
+        outline: 2px solid var(--friend_scene_focus);
+        outline-offset: 2px;
+    }
+
+    .friend_scene_create.ui_button {
+        justify-self: center;
+        width: min(210px, 100%);
+        min-height: 42px;
+        color: var(--action_ink);
+        background: var(--action_face);
+        box-shadow: inset 0 -2px var(--action_edge);
+        transform: none;
+        translate: none;
+        transition:
+            background-color 190ms var(--hall_curve, ease),
+            color 190ms var(--hall_curve, ease),
+            box-shadow 190ms var(--hall_curve, ease),
+            opacity 150ms var(--hall_curve, ease);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                background: color-mix(in srgb, var(--action_face) 72%, var(--hall_signal));
+            }
+        }
+
+        &:active:not(:disabled) {
+            box-shadow: inset 0 -1px var(--action_edge);
+        }
+
+        &:disabled {
+            color: var(--friend_scene_dim);
+            background: var(--friend_scene_field);
+            box-shadow: none;
+            opacity: .64;
+        }
+    }
+
+    .friend_scene_invite {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(5px, 1.3vw, 10px);
+        margin-block-start: clamp(12px, 4dvh, 22px);
+        color: var(--friend_scene_ink);
+        min-width: 0;
+
+        label {
+            font-size: clamp(10px, 2.3dvh, 14px);
+            font-weight: 730;
+            white-space: nowrap;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            min-height: clamp(32px, 7.3dvh, 40px);
+            box-sizing: border-box;
+            border: 1px solid color-mix(in srgb, var(--friend_scene_dim) 30%, transparent);
+            border-radius: 5px;
+            background: var(--friend_scene_field);
+            padding: 3px 8px;
+            box-shadow: none;
+            color: var(--friend_scene_ink);
+            font: 750 16px/1.1 ui-monospace, Consolas, monospace;
+            letter-spacing: .1em;
+
+            &::placeholder {
+                color: var(--friend_scene_dim);
+                opacity: 1;
+                font: 650 clamp(10px, 2.15dvh, 13px)/1.1 system-ui, sans-serif;
+                letter-spacing: 0;
+            }
+
+            &:focus {
+                outline: none;
+            }
+
+        }
+
+        > .ui_button {
+            min-width: clamp(50px, 9vw, 72px);
+            min-height: clamp(32px, 7.3dvh, 40px);
+            width: auto;
+            padding: 3px 7px;
+            color: var(--action_ink);
+            background: var(--action_face);
+            box-shadow: inset 0 -2px var(--action_edge);
+            transition: background-color 180ms var(--hall_curve), color 180ms var(--hall_curve), box-shadow 180ms var(--hall_curve);
+
+            &:hover:not(:disabled) {
+                background: color-mix(in srgb, var(--action_face) 75%, var(--hall_signal));
+            }
+            transform: none;
+            translate: none;
+
+            &:disabled {
+                color: var(--friend_scene_dim);
+                background: color-mix(in srgb, var(--friend_scene_field) 66%, var(--action_face));
+                box-shadow: none;
+            }
+        }
+    }
+
+    /* Local hover endpoints consumed by the shared push-button transition. */
+    .friend_scene_create.ui_button[data-control-family] {
+        --control_hot_surface: color-mix(in srgb, var(--control_surface) 64%, #ecf5ff);
+    }
+
+    .friend_scene_invite > .ui_button[data-control-family] {
+        --control_hot_surface: color-mix(in srgb, var(--control_surface) 74%, var(--control_surface_ink));
+    }
+
+    .friend_scene_create_content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 17px;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    .friend_scene_create_spinner {
+        flex: 0 0 15px;
+        width: 15px;
+        height: 15px;
+        box-sizing: border-box;
+        border: 2px solid color-mix(in srgb, currentColor 27%, transparent);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: var(--friend_scene_create_orbit, match_hall_queue_orbit) 760ms linear infinite;
+    }
+
+    .friend_scene_status_sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .friend_scene_feedback {
+        min-height: 1.25em;
+        margin-block-start: 4px;
+        font-size: clamp(10px, 2dvh, 13px);
+        color: var(--friend_scene_ink);
+    }
+}
+
+html[data-theme="dark"]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] {
+    --friend_scene_ink: #f4f4fd;
+    --friend_scene_dim: #dbdce8;
+    --friend_scene_field: #3c4354;
+    --friend_scene_focus: #ced9ef;
+    --friend_rail: #2b435d;
+    --friend_rail_hover: #395875;
+    --friend_scene_selected_face: #a9cdf6;
+    --friend_scene_selected_ink: #192d45;
+    --friend_scene_selected_edge: #7099c7;
+    --friend_scene_rose_face: #503b4f;
+    --friend_scene_rose_hover: #674a63;
+    --friend_scene_rose_selected: #edb8d4;
+    --friend_scene_rose_edge: #b886aa;
+
+    .friend_scene_create.ui_button[data-control-family] {
+        --control_hot_surface: color-mix(in srgb, var(--control_surface) 76%, #aabfdd);
+    }
+
+}
+
+
+html[data-motion="off"] .friend_scene_create_spinner {
+    --friend_scene_create_orbit: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .friend_scene_create_spinner {
+        --friend_scene_create_orbit: none;
+    }
+    html[data-theme]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] :is(.friend_scene_mode_card, .friend_scene_mode_mark, .friend_scene_create, .friend_scene_invite .ui_button) {
+        transition: none;
+    }
+}
+
+html[data-theme][data-input_mode="keyboard"]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] .friend_scene_invite input:focus-visible {
+    outline: 2px solid var(--friend_scene_focus);
+    outline-offset: -2px;
+}
+
+/* Avoid shifting the controls when the inline room request status appears. */
+.friend_scene_feedback > p {
+    margin: 0;
+}
+
+
+@media (max-height: 410px) and (orientation: landscape) {
+    html[data-theme]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] {
+        .friend_scene_layout {
+            padding-block: 12px;
+            row-gap: 10px;
+        }
+
+        .friend_scene_host {
+            grid-template-columns: minmax(0, 1fr) minmax(84px, .35fr);
+            align-items: end;
+        }
+
+        .friend_scene_create.ui_button {
+            width: 100%;
+        }
+    }
+}

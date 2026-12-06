@@ -34,7 +34,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid var(--gacha_accent);
+            outline: none;
             outline-offset: 3px;
         }
     }
@@ -129,7 +129,7 @@
 
         small {
             color: var(--gacha_muted);
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
             letter-spacing: 2px;
         }
@@ -356,7 +356,7 @@
             }
 
             small {
-                font-size: 11px;
+                font-size: 12px;
                 opacity: 0.8;
             }
 
@@ -411,7 +411,7 @@
 
         > small {
             color: var(--gacha_accent);
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
             letter-spacing: 2px;
         }
@@ -482,7 +482,7 @@
 
         > small {
             color: var(--gacha_muted);
-            font-size: 10px;
+            font-size: 12px;
         }
     }
 
@@ -507,13 +507,13 @@
         border-radius: 6px;
         background: var(--gacha_soft);
         color: var(--gacha_muted);
-        font-size: 9px;
+        font-size: 12px;
         font-weight: 700;
     }
 
     .gacha_refund {
         color: var(--gacha_gold);
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
     }
 
@@ -583,7 +583,7 @@
 
         small {
             color: var(--gacha_muted);
-            font-size: 11px;
+            font-size: 12px;
         }
     }
 
@@ -605,7 +605,7 @@
         p {
             margin: 0;
             color: var(--gacha_muted);
-            font-size: 11px;
+            font-size: 12px;
             line-height: 1.6;
         }
     }
@@ -668,13 +668,13 @@ html[data-theme="dark"] {
 
         .atelier_caption {
             small {
-                font-size: 8px;
+                font-size: 12px;
                 letter-spacing: 1px;
             }
 
             button {
                 padding: 7px 10px;
-                font-size: 11px;
+                font-size: 12px;
             }
         }
 
@@ -705,7 +705,7 @@ html[data-theme="dark"] {
             }
 
             p {
-                font-size: 11px;
+                font-size: 12px;
             }
         }
 
@@ -728,11 +728,11 @@ html[data-theme="dark"] {
                 }
 
                 span {
-                    font-size: 11px;
+                    font-size: 12px;
                 }
 
                 small {
-                    font-size: 10px;
+                    font-size: 12px;
                 }
             }
         }
@@ -766,7 +766,7 @@ html[data-theme="dark"] {
             }
 
             > strong {
-                font-size: 10px;
+                font-size: 12px;
             }
         }
     }
@@ -797,31 +797,31 @@ html[data-theme][data-theme] body .app > section.gacha.skin_workspace.atelier_ba
 
     .atelier_gallery,
     .atelier_purchase_panel {
-        background: var(--atelier_panel) !important;
-        border: 1px solid var(--atelier_edge) !important;
+        background: var(--atelier_panel);
+        border: 1px solid var(--atelier_edge);
         box-shadow: 0 8px 24px rgba(35, 54, 90, .08);
         border-radius: 16px;
         color: var(--atelier_ink);
     }
 
     .atelier_gallery {
-        padding: 14px !important;
+        padding: 14px;
     }
 
     .atelier_book {
     }
 
     .atelier_generation {
-        margin-bottom: 16px !important;
+        margin-bottom: 16px;
         > header {
-            margin-bottom: 8px !important;
+            margin-bottom: 8px;
             color: var(--atelier_muted);
         }
         > div.atelier_grid > button {
             border-radius: 12px;
             &:hover:not(:disabled) {
-                border-color: var(--atelier_scroll) !important;
-                box-shadow: 0 4px 12px rgba(35, 54, 90, .12) !important;
+                border-color: var(--atelier_scroll);
+                box-shadow: 0 4px 12px rgba(35, 54, 90, .12);
             }
         }
     }
@@ -829,36 +829,36 @@ html[data-theme][data-theme] body .app > section.gacha.skin_workspace.atelier_ba
     .banner_toolbar :is(.banner_tabs, .banner_links) > button {
         border-radius: 9px;
         &:hover:not(:disabled) {
-            background: var(--atelier_soft) !important;
-            color: var(--atelier_ink) !important;
+            background: var(--atelier_soft);
+            color: var(--atelier_ink);
         }
         &[aria-pressed="true"] {
-            background: var(--atelier_soft) !important;
-            color: var(--atelier_ink) !important;
-            box-shadow: inset 0 -2px var(--atelier_scroll) !important;
+            background: var(--atelier_soft);
+            color: var(--atelier_ink);
+            box-shadow: inset 0 -2px var(--atelier_scroll);
         }
     }
 
     .atelier_purchase_panel .atelier_feature_stage {
-        background: radial-gradient(ellipse, var(--atelier_halo), transparent 70%) !important;
+        background: radial-gradient(ellipse, var(--atelier_halo), transparent 70%);
     }
 
     .atelier_feature_content > :is(h2, p) {
-        color: var(--atelier_ink) !important;
+        color: var(--atelier_ink);
     }
 
     .atelier_footer .atelier_draws > button {
-        background: var(--atelier_soft) !important;
-        color: var(--atelier_ink) !important;
-        border: 1px solid var(--atelier_edge) !important;
-        box-shadow: none !important;
+        background: var(--atelier_soft);
+        color: var(--atelier_ink);
+        border: 1px solid var(--atelier_edge);
+        box-shadow: none;
         &:nth-child(2) {
-            background: linear-gradient(120deg, var(--atelier_soft), var(--atelier_accent)) !important;
-            border-color: var(--atelier_scroll) !important;
+            background: linear-gradient(120deg, var(--atelier_soft), var(--atelier_accent));
+            border-color: var(--atelier_scroll);
         }
         &:hover:not(:disabled) {
-            border-color: var(--atelier_scroll) !important;
-            box-shadow: 0 4px 12px rgba(35, 54, 90, .15) !important;
+            border-color: var(--atelier_scroll);
+            box-shadow: 0 4px 12px rgba(35, 54, 90, .15);
         }
     }
 }

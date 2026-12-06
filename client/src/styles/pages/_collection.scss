@@ -51,7 +51,7 @@ html[data-theme] body .app .game {
 
     .game_player_avatar:has(img),
     .winner_profile_skin:has(img) {
-        background: transparent !important;
+        background: transparent;
         overflow: hidden;
     }
 

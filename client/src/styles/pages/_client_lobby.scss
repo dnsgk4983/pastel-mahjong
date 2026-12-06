@@ -1,0 +1,1253 @@
+.lobby {
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    background: linear-gradient(105deg, transparent 22%, var(--shell) 85%), url("../../assets/images/bg_lobby.jpg") center / cover;
+}
+
+[data-theme="dark"] .lobby {
+    background-image: linear-gradient(105deg, transparent 22%, var(--shell) 85%), url("../../assets/images/bg_lobby_dark.jpg");
+}
+
+.lobby_header,
+.lobby_scene {
+    width: 100%;
+    max-width: 1560px;
+    margin-inline: auto;
+}
+
+.lobby_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.lobby_profile,
+.lobby_currency {
+    background: var(--surface);
+}
+
+.lobby_avatar {
+    flex: 0 0 33px;
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 8px;
+}
+
+.lobby_currency_value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.lobby_currency_icon,
+.deck_presence {
+    color: var(--gold);
+}
+
+.lobby_scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 464px);
+    grid-template-areas: "stage hud" "collection hud";
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(16px, 4vw, 68px);
+    row-gap: 12px;
+    min-height: calc(100dvh - 86px);
+}
+
+.lobby_stage {
+    position: relative;
+    isolation: isolate;
+    grid-area: stage;
+    height: clamp(385px, 74dvh, 900px);
+    display: grid;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: pointer;
+    align-content: end;
+    justify-items: center;
+}
+
+.lobby_stage_light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: color 540ms ease;
+}
+
+.is_motion_disabled .lobby_stage_light {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby_stage_light {
+        transition: none;
+    }
+}
+
+.lobby_stage_light::before,
+.lobby_stage_light::after {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+}
+
+.lobby_stage_light::before {
+    inset: 3% 0 6%;
+    background:
+        radial-gradient(ellipse at 50% 81%, color-mix(in srgb, currentColor 42%, transparent), transparent 58%),
+        conic-gradient(from 149deg at 28% 0%, transparent 0deg, color-mix(in srgb, currentColor 34%, transparent) 6deg 17deg, transparent 26deg 360deg),
+        conic-gradient(from 181deg at 75% 0%, transparent 0deg, color-mix(in srgb, currentColor 52%, transparent) 7deg 18deg, transparent 29deg 360deg);
+    mask-image: linear-gradient(transparent, black 16% 82%, transparent);
+    filter: blur(2px);
+    transform-origin: center top;
+    animation: lobby_light_sway 7s ease-in-out infinite alternate;
+}
+
+@keyframes lobby_light_sway {
+    from {
+        transform: rotate(-5deg) translateX(-2%);
+    }
+
+    to {
+        transform: rotate(5deg) translateX(2%);
+    }
+}
+
+.is_motion_disabled .lobby_stage_light::before {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby_stage_light::before {
+        animation: none;
+    }
+}
+
+.lobby_stage_light::after {
+    inset: auto 4% 5%;
+    height: clamp(42px, 12%, 95px);
+    border: 1px solid color-mix(in srgb, currentColor 73%, white);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, color-mix(in srgb, currentColor 54%, transparent), transparent 72%);
+    box-shadow: 0 0 40px color-mix(in srgb, currentColor 32%, transparent), inset 0 0 24px color-mix(in srgb, currentColor 42%, transparent);
+}
+
+
+.lobby_stage_marquee {
+    position: absolute;
+    inset: 7% auto auto 2%;
+    display: grid;
+    gap: 2px;
+    pointer-events: none;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .18em;
+}
+
+.lobby_stage_marquee span:last-child {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.lobby_character_visual,
+.lobby_character_float {
+    position: absolute;
+    inset: 0;
+}
+
+.lobby_character_visual {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion_time, 500ms) ease;
+}
+
+.lobby_character_active {
+    opacity: 1;
+}
+
+.lobby_character_float img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.lobby_character_controls {
+    display: flex;
+    position: relative;
+    align-items: center;
+    align-self: end;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 8px 28px var(--shadow);
+}
+
+.lobby_character_counter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-inline-size: 0;
+    gap: 3px 10px;
+    align-items: center;
+    font-size: 13px;
+}
+
+.lobby_character_counter strong {
+    overflow-wrap: anywhere;
+}
+
+.lobby_character_counter > span {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.lobby_character_controls > .ui_button {
+    flex: 0 0 44px;
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border-radius: 10px;
+}
+
+.lobby_character_controls svg {
+    inline-size: 18px;
+    block-size: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.deck_play_group,
+.deck_collect_group,
+.deck_event {
+    min-width: 0;
+}
+
+.lobby_hud {
+    display: grid;
+    grid-area: hud;
+    align-self: center;
+    min-inline-size: 0;
+    gap: clamp(17px, 3.2dvh, 34px);
+}
+
+.deck_play_group {
+    display: grid;
+    gap: 8px;
+}
+
+.deck_event {
+    display: grid;
+    gap: 7px;
+}
+
+.deck_event_heading small {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .14em;
+}
+
+.deck_collect_group {
+    grid-area: collection;
+    justify-self: center;
+    inline-size: min(100%, 470px);
+    margin-block-end: 8px;
+}
+
+
+.deck_actions,
+.deck_collection {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.deck_action.ui_button {
+    justify-content: space-between;
+    min-block-size: 48px;
+    border-radius: 14px;
+}
+
+.deck_heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font-weight: 800;
+}
+
+.deck_presence {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.deck_online {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    justify-items: start;
+    gap: 5px 12px;
+    min-block-size: clamp(128px, 16vw, 158px);
+    padding: 14px clamp(18px, 2.6vw, 32px);
+    border: 1px solid #a0b9f4;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #202f58, #374c83 64%, #485b94);
+    box-shadow: inset 0 -5px 0 #121e43, 0 7px 18px #121e4338;
+    color: #f7f8ff;
+    text-align: left;
+}
+
+.deck_online_label {
+    color: #d1ddff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .2em;
+}
+
+.deck_online_title {
+    grid-column: 1;
+    font-size: clamp(32px, 4.1vw, 52px);
+    letter-spacing: -.07em;
+    line-height: 1.1;
+}
+
+.deck_online_icon {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(32px, 5vw, 54px);
+    aspect-ratio: 1;
+    border: 1px solid #c6d6ff80;
+    border-radius: 50%;
+    color: #f7f8ff;
+}
+
+.deck_online_icon svg {
+    inline-size: 24px;
+    block-size: 24px;
+}
+
+.deck_queue {
+    grid-column: 1;
+    color: #e1e7ff;
+    font-size: 13px;
+}
+
+.deck_collection_entry.ui_button_surface {
+    justify-content: flex-start;
+    min-block-size: 53px;
+    padding-inline: 12px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, #8da7ec);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 87%, transparent);
+    text-align: start;
+}
+
+.deck_collection_entry svg {
+    flex: 0 0 22px;
+    inline-size: 22px;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.deck_collection_entry > span {
+    display: grid;
+}
+
+.deck_collection_entry small {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+.notice_header h2:focus,
+.attendance_header h2:focus {
+    outline: none;
+}
+
+.lobby_ad_banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 6px 22px var(--shadow);
+}
+
+.banner_surface {
+    position: relative;
+    display: grid;
+    aspect-ratio: 44 / 25;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.banner_surface img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    object-fit: contain;
+}
+
+.banner_deadline {
+    position: absolute;
+    inset: 6px 6px auto auto;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.banner_pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.banner_enter_next,
+.banner_enter_prev,
+.banner_exit_next,
+.banner_exit_prev {
+    animation: banner_move var(--motion_time, 680ms) ease both;
+}
+
+.banner_enter_next {
+    --banner_start: 100%;
+    --banner_stop: 0%;
+}
+
+.banner_enter_prev {
+    --banner_start: -100%;
+    --banner_stop: 0%;
+}
+
+.banner_exit_next {
+    --banner_start: 0%;
+    --banner_stop: -100%;
+}
+
+.banner_exit_prev {
+    --banner_start: 0%;
+    --banner_stop: 100%;
+}
+
+@keyframes banner_move {
+    from {
+        transform: translateX(var(--banner_start));
+    }
+
+    to {
+        transform: translateX(var(--banner_stop));
+    }
+}
+
+.lobby_admin_panel header,
+.lobby_admin_list > div,
+.notice_header,
+.notice_footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.notice_body,
+.notice_detail {
+    display: grid;
+    gap: 12px;
+    margin-block: 12px;
+}
+
+.notice_body ul {
+    padding-inline-start: 20px;
+}
+
+.queue_cancel_actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+@media (max-width: 670px) {
+    .lobby {
+        background-position: 42% top;
+    }
+
+    .lobby_scene {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "stage" "hud" "collection";
+        grid-template-rows: auto;
+        min-height: 0;
+        margin-top: 8px;
+    }
+
+    .lobby_stage {
+        height: clamp(210px, 37dvh, 430px);
+    }
+
+    .deck_online {
+        min-block-size: 128px;
+        padding: 12px 16px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .lobby_stage {
+        position: sticky;
+        top: 10px;
+        align-self: start;
+        height: max(190px, calc(100dvh - 105px));
+    }
+
+    .lobby_scene {
+        grid-template-columns: minmax(0, 1fr) minmax(270px, 42%);
+        grid-template-areas: "stage hud" "collection hud";
+        grid-template-rows: auto 1fr;
+        align-items: start;
+        margin-top: 10px;
+    }
+
+    .lobby_hud {
+        align-self: start;
+        gap: 14px;
+    }
+
+
+    .deck_online {
+        min-block-size: 116px;
+        padding: 10px 16px;
+    }
+}
+
+
+.lobby_notice_v2[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.lobby_notice_v2 .notice_body {
+    grid-template-columns: minmax(150px, 30%) minmax(0, 1fr);
+    align-items: start;
+    min-height: 0;
+    max-height: min(65dvh, 550px);
+    overflow: auto;
+    margin: 0;
+    padding: 3px;
+}
+
+.notice_list {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+}
+
+.notice_list .ui_button {
+    justify-content: flex-start;
+    text-align: left;
+    flex-wrap: wrap;
+}
+
+.notice_list small {
+    color: var(--muted);
+}
+
+.notice_detail {
+    padding: 10px;
+    margin: 0;
+    border-radius: 10px;
+    background: var(--raised);
+}
+
+@media (max-width: 600px) {
+    .lobby_notice_v2 .notice_body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .notice_list {
+        display: flex;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 4px;
+    }
+
+    .notice_list .ui_button {
+        display: grid;
+        flex: 0 0 145px;
+    }
+}
+
+.lobby .lobby_header_tools,
+.lobby .lobby_header_events,
+.lobby .lobby_header_account {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.lobby .lobby_header_tools {
+    flex: 0 1 auto;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.lobby .lobby_header_events {
+    padding-inline-end: 8px;
+    border-inline-end: 1px solid color-mix(in srgb, var(--line) 74%, #b8d1ff);
+}
+
+.lobby .lobby_header_tools .lobby_news_button {
+    min-block-size: 44px;
+    padding-inline: 9px;
+    background: transparent;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+.lobby .lobby_header_account .lobby_currency {
+    min-block-size: 44px;
+    white-space: nowrap;
+}
+
+
+
+.lobby .deck_actions .deck_action.ui_button {
+    min-block-size: 49px;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lobby .deck_actions .deck_action + .deck_action {
+    border-inline-start: 1px solid var(--line);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+.lobby .deck_actions .deck_action:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+
+
+.lobby .deck_collect_group .deck_collection_entry {
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+}
+
+.lobby .deck_collect_group .deck_collection_entry + .deck_collection_entry {
+    border-inline-start: 1px solid var(--line);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_header {
+    padding-block-end: 8px;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list small {
+    color: var(--stage_caption);
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_detail {
+    background: color-mix(in srgb, var(--popup_surface) 95%, #8da8df);
+    color: var(--popup_text);
+}
+
+@media (max-width: 760px) {
+    .lobby .lobby_header_tools {
+        justify-content: space-between;
+        flex: 1 1 100%;
+        margin-inline-start: 0;
+        gap: 4px;
+    }
+
+    .lobby .lobby_header_events {
+        padding-inline-end: 0;
+        border: 0;
+    }
+
+    .lobby .lobby_header_tools .lobby_news_button {
+        padding-inline: 6px;
+    }
+
+    .lobby .lobby_header_tools .lobby_currency {
+        padding-inline: 8px;
+    }
+}
+
+@media (max-width: 390px) {
+    .lobby .lobby_header_tools,
+    .lobby .lobby_header_account {
+        flex-wrap: wrap;
+    }
+}
+
+.lobby .lobby_event_links {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.lobby .lobby_event_links .lobby_news_button {
+    min-block-size: 40px;
+    padding: 5px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.lobby .lobby_event_links .lobby_news_button svg {
+    inline-size: 16px;
+    block-size: 16px;
+}
+
+.lobby .lobby_hud {
+    gap: clamp(12px, 2.6dvh, 24px);
+}
+
+.lobby .deck_play_group {
+    gap: 6px;
+}
+
+.lobby .deck_event {
+    gap: 4px;
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header > button.lobby_profile {
+    position: relative;
+    gap: 9px;
+    padding: 3px 8px 3px 3px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 220ms ease;
+}
+
+html[data-theme] body .app > .lobby.lobby_news_v2 > .lobby_header > button.lobby_profile:is(:hover, :focus-visible) {
+    background: transparent;
+}
+
+.lobby .lobby_profile .lobby_avatar {
+    border-radius: 50%;
+}
+
+.lobby .lobby_profile .titled_nickname {
+    font-size: clamp(13px, 1.4vw, 18px);
+}
+
+.lobby_notice_v2.ui_stage_popup[open] .notice_body {
+    display: grid;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    block-size: clamp(160px, 50dvh, 490px);
+    gap: clamp(8px, 1.6vw, 16px);
+    overflow: hidden;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list,
+.lobby_notice_v2.ui_stage_popup .notice_detail {
+    min-block-size: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 44px;
+    color: var(--stage_caption);
+    cursor: pointer;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_check input {
+    flex: 0 0 17px;
+    inline-size: 17px;
+    block-size: 17px;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #9bacf2;
+}
+
+@media (max-width: 760px) {
+    .lobby .lobby_header_tools {
+        flex: 0 1 auto;
+        margin-inline-start: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .lobby_notice_v2.ui_stage_popup[open] .notice_body {
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .lobby_notice_v2.ui_stage_popup .notice_list {
+        overflow: auto hidden;
+    }
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list {
+    gap: 5px;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list > .ui_button {
+    display: grid;
+    justify-content: start;
+    align-content: center;
+    gap: 3px;
+    height: auto;
+    min-height: 54px;
+    padding: 7px 11px;
+    line-height: 1.22;
+    white-space: normal;
+    text-align: start;
+    border: 0;
+    border-radius: 8px;
+    background: #304469;
+    box-shadow: inset 0 1px 0 #dce7ff48, inset 0 -3px 0 #111b32ab;
+    color: #f3f6ff;
+    transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list > .ui_button:is([aria-pressed="true"], :hover, :focus-visible) {
+    background: #4d6394;
+    box-shadow: inset 0 1px 0 #dce7ffa1, inset 0 -3px 0 #172541d1;
+}
+
+.lobby_notice_v2.ui_stage_popup :is(.notice_list, .notice_detail) {
+    scrollbar-width: thin;
+    scrollbar-color: #8c9dc7 #15203a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby_notice_v2.ui_stage_popup .notice_list > .ui_button {
+        transition: none;
+    }
+}
+
+.lobby_spotlight {
+    grid-area: stage;
+    align-self: center;
+    display: grid;
+    min-inline-size: 0;
+    margin: 0;
+    gap: 13px;
+}
+
+.lobby_spotlight .lobby_stage {
+    grid-area: auto;
+    height: clamp(330px, 66dvh, 820px);
+}
+
+.lobby.lobby_news_v2 .lobby_scene {
+    grid-template-areas: "stage hud";
+    grid-template-rows: auto;
+    align-content: center;
+    align-items: center;
+    row-gap: 16px;
+}
+
+.lobby.lobby_news_v2 :is(.deck_play_group .deck_actions, .deck_collect_group) {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lobby_spotlight .deck_collect_group {
+    grid-area: auto;
+    width: min(100%, 430px);
+    margin: 0;
+}
+
+.lobby.lobby_news_v2 :is(.lobby_quick_settings, .lobby_currency).ui_button {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transition: filter 230ms ease;
+}
+
+.lobby.lobby_news_v2 .lobby_profile .titled_nickname {
+    transition: filter 230ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lobby.lobby_news_v2 :is(.lobby_quick_settings, .lobby_currency).ui_button:hover,
+    .lobby.lobby_news_v2 .lobby_profile:hover .titled_nickname {
+        filter: brightness(1.17);
+    }
+}
+
+@media (max-width: 670px) and (orientation: portrait) {
+    .lobby_spotlight {
+        display: contents;
+    }
+
+    .lobby_spotlight .lobby_stage {
+        grid-area: stage;
+        height: clamp(210px, 37dvh, 430px);
+    }
+
+    .lobby_spotlight .deck_collect_group {
+        grid-area: collection;
+        width: 100%;
+    }
+
+    .lobby.lobby_news_v2 .lobby_scene {
+        grid-template-areas: "stage" "hud" "collection";
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .lobby_spotlight {
+        align-self: start;
+    }
+
+    .lobby_spotlight .lobby_stage {
+        position: relative;
+        height: max(190px, calc(100dvh - 132px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby.lobby_news_v2 :is(.lobby_quick_settings, .lobby_currency).ui_button,
+    .lobby.lobby_news_v2 .lobby_profile .titled_nickname {
+        transition: none;
+    }
+}
+
+@media (min-width: 671px) {
+    .lobby.lobby_news_v2 .lobby_scene > :is(.lobby_spotlight, .lobby_hud) {
+        align-self: end;
+    }
+}
+
+@media (orientation: landscape) {
+    .lobby.lobby_news_v2 {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        block-size: 100dvh;
+        min-block-size: 0;
+        overflow: clip;
+    }
+
+    .lobby.lobby_news_v2 .lobby_scene {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 464px);
+        grid-template-rows: minmax(0, 1fr);
+        align-content: stretch;
+        align-items: stretch;
+        min-block-size: 0;
+        margin-block-start: 0;
+    }
+
+    .lobby.lobby_news_v2 .lobby_scene > :is(.lobby_spotlight, .lobby_hud) {
+        align-self: stretch;
+        min-block-size: 0;
+    }
+
+    .lobby_spotlight {
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .lobby_spotlight .lobby_stage {
+        height: auto;
+        min-block-size: 0;
+        align-self: stretch;
+        top: auto;
+    }
+
+    .lobby .lobby_hud {
+        grid-template-rows: auto minmax(0, 1fr);
+        align-content: center;
+    }
+
+    .lobby .deck_event {
+        grid-template-rows: auto minmax(0, 1fr);
+        min-block-size: 0;
+    }
+
+    .lobby .lobby_ad_banner {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        min-block-size: 0;
+        inline-size: min(100%, 464px);
+    }
+
+    .lobby .banner_surface {
+        min-block-size: 0;
+        inline-size: 100%;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .lobby.lobby_news_v2 {
+        padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+    }
+
+    .lobby.lobby_news_v2 .lobby_scene {
+        grid-template-columns: minmax(0, 1fr) minmax(210px, 42%);
+    }
+
+    .lobby.lobby_news_v2 .lobby_header {
+        flex-wrap: nowrap;
+        gap: 5px;
+    }
+
+    .lobby.lobby_news_v2 .lobby_header_tools {
+        flex: 0 0 auto;
+    }
+
+    .lobby .lobby_hud,
+    .lobby_spotlight {
+        gap: 5px;
+    }
+
+    .lobby .deck_online {
+        min-block-size: 68px;
+        padding: 6px 12px;
+        gap: 1px 6px;
+    }
+
+    .lobby .deck_online_title {
+        font-size: clamp(23px, 4.8dvh, 32px);
+    }
+
+    .lobby .deck_collection_entry > span small {
+        display: none;
+    }
+
+    .lobby .deck_collection_entry.ui_button_surface,
+    .lobby .deck_actions .deck_action.ui_button {
+        min-block-size: 38px;
+        padding-block: 3px;
+    }
+
+    .lobby_character_controls {
+        max-inline-size: 100%;
+    }
+
+    .lobby_character_controls > .ui_button {
+        flex: 0 0 36px;
+        inline-size: 36px;
+        min-block-size: 36px;
+    }
+
+    .lobby_character_counter {
+        gap: 3px 5px;
+        font-size: 12px;
+    }
+
+    .lobby .lobby_ad_banner {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .lobby .banner_surface {
+        aspect-ratio: auto;
+    }
+
+    .lobby .banner_pager {
+        position: absolute;
+        inset: auto auto 3px 4px;
+        padding-inline: 2px;
+        border-radius: 8px;
+        background: var(--surface);
+    }
+
+    .lobby .banner_pager .ui_arrow {
+        min-inline-size: 32px;
+        min-block-size: 32px;
+    }
+}
+
+@media (orientation: landscape) {
+    .lobby .deck_banner_slot {
+        display: grid;
+        align-items: end;
+        justify-items: start;
+        container-type: size;
+        min-block-size: 0;
+    }
+
+    .lobby .deck_banner_slot .lobby_ad_banner {
+        inline-size: min(100%, 464px, max(0px, calc((100cqh - 44px) * 44 / 25)));
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    .lobby .deck_banner_slot .lobby_ad_banner {
+        inline-size: min(100%, max(0px, calc(100cqh * 44 / 25)));
+    }
+
+    .lobby .deck_banner_slot .banner_surface {
+        aspect-ratio: 44 / 25;
+    }
+
+    .lobby .lobby_event_links .lobby_news_button {
+        min-block-size: 36px;
+    }
+}
+
+.lobby_notice_v2 .notice_footer {
+    justify-content: flex-start;
+    padding-inline: 3px;
+    border-block-start: 1px solid color-mix(in srgb, var(--stage_edge) 42%, transparent);
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list,
+.lobby_notice_v2.ui_stage_popup .notice_detail {
+    min-inline-size: 0;
+    scrollbar-gutter: stable;
+}
+
+.lobby_notice_v2.ui_stage_popup .notice_list {
+    grid-auto-rows: max-content;
+    padding-inline-end: 3px;
+}
+
+.lobby.lobby_news_v2 {
+    --lobby_control_surface: color-mix(in srgb, var(--surface) 82%, #18223e);
+}
+
+.lobby.lobby_news_v2 :is(.lobby_character_controls, .banner_pager) {
+    background: var(--lobby_control_surface);
+}
+
+.lobby.lobby_news_v2 .lobby_stage_marquee {
+    pointer-events: none;
+    opacity: .42;
+}
+
+@media (max-width: 600px) {
+    .lobby_notice_v2.ui_stage_popup .notice_list {
+        scrollbar-gutter: auto;
+        padding-inline-end: 4px;
+    }
+}
+
+.lobby_stage .lobby_reaction_layer {
+    position: absolute;
+    z-index: 2;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, #f9f7ff 0 6%, currentColor 11%, transparent 67%);
+}
+
+/* Profile feedback and secondary match surfaces use the shared client states. */
+.lobby.lobby_news_v2 .lobby_header .lobby_profile {
+    align-items: center;
+    gap: clamp(8px, 1vw, 13px);
+}
+
+html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_profile .lobby_identity {
+    gap: 4px;
+    justify-items: start;
+}
+
+.lobby.lobby_news_v2 .lobby_header .lobby_profile > .lobby_avatar {
+    flex: none;
+}
+
+html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager {
+    isolation: isolate;
+    inset: auto auto 4px 7px;
+    min-block-size: 0;
+    padding: 0;
+    gap: 0;
+    color: #fbfaff;
+    background: transparent;
+    box-shadow: none;
+}
+
+html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager::before {
+    content: "";
+    position: absolute;
+    inset: 8px 2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: #282835;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager > span {
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager > .ui_button {
+    inline-size: 44px;
+    block-size: 44px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border-radius: inherit;
+    color: inherit;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    translate: none;
+    transition: color var(--motion_time, 180ms) var(--nova_curve);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager > .ui_button:hover:not(:disabled) {
+        color: #b9dcff;
+        background: transparent;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app > .lobby.lobby_news_v2 :is(.deck_collect_group .deck_collection_entry.ui_button, .banner_pager > .ui_button) {
+        transition: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+    html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager {
+        inset-block-end: -10px;
+    }
+
+    html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager::before {
+        inset-block: 5px 16px;
+    }
+
+    html[data-theme]:root body .app > .lobby.lobby_news_v2 .lobby_ad_banner .banner_pager > :is(span, .ui_arrow > svg) {
+        translate: 0 -5px;
+    }
+}

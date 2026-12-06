@@ -1,0 +1,1307 @@
+.pastel_gate_form {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    gap: 10px;
+    padding: 8px clamp(18px, 4vw, 40px) 18px;
+}
+
+.pastel_gate_fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 13px 16px;
+}
+
+.pastel_gate_field {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-inline-size: 0;
+    color: var(--control_ink);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+html[data-theme]:root body .app .entry .pastel_gate :is(.auth_textwell, #auth_new_password) {
+    min-block-size: 40px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--control_ink);
+    background: color-mix(in srgb, var(--control_pool) 90%, var(--control_focus));
+    box-shadow: none;
+    transition: background-color 180ms var(--hall_curve);
+}
+
+html[data-theme]:root body .app .entry .pastel_gate :is(.auth_textwell, #auth_new_password):focus-within {
+    background: color-mix(in srgb, var(--control_pool) 82%, var(--control_focus));
+    box-shadow: none;
+}
+
+html[data-theme]:root body .app .entry .pastel_gate .auth_textwell input:not([type="checkbox"]) {
+    min-block-size: 40px;
+    color: var(--control_ink);
+    font-size: 13px;
+    text-align: start;
+    padding-inline: 0;
+    box-shadow: none;
+}
+
+.pastel_gate .auth_textwell input::placeholder,
+.pastel_gate .auth_password_rules {
+    color: var(--control_dim);
+    font-weight: 550;
+    opacity: 1;
+}
+
+.pastel_gate .auth_field_icon {
+    display: none;
+}
+
+html[data-theme]:root body .app .entry .pastel_gate :is(.auth_availability, .auth_password_toggle, .auth_policy_open) {
+    min-block-size: 40px;
+    padding: 0 5px;
+    color: var(--control_focus);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pastel_gate .auth_check_row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    min-inline-size: 0;
+}
+
+.pastel_gate .auth_check_row .auth_textwell,
+.pastel_gate .auth_check_row input {
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.pastel_gate[data-mode="register"] .auth_check_row .auth_field_icon {
+    display: none;
+}
+
+.pastel_gate .auth_check_row .auth_availability {
+    align-self: stretch;
+    overflow: hidden;
+}
+
+.pastel_gate_actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(115px, .45fr);
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.pastel_gate_actions .auth_inline_notice {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+}
+
+.pastel_gate_actions :is(.auth_remember_account, .auth_join_notice) {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+}
+
+.pastel_gate_actions .auth_join_notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+html[data-theme]:root body .app .entry .pastel_gate .auth_submit.ui_button_primary {
+    grid-column: 2;
+    grid-row: 2;
+    min-block-size: 42px;
+    margin: 0;
+    border-radius: 7px;
+}
+
+.pastel_support {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    gap: 7px;
+}
+
+.pastel_support > h2 {
+    margin: 0;
+}
+
+.pastel_support .pastel_support_form {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.pastel_support .pastel_support_form > fieldset {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    min-inline-size: 0;
+    border: 0;
+}
+
+.pastel_support :is(.pastel_support_topic, .pastel_support_note) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 5px;
+    min-inline-size: 0;
+}
+
+.pastel_support :is(.pastel_support_topic, .pastel_support_note) output {
+    color: var(--control_dim);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+}
+
+html[data-theme]:root body .app .pastel_support #support_subject,
+html[data-theme]:root body .app .pastel_support #support_body {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--control_ink);
+    background: var(--control_quiet);
+    box-shadow: inset 0 -1px color-mix(in srgb, var(--control_focus) 36%, transparent);
+}
+
+html[data-theme]:root body .app .pastel_support :is(#support_subject, #support_body):focus {
+    box-shadow: inset 0 -2px var(--control_focus);
+}
+
+.pastel_support #support_subject {
+    min-block-size: 40px;
+}
+
+.pastel_support #support_body {
+    min-block-size: 78px;
+    resize: vertical;
+    line-height: 1.52;
+}
+
+.pastel_support .pastel_support_send {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.pastel_support_send > :is([role="alert"], [role="status"]) {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.pastel_support_send > button {
+    grid-column: 2;
+    grid-row: 1;
+    min-block-size: 42px;
+}
+
+.pastel_support_send > small {
+    color: var(--control_dim);
+}
+
+.pastel_support #support_capture {
+    max-inline-size: 100%;
+    min-block-size: 40px;
+    border: 0;
+    color: var(--control_dim);
+    background: transparent;
+}
+
+.pastel_support #support_capture::file-selector-button {
+    min-block-size: 36px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--control_ink);
+    background: var(--control_quiet);
+    cursor: pointer;
+}
+
+html[data-theme]:root body .app .pastel_settings .pastel_support_form > fieldset {
+    grid-template-columns: minmax(190px, min(40%, 260px)) minmax(0, 1fr);
+    gap: 8px 15px;
+}
+
+.pastel_support_category {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+}
+
+html[data-theme]:root body .app .pastel_support #support_category {
+    display: block;
+    width: 100%;
+    min-inline-size: 0;
+    min-block-size: 41px;
+    padding: 6px 9px;
+    border: 1px solid var(--control_line);
+    border-radius: 6px;
+    background: var(--control_quiet);
+    color: var(--control_ink);
+    font: inherit;
+    font-weight: 700;
+    color-scheme: light;
+
+    &:focus-visible {
+        outline: none;
+        outline-offset: 2px;
+    }
+
+    > option {
+        background: var(--control_pool);
+        color: var(--control_ink);
+    }
+}
+
+html[data-theme="dark"]:root body .app .pastel_support #support_category {
+    color-scheme: dark;
+}
+
+.pastel_support_category > span {
+    display: block;
+    margin-block-end: 5px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.pastel_support .pastel_support_form :is(.pastel_support_note, .support_attachment) {
+    grid-column: 1 / -1;
+}
+
+@media (orientation: portrait) and (max-width: 670px) {
+    html[data-theme]:root body .app .pastel_settings .pastel_support_form > fieldset {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 440px) {
+    .pastel_support > h2 {
+        font-size: 18px;
+    }
+
+    .pastel_support,
+    .pastel_support .pastel_support_form {
+        gap: 5px;
+    }
+
+    html[data-theme]:root body .app .pastel_support #support_body {
+        min-block-size: 56px;
+        block-size: 56px;
+    }
+}
+
+html[data-theme]:root body .app .pastel_settings .pastel_support_send > .ui_button {
+    min-block-size: 40px;
+}
+
+/* Settings has its own animated switch; the table-side control remains untouched. */
+/* Admission desk, settings book and first match story share the same hall material. */
+.pastel_scene:is(.hall_gate, .hall_settings),
+.hall_story,
+.hall_onboard {
+    --control_ink: var(--hall_ink, var(--stage_ink));
+    --control_dim: var(--hall_dim, var(--stage_subtle));
+    --control_pool: var(--hall_face, var(--stage_pool));
+    --control_quiet: color-mix(in srgb, var(--control_pool) 89%, var(--control_ink));
+    --control_focus: var(--hall_signal, var(--stage_focus));
+    --control_wash: color-mix(in srgb, var(--control_pool) 84%, var(--control_focus));
+    --control_curve: cubic-bezier(.21, .68, .34, 1);
+    --control_line: color-mix(in srgb, var(--control_ink) 20%, transparent);
+}
+
+html[data-theme]:root body .app :is(.hall_settings, .hall_gate, .hall_story) :is(a, button, select):focus-visible {
+    outline: none;
+    outline-offset: 2px;
+}
+
+html[data-theme]:root body .app .hall_settings.pastel_scene {
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    color: var(--control_ink);
+}
+
+html[data-theme]:root body .app .hall_settings > .hall_settings_top {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    justify-self: center;
+    column-gap: clamp(10px, 2.2vw, 28px);
+    inline-size: min(100%, 76ch);
+    min-block-size: clamp(39px, 8dvh, 68px);
+    margin: 0 auto;
+    padding-inline: 6px;
+}
+
+html[data-theme]:root body .app .hall_settings_top > h1 {
+    display: block;
+    color: var(--control_ink);
+    min-inline-size: 0;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(20px, 4dvh, 36px);
+    line-height: 1.08;
+    letter-spacing: -.038em;
+    word-break: keep-all;
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .app .hall_settings_home {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 5px;
+    min-block-size: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--control_dim);
+    font: inherit;
+    font-size: clamp(12px, 1vw, 15px);
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.hall_settings_home svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: var(--control_focus);
+}
+
+@media (hover: hover) {
+    html[data-theme]:root body .app .hall_settings_home:hover {
+        color: var(--control_focus);
+    }
+}
+
+.hall_settings_book {
+    justify-self: center;
+    width: min(100%, 76ch);
+    min-height: 0;
+    padding: 5px 6px clamp(6px, 2dvh, 22px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--control_focus) transparent;
+    scrollbar-gutter: stable;
+    animation: hall_sheet_open .22s var(--control_curve) both;
+}
+
+@keyframes hall_sheet_open {
+    from { opacity: .48; }
+    to { opacity: 1; }
+}
+
+.hall_settings_heading {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    margin-bottom: clamp(8px, 2dvh, 18px);
+}
+
+.hall_settings_heading > button {
+    color: var(--control_focus);
+    justify-self: start;
+    font-weight: 750;
+    font-size: 13px;
+    letter-spacing: .012em;
+}
+
+.hall_settings_heading > h2 {
+    margin: 0;
+    color: var(--control_ink);
+    font-size: clamp(19px, 4.2dvh, 37px);
+    line-height: 1.06;
+    letter-spacing: -.036em;
+}
+
+.hall_settings_heading > h2:focus {
+    outline: none;
+}
+
+.hall_settings_index ul {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hall_settings_index li + li {
+    border-block-start: 1px solid var(--control_line);
+}
+
+html[data-theme]:root body .app .hall_settings_index li > button {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: clamp(8px, 2vw, 22px);
+    text-align: start;
+    width: 100%;
+    min-height: clamp(48px, 8dvh, 74px);
+    padding: 5px clamp(6px, 2vw, 16px);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--control_ink);
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+.hall_settings_index li > button svg {
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--control_focus);
+}
+
+.hall_settings_index li > button :is(strong, small) {
+    display: block;
+    line-height: 1.25;
+}
+
+.hall_settings_index li > button strong {
+    font-size: clamp(13px, 2.4dvh, 17px);
+    font-weight: 800;
+}
+
+.hall_settings_index li > button small {
+    margin-block-start: 3px;
+    color: var(--control_dim);
+    font-size: clamp(11px, 1.9dvh, 13px);
+}
+
+@media (hover: hover) {
+    html[data-theme]:root body .app .hall_settings_index li > button:hover {
+        background: var(--control_wash);
+        color: var(--control_focus);
+    }
+}
+
+html[data-theme]:root body .app .hall_settings_index li > button:active {
+    box-shadow: inset 0 2px color-mix(in srgb, var(--control_ink) 15%, transparent);
+}
+
+html[data-theme]:root body .app .hall_settings_back {
+    min-height: 36px;
+    padding: 3px 6px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hall_settings_controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: color-mix(in srgb, var(--control_pool) 86%, transparent);
+    border-radius: 12px;
+    padding-inline: clamp(12px, 3.6vw, 30px);
+    padding-block: 6px;
+}
+
+html[data-theme]:root body .app .hall_settings_controls > :is(.settings_row, .stellar_setting_card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 10px;
+    min-height: clamp(48px, 7.8dvh, 68px);
+    padding: 7px 0;
+    margin: 0;
+    background: transparent;
+    color: var(--control_ink);
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-theme]:root body .app .hall_settings_controls > :is(.settings_row, .stellar_setting_card) + :is(.settings_row, .stellar_setting_card) {
+    border-block-start: 0;
+}
+
+html[data-theme]:root body .app .hall_settings_controls > .stellar_volume_card {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hall_settings_controls :is(.stellar_setting_copy, .settings_row > div) {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+    align-content: center;
+}
+
+.hall_settings_controls :is(.stellar_setting_copy, .settings_row > div) > strong {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.hall_settings_controls :is(.stellar_setting_copy p, .settings_row small) {
+    display: block;
+    margin: 0;
+    color: var(--control_dim);
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.hall_settings_controls :is(.stellar_setting_control, .settings_row > .settings_action) {
+    justify-self: end;
+    align-self: center;
+}
+
+.hall_settings_controls .pastel_support {
+    margin-block: 9px;
+}
+
+.hall_settings_controls .pastel_support > h2 {
+    display: none;
+}
+
+/* The form has one link to its alternate route. No tabs or segmented controls. */
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    position: fixed;
+    display: grid;
+    grid-template:
+        "portrait introduction" auto
+        "portrait fields" minmax(0, 1fr) / clamp(130px, 34%, 318px) minmax(0, 1fr);
+    inline-size: min(94vw, 755px);
+    // Keep the modal, backdrop and full-height artwork anchored across form modes.
+    block-size: min(568px, calc(100dvh - 18px));
+    max-block-size: calc(100dvh - 18px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--control_pool);
+    color: var(--control_ink);
+    overflow: hidden;
+    box-shadow: 0 15px 58px #141f2d55;
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate::backdrop {
+    background: #121c2f9e;
+}
+
+.hall_gate > .pastel_gate_header {
+    grid-area: introduction;
+    padding: clamp(9px, 3.3dvh, 33px) 41px 4px clamp(13px, 3vw, 35px);
+    position: relative;
+    z-index: 2;
+}
+
+.hall_gate > .pastel_gate_art {
+    grid-area: portrait;
+    position: relative;
+    inset: auto;
+    isolation: isolate;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 43% 27%, var(--control_wash), transparent 72%),
+        color-mix(in srgb, var(--control_pool) 86%, var(--hall_rose, #c1a19b));
+}
+
+.hall_gate .pastel_gate_art .nova_stage_orbit {
+    inset: 8% -15% auto auto;
+    inline-size: 130%;
+    color: var(--control_focus);
+    opacity: .28;
+}
+
+html[data-theme]:root body .app .entry .hall_gate .pastel_gate_art .auth_portrait {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 94%;
+    object-position: center 35%;
+}
+
+.hall_gate .pastel_gate_intro h1 {
+    margin: 0 0 4px;
+    color: var(--control_ink);
+    font-size: clamp(22px, 5dvh, 41px);
+    letter-spacing: -.045em;
+    line-height: 1.04;
+    outline: none;
+}
+
+.hall_gate .pastel_gate_intro p {
+    margin: 0;
+    color: var(--control_dim);
+    font-size: clamp(11px, 2.1dvh, 14px);
+    line-height: 1.35;
+}
+
+html[data-theme]:root body .app .entry .hall_gate .hall_gate_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 34px;
+    color: var(--control_focus);
+    text-decoration: none;
+    font-size: clamp(11px, 2.1dvh, 14px);
+    font-weight: 760;
+}
+
+html[data-theme]:root body .app .entry .hall_gate .hall_gate_link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+html[data-theme]:root body .app .entry .hall_gate .auth_close {
+    position: absolute;
+    inset: 6px 6px auto auto;
+    color: var(--control_ink);
+}
+
+.hall_gate > .pastel_gate_form {
+    grid-area: fields;
+    padding: 4px clamp(13px, 3vw, 35px) 9px;
+    margin: 0;
+    align-content: start;
+    grid-template-rows: max-content auto;
+    overflow: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--control_focus) transparent;
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+    .hall_settings_heading {
+        gap: 4px;
+        margin-bottom: 5px;
+    }
+
+    .hall_settings_index li > button small {
+        display: none;
+    }
+
+    html[data-theme]:root body .app .hall_settings_index li > button {
+        min-height: 33px;
+    }
+
+    html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+        grid-template-columns: clamp(110px, 25%, 230px) minmax(0, 1fr);
+        block-size: calc(100dvh - 10px);
+        max-block-size: calc(100dvh - 10px);
+    }
+
+    .hall_gate > .pastel_gate_header {
+        padding-top: 7px;
+        padding-bottom: 1px;
+    }
+
+    html[data-theme]:root body .app .entry .hall_gate .hall_gate_link {
+        min-block-size: 28px;
+    }
+
+    .hall_gate > .pastel_gate_form {
+        padding-block: 0 4px;
+        gap: 3px;
+    }
+
+    .hall_gate .pastel_gate_fields {
+        row-gap: 4px;
+    }
+
+    .hall_gate .pastel_gate_field {
+        gap: 2px;
+    }
+
+    html[data-theme]:root body .app .entry .hall_gate :is(.auth_textwell, #auth_new_password, .auth_availability, .auth_policy_open, .auth_password_toggle),
+    html[data-theme]:root body .app .entry .hall_gate .auth_textwell input:not([type="checkbox"]) {
+        min-block-size: 32px;
+    }
+
+    html[data-theme]:root body .app .entry .hall_gate .auth_submit.ui_button_primary {
+        min-block-size: 36px;
+    }
+}
+
+@media (max-width: 535px) and (orientation: portrait) {
+    html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+        grid-template: "introduction" auto "fields" minmax(0,1fr) / minmax(0, 1fr);
+    }
+
+    .hall_gate > .pastel_gate_art {
+        display: none;
+    }
+
+    .hall_gate .pastel_gate_fields,
+    .hall_gate[data-mode="register"] .pastel_gate_fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* The lesson reads in page order, with one deliberate next action per chapter. */
+html[data-theme]:root body .app .hall_story {
+    width: min(1280px, 100%);
+    color: var(--control_ink);
+}
+
+html[data-theme]:root body .app .hall_story .beginner_guide_header {
+    margin-bottom: clamp(8px, 2.6dvh, 25px);
+}
+
+.hall_story .hall_story_tag {
+    color: var(--control_ink);
+    font-weight: 850;
+}
+
+html[data-theme]:root body .app .hall_story .hall_story_tag > span {
+    color: var(--control_focus);
+}
+
+html[data-theme]:root body .app .hall_story .beginner_guide_scene {
+    grid-template-columns: minmax(154px, .82fr) minmax(0, 2.18fr);
+    align-items: center;
+}
+
+.hall_story .beginner_copy {
+    border-inline-start: 2px solid var(--control_line);
+    padding-inline-start: clamp(6px, 1.2vw, 16px);
+}
+
+html[data-theme]:root body .app .hall_story .beginner_copy p {
+    color: var(--control_dim);
+}
+
+html[data-theme]:root body .app .hall_story .beginner_copy .beginner_kicker {
+    color: var(--control_focus);
+}
+
+html[data-theme]:root body .app .hall_story :is(.beginner_tile_lesson, .beginner_win_lesson) {
+    background: var(--control_pool);
+    color: var(--control_ink);
+    border-color: var(--control_line);
+}
+
+html[data-theme]:root body .app dialog.hall_onboard {
+    background: var(--control_pool);
+    color: var(--control_ink);
+}
+
+html[data-theme]:root body .app dialog.hall_onboard > .beginner_kicker {
+    color: var(--control_focus);
+}
+
+@media (max-width: 535px) and (orientation: portrait) {
+    html[data-theme]:root body .app .hall_story .beginner_guide_scene {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.hall_settings_book, .hall_settings_index li > button) {
+        animation: none;
+        transition: none;
+    }
+}
+
+.hall_settings_book:has(.hall_settings_document) {
+    scroll-padding-block-start: clamp(64px, 13dvh, 101px);
+}
+
+.hall_settings_document > .hall_settings_heading {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-bottom: 0;
+    padding-block: 2px 9px;
+    background: var(--hall_bg, var(--control_pool));
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+    html[data-theme]:root body .app .hall_settings_back {
+        min-height: 27px;
+    }
+
+    .hall_settings_document > .hall_settings_heading {
+        padding-bottom: 5px;
+    }
+}
+
+html[data-theme]:root body .app .hall_settings.pastel_scene,
+html[data-theme]:root body .app .hall_story {
+    background:
+        radial-gradient(ellipse at 89% 59%, color-mix(in srgb, var(--control_focus) 11%, transparent), transparent 59%),
+        linear-gradient(128deg, var(--control_pool), var(--hall_bg, var(--stage_base)));
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] .auth_submit.ui_button_primary {
+    background: #d8e2f3;
+    color: #354767;
+    box-shadow: inset 0 -2px #a5b5d1;
+    transition: background-color 175ms var(--hall_curve), box-shadow 175ms var(--hall_curve);
+
+    &:hover:not(:disabled,:active) {
+        background: #cbd9ef;
+        box-shadow: inset 0 -2px #a5b5d1;
+        filter: none;
+    }
+
+    &:active:not(:disabled) {
+        background: #c4d1e7;
+        box-shadow: inset 0 2px #a5b5d1;
+        filter: none;
+    }
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] .auth_submit.ui_button_primary:disabled {
+    filter: saturate(.42);
+}
+
+html[data-theme]:root body .app .hall_settings .hall_settings_document {
+    .hall_settings_heading {
+        background: color-mix(in srgb, var(--hall_bg) 94%, var(--hall_face));
+        padding: clamp(4px, 1.25dvh, 12px) clamp(10px, 1.7vw, 20px);
+        border-radius: 8px 8px 0 0;
+    }
+
+    .hall_settings_heading h2 {
+        font-size: clamp(22px, 4.35dvh, 35px);
+        margin: 2px 0 0;
+    }
+
+    .hall_settings_controls > :is(.settings_row, .stellar_setting_card) + :is(.settings_row, .stellar_setting_card) {
+        border-color: color-mix(in srgb, var(--control_dim) 28%, transparent);
+    }
+
+    .stellar_volume_slider {
+        --volume_base: color-mix(in srgb, var(--hall_dim) 25%, var(--hall_face));
+        --volume_fill: var(--hall_signal);
+        --volume_thumb: var(--hall_play_high);
+        appearance: none;
+        min-block-size: 26px;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: none;
+            outline-offset: 2px;
+        }
+
+        &::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 99px;
+            background: linear-gradient(to right, var(--volume_fill) var(--volume_level), var(--volume_base) var(--volume_level));
+        }
+
+        &::-moz-range-track {
+            height: 5px;
+            border-radius: 99px;
+            background: linear-gradient(to right, var(--volume_fill) var(--volume_level), var(--volume_base) var(--volume_level));
+        }
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            margin-top: -5px;
+            border-radius: 50%;
+            border: 2px solid var(--hall_signal);
+            background: var(--volume_thumb);
+            transition: scale 150ms ease;
+        }
+
+        &::-moz-range-thumb {
+            width: 11px;
+            height: 11px;
+            border: 2px solid var(--hall_signal);
+            background: var(--volume_thumb);
+            border-radius: 50%;
+            transition: scale 150ms ease;
+        }
+
+        &:active::-webkit-slider-thumb {
+            scale: 1.16;
+        }
+
+        &:active::-moz-range-thumb {
+            scale: 1.16;
+        }
+    }
+}
+
+html[data-theme]:root body .app .hall_settings .hall_settings_document {
+    --sheet_inline: clamp(16px, 3.4vw, 30px);
+
+    .hall_settings_heading {
+        padding: clamp(7px, 1.6dvh, 15px) var(--sheet_inline);
+        margin: 0;
+        background: var(--control_pool);
+    }
+
+    .hall_settings_controls {
+        padding: clamp(5px, 1.5dvh, 14px) var(--sheet_inline) clamp(12px, 2.8dvh, 26px);
+        row-gap: clamp(4px, 1.1dvh, 10px);
+    }
+
+    .hall_settings_controls > :is(.settings_row, .stellar_setting_card) {
+        min-block-size: clamp(43px, 7.2dvh, 66px);
+        padding-block: clamp(3px, 1dvh, 8px);
+        column-gap: clamp(10px, 2.5vw, 20px);
+    }
+
+    .hall_settings_controls > .stellar_volume_card {
+        min-block-size: 0;
+        row-gap: clamp(5px, 1.25dvh, 12px);
+    }
+
+    .hall_settings_controls > :not(.stellar_volume_card) + .stellar_volume_card {
+        margin-block-start: clamp(3px, 1.5dvh, 14px);
+    }
+}
+
+html[data-theme]:root body .app .hall_settings > .hall_settings_top {
+    min-block-size: clamp(38px, 7.3dvh, 66px);
+}
+
+.hall_gate[data-mode="login"] .auth_check_row {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+}
+
+
+html[data-theme]:root body .app .hall_settings .hall_settings_document[data-sheet="display"] {
+    .hall_display_tools {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(10px, 2vw, 20px);
+        margin-block-start: clamp(3px, 1.6dvh, 15px);
+    }
+
+    .hall_display_tools > .settings_row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: clamp(41px, 7.4dvh, 64px);
+        padding: 6px clamp(6px, 1.3vw, 15px);
+        border: 0;
+        border-radius: 6px 13px 6px 13px;
+        margin: 0;
+        background: color-mix(in srgb, var(--control_pool) 80%, var(--control_focus));
+    }
+
+    .hall_display_tools .settings_action.ui_button {
+        min-width: max-content;
+        background: var(--control_pool);
+        color: var(--control_ink);
+        border: 0;
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--control_ink) 26%, transparent);
+        transition: color 190ms ease, box-shadow 190ms ease, background-color 190ms ease;
+
+        &:is(:hover, :focus-visible):not(:disabled) {
+            background: var(--control_pool);
+            color: var(--control_ink);
+            box-shadow: inset 0 -2px var(--control_focus);
+            filter: none;
+        }
+
+        &:active:not(:disabled) {
+            box-shadow: inset 0 2px color-mix(in srgb, var(--control_ink) 26%, transparent);
+        }
+    }
+
+    @media (max-width: 540px) {
+        .hall_display_tools {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 7px;
+        }
+    }
+}
+
+/* Persistent game options rail, using the same material and title as the other lobby rooms. */
+html[data-theme]:root body .app > .hall_settings.options_deck {
+    --options_width: 1080px;
+    --options_surface: color-mix(in srgb, var(--control_pool) 92%, var(--control_focus));
+    --options_active: color-mix(in srgb, var(--control_pool) 77%, var(--control_focus));
+    --options_hover: color-mix(in srgb, var(--control_pool) 88%, var(--control_focus));
+    --options_shadow: color-mix(in srgb, var(--control_ink) 14%, transparent);
+    --options_step: clamp(8px, 1.3dvh, 13px);
+    gap: clamp(7px, 1.9dvh, 18px);
+    background: radial-gradient(ellipse at 12% 1%, var(--options_surface), transparent 54%), var(--hall_bg);
+
+    > .page_header.game_scene_header {
+        inline-size: min(100%, var(--options_width));
+        margin-inline: auto;
+        padding-inline: 0;
+    }
+
+    .options_deck_body {
+        display: grid;
+        grid-template-columns: clamp(152px, 24%, 236px) minmax(0, 1fr);
+        align-items: stretch;
+        gap: clamp(7px, 1.8vw, 20px);
+        inline-size: min(100%, var(--options_width));
+        block-size: min(100%, 620px);
+        min-block-size: 0;
+        justify-self: center;
+    }
+
+    .options_deck_channels {
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--control_focus) transparent;
+    }
+
+    .options_deck_channels ul {
+        display: grid;
+        gap: clamp(4px, 1.1dvh, 9px);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .options_deck_channels button {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(6px, 1.4vw, 13px);
+        inline-size: 100%;
+        min-block-size: clamp(37px, 7.7dvh, 59px);
+        padding: 3px clamp(6px, 1.4vw, 15px);
+        border: none;
+        border-radius: 5px 13px 5px 5px;
+        background: color-mix(in srgb, var(--control_pool) 70%, transparent);
+        box-shadow: inset 0 -2px var(--options_shadow);
+        color: var(--control_dim);
+        font: inherit;
+        font-size: clamp(12px, 2.25dvh, 17px);
+        text-align: start;
+        cursor: pointer;
+        transition: color .19s var(--control_curve), background-color .19s var(--control_curve), box-shadow .19s var(--control_curve);
+
+        strong {
+            font-weight: 740;
+            word-break: keep-all;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not([aria-pressed="true"]) {
+                background: var(--options_hover);
+                color: var(--control_ink);
+                box-shadow: inset 0 -2px var(--control_focus);
+            }
+        }
+
+        &[aria-pressed="true"] {
+            background: var(--options_active);
+            box-shadow: inset 3px 0 var(--control_focus), inset 0 -2px var(--options_shadow);
+            color: var(--control_ink);
+        }
+
+        &:active {
+            box-shadow: inset 0 2px var(--options_shadow);
+        }
+    }
+
+    .options_deck_icon {
+        display: grid;
+        place-items: center;
+        inline-size: clamp(20px, 4.3dvh, 34px);
+        aspect-ratio: 1;
+        color: var(--control_focus);
+
+        svg {
+            inline-size: 64%;
+            block-size: auto;
+        }
+    }
+
+    .options_deck_panel {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-inline-size: 0;
+        min-block-size: 0;
+        align-self: stretch;
+        overflow: hidden;
+        border-radius: 8px 18px 8px 8px;
+        background: var(--control_pool);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--control_ink) 9%, transparent);
+    }
+
+    .options_deck_panel > .hall_settings_heading {
+        position: static;
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 1.3vw, 12px);
+        padding: clamp(7px, 1.7dvh, 15px) clamp(9px, 2.4vw, 26px);
+        margin: 0;
+        background: linear-gradient(110deg,
+            color-mix(in srgb, var(--options_surface) 83%, var(--hall_signal)),
+            color-mix(in srgb, var(--options_surface) 93%, var(--hall_signal)));
+        border-radius: 0;
+    }
+
+    .options_deck_panel > .hall_settings_heading :is(h2, p) {
+        margin: 0;
+    }
+
+    .options_deck_panel > .hall_settings_heading h2 {
+        font-size: clamp(15px, 3.15dvh, 25px);
+        font-weight: 820;
+        line-height: 1.14;
+        letter-spacing: -.027em;
+        color: var(--control_ink);
+    }
+
+    .options_deck_panel > .hall_settings_heading p {
+        margin-top: 3px;
+        color: var(--control_dim);
+        font-size: clamp(10px, 1.7dvh, 13px);
+        line-height: 1.22;
+    }
+
+    .options_deck_panel > .hall_settings_controls {
+        align-content: start;
+        align-items: start;
+        min-block-size: 0;
+        min-inline-size: 0;
+        padding: var(--options_step) clamp(9px, 2.4vw, 26px);
+        row-gap: clamp(2px, .85dvh, 8px);
+        overflow: auto;
+        background: transparent;
+        border-radius: 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--control_focus) transparent;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .options_deck_panel > .hall_settings_controls {
+            animation: options_panel_reveal 210ms var(--control_curve) both;
+        }
+    }
+
+    @media (max-height: 455px) and (orientation: landscape) {
+        .options_deck_body { grid-template-columns: clamp(138px, 23%, 191px) minmax(0, 1fr); }
+        .options_deck_channels button { min-block-size: clamp(33px, 8.6dvh, 42px); }
+        .options_deck_panel > .hall_settings_heading p { margin-top: 2px; }
+    }
+
+    @media (max-width: 480px) and (orientation: portrait) {
+        .options_deck_body {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr);
+        }
+
+        .options_deck_channels ul {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 3px;
+        }
+
+        .options_deck_channels button {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            gap: 1px;
+            padding: 3px 2px;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .options_deck_channels button[aria-pressed="true"] {
+            box-shadow: inset 0 -2px var(--control_focus);
+        }
+    }
+}
+
+@keyframes options_panel_reveal {
+    from { opacity: .22; translate: 5px 0; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+html[data-theme]:root body .app .pastel_settings .pastel_support .pastel_support_form {
+    --support_field_hot: color-mix(in srgb, var(--control_quiet) 83%, var(--control_focus));
+    --support_action_hot: color-mix(in srgb, var(--control_pool) 68%, var(--control_focus));
+    --support_send_hot: color-mix(in srgb, var(--control_pool) 56%, var(--control_focus));
+
+    :is(#support_subject, #support_body, .hall_select, .ui_button) {
+        transition: background-color 180ms var(--control_curve, ease), color 180ms var(--control_curve, ease), box-shadow 180ms var(--control_curve, ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        :is(#support_subject, #support_body, .pastel_support_category > .hall_select):hover:not(:disabled) {
+            background-color: var(--support_field_hot);
+            color: var(--control_ink);
+            filter: none;
+        }
+
+        :is(.support_connection, .support_capture) > .ui_button:hover:not(:disabled) {
+            background: var(--support_action_hot);
+            color: var(--control_ink);
+            filter: none;
+        }
+
+        .pastel_support_send > .ui_button:hover:not(:disabled) {
+            background: var(--support_send_hot);
+            color: var(--control_ink);
+            filter: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(#support_subject, #support_body, .hall_select, .ui_button) {
+            transition: none;
+        }
+    }
+}
+
+html[data-motion="off"]:root body .app .pastel_settings .pastel_support .pastel_support_form :is(#support_subject, #support_body, .hall_select, .ui_button) {
+    transition: none;
+}
+
+
+html[data-theme]:root body .app .pastel_settings .pastel_support_form > fieldset {
+    :is(.pastel_support_category, .pastel_support_topic) {
+        align-self: start;
+        align-content: start;
+        grid-template-rows: 17px auto;
+        row-gap: 6px;
+    }
+
+    .pastel_support_category > span,
+    .pastel_support_topic > :is(label, output) {
+        align-self: center;
+        margin: 0;
+        line-height: 17px;
+    }
+
+    .pastel_support_category > .hall_select,
+    .pastel_support_topic > #support_subject {
+        align-self: start;
+        box-sizing: border-box;
+        block-size: clamp(36px, 6dvh, 44px);
+        min-block-size: 0;
+        max-block-size: none;
+        margin: 0;
+    }
+}

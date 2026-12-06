@@ -1,0 +1,708 @@
+
+/* Popup windows share the hall's palette and spacing. Fullscreen scene
+   transitions and the image itself stay untouched. */
+html[data-theme]:root {
+    --popup_surface: #f4f7fc;
+    --popup_inset: #e8eef7;
+    --popup_well: #edf2fa;
+    --popup_highlight: #dce7f6;
+    --popup_edge: #8ca2c24d;
+    --popup_light: #d2e4ff8a;
+    --popup_scrim: #1c2a4291;
+    --popup_shadow: 0 22px 58px #15253d4d;
+    --popup_radius: 14px;
+    --popup_pad: clamp(13px, 2.3vw, 27px);
+    --popup_gap: clamp(9px, 1.75dvh, 16px);
+    --popup_tight_gap: clamp(6px, 1.25dvh, 11px);
+    --popup_title: clamp(18px, 3.6dvh, 29px);
+    --popup_caption: clamp(11px, 1.65dvh, 13px);
+    --popup_ink: var(--hall_ink);
+    --popup_dim: var(--hall_dim);
+    --popup_motion: var(--control_hover_time, 250ms);
+
+    &[data-theme="dark"] {
+        --popup_surface: #2c3545;
+        --popup_inset: #354257;
+        --popup_well: #252f40;
+        --popup_highlight: #4a5e7c;
+        --popup_edge: #b9cff347;
+        --popup_light: #91b6ee22;
+        --popup_scrim: #101825b5;
+        --popup_shadow: 0 24px 64px #090f1ac2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        --popup_motion: 0ms;
+    }
+}
+
+@mixin popup_surface {
+    color: var(--popup_ink) !important;
+    background-color: var(--popup_surface) !important;
+    background-image: radial-gradient(ellipse at 88% -12%, var(--popup_light), transparent 59%) !important;
+    border: 0 !important;
+    border-radius: var(--popup_radius) !important;
+    box-shadow: inset 0 1px var(--popup_edge), var(--popup_shadow) !important;
+    box-sizing: border-box;
+}
+
+html[data-theme]:root body :is(
+    dialog[open]:not(.online_match_fullscreen, .profile_image_lightbox),
+    .profile_modal[role="dialog"][aria-modal="true"],
+    .battle_profile_panel[role="dialog"][aria-modal="true"],
+    .nova_result_frame[role="dialog"][aria-modal="true"]
+) {
+    --dialog_face: var(--popup_surface);
+    --dialog_ink: var(--popup_ink);
+    --dialog_dim: var(--popup_dim);
+    --dialog_focus: var(--hall_signal);
+    @include popup_surface;
+
+    :is(.notice_header, .skin_dialog_heading, .match_hall_title, .battle_profile_header, .profile_modal_header, .dev_test_console_header) {
+        column-gap: var(--popup_gap);
+    }
+
+    > h2,
+    > header > h2,
+    :is(.notice_header, .skin_dialog_heading, .match_hall_title, .friend_scene_title, .battle_profile_header, .profile_modal_header, .dev_test_console_header) h2 {
+        color: var(--popup_ink);
+        font-size: var(--popup_title);
+        line-height: 1.2;
+        letter-spacing: -.04em;
+        font-weight: 830;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.match_hall_eyebrow, .notice_check, .profile_modal_header small, .skin_dialog_heading small) {
+        color: var(--popup_dim);
+        font-size: var(--popup_caption);
+    }
+
+    :is(.ui_popup_footer, .match_hall_actions, .queue_cancel_actions, .game_dialog_actions, .hall_archive_footer) {
+        gap: var(--popup_tight_gap);
+    }
+
+    .ui_close_icon {
+        color: var(--popup_ink) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        filter: none !important;
+        transform: none !important;
+        translate: none !important;
+        scale: none !important;
+
+        &:focus-visible {
+            outline: 2px solid var(--hall_signal);
+            outline-offset: -3px;
+        }
+    }
+}
+
+html[data-theme]:root body dialog[open]:not(.online_match_fullscreen) {
+    &::backdrop {
+        background: var(--popup_scrim) !important;
+        backdrop-filter: blur(4px);
+    }
+}
+
+html[data-theme]:root body :is(.profile_modal_overlay, .game_result_overlay:has(> .battle_profile_panel), .nova_result) {
+    background-color: var(--popup_scrim) !important;
+    backdrop-filter: blur(4px);
+}
+
+html[data-theme]:root body .app :is(
+    dialog.settings_logout_dialog,
+    dialog.settings_reset_dialog,
+    dialog.match_hall_leave,
+    dialog.queue_cancel_dialog,
+    dialog.game_leave_dialog,
+    dialog.skin_recovery
+)[open] {
+    padding: var(--popup_pad);
+    gap: var(--popup_gap);
+
+    > :is(h2, p) {
+        margin: 0;
+    }
+
+    > p {
+        color: var(--popup_dim);
+        line-height: 1.45;
+    }
+}
+
+html[data-theme]:root body .app dialog.hall_notice[open] {
+    --notice_date_face: var(--popup_highlight);
+    --notice_date_ink: var(--popup_ink);
+    padding: var(--popup_pad);
+    gap: var(--popup_gap);
+
+    .notice_header {
+        padding-block: 0 var(--popup_tight_gap);
+    }
+
+    .notice_body {
+        grid-template-columns: minmax(132px, .94fr) minmax(0, 2fr);
+        gap: var(--popup_gap);
+        min-height: 0;
+    }
+
+    .notice_list {
+        padding: clamp(5px, 1dvh, 9px);
+        gap: 4px;
+        background: var(--popup_inset);
+        scrollbar-color: var(--popup_edge) transparent;
+    }
+
+    .notice_archive_entry {
+        padding: clamp(6px, 1.15dvh, 10px);
+        border-radius: 7px;
+        background-color: transparent;
+        color: var(--popup_ink);
+        transition: background-color var(--popup_motion) var(--control_hover_curve, ease-in-out),
+            box-shadow var(--popup_motion) var(--control_hover_curve, ease-in-out);
+
+        &[aria-current="true"] {
+            background-color: var(--popup_highlight);
+            box-shadow: inset 2px 0 var(--hall_signal);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not([aria-current="true"]) {
+                background-color: color-mix(in srgb, var(--popup_inset) 57%, var(--popup_highlight));
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--hall_signal);
+            outline-offset: -2px;
+        }
+    }
+
+    .notice_detail {
+        color: var(--popup_ink);
+        background: var(--popup_well);
+        padding: clamp(11px, 2.6dvh, 24px) clamp(11px, 2.2vw, 24px);
+        line-height: 1.55;
+        scrollbar-color: var(--popup_edge) transparent;
+    }
+
+    .notice_footer {
+        padding-block-start: var(--popup_tight_gap);
+    }
+
+    .notice_check {
+        min-block-size: 24px;
+        gap: 9px;
+    }
+
+    .notice_check input {
+        inline-size: 16px;
+        block-size: 16px;
+        margin: 0;
+        accent-color: var(--hall_signal);
+    }
+}
+
+html[data-theme]:root body :is(dialog[open], .profile_modal, .battle_profile_panel) :is(
+    .battle_profile_identity,
+    .arena_profile_scoreband,
+    .arena_profile_records,
+    .friend_scene_invite,
+    .match_hall_queue_status,
+    .lobby_admin_list,
+    .skin_dialog_body
+) {
+    color: var(--popup_ink);
+    background-color: var(--popup_well);
+}
+
+html[data-theme]:root body .nova_result_frame[role="dialog"] {
+    .nova_result_footer {
+        background-color: var(--popup_inset);
+        column-gap: var(--popup_gap);
+    }
+
+    .nova_result_scroll > section {
+        background-color: var(--popup_well);
+    }
+}
+
+@media (orientation: portrait) and (max-width: 540px) {
+    html[data-theme]:root body .app dialog.hall_notice[open] {
+        .notice_body {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(62px, .43fr) minmax(0, 1fr);
+            gap: var(--popup_tight_gap);
+        }
+
+        .notice_archive_entry {
+            padding-block: 5px;
+        }
+
+        .notice_header {
+            padding-block-end: 0;
+        }
+    }
+}
+
+
+/* Floating controls share a smaller version of the modal surface. */
+html[data-theme]:root body :is(
+    .battle_quick_settings_panel,
+    .game_emote_choices.is_portalled,
+    .hall_select_options
+) {
+    color: var(--popup_ink);
+    background: var(--popup_surface) !important;
+    border: 0;
+    border-radius: calc(var(--popup_radius) - 5px);
+    box-shadow: inset 0 1px var(--popup_edge), 0 10px 26px #0d18224d;
+    scrollbar-color: var(--popup_edge) transparent;
+}
+
+html[data-theme]:root body .app dialog.hall_notice[open] .notice_archive_entry {
+    background-image: none !important;
+    background-color: var(--popup_inset) !important;
+
+    &[aria-current="true"] {
+        background-color: var(--popup_highlight) !important;
+        box-shadow: inset 2px 0 var(--hall_signal) !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not([aria-current="true"]) {
+            background-color: color-mix(in srgb, var(--popup_inset) 57%, var(--popup_highlight)) !important;
+        }
+    }
+}
+
+
+html[data-theme]:root body .app dialog.hall_notice[open] {
+    .notice_list {
+        grid-auto-rows: max-content;
+        align-content: start;
+        padding: 0 clamp(5px, .8vw, 10px) 0 0;
+        gap: clamp(5px, 1.2dvh, 10px);
+        background: none;
+        border-radius: 0;
+    }
+
+    .notice_archive_entry {
+        position: relative;
+        isolation: isolate;
+        min-block-size: max-content;
+        padding: clamp(7px, 1.35dvh, 11px) clamp(6px, 1.15vw, 13px);
+        background: none !important;
+        box-shadow: none !important;
+        transition: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            pointer-events: none;
+            border-radius: 6px;
+            background: var(--popup_highlight);
+            opacity: 0;
+            transform: none;
+            transition: opacity var(--popup_motion) var(--control_hover_curve, ease-in-out);
+        }
+
+        &[aria-current="true"] {
+            background: none !important;
+            box-shadow: none !important;
+
+            &::before {
+                opacity: 1;
+                box-shadow: inset 2px 0 var(--hall_signal);
+            }
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not([aria-current="true"]) {
+                background: none !important;
+
+                &::before {
+                    opacity: .45;
+                }
+            }
+        }
+    }
+}
+
+/* Give choices the depth of game controls without turning their labels into
+   generic CTAs. The hall's modal background and heading stay unchanged. */
+html[data-theme]:root body :is(
+    dialog.match_hall_invite,
+    dialog.match_hall_online,
+    dialog.hall_oshi_stage,
+    dialog.attendance_reward_dialog,
+    dialog.skin_dialog,
+    dialog.title_archive,
+    .battle_profile_panel[role="dialog"]
+) {
+    :is(.friend_scene_modes, .match_hall_actions, .arena_profile_records, .arena_profile_scoreband) {
+        column-gap: var(--popup_tight_gap);
+    }
+
+    :is(.friend_scene_modes > .ui_button, .match_hall_mode_choice) {
+        position: relative;
+        isolation: isolate;
+        text-align: start;
+    }
+
+    :is(.friend_scene_modes > .ui_button strong, .match_hall_mode_choice strong) {
+        font-weight: 830;
+        letter-spacing: -.03em;
+    }
+
+    :is(.arena_profile_scoreband dd, .arena_profile_records dd, .match_hall_queue_timer, time) {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+
+/* Two equally weighted match choices, then a separate invitation action. */
+html[data-theme]:root body .app dialog.match_hall_dialog.match_hall_invite[data-friend-scene][open] {
+    .friend_scene_commands {
+        display: grid;
+        gap: clamp(13px, 3.1dvh, 25px);
+    }
+
+    .friend_scene_modes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(7px, 1.8vw, 14px);
+    }
+
+    .friend_scene_modes > .ui_button {
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+        min-height: clamp(61px, 14dvh, 102px);
+        padding: clamp(10px, 2.3dvh, 17px);
+        border-radius: 8px;
+
+        > strong {
+            color: inherit;
+            font-size: clamp(16px, 3.5dvh, 24px);
+            line-height: 1.12;
+        }
+
+        > small {
+            color: inherit !important;
+            opacity: .84;
+            font-size: clamp(11px, 1.9dvh, 14px);
+            font-weight: 620;
+        }
+    }
+
+    .friend_scene_invite {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 7px clamp(6px, 1.5vw, 12px);
+        padding: clamp(9px, 2dvh, 14px);
+        border-radius: 8px;
+        background-color: var(--popup_well);
+
+        > label {
+            grid-column: 1 / -1;
+            width: auto;
+            padding: 0;
+            background: none;
+            color: var(--popup_ink);
+            font-size: clamp(11px, 2.2dvh, 14px);
+            justify-self: start;
+        }
+
+        > input {
+            min-width: 0;
+            min-height: 34px;
+            padding-inline: 10px;
+        }
+
+        > .ui_button {
+            min-width: 63px;
+        }
+    }
+}
+
+
+
+html[data-theme]:root body .app dialog.hall_notice[open] {
+    .notice_body {
+        column-gap: clamp(13px, 2.7vw, 32px);
+    }
+
+    .notice_list {
+        gap: 0;
+    }
+
+    .notice_archive_entry {
+        padding-block: clamp(9px, 1.75dvh, 14px);
+
+        & + .notice_archive_entry::after {
+            content: "";
+            position: absolute;
+            inset: 0 9px auto;
+            height: 1px;
+            background: color-mix(in srgb, var(--popup_dim) 25%, transparent);
+            pointer-events: none;
+        }
+    }
+
+    .notice_detail {
+        padding: clamp(13px, 2.5dvh, 22px) clamp(12px, 2vw, 23px);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--popup_surface) 66%, var(--popup_inset)) !important;
+        box-shadow: inset 0 1px color-mix(in srgb, var(--popup_edge) 58%, transparent);
+    }
+
+    .notice_article_header {
+        gap: 7px;
+
+        > time {
+            padding: 0;
+            background: transparent;
+            color: var(--popup_dim);
+        }
+    }
+}
+
+@media (orientation: portrait) and (max-width: 540px) {
+    html[data-theme]:root body .app dialog.hall_notice[open] {
+        .notice_body {
+            row-gap: clamp(8px, 1.8dvh, 16px);
+        }
+
+        .notice_detail {
+            padding-inline: 12px;
+        }
+    }
+}
+
+
+/* Quiet separation comes from space, not from borders or new headings. */
+html[data-theme]:root body .app dialog.hall_notice[open] {
+    .notice_list {
+        gap: clamp(7px, 1.6dvh, 14px);
+    }
+
+    .notice_archive_entry {
+        padding-block: clamp(7px, 1.35dvh, 11px);
+
+        & + .notice_archive_entry::after {
+            content: none;
+        }
+    }
+
+    .notice_detail {
+        background: color-mix(in srgb, var(--popup_surface) 90%, var(--hall_signal)) !important;
+        box-shadow: none;
+    }
+}
+
+html[data-theme]:root body dialog.attendance_reward_dialog[open] {
+    width: min(820px, calc(100vw - 24px));
+    height: auto;
+    max-height: calc(100dvh - 24px);
+    gap: var(--popup_gap);
+
+    .hall_attendance_layout {
+        grid-template-columns: minmax(196px, .85fr) minmax(0, 1.15fr);
+        align-items: start;
+        gap: var(--popup_gap);
+    }
+
+    .hall_attendance_reward {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        padding: clamp(10px, 2.1dvh, 19px);
+        gap: var(--popup_gap);
+        background: color-mix(in srgb, var(--popup_surface) 46%, var(--popup_inset));
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_signal) 33%, transparent);
+    }
+
+    .hall_attendance_today,
+    .hall_reward_summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .hall_attendance_today > strong {
+        color: var(--popup_ink);
+        font-size: clamp(15px, 2.7dvh, 23px);
+        font-weight: 850;
+        letter-spacing: -.03em;
+    }
+
+    .hall_attendance_streak {
+        gap: 7px;
+    }
+
+    .hall_reward_summary > strong {
+        color: var(--popup_ink);
+        font-size: clamp(13px, 2.3dvh, 19px);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .attendance_checkpoints {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1 / 1.12;
+            min-width: 0;
+            border-radius: 5px;
+            color: var(--popup_dim);
+            background-color: var(--popup_well);
+            font-size: clamp(9px, 1.55dvh, 12px);
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            transition: background-color var(--popup_motion) var(--control_hover_curve), color var(--popup_motion) var(--control_hover_curve);
+
+            &[data-step="done"] {
+                color: var(--control_primary_ink);
+                background-color: var(--control_primary);
+            }
+
+            &[data-step="next"] {
+                color: var(--popup_ink);
+                box-shadow: inset 0 0 0 1px var(--hall_signal);
+            }
+        }
+    }
+
+    .hall_attendance_claim > .ui_button {
+        inline-size: 100%;
+        min-height: 36px;
+    }
+
+    .hall_calendar {
+        align-content: start;
+        background: var(--popup_well);
+    }
+
+    .feature_calendar {
+        grid-auto-rows: minmax(26px, auto);
+    }
+}
+
+@media (orientation: portrait) and (max-width: 560px) {
+    html[data-theme]:root body dialog.attendance_reward_dialog[open] .hall_attendance_layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+    html[data-theme]:root body dialog.attendance_reward_dialog[open] .feature_calendar {
+        grid-auto-rows: minmax(19px, auto);
+    }
+}
+
+html[data-theme]:root body dialog.title_archive[open] {
+    .title_archive_catalog {
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .title_archive_grid {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--hall_signal) 75%, transparent) transparent;
+        scrollbar-gutter: stable;
+        padding-block-end: clamp(8px, 1.9dvh, 15px);
+        mask-image: none;
+    }
+}
+
+
+html[data-theme]:root body dialog.hall_archive_dialog.attendance_reward_dialog[open] {
+    .hall_attendance_layout {
+        grid-template-columns: minmax(200px, .88fr) minmax(0, 1.12fr);
+        grid-template-rows: auto;
+    }
+
+    .feature_calendar .feature_day:is(.is_today, .is_done) .attendance_day_number {
+        transform: none;
+    }
+
+    .feature_calendar .attendance_stamp_seal {
+        position: absolute;
+        inset: 3px 3px auto auto;
+        inline-size: 11px;
+        transform: none;
+    }
+
+    @media (orientation: portrait) and (max-width: 560px) {
+        .hall_attendance_layout {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto;
+        }
+    }
+}
+
+
+html[data-theme]:root body dialog.title_archive[open] {
+    --title_archive_gap: clamp(11px, 2.65dvh, 21px);
+    gap: var(--title_archive_gap);
+    padding: clamp(12px, 3dvh, 28px);
+    height: min(620px, calc(100dvh - 24px));
+
+    .title_archive_showcase {
+        padding: clamp(10px, 2.25dvh, 19px) clamp(12px, 2.4vw, 28px);
+        column-gap: clamp(12px, 2.4vw, 27px);
+        min-block-size: 0;
+    }
+
+    .title_archive_details {
+        gap: clamp(4px, .95dvh, 8px);
+    }
+
+    .title_archive_details h3 {
+        font-size: clamp(16px, 4.2dvh, 32px);
+        line-height: 1.16;
+    }
+
+    .title_archive_catalog {
+        row-gap: clamp(5px, 1.2dvh, 10px);
+    }
+
+    .title_archive_grid {
+        row-gap: clamp(7px, 1.5dvh, 13px);
+        column-gap: clamp(8px, 1.5vw, 16px);
+    }
+
+    @media (orientation: portrait) and (max-width: 540px) {
+        .title_archive_showcase {
+            grid-template-columns: auto minmax(0, 1fr);
+            row-gap: 10px;
+        }
+
+        .title_archive_actions {
+            grid-column: 1 / -1;
+            justify-self: end;
+        }
+    }
+}
+
+/* Preview art floats directly on the existing modal scrim. */
+html[data-theme]:root body dialog.profile_image_lightbox[open],
+html[data-theme]:root body dialog.profile_image_lightbox[open] > div {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}

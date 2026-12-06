@@ -1,0 +1,170 @@
+/* Workshop starlight meter: the same track, fill and sparks in every scene. */
+.star_gauge {
+    --gauge_track: #d0d7dd;
+    --gauge_glow: #a1c7f3a6;
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: clamp(14px, 2.6dvh, 23px);
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--gauge_track);
+    box-shadow: inset 0 2px 3px #19364729;
+
+    &[data-size="micro"] {
+        inline-size: clamp(40px, 13vw, 78px);
+        block-size: 5px;
+    }
+
+    &[data-size="compact"] {
+        block-size: clamp(12px, 2.3dvh, 18px);
+    }
+}
+
+[data-theme="dark"] .star_gauge {
+    --gauge_track: #3b4558;
+}
+
+.entry_ready_card > .star_gauge,
+.hall_intro_status > .star_gauge {
+    inline-size: min(100%, 488px);
+    margin-inline: auto;
+}
+
+.star_gauge_fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--gauge_target, .32) * 100%);
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #c6def6 0%, #9db9df 47%, #778fb5 100%);
+    box-shadow: inset 0 2px 5px #effaff90, inset 0 -1px #2d4d796b, 0 0 8px var(--gauge_glow);
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    &::before {
+        background:
+            radial-gradient(circle, #fffdf5 0 1.15px, #f9e9bd80 1.4px, transparent 2.5px) 0 38% / 41px 100%,
+            radial-gradient(circle, #ecf7ffa6 0 .65px, transparent 1.4px) 17px 72% / 66px 100%,
+            radial-gradient(circle, #fff 0 .8px, #fff6 1.25px, transparent 2px) 27px 24% / 79px 100%;
+    }
+
+    &::after {
+        background:
+            radial-gradient(ellipse 36px 115% at right center, #f7fcff 0%, #dbeeffb9 38%, transparent 99%),
+            linear-gradient(107deg, transparent 34%, #f9fcff42 50%, transparent 65%) 100% center / 72px 100% no-repeat;
+    }
+}
+
+.star_gauge[data-kind="timed"] > .star_gauge_fill {
+    inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .star_gauge[data-kind="measured"] > .star_gauge_fill {
+        transition: inline-size 680ms cubic-bezier(.32,.53,.31,1);
+    }
+
+    @starting-style {
+        .star_gauge[data-kind="measured"] > .star_gauge_fill {
+            inline-size: 0;
+        }
+    }
+
+    .star_gauge[data-kind="timed"] > .star_gauge_fill {
+        animation: gauge_timed var(--gauge_duration) cubic-bezier(.28,.16,.72,.84) both;
+    }
+
+    .star_gauge[data-kind="pending"]:not([data-size="micro"]) > .star_gauge_fill {
+        animation: gauge_pending 3300ms cubic-bezier(.22,.52,.31,1) both;
+    }
+
+    html:not([data-motion="off"]) .star_gauge_fill::before {
+        animation: gauge_sparks 3s linear infinite, gauge_twinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    html:not([data-motion="off"]) .star_gauge_fill::after {
+        animation: gauge_glow 2.1s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes gauge_timed {
+    from { inline-size: 0; }
+    to { inline-size: 100%; }
+}
+
+@keyframes gauge_pending {
+    from { inline-size: 4%; }
+    to { inline-size: 82%; }
+}
+
+@keyframes gauge_sparks {
+    to { background-position: 41px 38%, 83px 72%, 106px 24%; }
+}
+
+@keyframes gauge_glow {
+    from { background-position: right center, 100% center; }
+    to { background-position: right center, 0 center; }
+}
+
+html[data-theme] .entry.pastel_loading_gate[data-overlay="true"] {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+}
+
+.entry.hall_intro[data-auth-loading="true"] :is(.hall_intro_panel,.hall_intro_credit) {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme] .entry.pastel_loading_gate > .entry_ready_card {
+        animation: loading_scene_arrive 315ms cubic-bezier(.25,.64,.33,1) both;
+    }
+}
+
+@keyframes loading_scene_arrive {
+    from { opacity: .15; }
+    to { opacity: 1; }
+}
+
+@keyframes gauge_twinkle {
+    from { opacity: .58; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme] .game_round_entry > .pastel_loading_gate[data-timed="true"] {
+        animation: loading_scene_exit 100ms ease-in both;
+        animation-delay: max(0ms, calc(var(--loading_scene_ms) - 100ms));
+    }
+}
+
+@keyframes loading_scene_exit {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+
+.star_gauge[data-complete="true"] > .star_gauge_fill {
+    inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .star_gauge[data-complete="true"] .star_gauge_fill::after {
+        animation: gauge_finish 620ms ease-out both;
+    }
+}
+
+@keyframes gauge_finish {
+    0% { background-position: right center, 80% center; }
+    100% { background-position: right center, 0 center; }
+}

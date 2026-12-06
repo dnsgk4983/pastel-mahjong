@@ -82,7 +82,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid currentColor;
+            outline: none;
         }
     }
 
@@ -168,7 +168,7 @@ html[data-theme] body .app > .mypage .mypage_mode_tabs {
         }
 
         &:focus-visible {
-            outline: 2px solid var(--ui_selection);
+            outline: none;
             outline-offset: 2px;
         }
     }

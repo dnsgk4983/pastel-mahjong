@@ -1,0 +1,30 @@
+html[data-theme]:root body dialog.title_archive {
+    [data-title-member].equipped_title_tag,
+    .title_archive_item[data-title-member] .title_archive_item_copy strong {
+        color: var(--title_dark);
+    }
+
+    .title_archive_head {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+}
+
+html[data-theme="dark"]:root body dialog.title_archive {
+    [data-title-member].equipped_title_tag,
+    .title_archive_item[data-title-member] .title_archive_item_copy strong {
+        color: var(--title_light);
+    }
+}
+
+html[data-theme="light"]:root body .app [data-title-member].equipped_title_tag {
+    color: var(--title_dark);
+}
+
+html[data-theme="dark"]:root body .app [data-title-member].equipped_title_tag {
+    color: var(--title_light);
+}
+
+html[data-theme]:root body dialog.title_archive .title_archive_item[data-title-member][aria-pressed="true"] {
+    background: var(--title_hover);
+    border-color: transparent;
+}

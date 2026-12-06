@@ -1,4 +1,5 @@
 const supabase = require("../config/supabase");
+const { blocked_status } = require("../utils/status_filter");
 const fields = "status_message, attendance_day, attendance_total, attendance_streak, equipped_title";
 const titles = [
     { id: "first_star", name: "첫 번째 별빛", days: 1 },
@@ -11,7 +12,7 @@ function today() {
 async function read(id) {
     const { data, error } = await supabase.from("players").select(fields).eq("id", id).single();
     if (error) throw error;
-    return data;
+    return { ...data, status_message: blocked_status(data.status_message) ? "" : data.status_message };
 }
 function fail(message) {
     throw Object.assign(new Error(message), { status: 400 });
@@ -26,9 +27,14 @@ async function get_features(id) {
     for (const result of [catalog, owned, history]) {
         if (result.error) throw result.error;
     }
-    const members = new Set("yuni huya hina mashiro lize tabi shibuki rin nana riko toa rang hiyori mary".split(" "));
+    const names = { yuni: "아르냥", huya: "바쿠", hina: "해둥이", mashiro: "마로", lize: "엥나", tabi: "뿡댕이", shibuki: "이나리", rin: "쿠리미", nana: "페토", riko: "치코", toa: "부마", rang: "호치", hiyori: "도리", mary: "단추" };
+    const members = Object.keys(names);
     const owned_ids = new Set(owned.data.map(item => item.skin_id));
-    const medals = catalog.data.filter(item => members.has(item.id.replace(/^profile_/, ""))).map(item => ({ ...item, member: item.id.replace(/^profile_/, ""), id: `medal_${item.id}`, unlocked: owned_ids.has(item.id) }));
+    const medals = catalog.data.filter(item => members.includes(item.id.replace(/^profile_/, ""))).map(item => ({ ...item, member: item.id.replace(/^profile_/, ""), id: `medal_${item.id}`, name: names[item.id.replace(/^profile_/, "")], unlocked: owned_ids.has(item.id) }));
+    medals.sort((a, b) => members.indexOf(a.member) - members.indexOf(b.member));
+    if (members.every(member => medals.some(item => item.member === member && item.unlocked))) {
+        medals.push({ id: "hidden_potetang", name: "안산치카라 포테땅", unlocked: true, days: 0 });
+    }
     return { ...data, today: today(), attendance_dates: history.data.map(item => item.day), titles: [...titles.map(title => ({ ...title, unlocked: data.attendance_total >= title.days })), ...medals] };
 }
 async function claim(id) {
@@ -40,6 +46,7 @@ async function update(id, body) {
     const patch = {};
     if (Object.hasOwn(body, "status_message")) {
         if (typeof body.status_message !== "string" || [...body.status_message].length > 40 || /[\u0000-\u001f\u007f]/.test(body.status_message)) fail("상태 메시지는 40자 이내로 입력해주세요.");
+        if (blocked_status(body.status_message)) fail("부적절한 표현이 포함되어 있습니다.");
         patch.status_message = body.status_message.trim();
     }
     if (Object.hasOwn(body, "equipped_title")) {

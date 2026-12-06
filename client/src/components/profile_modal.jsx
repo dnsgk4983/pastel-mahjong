@@ -1,6 +1,6 @@
-import { UiButton } from "./ui_controls";
+import { UiClose } from "./ui_controls";
 import { useEffect } from "react";
-import "./profile_modal.scss";
+import "../styles/components/_profile_modal.scss";
 
 export default function Profile_modal({
     player,
@@ -56,14 +56,7 @@ export default function Profile_modal({
                 aria-label="상세 프로필"
                 onClick={(event) => event.stopPropagation()}
             >
-                <UiButton ui_kind="icon"
-                    type="button"
-                    className="profile_modal_close"
-                    aria-label="닫기"
-                    onClick={on_close}
-                >
-                    ×
-                </UiButton>
+                <UiClose className="profile_modal_close" onClick={on_close} />
 
                 <div className="profile_modal_header">
                     <div className="profile_modal_avatar">

@@ -1,5 +1,5 @@
 import React from "react";
-import "./turn_timer.scss";
+import "../styles/components/_turn_timer.scss";
 
 export default function Turn_timer({
     basic_time,

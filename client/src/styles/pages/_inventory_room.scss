@@ -1,240 +1,441 @@
-@use "../abstracts/mixins" as *;
-
-.inventory_room {
+// The stage is open; the cards live in one continuous, independently scrolling shelf.
+html[data-theme] body .app > .inventory_room.inventory_gallery {
+    --gallery_cove: color-mix(in srgb, var(--nova_accent) 23%, transparent);
+    --gallery_pad: clamp(12px, 2.8vw, 42px);
+    --gallery_tile: clamp(74px, 8.5vw, 118px);
+    --gallery_art: clamp(44px, 10.5dvh, 94px);
+    position: relative;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-width: none;
     height: 100%;
     min-height: 0;
-    box-sizing: border-box;
-    background: var(--pastel_bg);
-    color: var(--pastel_ink);
-    @include vw(padding, 28);
-    @include vw(gap, 18);
-    > header.page_header.shared_page_header {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        min-height: 56px;
-        padding: 0 48px 12px;
-        border: 0;
-        background: transparent;
-        box-shadow: none;
-        .page_header_heading {
-            position: static;
-            transform: none;
-            margin: 0;
-            text-align: center;
-            h1 {
-                margin: 0;
-                font-size: clamp(20px, 1.6vw, 28px);
-                line-height: 1.3;
-            }
-        }
-        button.page_header_back {
-            position: absolute;
-            top: 0;
-            left: 0;
-            display: grid;
-            place-items: center;
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            margin: 0;
-            border: 0;
-            border-radius: 6px;
-            background: transparent;
-            box-shadow: none;
-            svg {
-                width: 20px;
-                height: 20px;
-            }
-            &:hover {
-                background: var(--pastel_selected);
-            }
-        }
+    padding: 0;
+    gap: 0;
+    background: var(--nova_bg);
+    color: var(--nova_ink);
+
+    > .page_header {
+        width: calc(100% - var(--gallery_pad) * 2);
+        max-width: 1480px;
+        flex: 0 0 auto;
+        min-height: clamp(45px, 8dvh, 72px);
     }
-    button {
-        color: inherit;
-        cursor: pointer;
-        border: 1px solid transparent;
-        background: transparent;
-        transition: background 160ms ease, border-color 160ms ease, translate 160ms ease, scale 160ms ease;
-        &:focus-visible {
-            outline: 2px solid var(--pastel_accent);
-        }
-        &:disabled {
-            cursor: default;
-        }
-        &[aria-pressed="true"] {
-            background: var(--pastel_selected);
-            border-color: var(--pastel_accent);
-        }
-        &:not(:disabled):active {
-            scale: .98;
-        }
-    }
-    .inventory_layout {
+
+    > .inventory_layout {
         display: grid;
-        grid-template-columns: minmax(110px, 1fr) minmax(0, 5fr) minmax(0, 3fr);
-        flex: 1;
+        grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+        grid-template-areas: "navigation" "gallery" "shelf";
+        gap: 0;
+        width: 100%;
+        max-width: 1564px;
+        margin-inline: auto;
+        flex: 1 1 0;
         min-height: 0;
-        @include vw(gap, 20);
+        overflow: hidden;
     }
-    .inventory_navigation, .inventory_display, .inventory_detail {
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        @include vw(gap, 12);
-    }
-    .inventory_navigation button {
-        display: flex;
-        align-items: center;
-        @include vw(gap, 10);
-        @include vw(padding, 14);
-        @include vw(border-radius, 10);
-        text-align: left;
-    }
-    .inventory_eyebrow {
-        color: var(--pastel_muted);
-        letter-spacing: .12em;
-        @include vw(font-size, 11);
-    }
-    .inventory_summary {
+
+    .inventory_navigation {
+        grid-area: navigation;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        flex-shrink: 0;
-        h2 {
-            @include vw(font-size, 22);
-            margin: 0;
-        }
+        margin-inline: var(--gallery_pad);
+        gap: clamp(8px, 1.5vw, 24px);
+        min-height: 37px;
     }
-    .inventory_scroll {
-        overflow-y: auto;
-        flex: 1;
-        min-height: 0;
-        @include vw(padding, 4);
+
+    .inventory_navigation .inventory_tabs {
+        display: flex;
+        width: auto;
+        min-width: 0;
+        min-height: auto;
+        gap: clamp(3px, 0.75vw, 12px);
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
-    .inventory_group {
-        @include vw(margin-bottom, 18);
-        h3 {
-            @include vw(font-size, 14);
-            @include vw(margin-bottom, 8);
-            color: var(--pastel_muted);
-        }
+
+    .inventory_navigation .inventory_tabs .ui_tab {
+        width: auto;
+        min-width: 0;
+        min-height: 32px;
+        padding: 4px clamp(8px, 1.35vw, 20px);
+        white-space: nowrap;
+        font-size: clamp(11px, 1.1vw, 15px);
     }
-    .inventory_tiles {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        @include vw(gap, 8);
-        button {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            height: auto;
-            min-height: 0;
-            max-height: none;
-            min-width: 0;
-            box-sizing: border-box;
-            overflow: hidden;
-            background: var(--pastel_card);
-            @include vw(border-radius, 10);
-            @include vw(padding, 8);
-            @include vw(gap, 4);
-            strong {
-                position: static;
-                flex-shrink: 0;
-                line-height: 1.4;
-                overflow-wrap: anywhere;
-                @include vw(font-size, 14);
-            }
-            small {
-                position: static;
-                flex-shrink: 0;
-                line-height: 1.4;
-                color: var(--pastel_muted);
-                @include vw(font-size, 10);
-            }
-        }
-        .atelier_art {
-            display: grid;
-            place-items: center;
-            width: 100%;
-            height: auto;
-            min-height: 0;
-            aspect-ratio: 1;
-            position: relative;
-            img {
-                display: block;
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
-            }
-        }
+
+    .inventory_navigation .inventory_tabs .ui_tab[aria-pressed="true"] {
+        color: var(--nova_ink);
+        background: color-mix(in srgb, var(--nova_accent) 21%, var(--nova_surface));
+        box-shadow: inset 0 -2px var(--nova_accent);
     }
-    .atelier_art img {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
+
+    .inventory_navigation .inventory_summary {
+        display: flex;
+        width: auto;
+        align-items: center;
+        justify-content: flex-end;
+        gap: clamp(8px, 1.7vw, 23px);
+        color: var(--nova_dim);
+        font-size: clamp(11px, 1vw, 14px);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
-    .inventory_locked .atelier_art {
-        filter: grayscale(1);
-        opacity: .55;
+
+    .inventory_summary strong {
+        color: var(--nova_ink);
     }
-    .inventory_detail {
-        background: radial-gradient(ellipse at center, var(--pastel_selected), transparent 72%);
-        border-left: 1px solid var(--pastel_line);
-        @include vw(padding, 20);
+
+    .inventory_summary label {
+        white-space: nowrap;
     }
-    .inventory_stage {
+
+    .inventory_showpiece {
+        grid-area: gallery;
+        isolation: isolate;
         position: relative;
         display: grid;
-        place-items: center;
-        flex: 1;
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.2fr);
+        min-width: 0;
         min-height: 0;
+        column-gap: clamp(6px, 3vw, 44px);
+        margin-inline: var(--gallery_pad);
+        background: radial-gradient(ellipse 31% 54% at 72% 52%, var(--gallery_cove), transparent 100%);
+    }
+
+    .inventory_showpiece .inventory_detail_info {
+        position: relative;
+        z-index: 1;
+        align-self: center;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+        align-content: center;
+        min-width: 0;
+        padding: clamp(5px, 2vw, 34px) clamp(2px, 2.8vw, 50px);
+        gap: clamp(4px, 1.6dvh, 22px);
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        text-align: left;
+    }
+
+    .inventory_detail_info .inventory_origin {
+        margin: 0 0 clamp(3px, 0.85dvh, 8px);
+        color: var(--nova_dim);
+        font-size: clamp(11px, 1.1vw, 15px);
+        font-weight: 750;
+    }
+
+    .inventory_showpiece .inventory_detail_info h2 {
+        margin: 0;
+        line-height: 1.13;
+        letter-spacing: -0.055em;
+        font-size: clamp(24px, min(5vw, 8dvh), 72px);
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    .inventory_detail_info .inventory_status {
+        margin: clamp(3px, 1.1dvh, 10px) 0 0;
+        color: var(--nova_dim);
+        font-size: clamp(11px, 1.25vw, 16px);
+        line-height: 1.4;
+    }
+
+    .inventory_showpiece .inventory_detail_info .ui_button {
+        min-block-size: clamp(34px, 6dvh, 49px);
+        padding-inline: clamp(12px, 2vw, 25px);
+        max-width: 100%;
+        font-size: clamp(12px, 1.25vw, 16px);
+    }
+
+    .inventory_showpiece .inventory_detail_info .ui_button_primary {
+        background: var(--nova_sky_face);
+        color: var(--nova_sky_ink);
+    }
+
+    .inventory_showpiece .inventory_detail_info .ui_button[aria-disabled="true"] {
+        cursor: default;
+        filter: none;
+    }
+
+    .inventory_showpiece .inventory_detail_info .ui_button_surface[aria-disabled="true"] {
+        color: var(--nova_ink);
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        padding-inline: 0;
+    }
+
+    .inventory_scene {
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 68% 15% 4%;
+            background: radial-gradient(ellipse, color-mix(in srgb, var(--nova_accent) 24%, transparent), transparent 72%);
+            pointer-events: none;
+        }
+
         .atelier_art {
             display: grid;
             place-items: center;
+            width: min(100%, 570px);
+            height: min(93%, 540px);
+            min-width: 0;
+            min-height: 0;
+            max-width: none;
+            max-height: none;
+            aspect-ratio: auto;
+            overflow: visible;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            animation: inventory_reveal 310ms var(--nova_curve, ease-out) both;
+        }
+
+        .atelier_art img {
+            position: static;
+            display: block;
             width: 100%;
             height: 100%;
+            min-width: 0;
             min-height: 0;
-            position: absolute;
-            inset: 0;
-            img {
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
-            }
+            max-width: none;
+            max-height: none;
+            object-fit: contain;
+            border-radius: 0;
+            filter: drop-shadow(0 9px 11px #161f262c);
+        }
+
+        .atelier_art span {
+            color: var(--nova_accent);
+            font-size: clamp(43px, 12dvh, 126px);
         }
     }
-    .inventory_detail_info {
-        flex-shrink: 0;
-        text-align: center;
-        button {
-            background: var(--pastel_button);
-            color: var(--pastel_button_text);
-            width: 100%;
-            @include vw(padding, 14);
-            @include vw(border-radius, 10);
+
+    .inventory_shelf {
+        grid-area: shelf;
+        display: flex;
+        align-items: flex-start;
+        gap: clamp(20px, 3vw, 44px);
+        min-width: 0;
+        min-height: 0;
+        overflow: auto hidden;
+        overscroll-behavior-inline: contain;
+        scroll-padding-inline: var(--gallery_pad);
+        scrollbar-width: thin;
+        scrollbar-color: var(--nova_accent) transparent;
+        padding: clamp(2px, 0.7dvh, 7px) var(--gallery_pad) clamp(6px, 1.6dvh, 15px);
+    }
+
+    .inventory_series {
+        display: grid;
+        align-content: start;
+        gap: clamp(4px, 1dvh, 9px);
+        flex: 0 0 auto;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .inventory_series h3 {
+        margin: 0;
+        padding-inline: 3px;
+        color: var(--nova_dim);
+        font-size: clamp(11px, 1.15vw, 14px);
+        line-height: 1.25;
+        font-weight: 750;
+    }
+
+    .inventory_series_items {
+        display: flex;
+        gap: clamp(3px, 0.65vw, 11px);
+    }
+
+    .inventory_series_items > .ui_button {
+        position: relative;
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        grid-template: var(--gallery_art) auto 1.15em / minmax(0, 1fr);
+        width: var(--gallery_tile);
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+        gap: clamp(2px, 0.6dvh, 6px);
+        padding: clamp(3px, 0.65vw, 9px);
+        color: var(--nova_ink);
+        background: color-mix(in srgb, var(--nova_surface) 46%, transparent);
+        border: 0;
+        border-radius: 9px;
+        box-shadow: none;
+        translate: none;
+        transform: none;
+        scale: none;
+        transition: background-color 210ms var(--nova_curve, ease-out), box-shadow 210ms var(--nova_curve, ease-out);
+    }
+
+    .inventory_series_items > .ui_button[aria-pressed="true"] {
+        background: color-mix(in srgb, var(--nova_accent) 19%, var(--nova_surface));
+        box-shadow: inset 0 -2px var(--nova_accent);
+    }
+
+    .inventory_series_items > .ui_button:focus-visible {
+        outline: none;
+        outline-offset: -2px;
+    }
+
+    .inventory_series_items > .ui_button:active {
+        translate: none;
+        transform: none;
+        scale: none;
+    }
+
+    .inventory_series_items .atelier_art {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        max-height: none;
+        aspect-ratio: auto;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        overflow: hidden;
+        transition: filter 210ms var(--nova_curve, ease-out);
+    }
+
+    .inventory_series_items .atelier_art img {
+        position: static;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+    }
+
+    .inventory_series_items [data-owned="false"] .atelier_art {
+        filter: saturate(.45);
+    }
+
+    .inventory_series_items strong {
+        width: 100%;
+        font-size: clamp(10px, 0.97vw, 13px);
+        line-height: 1.27;
+        word-break: keep-all;
+    }
+
+    .inventory_series_items small {
+        color: var(--nova_dim);
+        font-size: clamp(9px, 0.8vw, 11px);
+        line-height: 1.15;
+    }
+
+    .inventory_series_items .inventory_check {
+        position: absolute;
+        inset: 4px 4px auto auto;
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--nova_sky_face);
+        color: var(--nova_sky_ink, #1d3948);
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .inventory_empty {
+        margin: 0;
+        color: var(--nova_dim);
+        font-size: clamp(11px, 1.2vw, 16px);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .inventory_series_items > .ui_button:hover:not([aria-disabled="true"]) {
+            background: color-mix(in srgb, var(--nova_accent) 24%, var(--nova_surface));
+            translate: none;
+            transform: none;
+            scale: none;
+        }
+
+        .inventory_series_items > .ui_button:hover:not([aria-disabled="true"]) .atelier_art {
+            filter: saturate(1.08) brightness(1.06);
         }
     }
-}
-@media (hover: hover) and (pointer: fine) {
-    .inventory_room button:not(:disabled):hover {
-        background: var(--pastel_selected);
-        border-color: var(--pastel_accent);
-        translate: 0 -2px;
+
+    .inventory_series_items > .ui_button:active:not([aria-disabled="true"]) .atelier_art {
+        filter: brightness(.9);
     }
-}
-html[data-motion="off"] body .inventory_room button {
-    transition: none;
-    translate: none;
-    scale: none;
+
+    @media (max-height: 520px) and (orientation: landscape) {
+        --gallery_tile: clamp(70px, 9.6vw, 102px);
+        --gallery_art: clamp(38px, 13dvh, 60px);
+
+        > .page_header {
+            min-height: 40px;
+        }
+
+        .inventory_navigation {
+            min-height: 32px;
+        }
+
+        .inventory_showpiece .inventory_detail_info {
+            padding-block: 3px;
+        }
+
+        .inventory_scene .atelier_art {
+            height: min(96%, 420px);
+        }
+    }
+
+    @media (max-width: 550px) {
+        .inventory_navigation .inventory_summary > span {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .inventory_scene .atelier_art {
+            animation: none;
+        }
+
+        .inventory_series_items :is(.ui_button, .atelier_art) {
+            transition: none;
+        }
+    }
 }
 
+html[data-motion="off"] body .app > .inventory_room.inventory_gallery {
+    .inventory_scene .atelier_art {
+        animation: none;
+    }
+
+    .inventory_series_items :is(.ui_button, .atelier_art) {
+        transition: none;
+    }
+}
+
+@keyframes inventory_reveal {
+    from {
+        opacity: .23;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

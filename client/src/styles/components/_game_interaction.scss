@@ -528,7 +528,7 @@
 }
 
 .game_result_overlay {
-    position: absolute;
+    position: fixed;
     z-index: 100;
     inset: 0;
     display: flex;
@@ -541,8 +541,9 @@
 .game_result_panel {
     display: flex;
     flex-direction: column;
-    @include vw(width, 920);
-    @include vw(max-height, 840);
+    width: min(100% - 24px, 690px);
+    max-height: calc(100dvh - 24px);
+    color: #fff2db;
     @include vw(border-radius, 14);
     border: 1px solid rgba(214, 183, 122, 0.65);
     background: linear-gradient(
@@ -1008,5 +1009,23 @@
 @media (prefers-reduced-motion: reduce) {
     .game_table .game_player.is_call_source {
         animation: none;
+    }
+}
+
+/* A visual-only discard flight never carries the optional number badge. */
+.game_table .game_discard_slot {
+    position: relative;
+
+    > .mahjong_tile[data-discard-landing] {
+        visibility: hidden;
+    }
+
+    > .mahjong_tile[data-discard-flight] {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        z-index: 2;
+        pointer-events: none;
+        transition: none;
     }
 }

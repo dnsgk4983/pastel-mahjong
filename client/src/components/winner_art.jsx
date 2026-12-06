@@ -21,7 +21,7 @@ function get_character_index(player) {
     return hash % Math.max(characters.length, 1);
 }
 
-export default function WinnerArt({ player, compact = false }) {
+export default function WinnerArt({ player, compact = false, presentation, on_character_ready }) {
     const local_id = get_player()?.id;
     const is_local = player?.is_local || (local_id && (player?.id === local_id || player?.player_id === local_id));
     const is_ai = player?.is_ai || player?.is_bot;
@@ -39,7 +39,7 @@ export default function WinnerArt({ player, compact = false }) {
     const art_ref = useRef(null);
 
     useLayoutEffect(() => {
-        if (!winner_image || !art_ref.current || compact || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (!winner_image || !art_ref.current || compact || presentation === "result" || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
 
@@ -53,7 +53,7 @@ export default function WinnerArt({ player, compact = false }) {
         }, art_ref);
 
         return () => context.revert();
-    }, [winner_image, compact]);
+    }, [winner_image, compact, presentation]);
 
     if (!winner_image) {
         return null;
@@ -75,6 +75,7 @@ export default function WinnerArt({ player, compact = false }) {
                 src={winner_image}
                 alt=""
                 draggable={false}
+                onLoad={on_character_ready ? () => on_character_ready(selected_character.id) : undefined}
                 onError={() => set_failed_images((images) => [...images, winner_image])}
             />
         </div>

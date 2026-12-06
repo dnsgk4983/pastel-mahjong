@@ -1,19 +1,18 @@
+import { ProfileFrame, profile_frame_attributes } from "../components/profile_frame";
+import logo_wordmark from "../assets/images/pastel_title_wordmark.svg";
+import { HallButton, HallIcon } from "../components/hall_controls";
 import PlayerTitle, { use_player_title } from "../components/player_title";
 import PlayerFeatures from "../components/player_features";
-import { UiButton } from "../components/ui_controls";
-import FallingStars from "../components/falling_stars";
-import { UiArrow } from "../components/ui_controls";
+import { UiButton, UiCheckbox, UiClose } from "../components/ui_controls";
 import use_queue_counts from "../hooks/use_queue_counts";
 import { dialog_backdrop } from "../services/dialog_backdrop";
-import "../styles/pages/_notice_scroll.scss";
-import "../styles/pages/_lobby_mobile_fix.scss";
 import OnlineMatch from "../components/online_match";
 import socket from "../services/socket";
 import { RoundResult } from "../components/game_table";
 import OshiPicker from "../components/oshi_picker";
 import { subscribe_auth, get_player, get_token } from "../services/auth";
 import { useSyncExternalStore } from "react";
-import { get_equipped_skins, get_rewards, use_skin_revision, refresh_skins } from "../services/skins";
+import { get_equipped_skins, get_display_profile, get_rewards, use_skin_revision, refresh_skins } from "../services/skins";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
@@ -22,17 +21,70 @@ import MatchResult from "../components/match_result";
 import { get_settings } from "../services/settings";
 import { get_profile } from "../services/profile";
 import { lobby_characters } from "../config/lobby_characters";
+import winter_lounge from "../assets/images/bg_hall_winter.jpg";
+
+const stage_color_cache = new Map();
+const stage_blue = "#83a9ff";
+
+function get_stage_color(image, source) {
+    if (stage_color_cache.has(source)) {
+        return stage_color_cache.get(source);
+    }
+
+    let color = stage_blue;
+    try {
+        const width = 32;
+        const height = 48;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        const hues = Array.from({ length: 18 }, () => [0, 0, 0]);
+        for (let y = 15; y < 42; y += 1) {
+            for (let x = 4; x < 28; x += 1) {
+                const offset = (y * width + x) * 4;
+                if (pixels[offset + 3] < 215) continue;
+                const [r, g, b] = pixels.subarray(offset, offset + 3);
+                const high = Math.max(r, g, b);
+                const low = Math.min(r, g, b);
+                const delta = high - low;
+                if (delta < 25 || high < 72) continue;
+                const hue = 60 * (high === r ? (g - b) / delta : high === g ? 2 + (b - r) / delta : 4 + (r - g) / delta);
+                const angle = (hue + 360) % 360;
+                const bucket = hues[Math.round(angle / 20) % hues.length];
+                const skin_weight = angle > 12 && angle < 48 && r > 155 && delta < 105 ? 0.12 : 1;
+                const weight = skin_weight * (delta / 255) ** 2;
+                bucket[0] += weight;
+                bucket[1] += Math.cos(angle * Math.PI / 180) * weight;
+                bucket[2] += Math.sin(angle * Math.PI / 180) * weight;
+            }
+        }
+        const [weight, horizontal, vertical] = hues.reduce((best, bucket) => bucket[0] > best[0] ? bucket : best);
+        if (weight >= 0.25) {
+            const hue = Math.round((Math.atan2(vertical, horizontal) * 180 / Math.PI + 360) % 360);
+            color = "hsl(" + hue + " 78% 69%)";
+        }
+    } catch {
+        // Unavailable or unreadable art uses the standard stage color.
+    }
+    stage_color_cache.set(source, color);
+    return color;
+}
 
 const banner_images = import.meta.glob("../assets/images/banner/*.{png,jpg,jpeg,webp}", { eager: true, query: "?url", import: "default" });
 const banner_links = {
     banner1: "https://fanding.kr/@stellive/section/22829/?utm_source=fanding_post&utm_medium=fanding&utm_campaign=stellive_2026christmasmd&utm_id=261129_6&af_force_deeplink=true&source_caller=ui&af_xp=custom&shortlink=stellive_2026_christmas&af_dp=fanding%3A%2F%2F%40stellive%2Fsection%2F22829%2F%3Futm_source%3Dfanding_post%26utm_medium%3Dfanding%26utm_campaign%3Dstellive_2026christmasmd%26utm_id%3D261129_6&onelink_id=JfMY&c=stellive_2026christmasmd&pid=fanding_post",
     banner2: "https://fanding.kr/@stellive/section/22742/?utm_source=fanding_post&utm_medium=fanding&utm_campaign=stellive_toa2026bdmd&utm_id=261119_6&af_xp=custom&af_force_deeplink=true&shortlink=shizuki_toa_2026_md&af_dp=fanding%3A%2F%2F%40stellive%2Fsection%2F22742%2F%3Futm_source%3Dfanding_post%26utm_medium%3Dfanding%26utm_campaign%3Dstellive_toa2026bdmd%26utm_id%3D261119_6&source_caller=ui&c=stellive_toa2026bdmd&pid=fanding_post&onelink_id=JfMY",
-    banner3: "https://fanding.kr/@stellive/section/22633/"
+    banner3: "https://fanding.kr/@stellive/section/22633/",
+    banner4: "https://fanding.kr/@stellive/membership/plan/11414/"
 };
 const banner_deadlines = {
     banner1: "2027-01-01",
     banner2: "2026-12-22",
-    banner3: "2026-12-03"
+    banner3: "2026-12-03",
+    banner4: "2027-02-28"
 };
 
 function banner_remaining(name) {
@@ -48,12 +100,28 @@ const lobby_banners = Object.entries(banner_images).map(([path, src]) => {
 }).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
 function LobbyBanner() {
+    const [, refresh] = useState(0);
+    useEffect(() => {
+        const timer = setInterval(() => refresh(value => value + 1), 1000);
+        return () => clearInterval(timer);
+    }, []);
+    const active = lobby_banners.filter(item => banner_remaining(item.name) !== "판매 종료");
+    return <ActiveLobbyBanner key={active.map(item => item.name).join(",")} lobby_banners={active} />;
+}
+
+function ActiveLobbyBanner({ lobby_banners }) {
     const [index, set_index] = useState(0);
-    const [direction, set_direction] = useState(1);
+    const current_index = useRef(0);
     const [previous, set_previous] = useState(null);
     const transition_lock = useRef(false);
-    const transition_timer = useRef(null);
-    useEffect(() => () => clearTimeout(transition_timer.current), []);
+    const active_banner = useRef(null);
+    const fade_ref = useRef(null);
+    const move_ref = useRef(null);
+    const active_request = useRef(0);
+    useEffect(() => () => {
+        active_request.current++;
+        fade_ref.current?.cancel();
+    }, []);
     const gesture = useRef(null);
     const dragged = useRef(false);
     const pending_direction = useRef(0);
@@ -63,6 +131,14 @@ function LobbyBanner() {
         const timer = setInterval(() => refresh_date(value => value + 1), 30000);
         return () => clearInterval(timer);
     }, []);
+    function finish_banner() {
+        transition_lock.current = false;
+        set_previous(null);
+        const queued = pending_direction.current;
+        pending_direction.current = 0;
+        if (queued) move_ref.current?.(queued);
+    }
+
     function move(direction) {
         if (count < 2) return;
         if (transition_lock.current) {
@@ -70,21 +146,52 @@ function LobbyBanner() {
             return;
         }
         transition_lock.current = true;
-        set_previous(index);
-        set_direction(direction);
-        set_index((index + direction + count) % count);
-        transition_timer.current = setTimeout(() => {
-            set_previous(null);
-            transition_lock.current = false;
-        }, 720);
+        const old_index = current_index.current;
+        const next_index = (old_index + direction + count) % count;
+        const request = ++active_request.current;
+        const next_image = new Image();
+        next_image.src = lobby_banners[next_index].src;
+        const ready = typeof next_image.decode === "function" ? next_image.decode() : Promise.resolve();
+        ready.then(() => {
+            if (request !== active_request.current) return;
+            const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            current_index.current = next_index;
+            if (smooth) {
+                set_previous(old_index);
+                set_index(next_index);
+            } else {
+                set_index(next_index);
+                finish_banner();
+            }
+        }).catch(() => {
+            if (request === active_request.current) finish_banner();
+        });
     }
-    useEffect(() => {
-        if (previous === null && pending_direction.current) {
-            const next_direction = pending_direction.current;
-            pending_direction.current = 0;
-            move(next_direction);
+
+    move_ref.current = move;
+
+    useLayoutEffect(() => {
+        const image = active_banner.current;
+        if (previous === null || !image) return;
+        if (typeof image.animate !== "function") {
+            finish_banner();
+            return;
         }
-    }, [previous]);
+        const fade = image.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 420,
+            easing: "cubic-bezier(.34,.12,.23,1)",
+            fill: "both"
+        });
+        fade_ref.current = fade;
+        fade.finished.then(() => {
+            if (fade_ref.current === fade) finish_banner();
+        }).catch(() => {});
+        return () => {
+            if (fade_ref.current === fade) fade_ref.current = null;
+            fade.cancel();
+        };
+    }, [index, previous]);
+
     useEffect(() => {
         if (count < 2) return;
         const timer = setTimeout(() => {
@@ -98,59 +205,178 @@ function LobbyBanner() {
             clearInterval(retry);
         };
     }, [index, count]);
-    const banner_ref = useRef(null);
-    useEffect(() => {
-        const element = banner_ref.current;
-        if (!element || count < 2) return;
-        const wheel = event => {
-            event.preventDefault();
-            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-            if (Math.abs(delta) > 2) move(delta > 0 ? 1 : -1);
-        };
-        element.addEventListener("wheel", wheel, { passive: false });
-        return () => element.removeEventListener("wheel", wheel);
-    }, [index, count]);
     if (!count) return null;
     const banner = lobby_banners[index];
     const remaining = banner_remaining(banner.name);
     return (
-        <div className="lobby_ad_joke lobby_ad_banner" ref={banner_ref}>
-            <a className="banner_surface" href={banner.href} target="_blank" rel="noopener noreferrer" draggable={false}
+        <div className="hall_event_slide">
+            <a className="hall_event_image" href={banner.href} target="_blank" rel="noopener noreferrer" draggable={false}
                 onDragStart={event => event.preventDefault()}
                 onPointerDown={event => {
                     dragged.current = false;
                     if (count > 1 && event.button === 0) {
                         event.preventDefault();
-                        gesture.current = event.clientX;
+                        gesture.current = { x: event.clientX, y: event.clientY };
                         event.currentTarget.setPointerCapture(event.pointerId);
                     }
                 }}
                 onPointerMove={event => {
-                    if (gesture.current !== null && Math.abs(event.clientX - gesture.current) > 12) dragged.current = true;
+                    if (gesture.current !== null && Math.hypot(event.clientX - gesture.current.x, event.clientY - gesture.current.y) > 12) dragged.current = true;
                 }}
                 onPointerUp={event => {
                     if (gesture.current === null) return;
-                    const distance = event.clientX - gesture.current;
-                    if (Math.abs(distance) > 35) move(distance < 0 ? 1 : -1);
+                    const distance = event.clientX - gesture.current.x;
+                    const vertical = event.clientY - gesture.current.y;
+                    if (Math.abs(distance) > 35 && Math.abs(distance) > Math.abs(vertical) * 1.3) {
+                        dragged.current = true;
+                        move(distance < 0 ? 1 : -1);
+                    }
                     gesture.current = null;
                 }}
                 onLostPointerCapture={() => { gesture.current = null; }}
                 onPointerCancel={() => { gesture.current = null; dragged.current = true; }}
                 onClick={event => { if (dragged.current || !banner.href) event.preventDefault(); dragged.current = false; }}>
-                {previous !== null && <img className={direction > 0 ? "banner_exit_next" : "banner_exit_prev"} key={lobby_banners[previous].name} src={lobby_banners[previous].src} alt="" aria-hidden="true" draggable={false} />}
-                <img className={previous === null ? "banner_current" : direction > 0 ? "banner_enter_next" : "banner_enter_prev"} key={banner.name} src={banner.src} alt={banner.name === "banner1" ? "스텔라이브 크리스마스 MD" : banner.name} draggable={false} />
+                {previous !== null && <img className="hall_event_previous" key={lobby_banners[previous].name} src={lobby_banners[previous].src} alt="" aria-hidden="true" draggable={false} />}
+                <img ref={active_banner} className={previous === null ? "hall_event_current" : "hall_event_current is_fading"} key={banner.name} src={banner.src} alt={banner.name === "banner1" ? "스텔라이브 크리스마스 MD" : "스텔라이브 이벤트 배너"} draggable={false} />
             </a>
-            {remaining && <span className="banner_deadline">{remaining}</span>}
-            {count > 1 && <div className="banner_pager">
-                <UiArrow direction="prev" aria-label="이전 배너" onClick={() => move(-1)} />
+            {remaining && <span className="hall_event_expiry">{remaining}</span>}
+            {count > 1 && <div className="hall_event_pager">
+                <HallButton aria-label="이전 배너" onClick={() => move(-1)}><HallIcon name="prev" /></HallButton>
                 <span aria-live="polite">{index + 1} / {count}</span>
-                <UiArrow direction="next" aria-label="다음 배너" onClick={() => move(1)} />
+                <HallButton aria-label="다음 배너" onClick={() => move(1)}><HallIcon name="next" /></HallButton>
             </div>}
         </div>
     );
 }
 
+const winter_characters = import.meta.glob("../assets/images/skin/winter/lobby_character_*_winter.png", {
+    eager: true,
+    import: "default",
+    query: "?url"
+});
+
 const notices = [
+    {
+        id: "2026-12-04-winter-paired-art",
+        date: "2026.12.04",
+        title: "겨울 스킨과 로비 연출 업데이트",
+        items: [
+            "크리스마스 스킨 13명의 전신과 프로필을 같은 일러스트로 맞췄습니다. 히요리의 프로필과 전신은 그대로 유지했습니다.",
+            "기본 프로필 14장은 기본 로비의 전신 일러스트를 사용해 다시 만들었습니다.",
+            "크리스마스 프로필을 장착하면 로비 배경 선택과 무관하게 해당 캐릭터의 겨울 전신이 표시됩니다.",
+            "로비 영문 로고, 캐릭터별 터치 반응, 메인 배너 페이드와 매칭 대기 연출을 적용했습니다.",
+            "선택 메뉴·입문 가이드·오시 선택·칭호·마이페이지의 조작과 가독성을 개선했습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-starlight-hall",
+        date: "2026.12.04",
+        title: "별빛이 드는 새 로비",
+        items: [
+            "타이틀과 로비를 새 일러스트와 화면 구조로 교체했습니다.",
+            "온라인 대국과 별빛공방은 아래쪽 양 끝에서 바로 시작할 수 있습니다. 친선·연습 대국과 스킨 보관함은 가운데에 모았습니다.",
+            "메뉴의 탭 버튼을 없애고 설정 목차와 보관함 분류 방식, 공방과 대기실을 다시 구성했습니다.",
+            "대국 화면과 판정 규칙은 변경하지 않았습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-pastel-scene-renewal",
+        date: "2026.12.04",
+        title: "파스텔 마작 · 화면과 연출 개편",
+        items: [
+            "타이틀에서 장식용 마작패를 제거하고 제목과 시작 버튼을 화면 중앙에 배치했습니다.",
+            "로비에서 온라인 대국과 별빛공방을 큰 버튼으로 나란히 배치했습니다. 이벤트 배너의 폭을 맞추고 캐릭터 조작 버튼의 대비를 높였습니다.",
+            "로비 캐릭터를 누르면 멤버마다 다른 모양과 궤도의 반응이 나타납니다. 게이지는 밝은 물결이 차오르는 모양으로 바꿨습니다.",
+            "환경설정, 스킨 보관함, 별빛공방, 마이페이지와 대기실의 화면 구조를 정리했습니다.",
+            "로비 전신과 같은 캐릭터 디자인을 기준으로 기본·크리스마스 프로필 28장을 다시 제작했습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-pastel-winter-renewal",
+        date: "2026.12.04",
+        title: "파스텔 마작 화면 개편 · 크리스마스 스킨",
+        items: [
+            "로비, 환경설정, 마이페이지, 별빛공방, 스킨 보관함과 대국 화면을 개편했습니다.",
+            "별빛공방과 스킨 보관함에서 보유 중, 미보유, 장착 중을 구분해 표시합니다.",
+            "겨울 로비에 새 일러스트 배경을 적용했습니다. 배경이 준비되면 부드럽게 나타납니다.",
+            "기본 프로필과 프레임 14종씩을 새로 그렸습니다. 기존 보유와 장착 상태는 유지됩니다.",
+            "크리스마스 전신·프로필·프레임·패 뒷면 14세트를 추가했습니다. 수령은 운영자가 시작한 기간에만 가능합니다.",
+            "크리스마스 프로필을 장착하고 겨울 로비를 켜면 해당 멤버의 겨울 의상이 표시됩니다.",
+            "1삭의 그림을 히요리 이미지로 변경했습니다. 패 종류와 판정은 바뀌지 않습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-reframed-lobby",
+        date: "2026.12.04",
+        title: "로비와 대기실 화면 개편",
+        items: [
+            "로비에 온라인 대국과 별빛공방을 나란히 배치하고, 친선·연습 대국과 스킨 보관함을 바로 찾을 수 있게 정리했습니다.",
+            "로비의 전신 일러스트는 기존 기본 이미지로 되돌렸습니다. 기존 프로필 장식과 장착 상태는 바뀌지 않습니다.",
+            "친선 대기실에 네 좌석과 준비 상태를 따로 표시합니다.",
+            "마이페이지의 순위 분포와 최근 대국을 분리하고, 환경설정의 항목을 상단 탭으로 모았습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-christmas-lobby",
+        date: "2026.12.04",
+        title: "크리스마스 로비 테마",
+        items: [
+            "멤버 14명의 프로필과 로비 일러스트를 새로 그렸습니다. 기존 겨울 로비와 배경음악 설정은 유지됩니다.",
+            "환경설정 → 화면 및 연출의 첫 번째 항목인 로비 배경에서 기본 또는 크리스마스를 고를 수 있습니다.",
+            "로그인 후 로비에서는 새 BGM 별빛의 겨울이 재생됩니다. 환경설정 → 사운드에서 기본 BGM으로 바꿀 수 있습니다.",
+            "배경을 전환해도 멤버 일러스트는 바뀌지 않으며, 밝은 모드와 다크 모드에서 모두 사용할 수 있습니다.",
+            "별빛공방의 기간 한정 뽑기 탭에서 크리스마스 시즌을 체험할 수 있습니다. 별빛과 실제 보유 스킨은 변경되지 않습니다.",
+            "공지 목록과 본문이 따로 스크롤되며, 다른 공지를 골라도 팝업의 위치와 크기가 유지됩니다.",
+            "모바일 로비의 이벤트 배너 번호 표시를 작게 정리하고, 이전·다음 버튼의 터치 영역은 유지했습니다.",
+            "론·쯔모 선언 시 사선이 양쪽에서 제자리로 차오르고, 캐릭터가 짧게 나타나도록 연출을 바꿨습니다.",
+            "모바일 가로 대국에서 판을 키우고, 좌석 카드와 타패 영역을 분리했습니다. 판 중앙에는 국과 남은 패만 표시합니다.",
+            "처음 로비에 올 때 경험을 고르고, 처음인 분은 실제 화면으로 배우는 첫 대국 모험을 시작할 수 있습니다. 설정 → 도움말에서 언제든 다시 볼 수 있습니다.",
+            "대국 우측 상단의 빠른 설정에서 다크 모드, 패 숫자·문자 표시, 위험패 안내를 바로 바꿀 수 있습니다.",
+            "대국의 빠른 설정에 전체화면 버튼을 추가했습니다. 높이가 낮은 가로 화면에서는 여백을 줄이고, 너무 작은 화면에서는 회전·펼치기 안내를 표시합니다.",
+            "STAR TRAIL의 별빛과 따뜻한 무대 조명을 참고해 밝은·어두운 화면의 배경, 글자, 버튼 톤을 함께 손봤습니다.",
+            "환경설정 → 문의하기에서 기능 문의와 버그 제보를 보낼 수 있고, 버그 제보에는 화면 캡처 한 장을 첨부할 수 있습니다."
+        ]
+    },
+    {
+        id: "2026-12-04-standard-art",
+        date: "2026.12.04",
+        title: "STAR TRAIL 베타 · 기본 일러스트 및 화면 업데이트",
+        items: [
+            "멤버 14명의 로비 전신과 프로필을 기존 기본 일러스트로 되돌렸습니다. 로비와 별빛공방의 조명에는 멤버별 포인트색을 사용합니다.",
+            "마이페이지를 프로필과 전적 영역으로 재구성하고, 칭호의 장착 상태·조건·조작 버튼을 분리했습니다.",
+            "대국 화면의 국 표시와 플레이어 카드를 정리했습니다. 리치봉은 선언한 좌석에 놓이고, 이모티콘 창은 다른 카드에 가리지 않습니다.",
+            "온라인 매칭, 친선 대국, 별빛공방 팝업의 가독성과 조작을 개선했습니다. 라이트 로비와 로딩 연출, 출석 게이지도 손봤습니다."
+        ]
+    },
+    {
+        id: "2026-12-06-room-profile-workshop",
+        date: "2026.12.06",
+        title: "친선 대기실 · 마이페이지 · 별빛공방 개선",
+        items: [
+            "친선 대기실: 로비와 배경을 맞추고, 초대 코드는 화면에 표시하지 않고 복사할 수 있게 했습니다.",
+            "친선 대기실: 빈 좌석과 준비 상태를 구분하고, 내 카드에 장착한 칭호를 표시합니다.",
+            "마이페이지: 주요 전적, 순위 분포, 최근 대국을 한곳에서 확인할 수 있도록 정리했습니다.",
+            "프로필 관리: 칭호·오시·스킨 메뉴와 환경설정을 구분했습니다.",
+            "별빛공방: 일반·크리스마스와 스킨 종류의 선택 상태를 더 또렷하게 표시합니다."
+        ]
+    },
+    {
+        id: "2026-12-04-stage-ui-beta",
+        date: "2026.12.04",
+        title: "STAR TRAIL 베타 · 화면 재설계",
+        items: [
+            "타이틀, 로그인·가입, 로비를 새 화면 구조로 나누고 대국 선택을 한곳에 모았습니다.",
+            "온라인·친선 대국, 대기실 좌석, 공지와 출석부를 쓰는 순서에 맞춰 재구성했습니다.",
+            "스킨 보관함·별빛공방·내 프로필·환경설정의 탐색 위치와 정보 순서를 바꿨습니다.",
+            "대국에서 대기패를 독립 영역에 표시하고, 판을 정리할 때 점수판이 비치지 않도록 했습니다.",
+            "국별 결과와 최종 결과의 레이아웃을 분리하고, 최종 대국 결과에서 표시 캐릭터의 보이스를 재생합니다.",
+            "더블리치·론·쯔모 선언 연출은 유지했습니다.",
+            "타이틀을 중앙에 배치하고 주요 버튼을 하늘색으로 통일했습니다. 별빛공방은 온라인 대국 바로 아래로 올렸습니다.",
+            "공방과 보관함은 상단 탐색과 하단 조작을 분리했고, 주요 페이지 헤더 및 결과판 여백을 정리했습니다.",
+            "밝은 로비와 로딩 원 연출을 정리했습니다. 온라인 매칭과 친선 대국 팝업을 다듬고, 공방의 수집 현황·획득 확률·뽑기 내역에 독립 스크롤을 적용했습니다.",
+            "마이페이지를 프로필과 전적 영역으로 나누고 칭호 변경 화면에 장착 상태·조건·조작 영역을 분리했습니다. 대국에서는 플레이어 카드, 이모티콘 위치와 리치봉 표시를 정리했습니다."
+        ]
+    },
     {
         id: "2026-12-02-v0.1.5-hotfix",
         date: "2026.12.02",
@@ -317,6 +543,7 @@ function NoticeDialog({ on_close }) {
     useEffect(() => {
         const dialog = dialog_ref.current;
         dialog.showModal();
+        dialog.querySelector("#notice_title")?.focus({ preventScroll: true });
         return () => dialog.close();
     }, []);
 
@@ -327,63 +554,76 @@ function NoticeDialog({ on_close }) {
     }, [selected_id]);
 
     return (
-        <dialog className="lobby_notice_v2" ref={dialog_ref} onClick={dialog_backdrop(() => on_close(hide_notice))} onCancel={(event) => {
+        <dialog className="hall_notice hall_archive_dialog ui_stage_popup" ref={dialog_ref} onClick={dialog_backdrop(() => on_close(hide_notice))} onCancel={(event) => {
             event.preventDefault();
-            on_close(false);
+            on_close(hide_notice);
         }} aria-labelledby="notice_title">
-            <header className="notice_header">
+            <header className="notice_header ui_stage_popup_heading">
                 <div>
-                    <span className="notice_eyebrow">PASTEL MAHJONG / NEWS</span>
-                    <h2 id="notice_title">공지사항</h2>
+                    <h2 id="notice_title" tabIndex={-1}>공지사항</h2>
                 </div>
+                <UiClose onClick={() => on_close(hide_notice)} />
             </header>
             <div className="notice_body">
                 <nav className="notice_list" aria-label="공지 목록">
                     {notices.map((notice) => (
-                        <UiButton ui_kind="action" type="button" key={notice.id} aria-pressed={selected_id === notice.id} onClick={() => set_selected_id(notice.id)}>
-                            <small>{notice.date}</small>
-                            <strong>{notice.title}</strong>
-                        </UiButton>
+                        <button className="notice_archive_entry" type="button" key={notice.id} aria-current={selected_id === notice.id ? "true" : undefined} onClick={() => set_selected_id(notice.id)}>
+                            <span><small>{notice.date}</small><strong>{notice.title}</strong></span>
+                        </button>
                     ))}
                 </nav>
-                <article className="notice_detail" ref={detail_ref}>
-                    <small>{selected.date}</small>
-                    <h3>{selected.title}</h3>
-                    <ul>
-                        {selected.items.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
+                <article className="notice_detail" ref={detail_ref} tabIndex={0} aria-labelledby="notice_article_title">
+                    <div key={selected.id}>
+                        <header className="notice_article_header">
+                            <time dateTime={selected.date.replaceAll(".", "-")}>{selected.date}</time>
+                            <h3 id="notice_article_title">{selected.title}</h3>
+                        </header>
+                        <ul className="notice_article_updates">
+                            {selected.items.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                    </div>
                 </article>
             </div>
             <footer className="notice_footer">
-                <label className="notice_check">
-                    <input type="checkbox" checked={hide_notice} onChange={(event) => set_hide_notice(event.target.checked)} />
-                    하루 동안 보지 않기
-                </label>
-                <UiButton ui_kind="action" type="button" className="notice_confirm" onClick={() => on_close(hide_notice)}>확인</UiButton>
+                <UiCheckbox className="notice_check" checked={hide_notice} onChange={(event) => set_hide_notice(event.target.checked)}>하루 동안 보지 않기</UiCheckbox>
             </footer>
         </dialog>
     );
 }
 
-function set_online_queue_surface(element) {
-    if (element) {
-        element.style.setProperty("background", "#293D70", "important");
-    }
-}
-
-function set_online_card_ink(element) {
-    if (element) {
-        element.style.setProperty("color", "#FFFFFF", "important");
-        element.style.setProperty("opacity", "1", "important");
-    }
-}
-
 export default function Lobby({ on_online_open, online_waiting = false, on_cancel_waiting }) {
+    const winter_enabled = get_settings().christmas_lobby;
+    const [winter_art, set_winter_art] = useState(() => winter_enabled ? "pending" : "idle");
+    useEffect(() => {
+        if (!winter_enabled) return undefined;
+        let active = true;
+        const delay = window.setTimeout(() => {
+            if (active) set_winter_art("loading");
+        }, 180);
+        const background = new Image();
+        background.src = winter_lounge;
+        background.decode().then(() => {
+            if (active) set_winter_art("ready");
+        }).catch(() => {
+            if (active) set_winter_art("unavailable");
+        }).finally(() => window.clearTimeout(delay));
+        return () => {
+            active = false;
+            window.clearTimeout(delay);
+        };
+    }, [winter_enabled]);
     const [online_count, set_online_count] = useState(null);
     const queue_counts = use_queue_counts();
 
     const [admin_players, set_admin_players] = useState(null);
     const [admin_open, set_admin_open] = useState(false);
+    const admin_dialog = useRef(null);
+
+    useEffect(() => {
+        if (admin_open && !admin_dialog.current?.open) {
+            admin_dialog.current?.showModal();
+        }
+    }, [admin_open]);
     useEffect(() => {
         let active = true;
         function refresh_admin() {
@@ -451,12 +691,13 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
         };
     }, [navigate, online_waiting]);
     use_skin_revision();
-    const profile_skin = get_equipped_skins().profile;
     const [is_result_preview_open, set_is_result_preview_open] = useState(false);
     const [is_online_preview_open, set_is_online_preview_open] = useState(false);
     const [is_ron_preview_open, set_is_ron_preview_open] = useState(false);
     const [is_dev_console_open, set_is_dev_console_open] = useState(false);
     const profile = useSyncExternalStore(subscribe_auth, get_player, get_token) || get_profile();
+    const profile_skin = get_display_profile(profile);
+    const profile_frame = profile_frame_attributes(profile_skin);
     const equipped_title = use_player_title(profile.id, true);
     const [is_friend_match_open, set_is_friend_match_open] = useState(false);
     const [pending_mode, set_pending_mode] = useState(null);
@@ -532,104 +773,208 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
     const [character_index, set_character_index] = useState(
         () => Math.floor(Math.random() * lobby_characters.length)
     );
+    useEffect(() => {
+        if (profile_skin?.season !== "christmas_2026") return;
+        const next = lobby_characters.findIndex((item) => item.id === profile_skin.member);
+        if (next >= 0) set_character_index(next);
+    }, [profile_skin?.id, profile_skin?.member, profile_skin?.season]);
     const [is_paused, set_is_paused] = useState(() => !get_settings().character_auto);
     const character = lobby_characters[character_index];
+    const [actor_outgoing, set_actor_outgoing] = useState("");
+    const actor_request = useRef(0);
+    const actor_rolling = useRef(false);
+    const actor_next_direction = useRef(0);
+    const actor_move_ref = useRef(null);
+    useEffect(() => () => { actor_request.current++; }, []);
+    const [stage_color, set_stage_color] = useState(stage_blue);
+
+    useEffect(() => {
+        if (character.stage_color) {
+            return;
+        }
+
+        const image = character_ref.current?.querySelector(".hall_actor_current");
+        const source = character.image;
+        if (!source || !image) {
+            set_stage_color(stage_blue);
+            return;
+        }
+
+        function update_stage_color() {
+            set_stage_color(image.naturalWidth ? get_stage_color(image, source) : stage_blue);
+        }
+
+        if (image.complete) {
+            update_stage_color();
+            return;
+        }
+
+        image.addEventListener("load", update_stage_color);
+        image.addEventListener("error", update_stage_color);
+        return () => {
+            image.removeEventListener("load", update_stage_color);
+            image.removeEventListener("error", update_stage_color);
+        };
+    }, [character.image, character.stage_color]);
 
     useEffect(() => {
         refresh_skins().catch(console.error);
     }, []);
 
     function play_character_motion(image, client_x, client_y) {
-        if (!image || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return;
-        }
         const stage = character_ref.current;
-        const lobby = lobby_ref.current;
-        if (!stage || !lobby) {
+        // A tap is anchored to the interactive stage, not to the current image\'s decode state.
+        if (!stage || !get_settings().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
         }
-        lobby.querySelectorAll(".lobby_reaction_layer").forEach((layer) => layer.remove());
-        image.getAnimations().filter((animation) => animation.id === "character_reaction").forEach((animation) => animation.cancel());
-        const themes = {
-            yuni: ["#ffb9db", "♡", "✦", "hop", [[0, 0, 0, 1], [0, -45, 0, 1.02], [0, 0, 0, 1], [0, -24, 0, 1], [0, 0, 0, 1]]],
-            hina: ["#bceaff", "❄", "♪", "rise", [[0, 0, 0, 1], [0, -12, -3, 1.04], [0, -12, 3, 1.04], [0, 0, 0, 1]]],
-            mashiro: ["#e9e6ff", "♡", "✧", "peek", [[0, 0, 0, 1], [-22, 0, -7, 1], [8, -8, 4, 1], [0, 0, 0, 1]]],
-            tabi: ["#8ddfff", "✧", "🧭", "dash", [[0, 0, 0, 1], [-38, 0, -5, 1], [38, -15, 5, 1], [0, 0, 0, 1]]],
-            lize: ["#ff789d", "❀", "✦", "bloom", [[0, 0, 0, 1], [0, 0, 0, 1.09], [0, -8, 0, 1.06], [0, 0, 0, 1]]],
-            shibuki: ["#C9B5FF", "✹", "✦", "burst", [[0, 0, 0, 1], [0, 8, 0, 0.98], [0, -55, 0, 1.05], [0, 0, 0, 1]]],
-            nana: ["#ff91bc", "★", "♪", "rhythm", [[0, 0, 0, 1], [-15, -23, -5, 1], [15, 0, 5, 1], [0, -32, 0, 1], [0, 0, 0, 1]]],
-            rin: ["#79BFFF", "☁", "◇", "float", [[0, 0, 0, 1], [0, -35, 0, 1], [0, -35, 0, 1], [0, 0, 0, 1]]],
-            riko: ["#baf3c8", "♧", "✧", "trick", [[0, 0, 0, 1], [12, 0, 9, 1], [-12, -22, -9, 1], [0, 0, 0, 1]]],
-            huya: ["#c8a5ff", "✦", "☾", "orbit", [[0, 0, 0, 1], [18, -18, 0, 1], [-18, -30, 0, 1], [0, 0, 0, 1]]],
-            toa: ["#A477E8", "✦", "★", "rise", [[0, 0, 0, 1], [0, -20, 0, 1.06], [0, 0, 0, 1]]],
-            rang: ["#ffbf92", "✷", "✧", "dash", [[0, 0, 0, 1], [-35, -12, -6, 1], [0, 0, 0, 1]]],
-            mary: ["#ffd4b8", "♡", "❀", "bloom", [[0, 0, 0, 1], [0, -14, 5, 1.06], [0, 0, 0, 1]]],
-            hiyori: ["#FFC4DD", "✿", "✧", "hop", [[0, 0, 0, 1], [0, -28, 0, 1], [0, 0, 0, 1]]],
-        };
-        const [color, symbol, accent, style, poses] = themes[character.id] || themes.yuni;
-        const unit = Math.min(1.2, Math.max(0.35, stage.clientHeight / 700));
-        const reaction = image.animate(poses.map(([x, y, angle, zoom]) => ({
-            translate: `${x * unit}px ${y * unit}px`,
-            rotate: `${angle}deg`,
-            scale: String(zoom)
-        })), { duration: style === "float" || style === "orbit" ? 1500 : 1050, easing: "ease-in-out" });
-        reaction.id = "character_reaction";
+
         const rect = stage.getBoundingClientRect();
-        const lobby_rect = lobby.getBoundingClientRect();
-        const layer = document.createElement("div");
-        layer.className = "lobby_reaction_layer";
+        if (client_x < rect.left || client_x > rect.right || client_y < rect.top || client_y > rect.bottom) {
+            return;
+        }
+
+        const active_reactions = stage.querySelectorAll(".hall_reaction");
+        if (active_reactions.length >= 3) active_reactions[0].remove();
+        const layer = document.createElement("span");
+        layer.className = "hall_reaction";
         layer.setAttribute("aria-hidden", "true");
-        Object.assign(layer.style, {
-            position: "absolute", inset: "0", pointerEvents: "none", zIndex: "5", overflow: "visible"
-        });
-        lobby.appendChild(layer);
-        const x = client_x - lobby_rect.left - lobby.clientLeft;
-        const y = client_y - lobby_rect.top - lobby.clientTop;
-        const radius = Math.min(rect.width, rect.height) * 0.42;
-        function create_effect(text, size) {
-            const element = document.createElement("span");
-            element.textContent = text;
-            Object.assign(element.style, {
-                position: "absolute", left: `${x}px`, top: `${y}px`, color,
-                fontSize: `${size}px`, lineHeight: "1", textShadow: `0 0 12px ${color}, 0 0 24px ${color}`,
-                pointerEvents: "none", willChange: "transform, opacity"
-            });
-            layer.appendChild(element);
-            return element;
+        layer.style.left = `${client_x - rect.left}px`;
+        layer.style.top = `${client_y - rect.top}px`;
+        layer.style.color = character.stage_color ?? stage_color;
+        const response_by_member = {
+            hina: ["❄", "✧", -.42, 4],
+            hiyori: ["✿", "❀", .38, 5],
+            huya: ["☾", "✧", -.68, 4],
+            lize: ["✦", "◇", .22, 5],
+            mary: ["✶", "✧", -.29, 5],
+            mashiro: ["✹", "☆", .52, 5],
+            nana: ["♡", "✦", -.23, 5],
+            rang: ["✹", "✶", .64, 5],
+            riko: ["♪", "♫", .91, 4],
+            rin: ["◇", "❅", -.36, 4],
+            shibuki: ["ϟ", "✦", -.76, 5],
+            tabi: ["◦", "❋", .78, 4],
+            toa: ["✧", "◇", -.50, 4],
+            yuni: ["✧", "♡", .33, 5]
+        };
+        const [mark, secondary, bias, member_count] = response_by_member[character.id] ?? ["✦", "✧", .2, 4];
+        if (image?.isConnected && image.naturalWidth && typeof image.animate === "function") {
+            image.getAnimations().filter((animation) => animation.id === "hall_actor_tap").forEach((animation) => animation.cancel());
+            const reaction = image.animate([
+                { translate: "0 0", rotate: "0deg", scale: 1 },
+                { translate: "0 1px", rotate: (bias * -.28) + "deg", scale: .994, offset: .12 },
+                { translate: (bias * 6) + "px -12px", rotate: (bias * 1.9) + "deg", scale: 1.024, offset: .39 },
+                { translate: (bias * 1.5) + "px -2px", rotate: (bias * .38) + "deg", scale: 1.005, offset: .74 },
+                { translate: "0 0", rotate: "0deg", scale: 1 }
+            ], { duration: 680 + member_count * 14, easing: "cubic-bezier(.36,.08,.25,1)" });
+            reaction.id = "hall_actor_tap";
         }
-        for (let index = 0; index < 3; index++) {
-            const ring = create_effect("", 1);
-            Object.assign(ring.style, {
-                width: "48px", height: "48px", borderRadius: "50%", border: `2px solid ${color}`,
-                boxShadow: `0 0 18px ${color}, inset 0 0 12px ${color}`, opacity: "0"
-            });
+        const count = member_count + 6;
+        const radius = Math.max(62, Math.min(166, Math.min(rect.width, rect.height) * .29));
+        stage.appendChild(layer);
+
+        for (let index = 0; index < 2; index += 1) {
+            const ring = document.createElement("span");
+            ring.className = "hall_reaction_ring";
+            ring.style.width = `${2 * radius}px`;
+            ring.style.height = `${2 * radius}px`;
+            ring.style.boxSizing = "border-box";
+            ring.style.borderWidth = `${index === 0 ? 3 : 2}px`;
+            ring.style.boxShadow = "none";
+            layer.appendChild(ring);
             ring.animate([
-                { transform: "translate(-50%, -50%) scale(0.25)", opacity: 0.95 },
-                { transform: `translate(-50%, -50%) scale(${Math.max(3, radius / 24) * 0.65})`, opacity: 0.3, offset: 0.55 },
-                { transform: `translate(-50%, -50%) scale(${Math.max(3, radius / 24)})`, opacity: 0 }
-            ], { duration: 950, delay: index * 130, easing: "ease-out", fill: "both" });
+                { opacity: 0, transform: "translate(-50%, -50%) scale(.18)" },
+                { opacity: .40 - index * .10, transform: "translate(-50%, -50%) scale(.53)", offset: .21 },
+                { opacity: 0, transform: `translate(-50%, -50%) scale(${1.22 + index * .18})` }
+            ], { duration: 670 + index * 90, delay: index * 62, easing: "cubic-bezier(.18,.62,.35,1)", fill: "both" });
         }
-        for (let index = 0; index < 28; index++) {
-            const angle = index * Math.PI * 2 / 28 + Math.random() * 0.25;
-            const distance = radius * (0.35 + Math.random() * 0.65);
-            const dx = Math.cos(angle) * distance * (style === "dash" ? 1.25 : 1);
-            const dy = Math.sin(angle) * distance * (style === "dash" ? 0.45 : 1)
-                - (["float", "rise", "burst"].includes(style) ? radius * 0.35 : 0);
-            const particle = create_effect(index % 3 === 0 ? accent : symbol, 12 + Math.random() * 22);
-            particle.animate([
-                { transform: "translate(-50%, -50%) scale(0.2)", opacity: 0 },
-                { transform: `translate(${dx * 0.45}px, ${dy * 0.45}px) scale(1.2)`, opacity: 1, offset: 0.3 },
-                { transform: `translate(${dx}px, ${dy}px) rotate(${index % 2 ? 100 : -100}deg) scale(0.45)`, opacity: 0 }
-            ], { duration: 1100 + Math.random() * 350, delay: index * 8, easing: "ease-out", fill: "both" });
+
+        for (let index = 0; index < count; index += 1) {
+            const spark = document.createElement("i");
+            const angle = index / count * Math.PI * 2 + bias;
+            const distance = radius * (.62 + (index % 4) * .15);
+            const x = Math.round(Math.cos(angle) * distance);
+            const y = Math.round(Math.sin(angle) * distance - 8);
+            const size = index % 4 === 0 ? 29 : index % 2 === 0 ? 23 : 17;
+            spark.textContent = index % 2 === 0 ? mark : secondary;
+            spark.style.fontSize = `${size}px`;
+            spark.style.color = "inherit";
+            spark.style.textShadow = "0 0 2px #fff, 0 0 8px currentColor";
+            layer.appendChild(spark);
+            spark.animate([
+                { opacity: 0, transform: "translate(-50%, -50%) scale(.32)" },
+                { opacity: 1, transform: `translate(calc(-50% + ${x * .48}px), calc(-50% + ${y * .48}px)) scale(1.15)`, offset: .31 },
+                { opacity: 0, transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(.72)` }
+            ], { duration: 560 + (index % 3) * 48, delay: (index % 4) * 16, easing: "cubic-bezier(.2,.65,.32,1)", fill: "both" });
         }
-        window.setTimeout(() => layer.remove(), 1800);
+
+        const lifetime = layer.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 760 });
+        lifetime.onfinish = () => layer.remove();
+    }
+
+    function actor_source(member) {
+        if (!winter_enabled && profile_skin?.id !== "christmas_profile_" + member.id) return member.image;
+        return winter_characters["../assets/images/skin/winter/lobby_character_" + member.id + "_winter.png"] || member.image;
+    }
+
+    function finish_actor_change() {
+        set_actor_outgoing("");
+        actor_rolling.current = false;
+        const next = actor_next_direction.current;
+        actor_next_direction.current = 0;
+        if (next) actor_move_ref.current?.(next);
     }
 
     function change_character(direction) {
-        set_character_index((index) => (
-            (index + direction + lobby_characters.length) % lobby_characters.length
-        ));
+        if (actor_rolling.current) {
+            actor_next_direction.current = direction;
+            return;
+        }
+        const current = character_ref.current?.querySelector(".hall_actor_current");
+        const next = (character_index + direction + lobby_characters.length) % lobby_characters.length;
+        const source = actor_source(lobby_characters[next]);
+        const smooth = current?.naturalWidth && source &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        character_ref.current?.querySelector(".hall_reaction")?.remove();
+        if (!smooth) {
+            set_character_index(next);
+            return;
+        }
+        actor_rolling.current = true;
+        const request = ++actor_request.current;
+        const image = new Image();
+        image.src = source;
+        const ready = typeof image.decode === "function" ? image.decode() : Promise.resolve();
+        ready.then(() => {
+            if (request !== actor_request.current) return;
+            set_actor_outgoing(current.currentSrc || current.src);
+            set_character_index(next);
+        }).catch(() => {
+            if (request !== actor_request.current) return;
+            finish_actor_change();
+        });
     }
+
+    actor_move_ref.current = change_character;
+
+    useLayoutEffect(() => {
+        if (!actor_outgoing) return;
+        const stage = character_ref.current;
+        const before = stage?.querySelector(".hall_actor_previous");
+        const after = stage?.querySelector(".hall_actor_current");
+        if (!before?.animate || !after?.animate) {
+            finish_actor_change();
+            return;
+        }
+        const timing = { duration: 430, easing: "cubic-bezier(.32,.12,.26,1)", fill: "both" };
+        const outgoing = before.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+        const incoming = after.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+        incoming.finished.then(finish_actor_change).catch(() => {});
+        return () => {
+            outgoing.cancel();
+            incoming.cancel();
+        };
+    }, [actor_outgoing, character_index]);
 
     useEffect(() => {
         if (is_paused || is_friend_match_open || is_result_preview_open || is_ron_preview_open || lobby_characters.length < 2) {
@@ -652,7 +997,7 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
             timer = window.setTimeout(() => {
                 timer = null;
                 if (!document.hidden && document.hasFocus()) {
-                    change_character(1);
+                    actor_move_ref.current?.(1);
                 }
             }, 15000);
         }
@@ -675,9 +1020,8 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
             return;
         }
         const context = gsap.context(() => {
-            gsap.from(".lobby_header, .lobby_primary, .lobby_menu, .lobby_notice", {
+            gsap.from(".hall_hud, .hall_dock", {
                 opacity: 0,
-                y: 12,
                 stagger: 0.065,
                 duration: 0.55,
                 ease: "power2.out",
@@ -688,150 +1032,150 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
     }, []);
 
     return (
-        <section className={`lobby lobby_news_v2 ${get_settings().motion ? "" : "is_motion_disabled"}`} ref={lobby_ref} style={{ "--lobby_tint": character.color }}>
-            
-            <FallingStars />
-            <header className="lobby_header">
-                <UiButton ui_kind="surface" className="lobby_profile" onClick={() => navigate("/mypage")}>
-                    <span className="lobby_avatar" style={{ background: profile_skin?.color, overflow: "hidden" }} aria-hidden="true">
-                        {profile_skin?.image ? (
-                            <img src={profile_skin.image} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
-                        ) : (
-                            profile_skin?.symbol || "✦"
-                        )}
+        <section className="hall_lobby" data-winter={winter_enabled ? winter_art : undefined} ref={lobby_ref} style={{ "--hall_actor_color": character.stage_color ?? stage_color }}>
+            <div className="hall_stage_meteors" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+            </div>
+            {winter_enabled && winter_art === "loading" && (
+                <div className="hall_waiting" role="status">겨울 풍경을 불러오는 중</div>
+            )}
+            <header className="hall_hud">
+                <HallButton className="hall_player" aria-label="마이페이지" onClick={() => navigate("/mypage")}>
+                    <span className="hall_player_portrait" aria-hidden="true" {...profile_frame}>
+                        <ProfileFrame kind={profile_frame["data-profile-frame"]} member={profile_frame["data-profile-member"]} />
+                        {profile_skin?.image ? <img src={profile_skin.image} alt="" draggable={false} /> : (profile_skin?.symbol || "✦")}
                     </span>
-                    <span className="lobby_identity">
-                        <span className="lobby_identity_name">
-                            {profile.oshi?.oshi_mark && <span className="lobby_oshi">{profile.oshi.oshi_mark}</span>}
-                            <strong className="titled_nickname"><PlayerTitle title={equipped_title} /><span>{profile.nickname || "플레이어"}</span></strong>
-                        </span>
-                        <small>마이페이지 ›</small>
+                    <span className="hall_player_lines">
+                        <span className="hall_player_title_slot"><PlayerTitle title={equipped_title} /></span>
+                        <strong className="hall_player_name">
+                            {profile.oshi?.oshi_mark && <span className="hall_player_oshi">{profile.oshi.oshi_mark}</span>}
+                            <span className="hall_player_nickname">{profile.nickname || "플레이어"}</span>
+                        </strong>
                     </span>
-                </UiButton>
-                <div className="lobby_brand" aria-label="Pastel Mahjong">
-                    <strong>PASTEL MAHJONG</strong>
-                    <small>R I I C H I  ·  M A H J O N G</small>
+                </HallButton>
+                <div className="hall_hud_tools" aria-label="로비 바로가기">
+                    <span className="hall_presence" data-ready={online_count !== null} role="status" aria-atomic="true">
+                        <span>현재 접속</span>
+                        <strong>{online_count === null ? "—" : online_count.toLocaleString() + "명"}</strong>
+                    </span>
+                    <HallButton className="hall_balance" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
+                        <span>별빛 <strong>{get_rewards().balance.toLocaleString()}</strong></span>
+                    </HallButton>
+                    {admin_players !== null && <HallButton onClick={() => set_admin_open(true)}>접속 관리</HallButton>}
+                    {(import.meta.env.DEV || admin_players !== null) && <HallButton onClick={() => set_is_dev_console_open(true)}>DEV</HallButton>}
+                    <HallButton className="hall_glyph_button hall_settings_entry" aria-label="환경설정" onClick={() => navigate("/settings")}><HallIcon name="settings" /></HallButton>
                 </div>
-                <UiButton ui_kind="surface" className="lobby_currency" onClick={() => navigate("/gacha")} aria-label="별빛공방으로 이동">
-                    <span className="lobby_currency_icon" aria-hidden="true">✦</span>
-                    <span className="lobby_currency_value">
-                        <small>별빛</small>
-                        <strong>{get_rewards().balance.toLocaleString()}</strong>
-                    </span>
-                </UiButton>
-                {admin_players !== null && <UiButton ui_kind="surface" type="button" className="lobby_news_button" onClick={() => set_admin_open(true)}>접속 관리</UiButton>}
-                <UiButton ui_kind="surface" type="button" className="lobby_news_button" onClick={() => set_notice_open(true)}>
-                    <span aria-hidden="true">✦</span> 공지사항
-                </UiButton>
-                <PlayerFeatures mode="attendance" lobby automatic={attendance_ready && !notice_open} />
-                {(import.meta.env.DEV || admin_players !== null) && <UiButton ui_kind="surface" type="button" className="lobby_news_button lobby_dev_menu" onClick={() => set_is_dev_console_open(true)}>DEV</UiButton>}
-                <UiButton ui_kind="surface" className="lobby_quick_settings" aria-label="환경설정" onClick={() => navigate("/settings")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.7 1.8v3l1.7 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.5-2-.9L5 18.8l-2-3.5 1.7-1.8v-3L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg></UiButton>
             </header>
             {admin_open && admin_players !== null && (
-                <div className="lobby_admin_overlay" onClick={(event) => { if (event.target === event.currentTarget) set_admin_open(false); }} role="dialog" aria-modal="true" aria-label="접속 관리">
-                    <section className="lobby_admin_panel">
-                        <header><strong>접속 관리 · {admin_players.length}명</strong><UiButton ui_kind="action" type="button" onClick={() => set_admin_open(false)}>닫기</UiButton></header>
-                        <div className="lobby_admin_list">
-                            {admin_players.map((player, index) => <div key={index}><strong>{player.nickname}</strong><span>{player.status}</span></div>)}
-                        </div>
-                    </section>
-                </div>
-            )}
-            {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
-            <div className="lobby_stage" ref={character_ref}
-                style={{ touchAction: "pan-y", userSelect: "none", pointerEvents: "auto", cursor: "pointer" }}
-                onPointerDown={(event) => {
-                    if (!event.isPrimary || event.button !== 0 || event.target.closest("button")) {
-                        return;
-                    }
-                    drag_ref.current = {
-                        id: event.pointerId,
-                        x: event.clientX,
-                        y: event.clientY,
-                        image: event.currentTarget.querySelector(".lobby_character_active img")
-                    };
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                }}
-                onPointerUp={(event) => {
-                    const drag = drag_ref.current;
-                    if (!drag || drag.id !== event.pointerId) {
-                        return;
-                    }
-                    drag_ref.current = null;
-                    const distance = event.clientX - drag.x;
-                    const vertical = event.clientY - drag.y;
-                    if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(vertical)) {
-                        change_character(distance < 0 ? 1 : -1);
-                    } else if (Math.abs(distance) < 12 && Math.abs(vertical) < 12) {
-                        play_character_motion(drag.image, event.clientX, event.clientY);
-                    }
-                }}
-                onPointerCancel={() => {
-                    drag_ref.current = null;
-                }}
-                onLostPointerCapture={() => {
-                    drag_ref.current = null;
-                }}>
-                <div className="lobby_orbit" aria-hidden="true" />
-                {lobby_characters.map((item, index) => (
-                    <div className={`lobby_character_visual ${index === character_index ? "lobby_character_active" : ""}`} key={item.id} aria-hidden={index !== character_index}>
-                        <div className="lobby_character_float">
-                            <span className="lobby_touch_star" aria-hidden="true" style={{ position: "absolute", top: "18%", right: "18%", opacity: 0, pointerEvents: "none", color: "#fff0bc", fontSize: "2rem", zIndex: 2, textShadow: "0 0 12px #fff0bc" }}>✦</span>
-                            {item.image ? <img src={item.image} alt="로비 캐릭터" draggable="false" /> : <div className="lobby_placeholder"><span>✧</span><small>STARLIGHT LOUNGE</small></div>}
-                        </div>
-                    </div>
-                ))}
-                <div className="lobby_character_controls">
-                    <UiButton ui_kind="surface" aria-label="이전 캐릭터" onClick={() => change_character(-1)}>‹</UiButton>
-                    <div className="lobby_character_counter" aria-live="polite">
-                        <strong>{character.name || "캐릭터"}</strong>
-                        <span>{character_index + 1} / {lobby_characters.length}</span>
-                        <progress max={lobby_characters.length} value={character_index + 1} aria-label="캐릭터 순서" />
-                    </div>
-                    <UiButton ui_kind="surface" aria-label="다음 캐릭터" onClick={() => change_character(1)}>›</UiButton>
-                    <UiButton ui_kind="surface" aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}>{is_paused ? "▶" : "Ⅱ"}</UiButton>
-                </div>
-            </div>
-            <UiButton ui_kind="menu" className="lobby_menu_button online_match_launch" onClick={on_online_open}>
-                <div className="online_launch_copy">
-                    <div className="online_launch_heading">
-                        <div><small>ONLINE MATCH</small><strong>온라인 대국</strong></div>
-                        <span className="online_launch_star" aria-hidden="true">✦</span>
-                    </div>
-                    <div className="online_launch_queues">
-                        {[["동풍전", queue_counts?.tonpuu], ["반장전", queue_counts?.hanchan]].map(([label, count]) => (
-                            <div className="online_queue_card" key={label} ref={set_online_queue_surface}>
-                                <div><span ref={set_online_card_ink}>{label}</span><b ref={set_online_card_ink}>{count ?? 0} / 4</b></div>
-                            </div>
+                <dialog
+                    ref={admin_dialog}
+                    className="lobby_admin_panel ui_stage_popup"
+                    aria-labelledby="lobby_admin_title"
+                    onClick={dialog_backdrop(() => set_admin_open(false))}
+                    onClose={() => set_admin_open(false)}
+                >
+                    <header>
+                        <h2 id="lobby_admin_title">접속 관리 · {admin_players.length}명</h2>
+                        <UiClose onClick={() => set_admin_open(false)} />
+                    </header>
+                    <div className="lobby_admin_list">
+                        {admin_players.length === 0 && <p>접속 중인 플레이어가 없습니다.</p>}
+                        {admin_players.map((player, index) => (
+                            <div key={index}><strong>{player.nickname}</strong><span>{player.status}</span></div>
                         ))}
                     </div>
-                    <div className="online_launch_footer">
-                        <span role="status" ref={set_online_card_ink}>● 접속 중 {`${(online_count ?? 0).toLocaleString()}명`}</span>
-
-                    </div>
+                </dialog>
+            )}
+            {profile.oshi_selected_at == null && <OshiPicker on_close={() => {}} />}
+            <div className="hall_gallery">
+                <div className="hall_banner_name">
+                    <h1 aria-label="파스텔 마작"><img className="hall_wordmark" src={logo_wordmark} alt="PASTEL MAHJONG" /></h1>
                 </div>
-            </UiButton>
-            <nav className="lobby_menu lobby_match" aria-label="대국 메뉴">
-                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => open_mode("friend")}><span className="lobby_menu_symbol" aria-hidden="true">♧</span><small>FRIEND MATCH</small><strong>친선 대국</strong></UiButton>
-                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => open_mode("practice")}><span className="lobby_menu_symbol" aria-hidden="true">東</span><small>PRACTICE</small><strong>연습 대국</strong></UiButton>
-                </nav>
-            <nav className="lobby_menu lobby_skins" aria-label="스킨 메뉴">
-                <UiButton ui_kind="menu" className="lobby_menu_button" onClick={() => navigate("/collection")}><span className="lobby_menu_symbol" aria-hidden="true">◇</span><small>COLLECTION</small><strong>스킨 보관함</strong></UiButton>
-                <UiButton ui_kind="menu" className="lobby_menu_button lobby_atelier_accent" onClick={() => navigate("/gacha")}><span className="lobby_menu_symbol" aria-hidden="true">✦</span><small>STARLIGHT ATELIER</small><strong>별빛공방</strong></UiButton>
+                <div className="hall_actor" ref={character_ref} role="button" tabIndex={0} aria-label={character.name + " 터치 반응"}
+                    onKeyDown={(event) => {
+                        if (event.key !== "Enter" && event.key !== " ") return;
+                        event.preventDefault();
+                        const image = event.currentTarget.querySelector(".hall_actor_current");
+                        const rect = image?.getBoundingClientRect();
+                        if (rect) play_character_motion(image, rect.left + rect.width / 2, rect.top + rect.height * .49);
+                    }}
+                    onPointerDown={(event) => {
+                        if (!event.isPrimary || event.button !== 0) return;
+                        drag_ref.current = { id: event.pointerId, x: event.clientX, y: event.clientY, image: event.currentTarget.querySelector(".hall_actor_current") };
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                    }}
+                    onPointerUp={(event) => {
+                        const drag = drag_ref.current;
+                        if (!drag || drag.id !== event.pointerId) return;
+                        drag_ref.current = null;
+                        const distance = event.clientX - drag.x;
+                        const vertical = event.clientY - drag.y;
+                        if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(vertical)) change_character(distance < 0 ? 1 : -1);
+                        else if (Math.abs(distance) < 12 && Math.abs(vertical) < 12) play_character_motion(event.currentTarget.querySelector(".hall_actor_current"), event.clientX, event.clientY);
+                    }}
+                    onPointerCancel={() => { drag_ref.current = null; }}
+                    onLostPointerCapture={() => { drag_ref.current = null; }}>
+                    <svg className="hall_actor_orbit" viewBox="0 0 500 500" fill="none" aria-hidden="true" focusable="false">
+                        <g className="hall_orbit_wide">
+                            <circle cx="250" cy="250" r="228" strokeDasharray="270 65 93 53 252 700" transform="rotate(-65 250 250)" />
+                            <path d="M250 17l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2Z" fill="currentColor" stroke="none" />
+                        </g>
+                        <g className="hall_orbit_inner">
+                            <circle cx="250" cy="250" r="196" strokeDasharray="335 90 80 450 276" transform="rotate(97 250 250)" />
+                            <circle cx="446" cy="250" r="3" fill="currentColor" stroke="none" />
+                        </g>
+                    </svg>
+                    {actor_outgoing && <img key={"out_" + character.id} className="hall_actor_previous" src={actor_outgoing} alt="" aria-hidden="true" draggable={false} />}
+                    {character.image && <img
+                        key={character.id}
+                        className={"hall_actor_current" + (actor_outgoing ? " is_fading" : "")}
+                        src={actor_source(character)}
+                        alt={character.name}
+                        draggable={false}
+                    />}
+                </div>
+                <div className="hall_actor_controls" aria-label="캐릭터 조작">
+                    <HallButton className="hall_glyph_button" aria-label="이전 캐릭터" onClick={() => change_character(-1)}><HallIcon name="prev" /></HallButton>
+                    <div className="hall_caption" aria-live="polite">
+                        <strong>{character.name}</strong>
+                        <small>{character_index + 1} / {lobby_characters.length}</small>
+                    </div>
+                    <HallButton className="hall_glyph_button" aria-label="다음 캐릭터" onClick={() => change_character(1)}><HallIcon name="next" /></HallButton>
+                    <HallButton className="hall_glyph_button" aria-label={is_paused ? "자동 전환 재생" : "자동 전환 정지"} onClick={() => set_is_paused(!is_paused)}><HallIcon name={is_paused ? "play" : "pause"} /></HallButton>
+                </div>
+                <aside className="hall_bulletin" aria-label="이벤트">
+                    <div className="hall_bulletin_links" role="group" aria-label="이벤트 바로가기">
+                        <HallButton className="hall_text_button" onClick={() => set_notice_open(true)}>공지</HallButton>
+                        <PlayerFeatures mode="attendance" lobby automatic={attendance_ready && !notice_open} />
+                    </div>
+                    <LobbyBanner />
+                </aside>
+            </div>
+            <nav className="hall_dock" aria-label="로비 콘텐츠">
+                <HallButton tone="play" onClick={on_online_open}>
+                    <span><strong>온라인 대국</strong><small>동풍 {queue_counts?.tonpuu ?? 0}/4 · 반장 {queue_counts?.hanchan ?? 0}/4</small></span>
+                </HallButton>
+                <HallButton onClick={() => open_mode("friend")}><strong>친선 대국</strong></HallButton>
+                <HallButton onClick={() => open_mode("practice")}><strong>연습 대국</strong></HallButton>
+                <HallButton onClick={() => navigate("/collection")}><strong>스킨 보관함</strong></HallButton>
+                <HallButton tone="reward" onClick={() => navigate("/gacha")}>
+                    <span><strong>별빛공방</strong><small>스킨 뽑기</small></span>
+                </HallButton>
             </nav>
-            <LobbyBanner />
-            <dialog ref={cancel_dialog} className="queue_cancel_dialog" onCancel={(event) => { if (cancel_busy) event.preventDefault(); }}>
-                <h2>매칭 대기를 취소하시겠습니까?</h2>
-                <p>현재 온라인 매칭을 취소하고 이동합니다.</p>
+            <dialog ref={cancel_dialog} className="queue_cancel_dialog match_hall_confirm ui_stage_popup" aria-labelledby="queue_cancel_title" onCancel={(event) => { if (cancel_busy) event.preventDefault(); }}>
+                <h2 id="queue_cancel_title" tabIndex={-1} autoFocus className="ui_stage_popup_heading">매칭 대기를 취소하시겠습니까?</h2>
+                <p>취소하면 현재 대기를 마치고 선택한 대국으로 이동합니다.</p>
                 {cancel_error && <p role="alert">{cancel_error}</p>}
                 <div className="queue_cancel_actions">
                     <UiButton ui_kind="action" disabled={cancel_busy} onClick={() => cancel_dialog.current.close()}>계속 대기</UiButton>
-                    <UiButton ui_kind="action" disabled={cancel_busy} onClick={confirm_cancel}>대기 취소</UiButton>
+                    <UiButton ui_kind="action" className="danger_action" disabled={cancel_busy} onClick={confirm_cancel}>매칭 취소</UiButton>
                 </div>
             </dialog>
             {notice_open && profile.oshi_selected_at != null && <NoticeDialog on_close={close_notice} />}
-            
-            
+
+
             {(import.meta.env.DEV || admin_players !== null) && (
                 <>
                     {is_dev_console_open && (
@@ -908,7 +1252,7 @@ function DevTestConsole({ on_close, on_action }) {
     return (
         <dialog
             ref={dialog_ref}
-            className="dev_test_console"
+            className="dev_test_console ui_stage_popup"
             aria-labelledby="dev_test_console_title"
             onCancel={(event) => {
                 event.preventDefault();
@@ -916,13 +1260,11 @@ function DevTestConsole({ on_close, on_action }) {
             }}
             onClick={dialog_backdrop(on_close)}
         >
-            <header className="dev_test_console_header">
+            <header className="dev_test_console_header ui_stage_popup_heading">
                 <div>
-                    <span>PASTEL MAHJONG / DEVELOPER TOOLS</span>
                     <h2 id="dev_test_console_title">테스트 콘솔</h2>
-                    <p>화면 미리보기와 개발용 대국 진입을 한곳에서 실행</p>
                 </div>
-                <UiButton ui_kind="icon" type="button" className="dev_test_console_close" onClick={on_close} aria-label="테스트 콘솔 닫기">×</UiButton>
+                <UiClose onClick={on_close} aria-label="테스트 콘솔 닫기" />
             </header>
 
             <div className="dev_test_console_body">
@@ -973,7 +1315,7 @@ function DevTestConsole({ on_close, on_action }) {
 
             <footer className="dev_test_console_footer">
                 <span><i aria-hidden="true" /> 개발 환경 및 관리자 전용</span>
-                <UiButton ui_kind="compact" type="button" onClick={on_close}>닫기</UiButton>
+                <UiButton className="ui_close_text" ui_kind="compact" type="button" onClick={on_close}>닫기</UiButton>
             </footer>
         </dialog>
     );

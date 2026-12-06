@@ -1,14 +1,72 @@
+import StarGauge from "./star_gauge";
+
+import HallSelect from "./hall_select";
+import "../styles/components/_identity_hall.scss";
+import "../styles/components/_title_archive.scss";
+import "../styles/components/_title_palette.scss";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
-import { UiButton } from "./ui_controls";
+import { UiButton, UiClose } from "./ui_controls";
+import { dismiss_popup } from "../services/popup_motion";
 import { dialog_backdrop } from "../services/dialog_backdrop";
 import { show_toast } from "./toast_host";
-import { get_token, request, restore_auth } from "../services/auth";
+import { get_player, request, restore_auth } from "../services/auth";
+import { get_settings } from "../services/settings";
 import { get_skin_image, refresh_skins } from "../services/skins";
 import "../styles/components/_player_features.scss";
+import { lobby_characters } from "../config/lobby_characters";
+import { ProfileFrame, profile_frame_attributes } from "./profile_frame";
+import PlayerTitle, { title_identity } from "./player_title";
 
-const shown_sessions = new Set();
-const palettes = { yuni: "#aaa6df", huya: "#9564b7", hina: "#a75d70", mashiro: "#858b9c", lize: "#ad4c60", tabi: "#79b1d6", shibuki: "#ad88cf", rin: "#7299dc", nana: "#c76e91", riko: "#83bda4", toa: "#a477e8", rang: "#c6a36a", hiyori: "#d99ab9", mary: "#c9a78c" };
+const shown_attendance = new Map();
+
+function record_attendance_open(today) {
+    const player = get_player();
+    const account = player?.id ?? player?.player_id ?? player?.account_id ?? player?.nickname ?? "current";
+    const key = `pastel_attendance_seen:${account}`;
+    try {
+        if (sessionStorage.getItem(key) === today) return false;
+    } catch {
+        // The in-memory guard still applies if storage is unavailable.
+    }
+    if (shown_attendance.get(key) === today) return false;
+    shown_attendance.set(key, today);
+    try {
+        sessionStorage.setItem(key, today);
+    } catch {
+        // Keep the in-memory guard across page transitions.
+    }
+    return true;
+}
+function TitlePortrait({ item, class_name, decorative = false }) {
+    const portrait = get_skin_image(item?.image_path);
+    const frame = portrait ? profile_frame_attributes({ ...item, image: portrait }) : undefined;
+    return (
+        <span className={class_name} aria-hidden={decorative || undefined} {...frame}>
+            {portrait ? <>
+                <img src={portrait} alt="" draggable={false} />
+                <ProfileFrame kind={frame["data-profile-frame"]} member={frame["data-profile-member"]} />
+            </> : <AchievementMedal item={item} />}
+        </span>
+    );
+}
+
+function title_member_name(item) {
+    if (!item?.member) return "";
+    if (item.member === "huya") return "사키하네 후야";
+    return lobby_characters.find((member) => member.id === item.member)?.name || "";
+}
+
+function MedalTitle({ item }) {
+    if (!item) return "칭호 없음";
+    return <PlayerTitle title={item} archive />;
+}
+
+function title_condition(item) {
+    if (!item) return "—";
+    return item.member ? `${title_member_name(item) || item.name} 프로필 보유` : `누적 출석 ${item.days}일`;
+}
+
 function AchievementMedal({ item }) {
     const tier = item?.name === "별빛의 동반자" ? 3 : item?.name === "일곱 번의 별빛" ? 2 : 1;
     const uid = useId().replace(/:/g, "");
@@ -45,7 +103,9 @@ function Calendar({ data }) {
     const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
     const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const dates = new Set(data.attendance_dates || []);
-    return <><div className="attendance_month"><h3>{year}. {String(month).padStart(2, "0")}</h3><span>누적 출석 {data.attendance_total}일</span></div><div className="feature_calendar">
+    return <><div className="attendance_month"><h3><b>{String(month).padStart(2, "0")}<small>월</small></b><span>{year}</span></h3><span className="attendance_month_total">누적 출석 <strong>{data.attendance_total}일</strong></span></div>
+    <div className="attendance_legend" aria-label="출석 표시"><span><b aria-hidden="true">✦</b> 오늘</span><span><b aria-hidden="true">✓</b> 출석 완료</span></div>
+    <div className="feature_calendar">
         {"일월화수목금토".split("").map(day => <small key={day}>{day}</small>)}
         {Array.from({ length: offset }, (_, i) => <span key={`empty_${i}`} />)}
         {Array.from({ length: count }, (_, i) => {
@@ -53,31 +113,40 @@ function Calendar({ data }) {
             const date = `${data.today.slice(0, 7)}-${String(day).padStart(2, "0")}`;
             const done = dates.has(date) || data.attendance_day === date;
             const missed = !done && date < data.today;
-            return <div key={date} className={`feature_day ${done ? "is_done" : ""} ${date === data.today ? "is_today" : ""} ${missed ? "is_missed" : ""}`}>
-                <small>{day}{date === data.today && <span className="attendance_today_label"> 오늘</span>}</small>
-                <strong aria-hidden="true">{done ? "✓" : missed ? "−" : "✦"}</strong>
-                <small>{done ? "완료" : missed ? "미출석" : "200"}</small>
+            return <div key={date} aria-label={day + "일" + (date === data.today ? " 오늘" : "") + (done ? " 출석 완료" : missed ? " 미출석" : "")} className={`feature_day ${done ? "is_done" : ""} ${date === data.today ? "is_today" : ""} ${missed ? "is_missed" : ""}`}>
+                <span className="attendance_day_number">{day}</span>
+                {(done || date === data.today) && <svg className="attendance_stamp_seal" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="13" />
+                    {done ? <path d="m11 16 3.3 3.3L21 12.5" /> : <path d="M16 10c1 3 2.5 4.5 6 6-3.5 1.1-5 2.7-6 6-1-3.3-2.5-4.9-6-6 3.5-1.5 5-3 6-6Z" />}
+                </svg>}
+                
             </div>;
         })}
     </div></>;
 }
-export default function PlayerFeatures({ mode = "profile", automatic = false, status_open = false, lobby = false, on_status_close }) {
+export default function PlayerFeatures({ mode = "profile", automatic = false, status_open = false, lobby = false, on_status_close, on_status_message, trigger_icon }) {
     const dialog = useRef(null);
+    const medal_scroll = useRef(null);
     const status_dialog = useRef(null);
+    const title_request = useRef(false);
     const [data, set_data] = useState(null);
     const [message, set_message] = useState("");
     const [busy, set_busy] = useState(false);
     const [tab, set_tab] = useState("all");
     const [selected_id, set_selected_id] = useState(null);
     const [notice, set_notice] = useState("");
+
     async function run(path, body) {
         set_busy(true);
         set_notice("");
         try {
             const result = await request(path, body);
             set_data(result.features);
-            if (path === "features" && body && Object.hasOwn(body, "equipped_title")) window.dispatchEvent(new Event("pastel_title_changed"));
-            set_message(result.features.status_message);
+            set_message(result.features.status_message || "");
+            on_status_message?.(result.features.status_message || "");
+            if (path === "features" && body && Object.hasOwn(body, "equipped_title") && (result.features.equipped_title ?? null) === (body.equipped_title ?? null)) {
+                window.dispatchEvent(new Event("pastel_title_changed"));
+            }
             if (path === "attendance") {
                 if (result.claimed) {
                     const streak = Number(result.features.attendance_streak || 0);
@@ -89,22 +158,35 @@ export default function PlayerFeatures({ mode = "profile", automatic = false, st
             }
         } catch (error) {
             set_notice(error.message);
+            if (body && Object.hasOwn(body, "status_message")) {
+                show_toast(error.message);
+            }
         } finally {
             set_busy(false);
+        }
+    }
+    async function change_title(id) {
+        if (busy || title_request.current || id === (data?.equipped_title ?? null)) return;
+        title_request.current = true;
+        try {
+            await run("features", { equipped_title: id });
+        } finally {
+            title_request.current = false;
         }
     }
     useEffect(() => {
         if (mode === "profile") run("features");
     }, [mode]);
     useEffect(() => {
-        if (!automatic || !dialog.current || shown_sessions.has(get_token())) return;
+        if (!automatic || !dialog.current) return;
         let active = true;
         request("features").then(result => {
             if (!active) return;
             set_data(result.features);
-            if (result.features.attendance_day !== result.features.today && !dialog.current.open) {
-                shown_sessions.add(get_token());
+            if (result.features.attendance_day !== result.features.today &&
+                !dialog.current.open && record_attendance_open(result.features.today)) {
                 dialog.current.showModal();
+                dialog.current.querySelector(".attendance_header h2")?.focus({ preventScroll: true });
             }
         }).catch(console.error);
         return () => { active = false; };
@@ -112,64 +194,162 @@ export default function PlayerFeatures({ mode = "profile", automatic = false, st
     useEffect(() => {
         if (mode === "profile" && status_open && !status_dialog.current.open) {
             status_dialog.current.showModal();
+            status_dialog.current.querySelector("h2")?.focus({ preventScroll: true });
             run("features");
         }
     }, [status_open, mode]);
-    const title = data?.titles.find(item => item.id === data.equipped_title)?.name;
-    const visible_titles = data?.titles.filter(item => tab === "all" || (tab === "member" ? item.member : !item.member)) || [];
+    const streak = Number(data?.attendance_streak || 0);
+    const attendance_progress = streak > 0 ? (streak % 7 || 7) : 0;
+    const attended_today = !!data?.today && data.attendance_day === data.today;
+    const visible_titles = data?.titles?.filter(item => tab === "all" || (tab === "member" ? item.member : !item.member)) || [];
     const selected = visible_titles.find(item => item.id === selected_id) || visible_titles.find(item => item.id === data?.equipped_title) || visible_titles[0];
+    const owned_title_count = visible_titles.filter((item) => item.unlocked).length;
+    const selected_is_equipped = selected != null && selected.id === data?.equipped_title;
     return (
         <>
-            {mode === "profile" && <div className="player_features_summary"><small>상태 메시지</small><span>{data?.status_message || "상태 메시지 없음"}</span></div>}
-            {(!automatic || lobby) && <UiButton type="button" ui_kind={lobby ? "surface" : "action"} className={lobby ? "lobby_news_button attendance_header_trigger" : "mypage_profile_action"} onClick={() => { dialog.current.showModal(); run("features"); }}>{lobby && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path strokeLinecap="round" strokeLinejoin="round" d="M8 3v5M16 3v5M4 10h16M8.5 15l2.5 2.5 4.5-5"/></svg>}{mode === "attendance" ? "출석 체크" : "칭호 변경"}{!lobby && <span aria-hidden="true">›</span>}</UiButton>}
-            {createPortal(<dialog ref={dialog} className={`player_features_dialog ${mode === "profile" ? "medal_collection_dialog" : "attendance_reward_dialog"}`} aria-label={mode === "attendance" ? "출석 체크" : "칭호 변경"}>
-                {mode === "attendance" ? <header className="attendance_header">
-                    <div><small>MONTHLY REWARDS</small><h2>별빛 출석부</h2></div>
-                    <button type="button" className="feature_dismiss" aria-label="닫기" onClick={() => dialog.current.close()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
-                </header> : <header className="medal_header"><div><small>MEDAL COLLECTION</small><h2>칭호 변경</h2></div><button type="button" className="feature_dismiss" aria-label="닫기" onClick={() => dialog.current.close()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></header>}
-                {data && (mode === "attendance" ? <>
-                    <div className="attendance_bonus">
-                        <div className="attendance_bonus_icon" aria-hidden="true">✦</div>
-                        <div><small>7일 연속 출석 특별 보상</small><strong>+500 별빛</strong></div>
-                        <b>{Number(data.attendance_streak || 0) % 7 || (Number(data.attendance_streak || 0) > 0 ? 7 : 0)} / 7</b>
-                        <progress max={7} value={Number(data.attendance_streak || 0) % 7 || (Number(data.attendance_streak || 0) > 0 ? 7 : 0)} aria-label="연속 출석 진행도" />
-                    </div>
-                    <Calendar data={data} />
-                    <button type="button" className="attendance_claim" disabled={busy || data.attendance_day === data.today} onClick={() => run("attendance", {})}>{data.attendance_day === data.today ? "✓ 오늘 출석 완료" : "✦ 오늘의 별빛 200 받기"}</button>
-                    <small className="attendance_reset">매일 00:00 (KST) 출석 초기화</small>
-                </> : <>
-                    <div className="medal_collection_layout">
-                        <aside className="medal_preview" style={{ "--medal_color": palettes[selected?.member] || "#b5a16b" }}>
-                            <small>SELECTED MEDAL</small>
-                            {selected?.image_path ? <img className={selected.unlocked ? "" : "is_locked"} src={get_skin_image(selected.image_path)} alt="" /> : <div className="medal_preview_symbol"><AchievementMedal item={selected} /></div>}
-                            <h3>{selected?.name || "칭호 없음"}</h3>
-                            <p>{selected?.member ? "멤버 프로필 획득" : selected ? `누적 출석 ${selected.days}일` : ""}</p>
-                            <span className="medal_preview_state">{selected?.unlocked ? (data.equipped_title === selected.id ? "장착 중" : "보유") : "미획득"}</span>
-                            <div className="medal_actions"><button type="button" className="medal_equip" disabled={busy || !selected?.unlocked || data.equipped_title === selected?.id} onClick={() => run("features", { equipped_title: selected.id })}>{data.equipped_title === selected?.id ? "장착 중" : "장착하기"}</button>
-                            <button type="button" className="medal_unequip" disabled={busy || !data.equipped_title} onClick={() => run("features", { equipped_title: null })}>칭호 해제</button></div>
-                        </aside>
-                        <section className="medal_catalog">
-                            <nav className="feature_tabs">{[["all", "전체"], ["member", "멤버"], ["achievement", "업적"]].map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => { set_tab(id); set_selected_id(null); }}>{label}</button>)}</nav>
-                            <small className="medal_count">{visible_titles.filter(item => item.unlocked).length} / {visible_titles.length} 보유</small>
-                            <div className="feature_medals">{visible_titles.map(item => <button type="button" key={item.id} className={`feature_medal ${item.unlocked ? "" : "is_locked"}`} style={{ "--medal_color": palettes[item.member] || "#b5a16b" }} aria-pressed={selected?.id === item.id} onClick={() => set_selected_id(item.id)}>
-                                {item.image_path ? <img src={get_skin_image(item.image_path)} alt="" /> : <strong className="feature_medal_symbol" style={{ width: 58, height: 58, display: "grid", placeItems: "center" }}><AchievementMedal item={item} /></strong>}
-                                <strong>{item.name}</strong>{data.equipped_title === item.id && <span className="medal_equipped_mark" aria-hidden="true">✓</span>}
-                                <small>{item.unlocked ? (data.equipped_title === item.id ? "장착 중" : "보유") : "미획득"}</small>
-                            </button>)}</div>
-                        </section>
-                    </div>
-                </>)}
-                {notice && !(mode === "attendance" && data?.attendance_day === data?.today && data?.today) && <p role="status">{notice}</p>}
+            {mode === "profile" && !on_status_message && <div className="player_features_summary"><span>{data?.status_message || "상태 메시지 없음"}</span></div>}
+            {(!automatic || lobby) && <UiButton type="button" ui_kind={lobby || trigger_icon ? "compact" : "action"} className={lobby ? "lobby_news_button attendance_header_trigger" : "mypage_profile_action"} onClick={() => { dialog.current.showModal(); dialog.current.querySelector("h2")?.focus({ preventScroll: true }); run("features"); }}>{lobby && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path strokeLinecap="round" strokeLinejoin="round" d="M8 3v5M16 3v5M4 10h16M8.5 15l2.5 2.5 4.5-5"/></svg>}{!lobby && trigger_icon}{mode === "attendance" ? "출석 체크" : "칭호 변경"}{!lobby && !trigger_icon && <span aria-hidden="true">›</span>}</UiButton>}
+            {createPortal(<dialog ref={dialog} className={mode === "profile" ? "title_archive" : `player_features_dialog hall_archive_dialog attendance_reward_dialog ui_stage_popup ${get_settings().motion ? "" : "is_motion_disabled"}`} aria-label={mode === "attendance" ? "출석 체크" : "칭호 변경"} onClick={mode === "profile" ? dialog_backdrop(() => dismiss_popup(dialog.current)) : undefined} onCancel={(event) => {
+                event.preventDefault();
+                dismiss_popup(dialog.current);
+            }}>
+                {mode === "attendance" ? (
+                    <>
+                        <header className="hall_archive_head">
+                            <h2 tabIndex={-1}>별빛 출석부</h2>
+                            <UiClose onClick={() => dismiss_popup(dialog.current)} />
+                        </header>
+                        {data ? (
+                            <div className="hall_attendance_layout">
+                                <aside className="hall_attendance_reward" aria-label="출석 보상">
+                                    <div className="hall_attendance_today">
+                                        <strong>오늘의 출석 보상</strong>
+                                    </div>
+                                    <div className="hall_attendance_claim">
+                                        {attended_today ? (
+                                            <div className="hall_attendance_complete" role="status">
+                                                <span aria-hidden="true">✓</span> 오늘 출석 완료
+                                            </div>
+                                        ) : (
+                                            <UiButton ui_kind="primary" disabled={busy} onClick={() => run("attendance", {})}>
+                                                +200 별빛 받기
+                                            </UiButton>
+                                        )}
+                                        <small>매일 00:00 (KST) 초기화</small>
+                                    </div>
+                                    <div className="hall_attendance_streak">
+                                        <div className="hall_reward_summary">
+                                            <span className="hall_reward_caption">7일 연속 출석</span>
+                                            <strong>+500 별빛</strong>
+                                        </div>
+                                        <ol className="attendance_checkpoints" aria-label={`연속 출석 ${attendance_progress} / 7일`}>
+                                            {Array.from({ length: 7 }, (_, index) => {
+                                                const step = index + 1;
+                                                const done = step <= attendance_progress;
+                                                const next = !attended_today && (attendance_progress % 7) + 1 === step;
+                                                return (
+                                                    <li key={step} data-step={done ? "done" : next ? "next" : "pending"} aria-label={step + "일차" + (done ? " 완료" : next ? " 다음 출석" : "")}>
+                                                        {done ? "✓" : step}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
+                                    </div>
+                                </aside>
+                                <section className="hall_calendar" aria-label="이번 달 출석 달력">
+                                    <Calendar data={data} />
+                                </section>
+                            </div>
+                        ) : (
+                            <div className="hall_attendance_wait" role="status">
+                                <span>{busy ? "출석 정보를 불러오는 중…" : "출석 정보를 불러오지 못했어요."}</span>
+                                {busy ? <StarGauge label="출석 정보 로딩" /> : <UiButton ui_kind="action" onClick={() => run("features")}>다시 불러오기</UiButton>}
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <header className="title_archive_head">
+                            <div>
+                                <span>플레이어 프로필</span>
+                                <h2 tabIndex={-1}>칭호 변경</h2>
+                            </div>
+                            <UiClose className="title_archive_close" onClick={() => dismiss_popup(dialog.current)} />
+                        </header>
+                        {data ? <>
+                            <section className="title_archive_showcase" aria-label="선택한 칭호">
+                                {selected ? <>
+                                    <TitlePortrait item={selected} class_name="title_archive_art" />
+                                    <div className="title_archive_details" aria-live="polite">
+                                        <span className="title_archive_state" data-state={selected_is_equipped ? "equipped" : selected.unlocked ? "owned" : "locked"}>
+                                            {selected_is_equipped ? "✓ 장착 중" : selected.unlocked ? "보유" : "미획득"}
+                                        </span>
+                                        <h3><MedalTitle item={selected} /></h3>
+                                        <p>{title_condition(selected)}</p>
+                                    </div>
+                                    <div className="title_archive_actions">
+                                        {selected_is_equipped ? <UiButton ui_kind="action" data-action="remove" disabled={busy} onClick={() => change_title(null)}>칭호 해제</UiButton>
+                                            : selected.unlocked && <UiButton ui_kind="primary" data-action="equip" disabled={busy} onClick={() => change_title(selected.id)}>장착하기</UiButton>}
+                                    </div>
+                                </> : <p role="status">표시할 칭호가 없습니다.</p>}
+                                {notice && <p className="title_archive_notice" role="alert">{notice}</p>}
+                            </section>
+                            <section className="title_archive_catalog" aria-label="칭호 목록">
+                                <header className="title_archive_tools">
+                                    <h3>칭호 보관함 <small>{owned_title_count} / {visible_titles.length} 보유</small></h3>
+                                    <HallSelect className="title_archive_select" label="칭호 종류" options={[["all", "전체"], ["member", "멤버"], ["achievement", "업적"]]} value={tab} on_change={(next) => {
+                                        set_tab(next);
+                                        set_selected_id(null);
+                                        if (medal_scroll.current) medal_scroll.current.scrollTop = 0;
+                                    }} />
+                                </header>
+                                <div className="title_archive_grid" ref={medal_scroll} tabIndex={0} role="region" aria-label="칭호 카드">
+                                    {visible_titles.map((item) => {
+                                        const is_equipped = item.id === data.equipped_title;
+                                        const identity = title_identity(item);
+                                        return (
+                                            <button type="button" className="title_archive_item" key={item.id} data-title-member={identity.member} style={identity.style} aria-pressed={selected?.id === item.id} onClick={() => set_selected_id(item.id)} onDoubleClick={(event) => {
+                                                if (!item.unlocked || is_equipped) return;
+                                                event.preventDefault();
+                                                change_title(item.id);
+                                            }}>
+                                                <TitlePortrait item={item} class_name="title_archive_icon" decorative />
+                                                <span className="title_archive_item_copy">
+                                                    <strong title={title_member_name(item) || item.name}>{title_member_name(item) || item.name}</strong>
+                                                    <span data-state={is_equipped ? "equipped" : item.unlocked ? "owned" : "locked"}>{is_equipped ? "✓ 장착 중" : item.unlocked ? "보유" : "미획득"}</span>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        </> : <div className="title_archive_loading" role="status">
+                            {busy ? "칭호를 불러오는 중…" : "칭호를 불러오지 못했어요."}
+                            {!busy && <UiButton ui_kind="action" onClick={() => run("features")}>다시 불러오기</UiButton>}
+                        </div>}
+                    </>
+                )}
+                {notice && (mode === "attendance" ? !(data?.attendance_day === data?.today && data?.today) : !data) && <p role="status">{notice}</p>}
             </dialog>, document.body)}
-            {mode === "profile" && <dialog ref={status_dialog} className="game_dialog battle_popup profile_status_dialog" aria-labelledby="profile_status_title" onClose={on_status_close} onClick={dialog_backdrop()}>
-                <h2 id="profile_status_title">상태 메시지 수정</h2>
-                <p><label htmlFor="profile_status_message">상태 메시지 (40자)</label></p>
-                <input id="profile_status_message" maxLength={40} value={message} onChange={event => set_message(event.target.value)} style={{ width: "100%", boxSizing: "border-box", minHeight: 44, padding: "10px 12px", border: "1px solid var(--ui_border)", borderRadius: 8, background: "var(--ui_field)", color: "var(--ui_text)" }} />
-                {notice && <p role="status">{notice}</p>}
-                <div className="game_dialog_actions">
-                    <UiButton ui_kind="action" type="button" onClick={() => status_dialog.current.close()}>닫기</UiButton>
-                    <UiButton ui_kind="action" type="button" className="ui_primary_action" disabled={busy || !data} onClick={() => run("features", { status_message: message })}>저장</UiButton>
-                </div>
+            {mode === "profile" && <dialog ref={status_dialog} className="hall_archive_dialog hall_status_editor" aria-labelledby="profile_status_title" onClose={on_status_close} onClick={dialog_backdrop()}>
+                <header className="profile_status_head">
+                    <h2 id="profile_status_title" tabIndex={-1}>상태 메시지 수정</h2>
+                    <UiClose onClick={() => status_dialog.current.close()} />
+                </header>
+                <form className="profile_status_form" onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!busy && data && message !== (data.status_message || "")) run("features", { status_message: message });
+                }}>
+                    <div className="profile_status_field">
+                        <label htmlFor="profile_status_message">상태 메시지</label>
+                        <output htmlFor="profile_status_message">{message.length} / 40</output>
+                    </div>
+                    <input id="profile_status_message" maxLength={40} value={message} onChange={(event) => set_message(event.target.value)} className="profile_status_input" />
+                    {notice && <p role="status">{notice}</p>}
+                    <footer>
+                        <UiButton ui_kind="primary" type="submit" disabled={busy || !data || message === (data.status_message || "")}>저장</UiButton>
+                    </footer>
+                </form>
             </dialog>}
         </>
     );

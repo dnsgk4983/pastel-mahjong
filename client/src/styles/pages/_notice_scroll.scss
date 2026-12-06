@@ -1,9 +1,9 @@
 html body .app .lobby dialog.lobby_notice_v2[open] {
-    display: flex !important;
+    display: flex;
     flex-direction: column;
     box-sizing: border-box;
     max-height: 88dvh;
-    overflow: hidden !important;
+    overflow: hidden;
 
     .notice_header,
     .notice_footer {
@@ -16,7 +16,7 @@ html body .app .lobby dialog.lobby_notice_v2[open] {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
         grid-template-rows: minmax(0, 1fr);
-        overflow: hidden !important;
+        overflow: hidden;
         outline: none;
     }
 
@@ -24,7 +24,7 @@ html body .app .lobby dialog.lobby_notice_v2[open] {
     .notice_detail {
         min-height: 0;
         min-width: 0;
-        overflow-y: auto !important;
+        overflow-y: auto;
         overflow-x: hidden;
         overscroll-behavior: contain;
     }

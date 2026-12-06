@@ -1004,6 +1004,26 @@ export default function use_test_game(
             clear_selection();
             return;
         }
+        if (type === "tsumogiri_test" || type === "tedashi_test") {
+            set_game((previous) => {
+                const fixture = create_declaration_fixture(player_infos, game_mode, type, actor);
+                const player = fixture.players[actor];
+                const tile = type === "tsumogiri_test" ? player.drawn_tile : player.hand[0];
+                if (!tile) return { ...previous, dev_error: "테스트할 패가 없어요." };
+                const next = execute_discard(fixture, actor, tile.id);
+                const discard = next.players[actor]?.discards.at(-1);
+                const expected = type === "tsumogiri_test";
+                return {
+                    ...next,
+                    dev_fixture_id: (previous.dev_fixture_id ?? 0) + 1,
+                    dev_discard_result: discard?.tile.id === tile.id && discard.is_tsumogiri === expected
+                        ? (expected ? "쯔모기리 확인: 방금 받은 패를 버렸어요." : "테다시 확인: 손패에서 패를 버렸어요.")
+                        : "타패 종류를 확인하지 못했어요."
+                };
+            });
+            clear_selection();
+            return;
+        }
         set_game((previous) => ({
             ...create_declaration_fixture(player_infos, game_mode, type, actor),
             dev_actor: actor,

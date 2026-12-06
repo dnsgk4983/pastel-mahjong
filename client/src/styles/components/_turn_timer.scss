@@ -1,3 +1,5 @@
+@use "../abstracts/mixins" as *;
+
 .turn_timer {
     display: flex;
     flex-direction: column;
@@ -5,7 +7,8 @@
     justify-content: center;
 
     @include vw(min-width, 90);
-    @include vw(padding, 8 14);
+    @include vw(padding-block, 8);
+    @include vw(padding-inline, 14);
     @include vw(gap, 4);
     @include vw(border-radius, 12);
 

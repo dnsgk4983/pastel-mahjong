@@ -1,3 +1,5 @@
+@use "../abstracts/mixins" as *;
+
 .profile_modal_overlay {
     position: fixed;
     inset: 0;
@@ -16,7 +18,9 @@
 .profile_modal {
     position: relative;
 
-    @include vw(width, 420);
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
     @include vw(padding, 28);
     @include vw(border-radius, 24);
 
@@ -25,7 +29,7 @@
     color: #454052;
     background: #faf7ff;
 
-    border: 1px solid rgba(184, 158, 225, 0.5);
+    border: 0;
 
     box-shadow:
         0 12px 40px rgba(30, 20, 55, 0.2),
@@ -54,7 +58,7 @@
         cursor: pointer;
 
         &:hover {
-            background: rgba(170, 145, 210, 0.15);
+            background: transparent;
         }
     }
 
@@ -223,11 +227,11 @@
 @keyframes profile_modal_enter {
     from {
         opacity: 0;
-        transform: translateY(10px) scale(0.96);
+        transform: scale(.98);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: scale(1);
     }
 }

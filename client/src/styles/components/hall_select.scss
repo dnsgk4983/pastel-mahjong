@@ -1,0 +1,145 @@
+.hall_select,
+.hall_select_options {
+    --select_surface: color-mix(in srgb, var(--hall_face, #eef1f7) 92%, var(--hall_signal, #465981));
+    --select_ink: var(--hall_ink, #222935);
+    --select_dim: var(--hall_dim, #4a5367);
+    --select_signal: var(--hall_signal, #465981);
+    --select_edge: color-mix(in srgb, var(--select_ink) 25%, transparent);
+    --select_hover: color-mix(in srgb, var(--select_surface) 83%, var(--select_signal));
+    --select_selected: color-mix(in srgb, var(--select_surface) 88%, var(--select_signal));
+    --select_ease: cubic-bezier(.2, .74, .24, 1);
+    box-sizing: border-box;
+    color: var(--select_ink);
+    font-family: inherit;
+}
+
+.hall_select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    align-items: center;
+    justify-items: start;
+    min-inline-size: min(136px, 40vw);
+    max-inline-size: min(260px, 47vw);
+    min-block-size: 37px;
+    gap: 9px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--select_control, var(--select_surface));
+    box-shadow: none;
+    cursor: pointer;
+    font-size: clamp(12px, 1.2vw, 15px);
+    font-weight: 720;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color 160ms var(--select_ease), box-shadow 160ms var(--select_ease);
+}
+
+.hall_select > span {
+    white-space: nowrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hall_select > svg {
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--select_signal);
+    transition: transform 180ms var(--select_ease);
+}
+
+.hall_select[aria-expanded="true"],
+.hall_select:hover:not(:disabled) {
+    background: var(--select_hover);
+}
+
+.hall_select[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+}
+
+.hall_select:focus-visible {
+    outline: none;
+    outline-offset: 3px;
+}
+
+.hall_select:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.hall_select_options {
+    position: fixed;
+    z-index: 1500;
+    display: grid;
+    grid-auto-rows: max-content;
+    gap: 5px;
+    padding: 6px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1px solid var(--select_edge);
+    border-radius: 9px;
+    background: var(--select_surface);
+    box-shadow: 0 5px 12px color-mix(in srgb, var(--select_ink) 16%, transparent);
+    animation: hall_select_appear 150ms var(--select_ease) both;
+}
+
+.hall_select_option {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 35px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    color: var(--select_ink);
+    font-size: clamp(12px, 1.15vw, 14px);
+    font-weight: 670;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 170ms var(--select_ease), color 170ms var(--select_ease);
+}
+
+.hall_select_option[data-active] {
+    background: color-mix(in srgb, var(--select_surface) 93%, var(--select_ink));
+}
+
+.hall_select_option span {
+    overflow-wrap: anywhere;
+}
+
+.hall_select_option > svg {
+    visibility: hidden;
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--select_signal);
+}
+
+.hall_select_option[aria-selected="true"] {
+    background: var(--select_selected);
+    color: var(--select_ink);
+    font-weight: 780;
+}
+
+.hall_select_option[aria-selected="true"] > svg {
+    visibility: visible;
+    color: var(--select_ink);
+}
+
+@keyframes hall_select_appear {
+    from { opacity: .5; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_select,
+    .hall_select > svg,
+    .hall_select_option,
+    .hall_select_options { transition: none; animation: none; }
+}
+

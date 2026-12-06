@@ -1,6 +1,7 @@
+import { dismiss_popup } from "../services/popup_motion";
 import { UiButton } from "../components/ui_controls";
 import { dialog_backdrop } from "../services/dialog_backdrop";
-import { get_equipped_skins } from "../services/skins";
+import { use_game_skins } from "../hooks/use_game_skins";
 import {
     useEffect,
     useLayoutEffect,
@@ -58,7 +59,7 @@ export default function Game() {
 
 function LocalGame() {
     const game_ref = useRef(null);
-    const [skins] = useState(get_equipped_skins);
+    const skin_style = use_game_skins();
     const dialog_ref = useRef(null);
     const [dialog_mode, set_dialog_mode] = useState("settings");
     const [settings, set_settings] = useState(get_settings);
@@ -106,7 +107,7 @@ function LocalGame() {
 
             timeline.from(".game_header", {
                 opacity: 0,
-                y: -20,
+
                 duration: 0.4,
                 ease: "power2.out"
             });
@@ -134,6 +135,10 @@ function LocalGame() {
         dialog_ref.current.showModal();
     }
 
+    function close_game_dialog() {
+        if (!dialog_ref.current?.dataset.dismissing) dismiss_popup(dialog_ref.current);
+    }
+
     function toggle_dark_mode() {
         const next_settings = { ...settings, dark_mode: !settings.dark_mode };
 
@@ -158,21 +163,17 @@ function LocalGame() {
     }
 
     return (
-        <section className="game" ref={game_ref} style={{ "--table_surface": skins.table.surface, "--table_edge": skins.table.color, "--tile_back": skins.tile_back.color, "--tile_back_edge": skins.tile_back.edge }}>
-            <div className="game_orientation_notice" role="status">
-                <span aria-hidden="true">↻</span>
-                <strong>기기를 가로로 돌려주세요.</strong>
-                <p>대국은 가로 화면에서 진행됩니다.</p>
-            </div>
+        <section className="game" ref={game_ref} style={skin_style} data-equipped-frame={skin_style["--frame_display"] === "block" || undefined}>
             <header className="game_header">
                 <div className="game_header_information">
+                    <small className="nova_battle_header_label">대국</small>
                     <strong>
                         {game_mode === "tonpuu"
                             ? "동풍전"
                             : "반장전"}
                     </strong>
 
-                    {room_id === "demo" ? (
+                    {["demo", "declarations"].includes(room_id) ? (
                         <span>테스트 대국</span>
                     ) : (
                         <RoomCode
@@ -185,26 +186,29 @@ function LocalGame() {
                 <div className="game_header_actions">
                     <GameSettings />
 
-                    <UiButton ui_kind="compact" type="button" onClick={() => open_dialog("leave")}>
+                    <UiButton ui_kind="compact" className="danger_action" type="button" onClick={() => open_dialog("leave")}>
                         나가기
                     </UiButton>
                 </div>
             </header>
 
-            <div className="game_content">
+            <div className="game_content battle_stage">
                 <GameTable
                     players={players}
                     game_mode={game_mode}
                     is_declaration_test={room_id === "declarations"}
                 />
             </div>
-            <dialog className="game_dialog battle_popup" ref={dialog_ref} onClick={dialog_backdrop()} aria-labelledby="game_dialog_title">
-                <h2 id="game_dialog_title">{dialog_mode === "leave" ? "대국 나가기" : "환경설정"}</h2>
+            <dialog className="game_dialog battle_popup game_leave_dialog" ref={dialog_ref} onClick={dialog_backdrop(close_game_dialog)} onCancel={(event) => {
+                event.preventDefault();
+                close_game_dialog();
+            }} aria-labelledby="game_dialog_title">
+                <h2 id="game_dialog_title" tabIndex={-1} autoFocus>{dialog_mode === "leave" ? "대국 나가기" : "환경설정"}</h2>
                 {dialog_mode === "leave" ? (
                     <>
                         <p>대국에서 나가시겠습니까? 현재 대국은 종료됩니다.</p>
                         <div className="game_dialog_actions">
-                            <UiButton ui_kind="action" type="button" onClick={() => dialog_ref.current.close()}>취소</UiButton>
+                            <UiButton ui_kind="action" type="button" className="battle_leave_cancel" onClick={close_game_dialog}>취소</UiButton>
                             <UiButton ui_kind="action" type="button" className="danger_action" onClick={() => navigate("/lobby")}>나가기</UiButton>
                         </div>
                     </>
@@ -224,7 +228,7 @@ function LocalGame() {
                         </div>
                         {notice && <p role="status">{notice}</p>}
                         <div className="game_dialog_actions">
-                            <UiButton ui_kind="action" type="button" className="game_dialog_primary" onClick={() => dialog_ref.current.close()}>닫기</UiButton>
+                            <UiButton ui_kind="action" type="button" className="ui_close_text game_dialog_primary" onClick={close_game_dialog}>닫기</UiButton>
                         </div>
                     </>
                 )}

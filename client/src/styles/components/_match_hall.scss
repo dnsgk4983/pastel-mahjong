@@ -1,0 +1,1750 @@
+:is(.match_hall_dialog, .match_hall_room) {
+    --match_ground: var(--hall_bg, #e9f2f2);
+    --match_face: var(--hall_face, #f4faf9);
+    --match_ink: var(--hall_ink, #1c383b);
+    --match_dim: var(--hall_dim, #3c6062);
+    --match_signal: var(--hall_signal, #79afb6);
+    --match_rose: var(--hall_rose, #dbaab9);
+    --match_button: #bce5eb;
+    --match_button_ink: #12363d;
+    --match_danger: #9f4560;
+    --match_danger_ink: #fffafd;
+    --match_inset: clamp(10px, 2.8dvh, 23px);
+    --match_gap: clamp(7px, 1.8dvh, 16px);
+    box-sizing: border-box;
+    color: var(--match_ink);
+}
+html[data-theme="dark"] :is(.match_hall_dialog, .match_hall_room) {
+    --match_ground: var(--hall_bg, #212e30);
+    --match_face: var(--hall_face, #2c3d40);
+    --match_ink: var(--hall_ink, #f1f9f5);
+    --match_dim: var(--hall_dim, #b6cbcb);
+    --match_signal: var(--hall_signal, #90c9cd);
+    --match_danger: #92475b;
+}
+
+html[data-theme]:root body .app dialog.match_hall_dialog[open] {
+    display: grid;
+    align-content: start;
+    gap: var(--match_gap);
+    width: min(590px, calc(100vw - 22px));
+    max-width: none;
+    max-height: calc(100dvh - 14px);
+    margin: auto;
+    padding: var(--match_inset);
+    border: 0;
+    border-radius: 12px;
+    background: var(--match_face);
+    color: var(--match_ink);
+    box-shadow: 0 17px 55px #14262b54;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    opacity: 1;
+    animation: match_hall_open 200ms ease-out both;
+
+    &::backdrop {
+        background: #1322279e;
+    }
+
+    :is(h2, p, ol) {
+        margin: 0;
+    }
+
+    h2 {
+        line-height: 1.15;
+    }
+}
+
+.match_hall_title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+
+    h2 {
+        color: var(--match_ink);
+        font-size: clamp(19px, 5dvh, 35px);
+        letter-spacing: -.045em;
+        outline: none;
+    }
+
+    :is(span, time) {
+        color: var(--match_dim);
+        font-weight: 760;
+        font-size: clamp(10px, 2.25dvh, 14px);
+    }
+
+    time {
+        flex: 0 0 7ch;
+        color: var(--match_dim);
+        text-align: end;
+        white-space: nowrap;
+        font: 800 clamp(16px, 4.9dvh, 26px)/1 system-ui, sans-serif;
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+}
+
+html[data-theme]:root body .app .match_hall_ticket.ui_button {
+    background: var(--hall_face, var(--nova_surface));
+    color: var(--hall_ink, var(--nova_ink));
+    min-height: 34px;
+}
+
+.match_hall_registration {
+    display: grid;
+    grid-template-columns: minmax(118px, .8fr) minmax(0, 1.25fr);
+    gap: clamp(8px, 2.4vw, 18px);
+    min-height: clamp(92px, 22dvh, 150px);
+    align-items: stretch;
+}
+
+.match_hall_signal {
+    border-radius: 8px;
+    padding: clamp(6px, 1.7dvh, 15px);
+    background: color-mix(in srgb, var(--match_ground) 79%, var(--match_signal));
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 3px;
+    min-width: 0;
+
+    > span {
+        font-size: clamp(10px, 2.3dvh, 14px);
+        color: var(--match_dim);
+    }
+
+    strong {
+        color: var(--match_ink);
+        font: 810 clamp(24px, 7dvh, 54px)/1 system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+    }
+
+    small {
+        font-size: .49em;
+    }
+}
+
+.match_hall_signal_line {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    max-width: 160px;
+    list-style: none;
+    padding: 0;
+
+    > li {
+        height: clamp(4px, 1.3dvh, 9px);
+        border-radius: 1px;
+        background: color-mix(in srgb, var(--match_dim) 32%, transparent);
+        transition: background-color 180ms ease;
+    }
+
+    > li[data-found="true"] {
+        background: var(--match_ink);
+    }
+}
+
+.match_hall_registration_fields {
+    align-self: center;
+    display: grid;
+    gap: clamp(4px, 1.15dvh, 8px);
+    min-width: 0;
+
+    label {
+        font-size: clamp(13px, 2.8dvh, 17px);
+        font-weight: 790;
+    }
+
+    > span {
+        color: var(--match_dim);
+        font-size: clamp(10px, 2.35dvh, 14px);
+    }
+}
+
+.match_hall_rules {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    color: var(--match_dim);
+    font-size: clamp(11px, 2.6dvh, 15px);
+
+    > strong {
+        color: var(--match_ink);
+        font-size: clamp(14px, 3.35dvh, 21px);
+    }
+}
+
+html[data-theme]:root body .app .match_hall_field {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    min-height: clamp(36px, 7dvh, 52px);
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--match_dim) 49%, transparent);
+    border-radius: 7px;
+    padding: 3px 9px;
+    font: inherit;
+    font-weight: 690;
+    background: var(--match_ground);
+    color: var(--match_ink);
+    color-scheme: light;
+
+    &::placeholder {
+        color: var(--match_dim);
+        opacity: 1;
+    }
+
+    &:focus-visible {
+        outline: none;
+        outline-offset: 2px;
+    }
+}
+
+html[data-theme="dark"]:root body .app select.match_hall_field {
+    color-scheme: dark;
+}
+
+.match_hall_actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button {
+    color: var(--match_ink);
+    background: var(--match_ground);
+    box-shadow: none;
+    min-height: 36px;
+    min-width: 34px;
+    border: 0;
+    border-radius: 7px;
+    translate: none;
+    transform: none;
+    transition: background-color 170ms ease, color 170ms ease;
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button.match_hall_primary {
+    background: var(--match_button);
+    color: var(--match_button_ink);
+    box-shadow: inset 0 -2px #16414a42;
+    min-width: clamp(92px, 15vw, 150px);
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button.match_hall_danger {
+    background: var(--match_danger);
+    color: var(--match_danger_ink);
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button.match_hall_secondary {
+    background: color-mix(in srgb, var(--match_face) 72%, var(--match_signal));
+    color: var(--match_ink);
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button:disabled {
+    color: var(--match_dim);
+    background: color-mix(in srgb, var(--match_ground) 87%, var(--match_dim));
+    opacity: 1;
+    box-shadow: none;
+}
+
+html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button:focus-visible {
+    outline: none;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app :is(.match_hall_dialog, .match_hall_room) .ui_button:hover:not(:disabled) {
+        filter: brightness(1.07);
+    }
+}
+
+.match_hall_invitation,
+.match_hall_invite_host {
+    min-width: 0;
+
+    :is(label, strong) {
+        font-size: clamp(13px, 3.05dvh, 18px);
+        font-weight: 780;
+    }
+}
+
+.match_hall_invitation {
+    display: grid;
+    gap: 4px;
+    padding: clamp(7px, 2dvh, 17px);
+    background: color-mix(in srgb, var(--match_ground) 83%, var(--match_signal));
+    border-radius: 8px;
+
+    > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px;
+    }
+
+    input {
+        text-transform: uppercase;
+        letter-spacing: .12em;
+    }
+
+    input::placeholder {
+        letter-spacing: 0;
+        font-weight: 510;
+    }
+}
+
+.match_hall_invite_host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(76px, .47fr) auto;
+    gap: 6px;
+    align-items: center;
+
+    > div {
+        display: grid;
+        gap: 4px;
+    }
+
+    small {
+        color: var(--match_dim);
+        font-size: clamp(10px, 2.25dvh, 13px);
+    }
+}
+
+.match_hall_feedback {
+    min-height: 1.5em;
+    color: var(--match_dim);
+    font-size: clamp(10px, 2.35dvh, 14px);
+}
+
+.match_hall_error {
+    color: var(--match_ink);
+    padding: 3px 8px;
+    border-inline-start: 2px solid var(--match_rose);
+}
+
+.match_hall_sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .app .match_hall_room {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    gap: var(--match_gap);
+    padding: max(7px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse 65% 63% at 28% 43%, color-mix(in srgb, var(--match_ground) 84%, var(--match_signal)), transparent), var(--match_ground);
+    color: var(--match_ink);
+
+    :is(h1, h2, p, ol) {
+        margin: 0;
+    }
+}
+
+.match_hall_room_header,
+.match_hall_room_deck,
+.match_hall_launch {
+    width: min(100%, 1180px);
+    margin-inline: auto;
+}
+
+.match_hall_room_header,
+.match_hall_launch {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    align-self: center;
+    gap: var(--match_gap);
+}
+
+.match_hall_room_header {
+    > div > span {
+        color: var(--match_dim);
+        font-size: clamp(10px, 2.4dvh, 15px);
+    }
+
+    h1 {
+        font-size: clamp(21px, 5dvh, 47px);
+        line-height: 1.12;
+        letter-spacing: -.045em;
+    }
+}
+
+.match_hall_room_deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(145px, 1fr);
+    gap: clamp(7px, 2.1vw, 25px);
+    align-self: center;
+    align-items: center;
+    min-width: 0;
+}
+
+.match_hall_roster_heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 5px;
+    padding-block-end: clamp(5px, 1.1dvh, 12px);
+
+    h2 {
+        font-size: clamp(14px, 3.9dvh, 30px);
+    }
+
+    > span {
+        color: var(--match_ink);
+        font-size: clamp(10px, 2.55dvh, 16px);
+        font-weight: 780;
+        white-space: nowrap;
+    }
+}
+
+.match_hall_seats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(3px, .9vw, 10px);
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: grid;
+        justify-items: center;
+        gap: clamp(3px, .8dvh, 8px);
+        min-width: 0;
+        padding: clamp(4px, 1dvh, 14px) 3px;
+        text-align: center;
+    }
+}
+
+.match_hall_seat_face {
+    width: min(100%, clamp(34px, 12dvh, 105px));
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--match_dim) 43%, transparent);
+    background: color-mix(in srgb, var(--match_face) 74%, var(--match_signal));
+    color: var(--match_ink);
+    font: 760 clamp(13px, 4.6dvh, 34px)/1 system-ui, sans-serif;
+
+    > img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    &:has(img) {
+        background: none;
+        border-color: transparent;
+    }
+}
+
+.match_hall_seats > li[data-seat="vacant"] .match_hall_seat_face {
+    background: transparent;
+    border-style: dashed;
+    color: var(--match_dim);
+}
+
+.match_hall_seat_name,
+.match_hall_seat_role {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.match_hall_seat_name {
+    font-size: clamp(10px, 3dvh, 20px);
+    font-weight: 760;
+}
+
+.match_hall_seat_role,
+.match_hall_seat_status {
+    font-size: clamp(9px, 2.35dvh, 14px);
+    color: var(--match_dim);
+}
+
+.match_hall_seat_status {
+    padding: 2px 5px;
+    border-radius: 4px;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.match_hall_seats > li[data-seat="ready"] .match_hall_seat_status {
+    background: var(--match_button);
+    color: var(--match_button_ink);
+    font-weight: 730;
+}
+
+.match_hall_dispatch {
+    display: grid;
+    gap: var(--match_gap);
+    min-width: 0;
+    padding: var(--match_inset);
+    border-radius: 10px;
+    background: var(--match_face);
+}
+
+.match_hall_code {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px;
+    align-items: center;
+
+    > span {
+        grid-column: 1 / -1;
+        color: var(--match_dim);
+        font-size: clamp(10px, 2.5dvh, 15px);
+    }
+
+    > strong {
+        min-width: 0;
+        color: var(--match_ink);
+        font: 800 clamp(13px, 4.5dvh, 31px)/1.13 ui-monospace, Consolas, monospace;
+        letter-spacing: .07em;
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+}
+
+.match_hall_rule_summary,
+.match_hall_launch > p {
+    color: var(--match_dim);
+    font-size: clamp(10px, 2.5dvh, 15px);
+    line-height: 1.32;
+}
+
+.match_hall_ai {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 4px;
+    font-size: clamp(10px, 2.5dvh, 14px);
+}
+
+.match_hall_launch {
+    padding: clamp(5px, 1dvh, 11px) 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--match_dim) 31%, transparent);
+
+    > .ui_button {
+        flex-shrink: 0;
+    }
+}
+
+.match_hall_fullscreen_progress {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+}
+
+@media (orientation: landscape) and (max-height: 390px) {
+    html[data-theme]:root body .app .match_hall_room {
+        --match_gap: 6px;
+        --match_inset: 7px;
+    }
+
+    html[data-theme]:root body .app .match_hall_room :is(.match_hall_ai > .ui_button, .match_hall_code > .ui_button) {
+        min-height: 30px;
+        padding-inline: 5px;
+        font-size: 11px;
+    }
+}
+
+@media (orientation: portrait) and (max-width: 640px) {
+    .match_hall_room_deck {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@keyframes match_hall_open {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app :is(dialog.match_hall_dialog[open], .match_hall_dialog *, .match_hall_room *) {
+        animation: none;
+        transition: none;
+    }
+}
+
+html[data-motion="off"] body .app :is(dialog.match_hall_dialog:not(.match_hall_online)[open], .match_hall_dialog:not(.match_hall_online) *, .match_hall_room *) {
+    animation: none;
+    transition: none;
+}
+
+/* Match choice is a radio list; the same footprint becomes the live queue. */
+html[data-theme]:root body .app dialog.match_hall_online[open] {
+    --queue_ink: var(--hall_ink, var(--match_ink));
+    --queue_dim: var(--hall_dim, var(--match_dim));
+    --queue_ice: var(--hall_signal, var(--match_signal));
+    --queue_bg: var(--hall_face, var(--match_face));
+    --match_button: #d5dfef;
+    --match_button_ink: #263343;
+    --queue_depth: color-mix(in srgb, var(--queue_bg) 94%, var(--queue_ice));
+    gap: clamp(7px, 1.75dvh, 17px);
+    border-radius: 12px;
+    background: var(--queue_bg);
+    color: var(--queue_ink);
+
+    .match_hall_quiet_close.ui_button {
+        width: 39px;
+        height: 39px;
+        padding: 9px;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        color: var(--queue_dim);
+    }
+
+
+    .match_hall_quiet_close.ui_button:focus-visible {
+        outline: none;
+        outline-offset: -2px;
+    }
+
+    .match_hall_quiet_close svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .match_hall_dispatch_board {
+        animation: match_hall_dispatch_fade 250ms ease-out;
+        min-width: 0;
+        display: grid;
+        align-content: center;
+        min-height: clamp(118px, 27dvh, 200px);
+    }
+
+    .match_hall_dispatch_board[data-phase="waiting"] {
+        grid-template-columns: minmax(90px, .58fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(10px, 3.1vw, 26px);
+    }
+
+    .match_hall_actions[data-phase="waiting"] > .ui_button {
+        transform: none;
+        translate: none;
+        scale: none;
+        transition: background-color 200ms ease, color 200ms ease, filter 160ms ease;
+
+        &:active:not(:disabled) {
+            transform: none;
+            translate: none;
+            scale: none;
+            filter: brightness(.93);
+        }
+    }
+
+    .match_hall_orbit {
+        display: grid;
+        place-items: center;
+        justify-self: end;
+        width: min(100%, clamp(100px, 26dvh, 160px));
+        aspect-ratio: 1;
+        color: var(--queue_ice);
+
+        > svg {
+            grid-area: 1 / 1;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        > span {
+            grid-area: 1 / 1;
+            color: var(--queue_ink);
+            font-size: clamp(29px, 7dvh, 52px);
+            font-weight: 810;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        small {
+            font-size: .45em;
+            color: var(--queue_dim);
+        }
+    }
+
+    .match_hall_orbit_guide {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1;
+        stroke-dasharray: 1 7;
+        opacity: .65;
+    }
+
+    .match_hall_queue_count {
+        display: inline-block;
+        inline-size: 1ch;
+        text-align: center;
+        font: inherit;
+        animation: match_hall_count_wake 370ms ease-out both;
+    }
+
+    .match_hall_orbit_sweep {
+        color: color-mix(in srgb, var(--queue_ink) 48%, var(--queue_ice));
+        transform-box: view-box;
+        transform-origin: center;
+        animation: match_hall_queue_orbit 2.9s linear infinite;
+
+        > path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+
+        .match_hall_orbit_trail {
+            stroke-width: 2.2;
+            opacity: .5;
+        }
+
+        > circle {
+            fill: currentColor;
+        }
+    }
+
+    .match_hall_search_note {
+        display: grid;
+        gap: clamp(4px, 1.2dvh, 10px);
+        color: var(--queue_dim);
+        font-size: clamp(11px, 2.4dvh, 14px);
+
+        > strong {
+            color: var(--queue_ink);
+            font-size: clamp(16px, 4.1dvh, 25px);
+        }
+    }
+
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app dialog.match_hall_online[open] .match_hall_actions[data-phase="waiting"] > .ui_button:not(:disabled):hover {
+        filter: none;
+        transform: none;
+        translate: none;
+        scale: none;
+        background: color-mix(in srgb, var(--match_ground) 74%, var(--queue_ice));
+    }
+
+    html[data-theme]:root body .app dialog.match_hall_online[open] .match_hall_actions[data-phase="waiting"] > .match_hall_danger:not(:disabled):hover {
+        background: color-mix(in srgb, var(--match_danger) 87%, var(--queue_ink));
+    }
+}
+
+@keyframes match_hall_dispatch_fade {
+    from { opacity: .32; }
+    to { opacity: 1; }
+}
+
+@keyframes match_hall_count_wake {
+    0% { opacity: .72; }
+    34% { text-shadow: 0 0 12px color-mix(in srgb, var(--queue_ice) 65%, transparent); }
+    100% { opacity: 1; text-shadow: none; }
+}
+
+@keyframes match_hall_queue_orbit {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app dialog.match_hall_online[open] :is(.match_hall_title[data-phase="waiting"], .match_hall_actions[data-phase="waiting"], .match_hall_actions[data-phase="waiting"] > .ui_button, .match_hall_dispatch_board, .match_hall_orbit_sweep, .match_hall_queue_count, .match_hall_mode_choice) {
+        animation: none;
+        transition: none;
+    }
+}
+
+
+html[data-theme]:root body .app dialog.match_hall_invite[open] {
+    --match_button: var(--hall_play_high);
+    --match_button_ink: var(--hall_play_ink);
+
+    .match_hall_title button {
+        background: transparent;
+        box-shadow: none;
+        color: var(--match_dim);
+        transition: color 180ms ease;
+
+        &:hover:not(:disabled) {
+            background: transparent;
+            color: var(--match_ink);
+        }
+    }
+
+    .match_hall_invitation {
+        background: transparent;
+        padding: 0;
+        gap: 7px;
+
+        > div {
+            gap: clamp(6px, 1.5vw, 12px);
+        }
+
+        input:focus {
+            border-color: var(--match_signal);
+            outline: none;
+            box-shadow: none;
+        }
+    }
+
+    .match_hall_invite_host {
+        margin-top: 4px;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: clamp(7px, 1.7vw, 14px);
+    }
+
+    .friend_mode_choices {
+        margin: 0;
+        border: 0;
+        padding: 0;
+        display: inline-flex;
+        gap: 3px;
+
+        label {
+            display: grid;
+            position: relative;
+        }
+
+        input {
+            margin: 0;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        span {
+            border-radius: 4px;
+            padding: 8px 6px;
+            color: var(--match_dim);
+            text-align: center;
+            font-size: clamp(10px, 1.55vw, 14px);
+            white-space: nowrap;
+            transition: background-color 200ms ease, color 200ms ease;
+        }
+
+        input:checked + span {
+            background: color-mix(in srgb, var(--match_ground) 72%, var(--match_signal));
+            color: var(--match_ink);
+        }
+
+        input:focus-visible + span {
+            outline: none;
+            outline-offset: -1px;
+        }
+    }
+
+    .friend_pending {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        i {
+            box-sizing: border-box;
+            width: 13px;
+            height: 13px;
+            border: 1px solid color-mix(in srgb, var(--match_signal) 28%, transparent);
+            border-top-color: var(--match_signal);
+            border-radius: 50%;
+            animation: match_hall_queue_orbit 900ms linear infinite;
+        }
+    }
+}
+
+html[data-theme]:root body .app .match_hall_room {
+    background: var(--match_ground);
+
+    .match_hall_room_header {
+        padding-block-start: clamp(4px, 2dvh, 20px);
+    }
+
+    .match_hall_launch {
+        border-block-start: 0;
+    }
+
+    .match_hall_seats li[data-seat="vacant"] .match_hall_seat_face {
+        border-style: solid;
+        border-color: color-mix(in srgb, var(--match_dim) 24%, transparent);
+    }
+
+    .match_hall_seat_face,
+    .match_hall_seat_status {
+        transition: background-color 260ms ease, border-color 220ms ease, color 220ms ease;
+    }
+}
+
+html[data-motion="off"] body .app :is(.friend_pending i, .match_hall_seats li) {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body .app :is(.friend_pending i, .match_hall_seats li) {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Matching is an overlay on the lobby, not a separate card surface. */
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase][open] {
+    width: min(510px, calc(100vw - 24px));
+    max-block-size: calc(100dvh - 12px);
+    padding: clamp(9px, 2.4dvh, 20px);
+    gap: clamp(6px, 1.55dvh, 13px);
+
+    .match_hall_title {
+        min-block-size: 0;
+    }
+}
+
+
+
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase][open] {
+    --queue_ink: #f6fbfd;
+    --queue_dim: #c5d8e1;
+    --queue_ice: #b8eaff;
+    --queue_bg: #223542;
+    --queue_depth: #385467;
+    --match_ground: #334b59;
+    --match_dim: var(--queue_dim);
+    --match_ink: var(--queue_ink);
+    --match_button: #c2edff;
+    --match_button_ink: #133240;
+    --match_danger: #773c53;
+    width: min(680px, calc(100vw - 26px));
+    padding: clamp(8px, 2.4dvh, 22px) clamp(12px, 4vw, 38px);
+    gap: clamp(9px, 2.3dvh, 24px);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    .match_hall_title {
+        display: grid;
+        position: relative;
+        justify-content: center;
+        text-align: center;
+
+        h2 {
+            color: var(--queue_ink);
+            font-size: clamp(26px, 7dvh, 51px);
+            font-weight: 850;
+            letter-spacing: -.06em;
+        }
+
+        .match_hall_eyebrow {
+            display: block;
+            padding: 0;
+            margin: 0 0 clamp(4px, 1.2dvh, 10px);
+            background: none;
+            color: var(--queue_dim);
+            font-size: clamp(10px, 2.7dvh, 14px);
+            letter-spacing: .15em;
+        }
+    }
+
+    .match_hall_quiet_close.ui_button {
+        position: absolute;
+        inset: 0 0 auto auto;
+        background: transparent;
+    }
+
+    .match_hall_quiet_close.ui_button:focus-visible,
+    .match_hall_actions > .ui_button:focus-visible {
+        outline: 2px solid var(--queue_ice);
+        outline-offset: 3px;
+    }
+
+    .match_hall_error {
+        text-align: center;
+        padding: 0;
+        border: 0;
+    }
+}
+
+html[data-theme]:root body :is(.app, #root) dialog.match_hall_online[data-match-phase="select"][open]::backdrop {
+    background:
+        radial-gradient(ellipse at 50% 48%, #253f50d9 0%, #233441e0 42%, #14232cbf 100%) !important;
+}
+
+html[data-theme="dark"]:root body :is(.app, #root) dialog.match_hall_online[data-match-phase="select"][open]::backdrop {
+    background:
+        radial-gradient(ellipse at 50% 48%, #213845e3 0%, #192a35e1 42%, #111c24cc 100%) !important;
+}
+
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="select"][open] {
+    .match_hall_dispatch_board[data-phase="select"] {
+        min-block-size: 0;
+        animation: none;
+    }
+
+    .match_hall_mode_choices {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(8px, 5vw, 40px);
+        min-width: 0;
+        margin: 0;
+        padding: 0 clamp(0px, 2vw, 22px);
+        border: 0;
+    }
+
+    .match_hall_mode_choice {
+        display: grid;
+        position: relative;
+        justify-items: center;
+        align-content: center;
+        isolation: isolate;
+        gap: clamp(4px, .95dvh, 8px);
+        min-block-size: clamp(84px, 27dvh, 180px);
+        color: var(--queue_dim);
+        text-align: center;
+        cursor: pointer;
+        animation: match_destination_enter 330ms ease-out both;
+
+        &:nth-of-type(2) {
+            animation-delay: 70ms;
+        }
+
+        &::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: radial-gradient(ellipse 50% 54% at 50% 54%, #78d9ff45, transparent 100%);
+            opacity: 0;
+            transition: opacity 320ms ease;
+            pointer-events: none;
+            content: "";
+        }
+
+        &:has(input:checked) {
+            color: var(--queue_ink);
+        }
+
+        &:has(input:checked)::before {
+            opacity: 1;
+        }
+
+        &:has(input:disabled) {
+            cursor: wait;
+        }
+
+        > input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            clip-path: inset(50%);
+        }
+    }
+
+    .match_hall_mode_label {
+        display: grid;
+        gap: clamp(3px, .95dvh, 8px);
+        transition: color 230ms ease;
+
+        > strong {
+            font-size: clamp(24px, 6dvh, 46px);
+            font-weight: 830;
+            line-height: 1.06;
+            letter-spacing: -.06em;
+        }
+
+        > small {
+            color: var(--queue_dim);
+            font-size: clamp(10px, 2.6dvh, 14px);
+        }
+    }
+
+    .match_hall_mode_population {
+        color: var(--queue_dim);
+        font-size: clamp(11px, 2.7dvh, 15px);
+        font-weight: 720;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+
+        > small {
+            font-size: .88em;
+        }
+    }
+
+    .match_hall_actions[data-phase="select"] {
+        justify-content: center;
+        padding-block-start: 0;
+        animation: match_destination_enter 365ms 100ms ease-out both;
+
+        .match_hall_primary.ui_button {
+            inline-size: min(245px, 100%);
+            min-block-size: clamp(38px, 8.4dvh, 47px);
+            transform: none;
+            translate: none;
+            scale: none;
+            transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+
+            &:hover:not(:disabled) {
+                background: #e1f7ff;
+                box-shadow: inset 0 -2px #16414a42, 0 0 22px #9ddfff5c;
+            }
+
+            &:active:not(:disabled) {
+                background: #a4d6ec;
+                transform: none;
+                translate: none;
+                scale: none;
+            }
+        }
+    }
+}
+
+
+
+@keyframes match_destination_enter {
+    from { opacity: .12; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app dialog.match_hall_online[data-match-phase][open] :is(.match_hall_mode_choice, .match_hall_mode_choice::before, .match_hall_mode_marker, .match_hall_mode_label, .match_hall_actions, .match_hall_actions > .ui_button) {
+        animation: none;
+        transition: none;
+    }
+}
+
+
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="select"][open] {
+    .match_hall_dispatch_board[data-phase="select"] {
+        display: grid;
+        grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+        align-items: stretch;
+        gap: clamp(10px, 2.3vw, 25px);
+        inline-size: min(100%, 526px);
+        margin-block-start: clamp(8px, 1.5dvh, 14px);
+        min-block-size: 0;
+        margin-inline: auto;
+        padding: 0;
+    }
+
+    .match_hall_mode_choices {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: clamp(8px, 1.65dvh, 14px);
+        padding: 0;
+    }
+
+    .match_hall_mode_choice {
+        display: grid;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr) max-content;
+        align-items: center;
+        align-content: stretch;
+        justify-items: start;
+        box-sizing: border-box;
+        min-block-size: clamp(51px, 11.5dvh, 74px);
+        padding-block: clamp(6px, 1.45dvh, 10px);
+        padding-inline: clamp(11px, 2vw, 19px);
+        border-radius: 6px 17px 6px 6px;
+        background: #263d4d;
+        color: #f2f8fb;
+        box-shadow: inset 0 -2px #152b39;
+        text-align: start;
+        transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+
+        &::before {
+            display: none;
+        }
+
+        &:has(input:checked) {
+            background: #597c90;
+            color: #fff;
+            box-shadow: inset 0 -2px #425f73;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:has(input:checked), :has(input:disabled)) {
+                background: #38576a;
+            }
+
+            &:hover:has(input:checked:not(:disabled)) {
+                background: #618396;
+            }
+        }
+    }
+
+    .match_hall_mode_label {
+        display: grid;
+        align-self: center;
+        align-content: center;
+        gap: clamp(3px, .8dvh, 5px);
+        min-inline-size: 0;
+        text-align: start;
+        white-space: nowrap;
+
+        > strong {
+            font-size: clamp(14px, 4.1dvh, 26px);
+            line-height: 1.12;
+            letter-spacing: -.03em;
+        }
+
+        > small {
+            color: #e0ebf2;
+            font-size: clamp(10px, 2.35dvh, 13px);
+            line-height: 1.16;
+        }
+    }
+
+    .match_hall_mode_population {
+        align-self: center;
+        justify-self: end;
+        color: #e0ebf2;
+        font-size: clamp(10px, 2.6dvh, 13px);
+    }
+
+    .match_hall_selected_preview {
+        display: grid;
+        grid-template-rows: auto auto;
+        justify-items: stretch;
+        align-content: center;
+        gap: clamp(7px, 2dvh, 13px);
+        min-inline-size: 0;
+        padding: clamp(8px, 2.2dvh, 20px) clamp(11px, 2.8vw, 23px);
+        background: #233b4b;
+        border-radius: 17px 6px 6px 6px;
+        box-shadow: none;
+        transition: background-color 210ms ease;
+    }
+
+    .match_hall_selected_body {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: clamp(5px, 1.1dvh, 9px);
+        animation: match_destination_enter 205ms ease-out both;
+
+        > strong {
+            color: #f5f8fa;
+            font-size: clamp(15px, 3.95dvh, 25px);
+            letter-spacing: -.035em;
+            line-height: 1.1;
+        }
+    }
+
+    .match_hall_selected_rounds {
+        color: #c5d8e5;
+        font-size: clamp(9px, 2.3dvh, 13px);
+        font-weight: 770;
+    }
+
+    .match_hall_actions[data-phase="select"] {
+        padding: 0;
+        min-block-size: 0;
+    }
+
+    .match_hall_actions[data-phase="select"] .match_hall_primary.ui_button {
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: clamp(30px, 9dvh, 42px);
+        padding-block: 0;
+        line-height: 1.1;
+        color: #153245;
+        background: #c7e0ed;
+        box-shadow: inset 0 1px #f2fbff, inset 0 -2px #8daebf;
+        filter: none;
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                background: #dbedf5;
+                box-shadow: inset 0 1px #f1f6f8ae, inset 0 -3px #5270849d;
+                filter: none;
+            }
+        }
+
+        &:active:not(:disabled) {
+            background: #b7d4e3;
+            filter: none;
+        }
+    }
+}
+
+html[data-theme][data-input_mode="keyboard"]:root body .app dialog.match_hall_online[data-match-phase="select"][open] .match_hall_mode_choice:has(input:focus-visible) {
+    outline: 2px solid #d2e3ed;
+    outline-offset: 2px;
+}
+
+@media (max-width: 470px) and (orientation: portrait) {
+    html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="select"][open] {
+        .match_hall_dispatch_board[data-phase="select"] {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .match_hall_mode_choices {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: 1fr;
+        }
+
+        .match_hall_selected_preview {
+            min-block-size: 95px;
+        }
+    }
+}
+
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="waiting"][open] {
+    --queue_gap: clamp(12px, 3dvh, 24px);
+    --queue_orbit_size: clamp(88px, 31dvh, 150px);
+
+    inline-size: min(440px, calc(100vw - 24px));
+    max-block-size: calc(100dvh - 20px);
+    padding: clamp(15px, 4dvh, 30px) clamp(16px, 5vw, 32px);
+    gap: var(--queue_gap);
+    border: 0;
+    border-radius: 14px;
+    color: var(--hall_ink);
+    background: var(--hall_face);
+    box-shadow: 0 14px 42px #12192738;
+
+    .match_hall_title h2 {
+        margin: 0;
+        color: var(--hall_ink);
+        font-size: clamp(19px, 5.25dvh, 28px);
+        line-height: 1.22;
+        letter-spacing: -.045em;
+        word-break: keep-all;
+    }
+
+    .match_hall_title .match_hall_eyebrow {
+        margin: 0 0 6px;
+        padding: 0;
+        color: var(--hall_signal);
+        font-size: 12px;
+        font-weight: 740;
+        letter-spacing: .09em;
+    }
+
+    .match_hall_dispatch_board[data-phase="waiting"] {
+        grid-template-columns: minmax(0, 1fr);
+        min-block-size: 0;
+        inline-size: 100%;
+        padding: 0;
+        background: none;
+    }
+
+    .match_hall_queue_stage {
+        display: grid;
+        grid-template-columns: auto minmax(0, max-content);
+        justify-content: center;
+        align-items: center;
+        gap: clamp(14px, 5vw, 26px);
+    }
+
+    .match_hall_queue_copy {
+        display: grid;
+        justify-items: start;
+        align-content: center;
+        gap: 8px;
+
+        > p {
+            margin: 0;
+            color: var(--hall_dim);
+            font-size: 12px;
+            line-height: 1.45;
+            word-break: keep-all;
+        }
+    }
+
+    .match_hall_queue_orbit {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        inline-size: var(--queue_orbit_size);
+        aspect-ratio: 1;
+
+        > svg {
+            position: absolute;
+            inset: 0;
+            inline-size: 100%;
+            block-size: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+    }
+    .match_hall_queue_tally {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        color: var(--hall_dim);
+        font-size: clamp(9px, 2.4dvh, 11px);
+        font-weight: 720;
+        line-height: 1.1;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .match_hall_queue_numbers {
+        color: var(--hall_dim);
+
+        > b {
+            display: inline-block;
+            min-inline-size: 1ch;
+            color: var(--hall_ink);
+            font-size: clamp(24px, 6dvh, 34px);
+            font-weight: 820;
+        }
+    }
+
+    .match_hall_queue_inner,
+    .match_hall_queue_seats > circle,
+    .match_hall_queue_sweep > path {
+        fill: none;
+        stroke-linecap: round;
+    }
+
+    .match_hall_queue_inner {
+        stroke: var(--hall_dim);
+        stroke-width: .8;
+        opacity: .31;
+    }
+
+    .match_hall_queue_seats > circle {
+        stroke: var(--hall_signal);
+        stroke-width: 1.8;
+        stroke-dasharray: 20 80;
+        opacity: .64;
+        transition: opacity var(--queue_ease, 210ms) var(--hall_curve), stroke var(--queue_ease, 210ms) var(--hall_curve);
+
+        &[data-occupied="true"] {
+            stroke: var(--hall_rose);
+            stroke-width: 2.5;
+            opacity: 1;
+        }
+    }
+
+    .match_hall_queue_sweep {
+        transform-box: view-box;
+        transform-origin: center;
+        animation: match_hall_queue_orbit 4.5s linear infinite;
+
+        > path {
+            stroke: var(--hall_signal);
+            stroke-width: 1;
+            opacity: .56;
+        }
+
+        > .match_hall_queue_star {
+            fill: var(--hall_signal);
+            stroke: none;
+            opacity: .94;
+        }
+    }
+    .match_hall_wait_clock {
+        display: flex;
+        align-items: baseline;
+        justify-content: start;
+        gap: 8px;
+        margin: 0;
+        min-inline-size: 0;
+        color: var(--hall_dim);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+
+        > time {
+            inline-size: 5.5ch;
+            color: var(--hall_ink);
+            font-size: clamp(17px, 4.6dvh, 22px);
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums lining-nums;
+            text-align: start;
+        }
+    }
+
+    .match_hall_actions[data-phase="waiting"] {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        min-block-size: 0;
+        padding: 0;
+
+        > .ui_button {
+            flex: 1 1 0;
+            min-inline-size: 0;
+            max-inline-size: 132px;
+            min-block-size: clamp(34px, 9dvh, 42px);
+            font-size: 13px;
+        }
+    }
+
+    @media (max-width: 430px) and (orientation: portrait) {
+        .match_hall_queue_stage {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            gap: 10px;
+        }
+
+        .match_hall_queue_copy {
+            justify-items: center;
+            text-align: center;
+        }
+
+        .match_hall_wait_clock {
+            justify-content: center;
+        }
+    }
+}
+
+html[data-theme]:root body :is(.app, #root) dialog.match_hall_online[data-match-phase="waiting"][open]::backdrop {
+    background: #171d2a77;
+}
+
+html[data-motion="off"] .match_hall_online .match_hall_queue_sweep {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="waiting"][open] :is(.match_hall_queue_sweep, .match_hall_queue_seats > circle) {
+        animation: none;
+        transition: none;
+    }
+}
+
+html[data-motion="off"] .match_hall_online .match_hall_orbit_sweep {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app dialog.match_hall_online[data-match-phase][open] :is(.match_hall_mode_choice, .match_hall_orbit_sweep, .match_hall_selected_body, .match_hall_actions .ui_button) {
+        animation: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="select"][open] .match_hall_dispatch_board[data-phase="select"] {
+        animation: none;
+    }
+}
+
+html[data-motion="off"] .match_hall_online .match_hall_selected_body {
+    animation: none;
+}
+
+html[data-theme]:root body .app dialog.queue_cancel_dialog.match_hall_confirm[open] {
+    display: grid;
+    width: min(410px, calc(100vw - 24px));
+    padding: clamp(16px, 4.6dvh, 28px) clamp(17px, 3.4vw, 29px);
+    gap: clamp(8px, 1.45dvh, 13px);
+    background: var(--page_panel, var(--hall_face));
+    color: var(--hall_ink);
+    border: 0;
+    border-radius: 8px 17px 8px 8px;
+    box-shadow: inset 0 1px color-mix(in srgb, var(--hall_signal) 37%, transparent), 0 17px 42px #0e1d2d51;
+    text-align: center;
+
+    > h2 {
+        margin: 0;
+        font-size: clamp(16px, 4dvh, 22px);
+        line-height: 1.24;
+        letter-spacing: -.035em;
+    }
+
+    > p {
+        margin: 0;
+        color: var(--hall_dim);
+        font-size: clamp(11px, 2.6dvh, 14px);
+        line-height: 1.45;
+    }
+
+    .queue_cancel_actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(7px, 1.7vw, 12px);
+        margin-block-start: clamp(5px, 1.4dvh, 10px);
+
+        .ui_button {
+            min-block-size: clamp(32px, 8.7dvh, 42px);
+            min-inline-size: 0;
+            line-height: 1.2;
+            transition: background-color 190ms ease, box-shadow 190ms ease;
+        }
+
+        .ui_button:not(.danger_action) {
+            background: color-mix(in srgb, var(--hall_face) 77%, var(--hall_signal));
+            color: var(--hall_ink);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_ink) 17%, transparent);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .ui_button:not(.danger_action):hover:not(:disabled) {
+                background: color-mix(in srgb, var(--hall_face) 65%, var(--hall_signal));
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app dialog.queue_cancel_dialog.match_hall_confirm::backdrop {
+    background: #14202b60;
+    backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app dialog.queue_cancel_dialog.match_hall_confirm[open] .queue_cancel_actions .ui_button {
+        transition: none;
+    }
+}
+
+
+/* A fixed-width clock and layout-based centering keep the match ticket still. */
+html[data-theme]:root body .app .match_hall_ticket.ui_button {
+    font-variant-numeric: tabular-nums;
+    translate: none;
+    transform: none;
+    scale: none;
+    transition: background-color 190ms var(--hall_curve), box-shadow 190ms var(--hall_curve);
+
+    time {
+        display: inline-block;
+        min-width: 4.5ch;
+        text-align: center;
+    }
+
+    &:is(:hover, :active):not(:disabled) {
+        translate: none;
+        transform: none;
+        scale: none;
+        background-color: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+        filter: none;
+    }
+}
+
+html[data-theme]:root body .app:not(:has(.mypage_board)) .match_hall_ticket.ui_button {
+    inset-inline: 0;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 20px);
+    margin-inline: auto;
+}
+
+html[data-theme]:root body .app dialog.queue_cancel_dialog.match_hall_confirm[open] .queue_cancel_actions {
+    > .ui_button {
+        border-radius: 8px;
+        transform: none;
+        translate: none;
+        transition: background-color 190ms var(--hall_curve), box-shadow 190ms var(--hall_curve);
+    }
+
+    > .ui_button:not(.danger_action):not(:disabled) {
+        --keep_face: color-mix(in srgb, var(--hall_face) 74%, var(--hall_signal));
+        --keep_edge: color-mix(in srgb, var(--hall_bg) 78%, var(--hall_signal));
+        background: linear-gradient(145deg, #ffffff18, transparent 78%) var(--keep_face);
+        box-shadow: inset 0 1px #ffffff24, inset 0 -2px var(--keep_edge), 0 3px 8px #151f2a26;
+
+        &:hover:not(:active) {
+            background-color: color-mix(in srgb, var(--keep_face) 71%, var(--hall_signal));
+        }
+
+        &:active {
+            box-shadow: inset 0 2px var(--keep_edge);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app .match_hall_ticket.ui_button,
+    html[data-theme]:root body .app dialog.queue_cancel_dialog.match_hall_confirm[open] .queue_cancel_actions > .ui_button {
+        transition: none;
+    }
+}
+
+html[data-theme]:root body .app dialog.match_hall_online[data-match-phase="select"][open] {
+    --match_choice_face: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+    --match_choice_active: color-mix(in srgb, var(--hall_face) 66%, var(--hall_signal));
+    --match_choice_edge: color-mix(in srgb, var(--hall_signal) 55%, transparent);
+    --match_scene_motion: 195ms var(--hall_curve);
+    width: min(650px, calc(100vw - 24px));
+    background: radial-gradient(ellipse at 45% 0%, var(--match_choice_face), transparent 82%), var(--hall_bg);
+    border-radius: 13px;
+    box-shadow: 0 20px 65px #12172664;
+
+    .match_hall_title h2,
+    .match_hall_selected_body > strong,
+    .match_hall_mode_choice {
+        color: var(--hall_ink);
+    }
+
+    .match_hall_title .match_hall_eyebrow,
+    .match_hall_selected_rounds,
+    .match_hall_mode_label > small,
+    .match_hall_mode_population {
+        color: var(--hall_dim);
+    }
+
+    .match_hall_quiet_close.ui_button { color: var(--hall_ink); }
+
+    .match_hall_mode_choice {
+        background: var(--match_choice_face);
+        border-radius: 7px;
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_signal) 14%, transparent);
+        transition: background-color var(--match_scene_motion), box-shadow var(--match_scene_motion);
+
+        &:has(input:checked) {
+            background-color: var(--match_choice_active);
+            color: var(--hall_ink);
+            box-shadow: inset 3px 0 var(--hall_signal), inset 0 -1px var(--match_choice_edge);
+        }
+    }
+
+    .match_hall_selected_preview {
+        background: color-mix(in srgb, var(--hall_face) 66%, transparent);
+        border-radius: 10px;
+    }
+
+    .match_hall_actions[data-phase="select"] .match_hall_primary.ui_button {
+        color: var(--hall_play_ink);
+        background: var(--hall_play);
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 25%, transparent);
+        transition: background-color var(--match_scene_motion), box-shadow var(--match_scene_motion);
+
+        &:active:not(:disabled) {
+            background-color: color-mix(in srgb, var(--hall_play) 88%, var(--hall_play_ink));
+            box-shadow: inset 0 2px 4px color-mix(in srgb, var(--hall_play_ink) 25%, transparent);
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .match_hall_mode_choice:hover:not(:has(input:checked), :has(input:disabled)) {
+            background-color: color-mix(in srgb, var(--match_choice_face) 83%, var(--hall_signal));
+        }
+
+        .match_hall_mode_choice:hover:has(input:checked:not(:disabled)) {
+            background-color: color-mix(in srgb, var(--match_choice_active) 82%, var(--hall_signal));
+        }
+
+        .match_hall_actions[data-phase="select"] .match_hall_primary.ui_button:hover:not(:disabled, :active) {
+            background-color: var(--hall_play_high);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 32%, transparent);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.match_hall_mode_choice, .match_hall_actions[data-phase="select"] .match_hall_primary.ui_button) { transition: none; }
+    }
+}
+
+html[data-theme]:root body :is(.app, #root) dialog.match_hall_online[data-match-phase="select"][open]::backdrop {
+    background: color-mix(in srgb, #181e2a 70%, transparent) !important;
+}
+

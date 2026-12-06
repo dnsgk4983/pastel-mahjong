@@ -1,368 +1,298 @@
-html[data-theme] body .app .ui_tab_group {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-    flex: 0 0 auto;
-    align-self: stretch;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-
-    > .ui_tab {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 0;
-        min-height: clamp(34px, calc(5dvh + 6px), 54px);
-        padding: 4px 8px;
-        font-weight: 700;
-        font-size: clamp(12px, 1vw, 16px);
-    }
-
-    &.ui_tab_group_vertical {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-
-        > .ui_tab {
-            justify-content: flex-start;
-            min-height: 50px;
-            padding: 12px 16px;
-            font-size: clamp(14px, 1.2vw, 18px);
-        }
-    }
-}
-
-html[data-theme] body .app button.ui_game_switch[role="switch"] {
-    position: relative;
-    display: block;
-    flex: 0 0 88px;
-    width: 88px;
-    min-width: 88px;
-    height: 32px;
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 16px;
-    background: #394363;
-    color: #eef1ff;
-    box-shadow: none;
-    font-size: 12px;
-    font-weight: 800;
-    transition: background 200ms ease;
-
-    .ui_switch_state {
-        position: absolute;
-        top: 0;
-        left: 32px;
-        right: 6px;
-        line-height: 32px;
-        text-align: center;
-    }
-
-    .ui_switch_thumb {
-        position: absolute;
-        top: 4px;
-        left: 4px;
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
-        background: #e5edff;
-        box-shadow: 0 2px 4px #17203b40;
-        transition: transform 200ms ease;
-    }
-
-    &[aria-checked="true"] {
-        background: #6288c4;
-        color: #fff;
-
-        .ui_switch_state {
-            left: 6px;
-            right: 32px;
-        }
-
-        .ui_switch_thumb {
-            transform: translateX(56px);
-        }
-    }
-
-    &:hover:not(:disabled) {
-        filter: brightness(1.08);
-    }
-
-    &:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 3px;
-    }
-}
-
-html[data-motion="off"] .ui_switch_thumb {
-    transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ui_switch_thumb {
-        transition: none;
-    }
-}
-
-html[data-theme] body .app button.ui_arrow {
-    display: grid;
-    place-items: center;
-    width: clamp(32px, 5dvh, 48px);
-    height: clamp(32px, 5dvh, 48px);
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--game_control_ink);
-    box-shadow: none;
-    transform: none;
-    translate: none;
-    transition: none;
-
-    > svg {
-        width: 60%;
-        height: 60%;
-        pointer-events: none;
-    }
-
-    &:hover:not(:disabled), &:active:not(:disabled) {
-        background: transparent;
-        filter: none;
-        transform: none;
-    }
-
-    &:disabled {
-        opacity: .35;
-    }
-
-    &:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: -3px;
-    }
-}
-
-html[data-theme] body .app.app > section.gacha.skin_workspace.atelier_banner .starlight_carousel > .ui_arrow {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    margin-block: auto;
-    z-index: 2;
-}
-
-
-// Shared button appearance; page classes are retained for placement only where possible.
-html[data-theme] body .ui_button.ui_standard {
-    --control_top: var(--game_control_neutral_top);
-    --control_bottom: var(--game_control_neutral_bottom);
-    --control_edge: var(--game_control_neutral_edge);
-    --control_ink: var(--game_control_ink);
-    &:is(.online_match_launch, .friend_match_primary, .friend_match_join > button, .online_match_selection .online_match_actions > button:first-child, .inventory_detail_info > button:not(:disabled), .room_button.is_primary, .settings_action:not(.danger_action), .auth_submit, .game_dialog_primary, .game_interaction_buttons > .is_primary, .game_result_next_button, .ui_primary_action, .match_result_footer > button, .atelier_draws > button:first-child, [aria-pressed="true"]:not(.ui_button_icon), .is_active) {
-        --control_top: var(--game_control_primary_top);
-        --control_bottom: var(--game_control_primary_bottom);
-        --control_edge: var(--game_control_primary_edge);
-        --control_ink: #ffffff;
-    }
-    &:is(.lobby_atelier_accent, .atelier_draws > button:last-child) {
-        --control_top: var(--game_control_gold_top);
-        --control_bottom: var(--game_control_gold_bottom);
-        --control_edge: var(--game_control_gold_edge);
-        --control_ink: #392c50;
-    }
-    &:is(.online_match_arena:not(.online_match_selection) .online_match_actions > button:last-child, .queue_cancel_actions > button:last-child, .room_leave_confirm, .room_button:not(.is_primary), .danger_action) {
-        --control_top: var(--game_control_danger_top);
-        --control_bottom: var(--game_control_danger_bottom);
-        --control_edge: var(--game_control_danger_edge);
-        --control_ink: #ffffff;
-    }
-    background: linear-gradient(155deg, var(--control_top), var(--control_bottom)) !important;
-    color: var(--control_ink) !important;
-    border: 1px solid var(--control_edge) !important;
-    border-radius: 10px !important;
-    box-shadow: inset 0 1px 0 #ffffff65, inset 0 -4px 0 #22234838, 0 3px 8px #20234435 !important;
-    transform: none !important;
-    transition: filter 240ms ease, box-shadow 240ms ease !important;
-    &.room_ai_step {
-        display: grid;
-        place-items: center;
-        flex: 0 0 auto;
-        width: clamp(32px, 2.8vw, 44px);
-        height: clamp(32px, 2.8vw, 44px);
-        min-width: 0;
-        min-height: 0;
-        padding: 0;
-        margin: 0;
-        border-radius: 7px !important;
-        line-height: 1;
-
-        > svg {
-            display: block;
-            width: 18px;
-            height: 18px;
-            pointer-events: none;
-        }
-    }
-    :is(small, strong, span, b) {
-        color: inherit !important;
-    }
-    &:hover:not(:disabled) {
-        background: linear-gradient(155deg, var(--control_top), var(--control_bottom)) !important;
-        filter: brightness(1.14);
-        transform: none !important;
-    }
-    &:active:not(:disabled) {
-        filter: brightness(.94);
-        box-shadow: inset 0 2px 5px #20234455 !important;
-    }
-    &:disabled:not([aria-pressed="true"]) {
-        opacity: .48 !important;
-    }
-    &:focus-visible {
-        outline: 2px solid var(--control_edge);
-        outline-offset: 3px;
-    }
-}
-
-html[data-theme] body .ui_button_action {
-    min-height: var(--ui_action_height, clamp(46px, calc(6dvh + 6px), 62px));
-    flex-shrink: 0;
-    line-height: 1.25;
-}
-
-html[data-theme] body .ui_button_tab {
-    min-height: var(--ui_tab_height, clamp(42px, calc(6dvh + 6px), 58px));
-    flex-shrink: 0;
-}
-
-html[data-theme] body .app .ui_tab_group_vertical {
-    --ui_tab_height: clamp(50px, 8dvh, 69px);
-    align-content: start;
-    grid-auto-rows: max-content;
-}
-
-html[data-theme] body .ui_button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-}
-
-html[data-theme] body .ui_button_action.battle_profile_close {
-    --ui_action_height: clamp(46px, 7dvh, 60px);
-    height: auto;
-    padding-block: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-// Compact text controls and square icon controls are separate from action buttons.
-html[data-theme] body .ui_button_compact.ui_standard {
+.ui_button {
+    --ui_focus: var(--nova_accent, var(--accent));
+    --ui_ease: var(--nova_curve, ease);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
-    height: 36px;
-    min-height: 36px;
-    min-width: 76px;
-    padding: 0 14px;
-    flex-shrink: 0;
-    line-height: 1.2;
+    gap: 8px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.25;
+    transition:
+        color var(--motion_time, 200ms) var(--ui_ease),
+        filter var(--motion_time, 220ms) var(--ui_ease),
+        background-color var(--motion_time, 220ms) var(--ui_ease),
+        box-shadow var(--motion_time, 180ms) var(--ui_ease);
 }
 
-html[data-theme] body .ui_button_icon.ui_standard {
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    flex: 0 0 36px;
+:where(.ui_button_action, .ui_button_compact, .ui_button_primary) {
+    box-shadow: inset 0 -2px 0 var(--shadow), 0 3px 8px var(--shadow);
+}
+
+.ui_button_primary {
+    background: linear-gradient(130deg, var(--accent), var(--accent_dark));
+    color: var(--on_accent);
+}
+
+:where(.ui_button_compact, .ui_button_tab) {
+    padding-inline: 11px;
+}
+
+.ui_button.danger_action,
+.ui_button.ui_close_text {
+    background: var(--danger);
+    color: #fff4f4;
+}
+
+.ui_button_icon,
+.ui_button.ui_arrow {
+    min-width: 40px;
     padding: 0;
-    line-height: 1;
-
-    > svg {
-        display: block;
-        width: 20px;
-        height: 20px;
-    }
+    background: transparent;
+    box-shadow: none;
 }
 
-html[data-theme] body .ui_button_selection {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 76px;
-    padding: 12px;
+.ui_arrow svg {
+    width: 22px;
+    height: 22px;
 }
 
-html[data-theme] body .ui_button:is(.ui_button_bare_icon, .ui_button_image) {
-    appearance: none;
-    display: inline-grid;
-    place-items: center;
+.ui_button.ui_close_icon {
+    --ui_icon_target: 44px;
+    flex: 0 0 var(--ui_icon_target);
+    inline-size: var(--ui_icon_target);
+    block-size: var(--ui_icon_target);
+    min-inline-size: var(--ui_icon_target);
+    min-block-size: var(--ui_icon_target);
     padding: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
     color: inherit;
+}
+
+.ui_button.ui_close_icon > svg {
+    display: block;
+    flex: 0 0 20px;
+    inline-size: 20px;
+    block-size: 20px;
+}
+
+.ui_button.ui_close_icon:focus-visible {
+    outline: 2px solid var(--ui_focus, currentColor);
+    outline-offset: -4px;
+}
+
+html[data-theme] body :is(.app, dialog, .friend_match_panel, .game_result_overlay) .ui_button.ui_close_icon:is(:hover, :active):not(:disabled) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
     transform: none;
-    transition: opacity 160ms ease;
-    &:hover:not(:disabled), &:active:not(:disabled) {
-        background: transparent;
-        border: 0;
-        box-shadow: none;
-        transform: none;
-        opacity: .8;
-    }
-    &:focus:not(:focus-visible) {
-        outline: none;
-    }
-    &:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
-    }
+    translate: none;
+    filter: none;
 }
-html[data-theme] body .ui_button_bare_icon {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    flex: 0 0 36px;
-    line-height: 1;
-    > svg {
-        display: block;
-        width: 18px;
-        height: 18px;
-    }
-}
-html[data-theme] body .app .mypage_name_line {
+
+.ui_tab_group {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ui_tab {
+    background: transparent;
+    color: var(--muted);
+}
+
+.ui_button[aria-pressed="true"] {
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.ui_button:disabled {
+    opacity: .58;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ui_button:not(:disabled, [aria-pressed="true"], .ui_game_switch, .ui_close_icon):hover {
+        filter: brightness(.94);
+    }
+}
+
+.ui_button:not(:disabled, [aria-pressed="true"], .ui_game_switch):active {
+    filter: brightness(.87);
+}
+
+.ui_button.ui_game_switch {
+    justify-content: space-between;
+    flex: 0 0 74px;
+    min-height: 36px;
+    padding: 4px 8px;
+    border-radius: 24px;
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.ui_game_switch[aria-checked="true"] {
+    background: var(--accent);
+    color: var(--on_accent);
+}
+
+.ui_switch_thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+:where(input[type="checkbox"], input[type="range"], progress) {
+    accent-color: var(--accent);
+}
+
+.ui_popup_heading {
+    margin-bottom: 12px;
+}
+
+.ui_popup_footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+@media (pointer: coarse) {
+    .ui_button {
+        min-height: 44px;
+    }
+}
+
+:where(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) {
     min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
 }
-html[data-theme] body .app .mypage_name_line .ui_button_bare_icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    min-height: 28px;
-    flex-basis: 28px;
+
+:where(input[type="checkbox"]) {
+    width: 16px;
+    height: 16px;
 }
-html[data-theme] body .app .mypage button.ui_button_image {
+
+.ui_button_bare_icon {
+    min-width: 40px;
+    padding: 0;
+    background: transparent;
+}
+
+.ui_card {
+    min-width: 0;
+    padding: clamp(12px, 2vw, 24px);
+    border-radius: 12px;
+    background: var(--nova_surface, var(--surface));
+    box-shadow: none;
+}
+
+:is(dialog, .friend_match_panel).ui_stage_popup,
+.client_screen :where(dialog:not(.online_match_fullscreen)), :is(dialog.oshi_picker, dialog.medal_collection_dialog) {
+    --stage_padding: clamp(12px, 2.6vw, 22px);
+    --stage_edge: color-mix(in srgb, var(--nova_accent, var(--accent)) 40%, transparent);
+    --stage_title: var(--nova_ink, var(--ink));
+    --stage_caption: var(--nova_dim, var(--muted));
+    --stage_finish:
+        radial-gradient(ellipse at 6% 0%, var(--nova_stage_light, var(--raised)), transparent 56%),
+        var(--nova_surface, var(--surface));
+    --stage_shadow: 0 16px 52px #17132745;
+    padding: var(--stage_padding);
+    border: 0;
+    border-radius: 16px;
+    background: var(--stage_finish);
+    box-shadow: var(--stage_shadow);
+    color: var(--stage_title);
+}
+
+.ui_stage_popup .ui_button_primary {
+    background: var(--nova_sky_face, var(--accent));
+    color: var(--nova_sky_ink, var(--on_accent));
+}
+
+.ui_stage_popup .ui_button_primary:not(:disabled):active {
+    box-shadow: inset 0 2px 5px #34285448;
+}
+
+.ui_stage_popup .ui_button_primary.danger_action {
+    background: var(--danger);
+    color: #fff4f4;
+}
+
+
+dialog.ui_stage_popup::backdrop,
+:is(.client_screen dialog, dialog.oshi_picker, dialog.medal_collection_dialog)::backdrop {
+    background: #1a142bb5;
+    backdrop-filter: blur(4px);
+}
+
+/* Menus sit on one lit surface. Navigation, choices and rewards own their
+   contrast; the title shouldn't need a second slab or a decorative divider. */
+html[data-theme]:root body :is(.app dialog, dialog)[open]:not(.online_match_fullscreen):is(.ui_stage_popup:not(.online_match_deck, .dev_test_console), .friend_lounge:not(.is_loading), .player_features_dialog, .oshi_picker, .atelier_library_dialog, .battle_popup:not(.battle_settings_dialog), .settings_logout_dialog, .settings_reset_dialog, .room_leave_dialog) {
+    > header :is(h1, h2),
+    > :is(h1, h2) {
+        line-height: 1.16;
+        letter-spacing: -.038em;
+        text-wrap: balance;
+    }
+
+    > header :is(.ui_stage_popup_heading, .ui_popup_heading) {
+        border-block-end: 0;
+    }
+}
+
+html[data-theme]:root body :is(.app dialog, dialog)[open]:is(.friend_lounge, .attendance_reward_dialog) :is(.friend_lounge_card, .attendance_calendar_panel, .attendance_rewards) {
     background: transparent;
     box-shadow: none;
     border: 0;
-    border-radius: 50%;
-    &:hover, &:active {
-        background: transparent;
-        box-shadow: none;
-        opacity: 1;
+}
+
+html[data-theme]:root body :is(.app dialog, dialog)[open].friend_lounge .friend_lounge_options {
+    column-gap: clamp(14px, 3.6dvw, 30px);
+}
+
+html[data-theme]:root body :is(.app dialog, dialog)[open].friend_lounge .friend_lounge_card {
+    padding-inline: 0;
+}
+
+.ui_liquid_fill {
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ui_liquid_fill::after {
+    position: absolute;
+    inset: 0 0 0 -24px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 5Q6 -1 12 5T24 5V12H0Z' fill='%23fff3ce' fill-opacity='.72'/%3E%3C/svg%3E") repeat-x;
+    background-size: 24px 100%;
+    pointer-events: none;
+    content: "";
+    animation: ui_liquid_wave 1.05s linear infinite;
+}
+
+@keyframes ui_liquid_wave {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(24px);
+    }
+}
+
+[data-motion="off"] .ui_liquid_fill::after,
+.is_motion_disabled .ui_liquid_fill::after {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui_liquid_fill::after {
+        animation: none;
     }
 }

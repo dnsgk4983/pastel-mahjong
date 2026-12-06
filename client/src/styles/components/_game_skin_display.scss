@@ -15,36 +15,35 @@ html[data-theme] body .app .game {
     }
 
     .game_table_surface {
-        position: relative;
 
         &::after {
-            display: var(--frame_display, none) !important;
+            display: var(--frame_display, none);
             position: absolute;
             content: "";
 
             // Expand only the artwork so its rail crosses the table edge.
-            inset: calc(-1 * var(--frame_outset, 5%)) !important;
+            inset: calc(-1 * (var(--frame_outset, 5%) + 1.65%));
 
-            width: auto !important;
-            height: auto !important;
+            width: auto;
+            height: auto;
 
-            padding: 0 !important;
-            margin: 0 !important;
+            padding: 0;
+            margin: 0;
 
-            border: 0 !important;
-            border-image: none !important;
-            border-radius: 0 !important;
+            border: 0;
+            border-image: none;
+            border-radius: 0;
 
-            background: var(--table_skin_image, none) center / 100% 100% no-repeat !important;
+            background: var(--table_skin_image, none) center / 100% 100% no-repeat;
 
-            transform: none !important;
-            scale: none !important;
+            transform: none;
+            scale: none;
 
-            clip-path: none !important;
-            -webkit-mask: none !important;
-            mask: none !important;
+            clip-path: none;
+            -webkit-mask: none;
+            mask: none;
 
-            box-shadow: none !important;
+            box-shadow: none;
 
             pointer-events: none;
             opacity: 1;
@@ -117,13 +116,13 @@ html[data-theme] body .app .game {
 
     .game_player_avatar:has(img),
     .winner_profile_skin:has(img) {
-        background: transparent !important;
+        background: transparent;
         overflow: hidden;
     }
 
     &[style*="--frame_display: block"] {
         .game_table_surface {
-            overflow: visible !important;
+            overflow: visible;
             isolation: isolate;
 
             @include vw(border-radius, 24);

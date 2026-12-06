@@ -1,29 +1,29 @@
 /* Shared semantic tokens. Page styles must consume these, not local palettes. */
 html[data-theme="dark"] {
-    --theme_bg: #343d88;
-    --theme_glow: #6269bd;
-    --theme_panel: #353c78;
-    --theme_field: #454e91;
-    --theme_hover: #5964ac;
-    --theme_selected: #737dc9;
-    --theme_primary: #c4c9f4;
-    --theme_primary_text: #252c59;
-    --theme_text: #f4f3ff;
-    --theme_muted: #d0d4f4;
-    --theme_border: #858dc7;
+    --theme_bg: var(--nova_bg);
+    --theme_glow: color-mix(in srgb, var(--nova_accent) 19%, var(--nova_bg));
+    --theme_panel: var(--nova_surface);
+    --theme_field: var(--nova_soft);
+    --theme_hover: color-mix(in srgb, var(--nova_accent) 14%, var(--nova_soft));
+    --theme_selected: color-mix(in srgb, var(--nova_accent) 23%, var(--nova_soft));
+    --theme_primary: var(--nova_accent);
+    --theme_primary_text: #233239;
+    --theme_text: var(--nova_ink);
+    --theme_muted: var(--nova_dim);
+    --theme_border: color-mix(in srgb, var(--nova_ink) 19%, var(--nova_surface));
 }
 html:not([data-theme="dark"]) {
-    --theme_bg: #e5e7f6;
-    --theme_glow: #f4f3fc;
-    --theme_panel: #f3f2fa;
-    --theme_field: #e0e3f4;
-    --theme_hover: #d0d5ef;
-    --theme_selected: #bfc7ed;
-    --theme_primary: #5966a8;
+    --theme_bg: var(--nova_bg);
+    --theme_glow: color-mix(in srgb, var(--nova_accent) 19%, var(--nova_bg));
+    --theme_panel: var(--nova_surface);
+    --theme_field: var(--nova_soft);
+    --theme_hover: color-mix(in srgb, var(--nova_accent) 14%, var(--nova_soft));
+    --theme_selected: color-mix(in srgb, var(--nova_accent) 23%, var(--nova_soft));
+    --theme_primary: var(--nova_accent);
     --theme_primary_text: #ffffff;
-    --theme_text: #30375d;
-    --theme_muted: #565e82;
-    --theme_border: #a2acd2;
+    --theme_text: var(--nova_ink);
+    --theme_muted: var(--nova_dim);
+    --theme_border: color-mix(in srgb, var(--nova_ink) 19%, var(--nova_surface));
 }
 html[data-theme] {
     --theme_radius: 10px;
@@ -38,16 +38,16 @@ html[data-theme] body .app {
         align-self: center;
         justify-self: center;
         color: var(--theme_muted);
-        font-size: clamp(11px, 1.1vw, 18px);
+        font-size: clamp(12px, 1.1vw, 18px);
         text-align: center;
         pointer-events: none;
-        small { display: block; font-size: .72em; opacity: .8; }
+        small { display: block; font-size: var(--type_caption, 12px); opacity: .8; }
     }
     .online_launch_queues {
         display: flex;
         justify-content: center;
         gap: 12px;
-        font-size: clamp(10px, .9vw, 15px);
+        font-size: clamp(12px, .9vw, 15px);
     }
     .queue_cancel_dialog {
         position: fixed;

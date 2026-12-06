@@ -47,6 +47,10 @@ export default function RoundStatus({
 
     return (
         <div className="round_status">
+            {game.round_wind && <span className="arena_seat_wind round_status_wind" data-wind={game.round_wind}
+                aria-label={({"east":"동장","south":"남장","west":"서장","north":"북장"})[game.round_wind]}>
+                {({"east":"동","south":"남","west":"서","north":"북"})[game.round_wind]}
+            </span>}
             <span className="round_status_mode">
                 {mode_name}
             </span>

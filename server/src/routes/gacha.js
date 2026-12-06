@@ -7,6 +7,8 @@ const {
     get_history
 } = require("../services/gacha");
 
+const christmas_draw = require("../services/christmas_draw");
+
 const router = express.Router();
 
 const draw_limit = rateLimit({
@@ -27,6 +29,30 @@ router.use(function(req, res, next) {
     res.setHeader("Cache-Control", "no-store");
 
     next();
+});
+
+router.get("/christmas", require_auth(), async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.status());
+    } catch (error) {
+        return next(error);
+    }
+});
+
+router.post("/christmas", require_auth(), draw_limit, async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.draw(req.player, req.body));
+    } catch (error) {
+        return next(error);
+    }
+});
+
+router.get("/christmas/history", require_auth(), async function(req, res, next) {
+    try {
+        return res.json(await christmas_draw.history(req.player.id));
+    } catch (error) {
+        return next(error);
+    }
 });
 
 router.get(

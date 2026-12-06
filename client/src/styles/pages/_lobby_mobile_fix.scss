@@ -250,32 +250,32 @@ html[data-theme] body .app > .lobby.lobby_news_v2 > button.lobby_menu_button.onl
 
 /* Keep the launch copy in normal flow, independent of legacy menu rules. */
 .lobby.lobby_news_v2 > button.lobby_menu_button.online_match_launch {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     @include vw(padding, 20);
 
     > .online_launch_copy {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        position: static !important;
-        transform: none !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: static;
+        transform: none;
         @include vw(gap, 8);
 
         > small,
         > strong,
         > span {
-            position: static !important;
-            inset: auto !important;
-            transform: none !important;
-            color: #23365d !important;
-            opacity: 1 !important;
-            text-align: center !important;
-            margin: 0 !important;
+            position: static;
+            inset: auto;
+            transform: none;
+            color: #23365d;
+            opacity: 1;
+            text-align: center;
+            margin: 0;
             line-height: 1.3;
         }
 

@@ -1,0 +1,573 @@
+html[data-theme]:root body .app .match_hall_room.room_muster_stage {
+    --room_ink: #202d3f;
+    --room_muted: #455a74;
+    --room_ready: #215c51;
+    --room_mask: #edf3fa;
+    --room_surface: #f7faff;
+    --room_dispatch_surface: #e7effb;
+    --room_dock_surface: #f8fbff;
+    --room_zone_shadow: 0 6px 18px #28476b23;
+    --room_header_shadow: #f6faffb5;
+    --room_vacant_surface: #edf3fc;
+    --room_vacant_icon_surface: #d9e5f5;
+    --room_vacant_icon_ink: #486485;
+    --room_signal: #a1bad9;
+    --room_command: #435e80;
+    --room_command_hover: #344d6d;
+    --room_command_ink: #fff;
+    --room_edge: #304966;
+    --room_secondary: #e3ebf6;
+    --room_secondary_hover: #cdddf1;
+    --room_secondary_edge: #b5c6dd;
+    --room_danger: #96586b;
+    --room_danger_hover: #804558;
+    --room_danger_edge: #6d3d4f;
+    --room_disabled: #e2e8f1;
+    --room_focus: #305b8b;
+    --room_gutter: clamp(10px, 1.8vw, 24px);
+    --room_inset: clamp(10px, 2.2dvh, 20px);
+    --room_gap: clamp(8px, 1.5dvh, 14px);
+    --room_zone_gap: clamp(11px, 2.1dvh, 20px);
+    --room_ease: 220ms cubic-bezier(.2, .65, .3, 1);
+
+    position: relative;
+    isolation: isolate;
+    grid-template-rows: auto;
+    align-content: safe center;
+    background-color: var(--hall_bg);
+    background-image: var(--hall_lobby_veil), var(--room_background, var(--hall_lobby_background));
+    background-position: center, center, center, var(--room_background_position, var(--hall_lobby_background_position));
+    background-size: cover, cover;
+    background-repeat: no-repeat;
+    color: var(--room_ink);
+
+    > .studio_backdrop_trails {
+        opacity: .66;
+    }
+
+    .room_center_stage {
+        display: grid;
+        width: min(100%, 1040px);
+        margin-inline: auto;
+        padding: var(--room_gap) 0;
+        row-gap: var(--room_zone_gap);
+        background: transparent;
+        gap: var(--room_gap);
+        min-width: 0;
+    }
+
+    .match_hall_room_header {
+        width: 100%;
+        padding: 0 var(--room_inset) var(--room_gap);
+        text-shadow: 0 1px 8px var(--room_header_shadow);
+        gap: var(--room_gap);
+
+        h1 {
+            color: var(--room_ink);
+            font-size: clamp(24px, 5dvh, 42px);
+        }
+
+        .room_mode {
+            display: block;
+            margin-block-end: 4px;
+            color: var(--room_muted);
+            font-size: clamp(11px, 1.7dvh, 14px);
+            font-weight: 720;
+        }
+    }
+
+    .room_wait_deck {
+        display: grid;
+        gap: var(--room_zone_gap);
+        min-width: 0;
+    }
+
+    .room_wait_dispatch {
+        order: -1;
+        display: grid;
+        grid-template-columns: minmax(160px, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--room_gutter);
+        padding: var(--room_gap) var(--room_inset);
+        border-radius: 8px;
+        background-color: var(--room_dispatch_surface);
+        box-shadow: var(--room_zone_shadow);
+    }
+
+    .match_hall_roster {
+        position: relative;
+        padding-block: var(--room_gap);
+    }
+
+    .room_control_dock {
+        padding: var(--room_gap) var(--room_inset);
+        border-radius: 8px;
+        border-block-start: 0;
+        background-color: var(--room_dock_surface);
+        box-shadow: var(--room_zone_shadow);
+    }
+
+    .room_seat_heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
+    }
+
+
+    .room_card_lane {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(5px, 1.3vw, 16px);
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            justify-items: center;
+            align-items: center;
+            width: 100%;
+            min-block-size: clamp(150px, 38dvh, 310px);
+            min-inline-size: 0;
+            gap: clamp(5px, 1.3dvh, 12px);
+            padding: clamp(5px, 1.55dvh, 15px);
+            box-sizing: border-box;
+            border-radius: 10px;
+            background: linear-gradient(170deg, color-mix(in srgb, var(--room_signal) 29%, var(--room_surface)), var(--room_surface) 62%);
+            box-shadow: inset 0 1px color-mix(in srgb, var(--room_signal) 64%, transparent),
+                inset 0 -3px color-mix(in srgb, var(--room_signal) 40%, var(--room_mask)), 0 8px 22px #1427441e;
+            text-align: center;
+            transition: background-color var(--room_ease), box-shadow var(--room_ease);
+        }
+
+        > li[data-local="true"] {
+            box-shadow: inset 0 0 0 1px var(--room_signal), inset 0 -3px var(--room_signal), 0 8px 22px #14274429;
+        }
+
+        > li[data-seat="vacant"] {
+            background: var(--room_vacant_surface);
+            box-shadow: 0 4px 12px #14274416;
+        }
+
+        .room_seat_heading {
+            width: 100%;
+            min-height: 1.35em;
+            gap: 2px;
+            color: var(--room_muted);
+            font-weight: 700;
+            font-size: clamp(9px, 1.55dvh, 12px);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .room_host_label {
+            padding: 1px clamp(2px, .5vw, 7px);
+            border-radius: 4px;
+            background-color: var(--room_secondary);
+            color: var(--room_ink);
+            font-weight: 820;
+        }
+
+        .match_hall_seat_face:not([hidden]) {
+            width: min(74%, clamp(42px, 13.5dvh, 109px));
+            height: auto;
+            border: 0;
+            background-color: var(--room_secondary);
+            color: var(--room_ink);
+            font-size: clamp(13px, 3dvh, 27px);
+            aspect-ratio: 1;
+
+            &:has(img) {
+                background-color: transparent;
+            }
+        }
+
+        [data-seat="vacant"] .match_hall_seat_face:not([hidden]) {
+            background: var(--room_vacant_icon_surface);
+            color: var(--room_vacant_icon_ink);
+            box-shadow: none;
+        }
+
+        .room_vacant_seat_icon {
+            display: block;
+            width: 46%;
+            max-width: 32px;
+            height: auto;
+        }
+
+        [data-seat="vacant"] .match_hall_seat_name {
+            color: var(--room_muted);
+        }
+
+        .room_seat_identity {
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            min-width: 0;
+            width: 100%;
+            min-height: clamp(28px, 5dvh, 46px);
+            gap: 3px;
+        }
+
+        .match_hall_seat_name {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            max-width: 100%;
+            overflow: hidden;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            font-size: clamp(11px, 2.25dvh, 19px);
+            color: var(--room_ink);
+        }
+
+        .room_seat_meta {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            color: var(--room_muted);
+            font-size: clamp(9px, 1.55dvh, 12px);
+
+            max-inline-size: 100%;
+
+            > .equipped_title_tag {
+                min-inline-size: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-size: inherit;
+            }
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        .match_hall_seat_status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: clamp(24px, 4.1dvh, 32px);
+            padding: 0;
+            background: none;
+            color: var(--room_muted);
+            font-size: clamp(10px, 1.65dvh, 13px);
+            font-weight: 680;
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: color var(--room_ease);
+
+            > svg {
+                inline-size: 1em;
+                block-size: 1em;
+                flex: 0 0 auto;
+            }
+        }
+
+        [data-seat="ready"] .match_hall_seat_status {
+            color: var(--room_ready);
+        }
+    }
+
+    .match_hall_code {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    :is(.room_rules > span, .match_hall_ai > span) {
+        color: var(--room_muted);
+        font-size: clamp(11px, 1.8dvh, 14px);
+        font-weight: 720;
+    }
+
+    .room_rules > p {
+        margin-block-start: 4px;
+        font-size: clamp(11px, 1.9dvh, 15px);
+        color: var(--room_ink);
+    }
+
+    .match_hall_ai {
+        align-self: end;
+        margin-block-end: 1px;
+        gap: 5px;
+        white-space: nowrap;
+
+        > strong {
+            min-inline-size: 3ch;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .room_control_dock {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin-block: 0;
+        gap: var(--room_gap);
+    }
+
+    .room_launch_status > p {
+        margin-block-start: 3px;
+        color: var(--room_muted);
+        font-size: clamp(11px, 1.9dvh, 14px);
+        line-height: 1.3;
+    }
+
+    .ui_button {
+        --room_btn_face: var(--room_secondary);
+        --room_btn_hover: var(--room_secondary_hover);
+        --room_btn_ink: var(--room_ink);
+        --room_btn_edge: var(--room_secondary_edge);
+
+        min-block-size: clamp(34px, 6.3dvh, 44px);
+        padding-inline: clamp(10px, 1.5vw, 18px);
+        border-radius: 7px;
+        background: var(--room_btn_face);
+        color: var(--room_btn_ink);
+        box-shadow: inset 0 -2px var(--room_btn_edge);
+        transform: none;
+        translate: none;
+        filter: none;
+        text-align: center;
+        white-space: nowrap;
+        transition: background-color var(--room_ease), color var(--room_ease), box-shadow var(--room_ease);
+
+        &.match_hall_primary {
+            --room_btn_face: var(--room_command);
+            --room_btn_hover: var(--room_command_hover);
+            --room_btn_ink: var(--room_command_ink);
+            --room_btn_edge: var(--room_edge);
+        }
+
+        &.match_hall_danger {
+            --room_btn_face: var(--room_danger);
+            --room_btn_hover: var(--room_danger_hover);
+            --room_btn_ink: #fff;
+            --room_btn_edge: var(--room_danger_edge);
+        }
+
+        &:disabled {
+            background-color: var(--room_disabled);
+            color: var(--room_muted);
+            box-shadow: none;
+            opacity: 1;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--room_focus);
+            outline-offset: 2px;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                background-color: var(--room_btn_hover);
+                color: var(--room_btn_ink);
+                box-shadow: inset 0 -2px var(--room_btn_edge), 0 3px 11px #172a4429;
+                transform: none;
+                translate: none;
+                filter: none;
+            }
+        }
+
+        &:active:not(:disabled) {
+            background-color: var(--room_btn_hover);
+            box-shadow: inset 0 2px var(--room_btn_edge);
+            transform: none;
+            translate: none;
+            filter: none;
+        }
+    }
+
+    .room_control_dock > .ui_button {
+        min-width: clamp(96px, 16vw, 176px);
+        min-block-size: clamp(40px, 7.5dvh, 52px);
+    }
+
+    .match_hall_ai > .ui_button {
+        inline-size: 34px;
+        min-inline-size: 34px;
+        min-block-size: 30px;
+        padding: 0;
+        line-height: 1;
+        font-size: 16px;
+    }
+
+    .room_copy_button {
+        font-size: clamp(11px, 1.8dvh, 13px);
+    }
+
+    dialog.match_hall_leave .room_leave_actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--room_gap);
+    }
+}
+
+html[data-theme="dark"]:root body .app .match_hall_room.room_muster_stage {
+    --room_ink: #f0f4fc;
+    --room_muted: #c5d2e3;
+    --room_ready: #a9e4d8;
+    --room_mask: #29374a;
+    --room_surface: #39495f;
+    --room_dispatch_surface: #384e69;
+    --room_dock_surface: #26394f;
+    --room_zone_shadow: 0 6px 18px #111d3447;
+    --room_header_shadow: #152033c9;
+    --room_vacant_surface: #2e3e55;
+    --room_vacant_icon_surface: #384e69;
+    --room_vacant_icon_ink: #abc3e0;
+    --room_signal: #8ca9cc;
+    --room_command: #b9cce6;
+    --room_command_hover: #d7e5f6;
+    --room_command_ink: #1b2e47;
+    --room_edge: #819ab9;
+    --room_secondary: #506581;
+    --room_secondary_hover: #657e9e;
+    --room_secondary_edge: #374c68;
+    --room_danger: #96586b;
+    --room_danger_hover: #ad6b81;
+    --room_danger_edge: #704056;
+    --room_disabled: #414d61;
+    --room_focus: #e1edff;
+}
+
+@media (orientation: portrait) and (max-width: 640px) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage {
+        align-content: start;
+
+        .room_wait_dispatch {
+            grid-template-columns: minmax(0, 1fr) minmax(104px, .64fr);
+            gap: 9px 12px;
+        }
+
+        .match_hall_ai {
+            grid-column: 1 / -1;
+            justify-self: end;
+        }
+
+    }
+}
+
+@media (pointer: coarse) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage .ui_button {
+        min-block-size: 44px;
+    }
+
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage .match_hall_ai > .ui_button {
+        inline-size: 40px;
+        min-inline-size: 40px;
+        min-block-size: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage :is(.ui_button, .room_card_lane > li, .match_hall_seat_status) {
+        transition: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 470px) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage {
+        --room_gap: 6px;
+        --room_zone_gap: var(--room_gap);
+        --room_inset: 8px;
+
+        .room_center_stage {
+            max-inline-size: 640px;
+            padding: 5px;
+        }
+
+        .match_hall_room_header {
+            padding-block: 0;
+        }
+
+
+        .room_card_lane > li {
+            min-block-size: clamp(116px, calc(30dvh + 20px), 154px);
+        }
+
+        .room_control_dock > .ui_button {
+            min-block-size: 36px;
+        }
+    }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage {
+        .match_hall_room_header {
+            display: flex;
+            justify-content: space-between;
+            text-align: start;
+
+            > div {
+                min-width: 0;
+                text-align: start;
+            }
+
+            h1 {
+                font-size: clamp(23px, 7vw, 32px);
+                white-space: nowrap;
+            }
+        }
+
+        .room_card_lane .match_hall_seat_name {
+            font-size: clamp(11px, 3.2vw, 14px);
+        }
+    }
+}
+
+@media (orientation: landscape) and (max-height: 365px) {
+    html[data-theme]:root body .app .match_hall_room.room_muster_stage {
+        --room_gap: 4px;
+
+        .match_hall_room_header > div {
+            display: flex;
+            flex-direction: row-reverse;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .match_hall_room_header .room_mode {
+            margin-block-end: 0;
+        }
+
+        .room_wait_dispatch {
+            padding-block: 3px;
+        }
+
+        .room_copy_button {
+            min-block-size: 36px;
+        }
+
+        .room_card_lane {
+            > li {
+                gap: 4px;
+            }
+
+            .match_hall_seat_face:not([hidden]) {
+                width: min(68%, 35px);
+            }
+
+            .room_seat_identity {
+                min-height: 22px;
+            }
+
+            .match_hall_seat_status {
+                min-height: 20px;
+            }
+        }
+    }
+}
+
+
+
+html[data-theme="dark"]:root body .app .match_hall_room.room_muster_stage[data-room-theme="winter"] {
+}
+html[data-theme]:root body .app .match_hall_room.room_muster_stage[data-room-theme="winter"] {
+    --room_background: var(--hall_christmas_background);
+    --room_background_position: center;
+}

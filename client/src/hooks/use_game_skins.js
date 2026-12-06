@@ -1,3 +1,4 @@
+import { get_frame_layout } from "../config/frame_layout";
 import { useEffect, useState } from "react";
 import {
     get_equipped_skins,
@@ -159,10 +160,10 @@ export function use_game_skins() {
             : null;
 
     return {
-        "--table_surface": skins.table?.surface,
-        "--table_edge": skins.table?.color,
-        "--tile_back": skins.tile_back?.color,
-        "--tile_back_edge": skins.tile_back?.edge,
+        "--table_surface": frame_source ? skins.table?.surface : "var(--pastel_board_felt)",
+        "--table_edge": frame_source ? skins.table?.color : "var(--pastel_board_edge)",
+        "--tile_back": skins.tile_back?.image && !skins.tile_back.is_default ? skins.tile_back.color : "var(--pastel_tile_back)",
+        "--tile_back_edge": skins.tile_back?.image && !skins.tile_back.is_default ? skins.tile_back.edge : "var(--pastel_tile_edge)",
 
         "--frame_display": frame_source
             ? "block"
@@ -178,6 +179,7 @@ export function use_game_skins() {
                 ? `url("${skins.tile_back.image}")`
                 : "none",
 
+        ...get_frame_layout(frame_source),
         ...(active_theme || {})
     };
 }

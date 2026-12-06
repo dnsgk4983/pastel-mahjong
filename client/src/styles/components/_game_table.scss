@@ -140,7 +140,7 @@
     }
 
     strong {
-        @include vw(font-size, 28);
+        font-size: clamp(12px, calc(var(--layout_unit, 1vw) * 1.5), 28px);
         font-weight: 500;
     }
 }
@@ -160,9 +160,10 @@
         0.3
     );
     background: rgba(10, 20, 17, 0.85);
+    color: #f7ead1;
 
     &:focus-visible {
-        outline: 2px solid currentColor;
+        outline: none;
         outline-offset: 3px;
     }
 
@@ -192,7 +193,7 @@
     }
 
     &_right {
-        @include vw(bottom, 350);
+        @include vw(top, 276);
         @include vw(right, 70);
     }
 
@@ -228,7 +229,7 @@
 
         strong {
             min-width: 0;
-            @include vw(font-size, 16);
+            font-size: clamp(9px, calc(var(--layout_unit, 1vw) * 1.1), 16px);
             font-weight: 500;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -248,7 +249,8 @@
     }
 
     &_score {
-        @include vw(font-size, 28);
+        white-space: nowrap;
+        font-size: clamp(12px, calc(var(--layout_unit, 1vw) * 1.5), 28px);
         font-variant-numeric: tabular-nums;
     }
 }

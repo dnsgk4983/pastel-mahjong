@@ -1,0 +1,3679 @@
+/* The constellation hall is an off-table presentation. No gameplay selector. */
+:root {
+    --hall_bg: #ebedf2;
+    --hall_face: #f4f5f8;
+    --hall_ink: #222833;
+    --hall_dim: #4e5769;
+    --hall_signal: #485b86;
+    --hall_rose: #854763;
+    --hall_sky_veil: #eef0f67e;
+    --hall_edge_veil: #eff1f5d0;
+    --hall_dock_back: #e9edf2df;
+    --hall_play: #c9d8ed;
+    --hall_play_high: #f0f4fb;
+    --hall_play_ink: #263348;
+    --hall_gift: #edccda;
+    --hall_gift_high: #fae8ef;
+    --hall_gift_ink: #542b43;
+    --hall_curve: cubic-bezier(.18, .75, .24, 1);
+}
+
+:root[data-theme="dark"] {
+    --hall_bg: #252a34;
+    --hall_face: #333946;
+    --hall_ink: #f4f6fc;
+    --hall_dim: #cdd4e1;
+    --hall_signal: #c1cde9;
+    --hall_rose: #f2c0d2;
+    --hall_sky_veil: #272b37a5;
+    --hall_edge_veil: #252a37d5;
+    --hall_dock_back: #303542e8;
+}
+
+.hall_button {
+    --hall_button_base: var(--hall_face);
+    --hall_button_ink: var(--hall_ink);
+    --hall_button_edge: color-mix(in srgb, var(--hall_button_ink) 19%, transparent);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 38px;
+    padding: 5px 12px;
+    gap: 8px;
+    color: var(--hall_button_ink);
+    border: 0;
+    border-radius: 7px;
+    background: var(--hall_button_base);
+    box-shadow: inset 0 1px #fff3, inset 0 -2px var(--hall_button_edge);
+    font-family: inherit;
+    font-size: clamp(12px, 1.24vw, 16px);
+    font-weight: 750;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: filter 180ms var(--hall_curve), box-shadow 170ms var(--hall_curve);
+
+    &[data-tone="play"] {
+        --hall_button_base: linear-gradient(128deg, var(--hall_play_high), var(--hall_play));
+        --hall_button_ink: var(--hall_play_ink);
+    }
+
+    &[data-tone="reward"] {
+        --hall_button_base: linear-gradient(128deg, var(--hall_gift_high), var(--hall_gift));
+        --hall_button_ink: var(--hall_gift_ink);
+    }
+
+    &:focus-visible {
+        outline: none;
+        outline-offset: 3px;
+    }
+
+    &:active:not(:disabled) {
+        filter: brightness(.92);
+        box-shadow: inset 0 3px 8px var(--hall_button_edge);
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+
+    svg {
+        width: clamp(16px, 2.6dvh, 23px);
+        height: auto;
+        flex: none;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hall_button:not(:active):not(:disabled):hover {
+        filter: brightness(1.075) saturate(1.07);
+        box-shadow: inset 0 1px #fff6, inset 0 -3px var(--hall_button_edge);
+    }
+}
+
+html[data-theme]:root body .app :is(.entry.hall_intro:not(.entry_match_ready), .hall_lobby) {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    color: var(--hall_ink);
+    background: var(--hall_bg);
+
+    &::before,
+    &::after {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        background-position: center;
+        background-size: cover;
+    }
+
+    &::before {
+        background-image: linear-gradient(var(--hall_sky_veil), var(--hall_sky_veil)),
+            url("../assets/images/bg_lobby_star_trail_base.jpg");
+    }
+
+    &::after {
+        background-image: linear-gradient(0deg, var(--hall_edge_veil), transparent 29% 77%, var(--hall_edge_veil));
+    }
+}
+
+html[data-theme]:root body .app .hall_lobby[data-winter="ready"]:not(.entry_match_ready)::before {
+    background-image: linear-gradient(var(--hall_sky_veil), var(--hall_sky_veil)), url("../assets/images/bg_lobby_star_trail_winter.jpg");
+    animation: hall_in 410ms var(--hall_curve) both;
+}
+
+html[data-theme]:root body .app .entry.hall_intro:not(.entry_match_ready) {
+    display: grid;
+    place-items: center;
+
+    &::after {
+        background-image: radial-gradient(ellipse at 50% 50%, var(--hall_edge_veil), transparent 68%),
+            linear-gradient(0deg, var(--hall_edge_veil), transparent 34%);
+    }
+}
+
+.hall_intro_panel {
+    display: grid;
+    place-items: center;
+    gap: clamp(7px, 1.8dvh, 17px);
+    width: min(92%, 760px);
+    text-align: center;
+    opacity: 1;
+    transition: opacity 245ms var(--hall_curve);
+
+    @starting-style {
+        opacity: 0;
+    }
+}
+
+.hall_logotype {
+    display: grid;
+    place-items: center;
+    width: min(90vw, 55dvh, 430px);
+    margin: 0;
+
+    .hall_wordmark {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 329 / 104;
+    }
+}
+
+.hall_title_line {
+    margin: 0;
+    color: var(--hall_dim);
+    font-size: clamp(13px, 2.2dvh, 20px);
+    font-weight: 650;
+    letter-spacing: .09em;
+}
+
+.hall_intro_actions {
+    display: grid;
+    width: min(100%, clamp(205px, 23vw, 305px));
+    min-height: clamp(51px, 8.5dvh, 68px);
+    align-content: center;
+    margin-top: clamp(2px, 1.8dvh, 18px);
+}
+
+.hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: color-mix(in srgb, var(--hall_signal) 72%, var(--hall_play_ink));
+    --opening_hover: color-mix(in srgb, var(--opening_plate) 82%, var(--hall_play_high));
+    --opening_press: color-mix(in srgb, var(--opening_plate) 68%, var(--hall_play_ink));
+    --opening_edge: color-mix(in srgb, var(--hall_signal) 67%, var(--hall_play_high));
+    --opening_edge_hot: color-mix(in srgb, var(--hall_signal) 39%, var(--hall_play_high));
+    --opening_glint: color-mix(in srgb, var(--hall_play_high) 26%, transparent);
+    --opening_lip: color-mix(in srgb, var(--hall_play_ink) 65%, transparent);
+    --opening_drop: color-mix(in srgb, var(--hall_play_ink) 26%, transparent);
+    --hall_button_ink: var(--hall_play_high);
+    justify-self: center;
+    inline-size: min(100%, clamp(176px, 20vw, 246px));
+    min-height: clamp(41px, 6.2dvh, 49px);
+    background: linear-gradient(180deg, #ffffff12, transparent 78%) var(--opening_plate);
+    border: 1px solid var(--opening_edge);
+    border-radius: 6px;
+    box-shadow: inset 0 1px var(--opening_glint), inset 0 -2px var(--opening_lip), 0 5px 12px var(--opening_drop);
+    font-size: clamp(14px, 2.1dvh, 17px);
+    font-weight: 780;
+    letter-spacing: .055em;
+    transition: background-color 200ms var(--hall_curve), border-color 200ms var(--hall_curve), box-shadow 200ms var(--hall_curve);
+
+    &:focus-visible {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 3px;
+    }
+
+    &:active:not(:disabled) {
+        filter: none;
+        background-color: var(--opening_press);
+        box-shadow: inset 0 2px 4px var(--opening_lip), 0 2px 5px var(--opening_drop);
+    }
+}
+
+html[data-theme="dark"] .hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: color-mix(in srgb, var(--hall_face) 71%, var(--hall_signal));
+    --opening_hover: color-mix(in srgb, var(--opening_plate) 80%, var(--hall_signal));
+    --opening_press: color-mix(in srgb, var(--opening_plate) 64%, var(--hall_face));
+    --opening_edge: color-mix(in srgb, var(--opening_plate) 42%, var(--hall_signal));
+    --opening_edge_hot: color-mix(in srgb, var(--opening_plate) 24%, var(--hall_play_high));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hall_intro_actions > .hall_begin.hall_button[data-tone="play"]:hover:not(:active, :disabled) {
+        filter: none;
+        background-color: var(--opening_hover);
+        border-color: var(--opening_edge_hot);
+        box-shadow: inset 0 1px var(--opening_glint), inset 0 -2px var(--opening_lip), 0 6px 15px var(--opening_drop);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+        transition: none;
+    }
+}
+
+.hall_intro_status {
+    display: grid;
+    gap: 6px;
+    color: var(--hall_ink);
+}
+
+.hall_intro_credit {
+    position: absolute;
+    inset: auto 0 max(8px, 2.2dvh);
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    color: var(--hall_dim);
+    font-size: clamp(10px, 1.4dvh, 13px);
+    font-weight: 620;
+    pointer-events: none;
+}
+
+.hall_intro_credit {
+    opacity: 1;
+    transition: opacity 245ms var(--hall_curve);
+}
+
+.hall_intro:has(> dialog.auth[open]:not([data-dismissing="true"])) :is(.hall_intro_panel, .hall_intro_credit) {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_intro :is(.hall_intro_panel, .hall_intro_credit) {
+        transition: none;
+    }
+}
+
+@keyframes hall_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+html[data-theme]:root body .app .hall_lobby {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    --hall_gutter: clamp(12px, 4vw, 88px);
+}
+
+.hall_hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 11px;
+    padding: clamp(4px, 1.3dvh, 13px) var(--hall_gutter);
+}
+
+.hall_player.hall_button {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: start;
+
+    &:hover:not(:active) {
+        box-shadow: none;
+    }
+}
+
+.hall_player_portrait {
+    width: clamp(32px, 6dvh, 57px);
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--hall_signal);
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+.hall_player_lines {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: clamp(1px, .35dvh, 3px);
+
+    > .hall_player_name {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        max-width: clamp(85px, 25vw, 278px);
+        gap: .32em;
+        font-size: clamp(12px, 1.9dvh, 17px);
+        font-weight: 760;
+        line-height: 1.12;
+        white-space: nowrap;
+    }
+
+    .hall_player_oshi {
+        flex: none;
+        font-size: .8em;
+        font-weight: 650;
+        line-height: 1;
+    }
+
+    .hall_player_nickname {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.hall_hud_tools {
+    --hud_control_size: clamp(38px, 5dvh, 44px);
+    display: flex;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    align-items: center;
+    min-inline-size: 0;
+    gap: clamp(4px, .7vw, 10px);
+}
+
+.hall_hud_tools > :is(.hall_button, .hall_presence) {
+    flex: 0 0 auto;
+    block-size: var(--hud_control_size);
+    min-block-size: var(--hud_control_size);
+    line-height: 1.2;
+}
+
+.hall_hud_tools > .hall_settings_entry.hall_button {
+    inline-size: var(--hud_control_size);
+}
+
+.hall_hud > .hall_player {
+    min-inline-size: 0;
+}
+
+.hall_glyph_button.hall_button {
+    padding: 0;
+    width: clamp(32px, 5dvh, 44px);
+    min-height: clamp(32px, 5dvh, 44px);
+
+    svg {
+        width: clamp(18px, 2.8dvh, 23px);
+    }
+}
+
+.hall_balance.hall_button {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+
+    svg {
+        color: var(--hall_signal);
+    }
+}
+
+.hall_gallery {
+    display: grid;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.12fr);
+    grid-template-rows: minmax(0,1fr) auto;
+    align-items: center;
+    column-gap: clamp(6px, 2vw, 25px);
+    width: min(100% - var(--hall_gutter) * 2, 1450px);
+    margin-inline: auto;
+}
+
+.hall_banner_name {
+    grid-area: 1 / 1 / 3 / 2;
+    z-index: 1;
+
+    h1 {
+        margin: 0;
+        font-size: clamp(22px, min(4vw, 7.2dvh), 64px);
+        color: var(--hall_ink);
+        line-height: 1.05;
+        max-width: 100%;
+        letter-spacing: -.07em;
+
+        span {
+            display: block;
+            color: var(--hall_signal);
+        }
+    }
+}
+
+.hall_presence {
+    display: block;
+    margin-top: clamp(3px, 1.4dvh, 14px);
+    color: var(--hall_dim);
+    font-size: clamp(10px, 1.65dvh, 14px);
+    font-weight: 650;
+}
+
+.hall_actor {
+    position: relative;
+    grid-area: 1 / 2;
+    isolation: isolate;
+    place-self: stretch;
+    min-height: 0;
+    min-width: 0;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.hall_actor:focus-visible + .hall_actor_controls .hall_caption {
+    text-decoration: underline;
+    text-decoration-color: var(--hall_signal);
+    text-underline-offset: 4px;
+}
+
+.hall_actor_glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--hall_actor_color), transparent 65%), transparent 55%);
+    pointer-events: none;
+}
+
+:is(.hall_actor_current, .hall_actor_previous) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    user-select: none;
+    pointer-events: none;
+}
+
+.hall_actor_controls {
+    position: relative;
+    grid-area: 2 / 2;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    gap: 5px;
+    padding: 1px 0;
+}
+
+.hall_caption {
+    display: grid;
+    gap: 2px;
+    inline-size: clamp(86px, 12vw, 156px);
+    flex: 0 0 clamp(86px, 12vw, 156px);
+    min-width: 0;
+    padding: 0 4px;
+    text-align: center;
+    line-height: 1.14;
+    white-space: nowrap;
+
+    strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: clamp(10px, 1.7dvh, 14px);
+    }
+
+    small {
+        font-size: 10px;
+        color: var(--hall_dim);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.hall_reaction {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    text-shadow: 0 0 2px #fff, 0 0 10px currentColor;
+
+    > i,
+    > .hall_reaction_ring {
+        position: absolute;
+        inset: 0 auto auto 0;
+        line-height: 1;
+        font-style: normal;
+    }
+
+    > .hall_reaction_ring {
+        width: 42px;
+        height: 42px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        box-shadow: 0 0 12px currentColor, inset 0 0 6px currentColor;
+    }
+}
+
+.hall_bulletin {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: center;
+    width: 100%;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.hall_event_slide {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--hall_face);
+}
+
+.hall_event_image {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 44 / 25;
+    overflow: clip;
+    touch-action: pan-y;
+
+    > img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 39%;
+        pointer-events: none;
+    }
+
+    > .hall_event_previous {
+        z-index: 0;
+        opacity: 1;
+    }
+
+    > .hall_event_current {
+        z-index: 1;
+    }
+
+    &:focus-visible {
+        outline: none;
+        outline-offset: -3px;
+    }
+}
+
+
+.hall_event_expiry,
+.hall_event_pager {
+    position: absolute;
+    z-index: 1;
+    color: #f4fbff;
+    background: #272c39ed;
+    border-radius: 12px;
+}
+
+.hall_event_expiry {
+    inset: 5px 6px auto auto;
+    padding: 3px 6px;
+    font-size: clamp(9px, 1.5dvh, 12px);
+    line-height: 1.1;
+    pointer-events: none;
+}
+
+.hall_event_pager {
+    inset: auto auto 5px 6px;
+    display: flex;
+    align-items: center;
+    height: clamp(27px, 4dvh, 32px);
+    isolation: isolate;
+    background: transparent;
+    gap: 1px;
+
+    &::before {
+        position: absolute;
+        inset-inline: 0;
+        inset-block: 4px;
+        z-index: -1;
+        border-radius: 999px;
+        background: #272c39ed;
+        content: "";
+        pointer-events: none;
+    }
+
+    > span {
+        min-inline-size: 3ch;
+        text-align: center;
+        white-space: nowrap;
+        font-size: clamp(9px, 1.4dvh, 11px);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .hall_button {
+        width: clamp(26px, 4.2dvh, 34px);
+        min-height: 100%;
+        height: 100%;
+        padding: 0;
+        color: inherit;
+        background: none;
+        box-shadow: none;
+
+        svg {
+            width: 14px;
+        }
+
+        &:focus-visible {
+            outline: none;
+            outline-offset: -2px;
+        }
+    }
+}
+
+.hall_bulletin_links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3px;
+
+    > :is(.hall_text_button, .attendance_header_trigger.ui_button) {
+        min-height: clamp(29px, 4.8dvh, 40px);
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 4px;
+        color: var(--hall_ink);
+        background: transparent;
+        box-shadow: none;
+        white-space: nowrap;
+        font-family: inherit;
+        font-size: clamp(10px, 1.2vw, 14px);
+        font-weight: 750;
+
+        svg {
+            width: 14px;
+        }
+    }
+}
+
+.hall_dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, .92fr)) minmax(0, 1.55fr);
+    align-items: center;
+    gap: clamp(5px, .8vw, 13px);
+    padding: clamp(6px, 1.1dvh, 12px);
+    width: min(100% - var(--hall_gutter) * 2, 1200px);
+    margin: clamp(3px, .9dvh, 12px) auto max(7px, 1.8dvh);
+    border-radius: 13px;
+    background: var(--hall_dock_back);
+
+    > .hall_button {
+        min-height: clamp(39px, 6.7dvh, 62px);
+        padding-inline: 3px;
+        gap: clamp(3px, .95vw, 13px);
+
+        &[data-tone]:not([data-tone="quiet"]) {
+            min-height: clamp(48px, 8.8dvh, 86px);
+            box-shadow: inset 0 1px #fff7, inset 0 -4px var(--hall_button_edge);
+
+            strong {
+                font-size: clamp(13px, 2vw, 24px);
+            }
+        }
+
+        > span {
+            min-width: 0;
+            display: grid;
+            gap: 3px;
+        }
+
+        small {
+            font-size: clamp(9px, 1.4dvh, 13px);
+        }
+    }
+}
+
+.hall_waiting {
+    position: absolute;
+    z-index: 2;
+    inset: clamp(40px, 9dvh, 72px) auto auto 50%;
+    transform: translateX(-50%);
+    padding: 4px 7px;
+    color: var(--hall_ink);
+    background: var(--hall_face);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+    html[data-theme]:root body .app .hall_lobby {
+        --hall_gutter: clamp(9px, 2vw, 18px);
+    }
+
+    .hall_hud_tools {
+        --hud_control_size: 32px;
+
+        > .hall_button:not(.hall_settings_entry) {
+            padding-inline: 5px;
+        }
+    }
+
+    .hall_gallery {
+        grid-template-columns: minmax(82px, .63fr) minmax(0, 1.68fr) minmax(156px, 1fr);
+    }
+
+    .hall_dock {
+        gap: 5px;
+        padding: 5px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 320px) {
+    .hall_dock > .hall_button[data-tone="quiet"] svg {
+        display: none;
+    }
+
+    .hall_dock > .hall_button[data-tone]:not([data-tone="quiet"]) > svg {
+        width: 16px;
+    }
+
+    .hall_gallery .hall_actor_controls .hall_glyph_button {
+        width: 27px;
+        min-height: 27px;
+    }
+}
+
+html[data-motion="off"] body .hall_lobby :is(.hall_actor_orbit > g, .hall_reaction, .hall_reaction *),
+html[data-motion="off"] body .hall_lobby button::after,
+html[data-motion="off"] body .app .hall_lobby[data-winter="ready"]:not(.entry_match_ready)::before {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.hall_intro, .hall_lobby) *,
+    .hall_lobby button::after,
+    html[data-theme]:root body .app .hall_lobby[data-winter="ready"]:not(.entry_match_ready)::before {
+        transition-duration: 0ms;
+        animation-duration: 0ms;
+    }
+}
+
+.hall_filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--hall_dim);
+    font-size: 12px;
+    font-weight: 680;
+    white-space: nowrap;
+
+    select {
+        min-height: 34px;
+        max-width: 100%;
+        padding: 3px 6px;
+        border: 0;
+        border-radius: 5px;
+        color: var(--hall_ink);
+        background: var(--hall_face);
+        font: inherit;
+
+        option {
+            color: var(--hall_ink);
+            background: var(--hall_face);
+        }
+
+        &:focus-visible {
+            outline: none;
+            outline-offset: 2px;
+        }
+    }
+}
+
+html[data-theme]:root body :is(.app dialog, dialog).hall_archive_dialog[open] {
+    color: var(--hall_ink);
+    background: color-mix(in srgb, var(--hall_face), var(--hall_bg) 26%);
+    scrollbar-width: thin;
+    scrollbar-color: var(--hall_signal) transparent;
+}
+
+html[data-theme]:root body .app dialog.hall_notice[open] {
+    --notice_list_face: #e2e8f2;
+    --notice_active_face: #b2c4e1;
+    --notice_hover_face: #d2ddef;
+    --notice_article_face: #fbfcfe;
+    --notice_date_face: #edf2f8;
+    --notice_date_ink: #395376;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    width: min(calc(100% - 24px), 780px);
+    height: min(74dvh, 585px);
+    min-height: min(215px, calc(100dvh - 12px));
+
+    .notice_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: max(31px, 4dvh);
+        color: var(--hall_ink);
+
+        h2 {
+            margin: 0;
+            font-size: clamp(18px, 3.8dvh, 32px);
+            font-weight: 850;
+        }
+    }
+
+    .notice_body {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(116px, 1fr) minmax(0, 2fr);
+        gap: clamp(7px, 1.8vw, 20px);
+    }
+
+    :is(.notice_list, .notice_detail) {
+        overflow-x: hidden;
+        overflow-y: auto;
+        min-height: 0;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--hall_signal) 69%, transparent) transparent;
+    }
+
+    .notice_list {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 9px;
+        background: var(--notice_list_face);
+    }
+
+    .notice_archive_entry {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: 5px;
+        padding: 7px 8px;
+        color: var(--hall_ink);
+        background: transparent;
+        border: 0;
+        appearance: none;
+        text-align: start;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: background-color 190ms var(--hall_curve);
+        cursor: pointer;
+
+        small,
+        strong {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        small {
+            margin-bottom: 2px;
+            color: var(--hall_dim);
+            font-size: 10px;
+        }
+
+        strong {
+            font-size: clamp(11px, 1.18vw, 15px);
+        }
+
+        &[aria-current] {
+            background: var(--notice_active_face);
+
+            strong {
+                font-weight: 850;
+            }
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not([aria-current]) {
+                background: var(--notice_hover_face);
+            }
+        }
+
+        &:focus-visible {
+            outline: none;
+            text-decoration: none;
+        }
+
+        &:active {
+            background: var(--notice_active_face);
+        }
+    }
+
+    .notice_detail {
+        min-inline-size: 0;
+        border-radius: 9px;
+        padding: clamp(10px, 2.3dvh, 20px) clamp(12px, 2.2vw, 23px);
+        background: var(--notice_article_face);
+        color: var(--hall_ink);
+        line-height: 1.5;
+        font-size: clamp(12px, 1.4vw, 16px);
+        overscroll-behavior: contain;
+
+        > div {
+            animation: hall_in var(--response_quick, 190ms) var(--hall_curve) both;
+        }
+    }
+
+    .notice_article_header {
+        display: grid;
+        justify-items: start;
+        gap: clamp(5px, 1.1dvh, 9px);
+        margin-block-end: clamp(11px, 2.2dvh, 19px);
+
+        time {
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: var(--notice_date_face);
+            color: var(--notice_date_ink);
+            font-size: clamp(10px, 1.7dvh, 12px);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        h3 {
+            margin: 0;
+            color: var(--hall_ink);
+            font-size: clamp(16px, min(4dvh, 4.8vw), 24px);
+            font-weight: 830;
+            letter-spacing: -.035em;
+            line-height: 1.22;
+            text-align: start;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .notice_article_updates {
+        margin: 0;
+        padding-inline-start: 1.16em;
+
+        > li + li {
+            margin-block-start: clamp(3px, .7dvh, 6px);
+        }
+
+        > li {
+            overflow-wrap: anywhere;
+        }
+
+        > li::marker {
+            color: var(--notice_date_ink);
+        }
+    }
+
+    .notice_footer {
+        color: var(--hall_dim);
+        font-size: 12px;
+    }
+
+    .notice_check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+
+        input {
+            accent-color: var(--hall_signal);
+        }
+    }
+}
+
+html[data-theme="dark"]:root body .app dialog.hall_notice[open] {
+    --notice_list_face: #374357;
+    --notice_active_face: #526580;
+    --notice_hover_face: #434f65;
+    --notice_article_face: #283343;
+    --notice_date_face: #344760;
+    --notice_date_ink: #d1e4fa;
+}
+
+html[data-theme]:root body .hall_archive_dialog.hall_oshi {
+    .hall_filter {
+        padding-inline: 12px;
+        margin-bottom: 3px;
+    }
+
+    .oshi_grid {
+        align-items: stretch;
+    }
+
+    .hall_oshi_portrait {
+        aspect-ratio: 1;
+        width: clamp(37px, 9dvh, 66px);
+        display: grid;
+        place-items: center;
+
+        > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+}
+
+html[data-theme]:root body dialog.hall_archive_dialog.hall_medal_cabinet[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(5px, 1.7dvh, 15px);
+    width: min(calc(100vw - 24px), 690px);
+    height: min(calc(100dvh - 20px), 500px);
+    min-height: 0;
+    max-height: calc(100dvh - 20px);
+    overflow: hidden;
+    padding: clamp(6px, 1.5dvh, 16px) clamp(11px, 2.6vw, 25px);
+    border: 0;
+
+    .hall_archive_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 29px;
+
+        h2 {
+            margin: 0;
+            font-size: clamp(18px, 4dvh, 32px);
+            line-height: 1.1;
+        }
+    }
+
+    .hall_calendar {
+        min-height: 0;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        align-content: stretch;
+        gap: 3px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--hall_signal) 69%, transparent) transparent;
+
+        .feature_calendar {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            grid-auto-rows: minmax(16px, 1fr);
+            align-content: stretch;
+            gap: 2px;
+            min-height: 0;
+        }
+
+        .feature_calendar > small {
+            text-align: center;
+            color: var(--hall_dim);
+        }
+
+        .feature_day {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 16px;
+            font-size: clamp(10px, 1.7dvh, 15px);
+            color: var(--hall_ink);
+            background: none;
+            border: 0;
+            box-shadow: none;
+
+            &.is_today,
+            &.is_done {
+                color: var(--hall_signal);
+                background: color-mix(in srgb, var(--hall_face), var(--hall_signal) 18%);
+            }
+
+            &.is_missed {
+                color: var(--hall_dim);
+            }
+        }
+
+        :is(.attendance_month, .attendance_legend) {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            color: var(--hall_dim);
+            gap: 6px;
+            font-size: clamp(10px, 1.4dvh, 13px);
+
+            h3 {
+                margin: 0;
+                color: var(--hall_ink);
+                font-size: clamp(13px, 2.5dvh, 20px);
+            }
+        }
+
+        .attendance_legend {
+            justify-content: flex-end;
+        }
+    }
+
+    .hall_attendance_reward {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: clamp(8px, 2.4vw, 24px);
+    }
+
+    .hall_attendance_streak {
+        display: grid;
+        align-content: end;
+        gap: 4px;
+
+        > div:first-child {
+            display: flex;
+            justify-content: space-between;
+            color: var(--hall_ink);
+            font-size: clamp(11px, 1.8dvh, 15px);
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .attendance_meter {
+            min-height: clamp(16px, 3.1dvh, 27px);
+        }
+    }
+
+    .hall_attendance_claim {
+        display: grid;
+        align-content: end;
+        justify-items: end;
+        gap: 4px;
+
+        small {
+            color: var(--hall_dim);
+            font-size: clamp(9px, 1.5dvh, 13px);
+        }
+
+        > .hall_button {
+            min-height: clamp(35px, 6dvh, 46px);
+        }
+    }
+
+    .hall_worn_title {
+        margin-inline-start: auto;
+        display: flex;
+        gap: 7px;
+        white-space: nowrap;
+        min-width: 0;
+        color: var(--hall_dim);
+        font-size: clamp(11px, 1.65dvh, 14px);
+
+        strong {
+            color: var(--hall_ink);
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .hall_title_display {
+        display: grid;
+        grid-template-columns: minmax(40px, .6fr) minmax(70px, 1fr) auto;
+        gap: clamp(6px, 2.5vw, 20px);
+        align-items: center;
+        min-height: 0;
+
+        h3 {
+            margin: 0 0 5px;
+            font-size: clamp(16px, 3.4dvh, 29px);
+        }
+
+        p {
+            margin: 0;
+            color: var(--hall_dim);
+            font-size: clamp(11px, 1.9dvh, 15px);
+        }
+    }
+
+    .hall_title_object {
+        justify-self: center;
+        width: min(100%, clamp(44px, 16dvh, 158px));
+        aspect-ratio: 1;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    .hall_title_actions {
+        display: grid;
+        gap: 4px;
+
+        .hall_button:disabled {
+            background: var(--hall_face);
+            color: var(--hall_dim);
+            box-shadow: none;
+        }
+    }
+
+    .hall_title_catalog {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .hall_catalog_meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+        color: var(--hall_dim);
+        font-size: 12px;
+    }
+
+    .hall_medals {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: clamp(104px, 18vw, 140px);
+        justify-content: start;
+        gap: 5px;
+        padding: 2px 2px 7px;
+        min-width: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--hall_signal) 69%, transparent) transparent;
+    }
+
+    .hall_medal.hall_button {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 2px;
+        width: 100%;
+        height: 100%;
+        padding: 4px 5px;
+        background: transparent;
+        box-shadow: none;
+        text-align: center;
+
+        &[aria-pressed="true"] {
+            color: var(--hall_signal);
+            background: color-mix(in srgb, var(--hall_face), var(--hall_signal) 15%);
+        }
+
+        > img,
+        > span {
+            display: block;
+            width: clamp(22px, 7dvh, 58px);
+            aspect-ratio: 1;
+            object-fit: contain;
+        }
+
+        strong {
+            display: block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 11px;
+        }
+
+        small {
+            font-size: 10px;
+        }
+    }
+}
+
+html[data-theme]:root body .hall_status_editor[open] {
+    width: min(100% - 26px, 540px);
+    padding: clamp(12px, 3vw, 24px);
+
+    h2 {
+        margin-block-start: 0;
+    }
+}
+
+/* Off-table headers size their navigation and title from the text, not the old three-cell grid. */
+html[data-theme]:root body .app :is(.hall_settings, .conservatory_scene, .vault_scene, .profile_station) > .page_header.game_scene_header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(8px, 1.6vw, 22px);
+    align-items: center;
+    justify-content: normal;
+    text-align: start;
+
+    > .page_header_context {
+        grid-area: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: clamp(8px, 1.4vw, 19px);
+        min-inline-size: 0;
+    }
+
+    .page_header_back,
+    .page_header_heading {
+        position: static;
+        inset: auto;
+        transform: none;
+        translate: none;
+        flex: 0 0 auto;
+        inline-size: auto;
+        block-size: auto;
+        max-inline-size: none;
+        min-inline-size: max-content;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .page_header_heading > h1 {
+        display: inline-flex;
+        align-items: center;
+        align-content: center;
+        gap: .42em;
+        flex-wrap: nowrap;
+        inline-size: auto;
+        min-inline-size: max-content;
+        max-inline-size: none;
+        margin: 0;
+        text-align: start;
+        white-space: nowrap;
+        overflow-wrap: normal;
+        word-break: keep-all;
+
+        > span {
+            flex: 0 0 auto;
+        }
+    }
+
+    > .page_header_tools {
+        grid-area: 1 / 2;
+        justify-self: end;
+        min-inline-size: 0;
+    }
+}
+
+.hall_banner_name .hall_wordmark {
+    display: block;
+    inline-size: min(100%, clamp(123px, 18vw, 290px));
+    min-inline-size: 0;
+    block-size: auto;
+}
+
+html[data-theme="light"] :is(.hall_banner_name, .hall_logotype) .hall_wordmark {
+    filter: brightness(.36) saturate(1.25);
+}
+
+.hall_actor_orbit {
+    position: absolute;
+    z-index: -1;
+    inset: 44% auto auto 50%;
+    translate: -50% -50%;
+    width: min(86%, 66dvh, 650px);
+    height: auto;
+    pointer-events: none;
+    color: var(--hall_signal);
+    stroke: currentColor;
+    stroke-width: .9;
+    opacity: .24;
+
+    > .hall_orbit_wide {
+        transform-origin: 250px 250px;
+        animation: hall_actor_orbit 105s linear infinite;
+    }
+
+    > .hall_orbit_inner {
+        opacity: .5;
+    }
+}
+
+.hall_lobby[data-winter="ready"] .hall_actor_orbit {
+    opacity: .15;
+}
+
+@keyframes hall_actor_orbit {
+    to { transform: rotate(1turn); }
+}
+
+.hall_actor_current {
+    transform-origin: 50% 100%;
+}
+
+.hall_reaction > i {
+    color: color-mix(in srgb, currentColor, #fff 38%);
+    text-shadow: 0 0 2px #4d4863, 0 1px 5px #fff7;
+}
+
+/* Pointer feedback stays legible on both lobby backgrounds. */
+html[data-theme] .hall_lobby {
+    --hall_hover_ink: #f1d9ac;
+}
+
+html[data-theme="light"] .hall_lobby {
+    --hall_hover_ink: #263b61;
+}
+
+/* Lobby utility controls stay transparent in every pointer state. */
+.hall_lobby :is(
+    .hall_hud_tools > .hall_button,
+    .hall_actor_controls > .hall_button,
+    .hall_dock > .hall_button[data-tone="quiet"],
+    .hall_bulletin_links > :is(.hall_text_button, .attendance_header_trigger.ui_button)
+) {
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+    transition: color 200ms var(--hall_curve);
+
+    &:is(:hover, :active):not(:disabled) {
+        background: transparent;
+        box-shadow: none;
+        filter: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        outline-offset: -2px;
+    }
+
+    &:not(:disabled):active {
+        color: var(--hall_hover_ink);
+    }
+
+}
+
+.hall_lobby .hall_bulletin_links {
+    margin-block-start: clamp(4px, 1.2dvh, 11px);
+    gap: clamp(9px, 1.5vw, 20px);
+}
+
+.hall_banner_name {
+    text-align: center;
+
+    .hall_wordmark {
+        margin-inline: auto;
+        inline-size: min(96%, clamp(112px, 19vw, 300px));
+    }
+}
+
+.hall_actor_controls {
+    padding-inline: 5px;
+    margin-bottom: clamp(3px, 1dvh, 9px);
+    gap: clamp(3px, .8vw, 11px);
+
+    > .hall_glyph_button {
+        border-radius: 50%;
+        min-height: clamp(29px, 4.3dvh, 40px);
+        width: clamp(29px, 4.3dvh, 40px);
+    }
+
+    > .hall_glyph_button:last-child {
+        color: var(--hall_dim);
+    }
+}
+
+.hall_dock {
+    background: transparent;
+    padding-inline: 0;
+
+    > .hall_button[data-tone]:not([data-tone="quiet"]) {
+        --hall_button_edge: color-mix(in srgb, var(--hall_button_ink) 23%, transparent);
+        border-radius: 10px;
+        overflow: hidden;
+
+        &::before {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            content: "";
+            opacity: 0;
+            background: linear-gradient(108deg, transparent 20%, #ffffff70 50%, transparent 80%);
+            background-size: 230% 100%;
+            background-position: 100% center;
+            transition: opacity 170ms ease, background-position 560ms var(--hall_curve);
+        }
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hall_lobby :is(
+        .hall_hud_tools > .hall_button,
+        .hall_actor_controls > .hall_button,
+        .hall_dock > .hall_button[data-tone="quiet"],
+        .hall_bulletin_links > :is(.hall_text_button, .attendance_header_trigger.ui_button)
+    ):hover:not(:active):not(:disabled) {
+        color: var(--hall_hover_ink);
+    }
+
+    .hall_dock > .hall_button[data-tone]:not([data-tone="quiet"]):hover:not(:active):not(:disabled) {
+        filter: none;
+        box-shadow: inset 0 1px #fffc, inset 0 -4px var(--hall_button_edge);
+    }
+
+    .hall_dock > .hall_button[data-tone]:not([data-tone="quiet"]):hover:not(:active):not(:disabled)::before {
+        opacity: .72;
+        background-position: 0 center;
+    }
+
+}
+
+html[data-motion="off"] .hall_actor_orbit > g,
+html[data-motion="off"] .hall_event_current.is_fading {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_actor_orbit > g,
+    .hall_event_current.is_fading {
+        animation: none;
+    }
+}
+
+html[data-theme]:root body .app .hall_lobby .hall_player.hall_button {
+    outline: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+
+    gap: clamp(5px, .65vw, 10px);
+
+    .hall_player_portrait {
+        border-radius: 50%;
+        transition: filter 185ms var(--hall_curve), box-shadow 185ms var(--hall_curve);
+
+        /* Keep the full medallion in the archive; the small HUD shows the face. */
+        > img {
+            clip-path: circle(43.5%);
+        }
+
+        > .profile_frame_rim {
+            display: none;
+        }
+
+        &:has(> img)::after {
+            content: "";
+            position: absolute;
+            inset: 6.5%;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hall_face) 84%, var(--hall_signal));
+            pointer-events: none;
+        }
+    }
+
+    &:focus-visible .hall_player_portrait {
+        box-shadow: 0 0 0 2px var(--hall_hover_ink);
+    }
+
+    &:focus-visible .hall_player_lines > strong {
+        color: var(--hall_hover_ink);
+    }
+
+    .hall_player_lines {
+        transition: color 185ms var(--hall_curve);
+    }
+
+    &:active .hall_player_portrait {
+        filter: brightness(.94);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active) {
+            .hall_player_lines {
+                color: var(--hall_hover_ink);
+            }
+
+            .hall_player_portrait {
+                filter: brightness(1.06);
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app .hall_lobby .hall_settings_entry.hall_button {
+    color: var(--hall_ink);
+    transition: color 185ms var(--hall_curve);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app .hall_lobby .hall_settings_entry.hall_button:hover {
+        color: color-mix(in srgb, var(--hall_ink) 67%, var(--hall_signal));
+    }
+}
+
+html[data-theme]:root body dialog.hall_archive_dialog.attendance_reward_dialog[open] {
+    --journal_face: #f1f5fb;
+    --attendance_complete_face: #f5f8fd;
+    --today_face: #3e5c80;
+    --today_ink: #fff;
+    --reward_face: #e5edf8;
+    --journal_ink: #263a53;
+    --journal_secondary: #485b73;
+    --stamp_face: #d1ddef;
+    --stamp_ink: #2e4b73;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(12px, 2.4dvh, 22px);
+    box-sizing: border-box;
+    width: min(calc(100vw - 24px), 762px);
+    height: min(calc(100dvh - 24px), 460px);
+    min-height: 0;
+    max-height: calc(100dvh - 24px);
+    padding: clamp(12px, 2.6dvh, 25px) clamp(12px, 2.6vw, 26px);
+    overflow: auto;
+    border: 0;
+    border-radius: 18px;
+    background: #f9fbff;
+    color: var(--journal_ink);
+
+    .hall_archive_head {
+        min-height: 32px;
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) 32px;
+        align-items: center;
+    }
+
+    .hall_archive_head h2 {
+        grid-column: 2;
+        margin: 0;
+        text-align: center;
+        color: inherit;
+        font-size: clamp(19px, 4dvh, 30px);
+        line-height: 1.15;
+    }
+
+    .hall_attendance_layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(168px, 28%);
+        gap: clamp(10px, 2vw, 20px);
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .hall_calendar {
+        grid-template-rows: auto auto minmax(0, 1fr);
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        gap: clamp(4px, 1.3dvh, 10px);
+        padding: clamp(8px, 1.7dvh, 16px);
+        border-radius: 13px;
+        background: var(--journal_face);
+    }
+
+    .attendance_month,
+    .attendance_legend {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 8px;
+        font-size: clamp(10px, 1.7dvh, 13px);
+        color: var(--journal_secondary);
+    }
+
+    .attendance_month h3 {
+        margin: 0;
+        color: var(--journal_ink);
+        font-size: clamp(15px, 2.6dvh, 21px);
+    }
+
+    .attendance_legend {
+        justify-content: flex-start;
+        column-gap: 12px;
+        flex-wrap: wrap;
+        margin: 0;
+    }
+
+    .feature_calendar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows: 15px;
+        grid-auto-rows: minmax(19px, 1fr);
+        gap: clamp(2px, .8dvh, 6px);
+        min-height: 0;
+        margin: 0;
+    }
+
+    .feature_calendar > :is(small, span) {
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .feature_calendar > small {
+        font-weight: 650;
+        align-self: center;
+        color: var(--journal_secondary);
+        text-align: center;
+    }
+
+    .feature_calendar .feature_day {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: clamp(11px, 1.9dvh, 15px);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        min-height: 0;
+        background: transparent;
+        color: var(--journal_ink);
+        text-decoration: none;
+        border: 0;
+        box-shadow: none;
+        border-radius: 7px;
+    }
+
+    .feature_calendar .feature_day:is(.is_today, .is_done) {
+        justify-self: center;
+        inline-size: min(100%, 44px);
+        max-block-size: 35px;
+        align-self: center;
+        block-size: 100%;
+        border-radius: 10px;
+        background: var(--stamp_face);
+        color: var(--stamp_ink);
+        font-weight: 700;
+    }
+
+    .feature_calendar .feature_day.is_today {
+        background: var(--today_face);
+        color: var(--today_ink);
+    }
+
+    .feature_calendar .feature_day.is_today .attendance_day_mark {
+        color: inherit;
+    }
+
+    .hall_attendance_reward {
+        display: grid;
+        grid-template-rows: auto auto;
+        align-self: start;
+        align-content: start;
+        gap: clamp(11px, 2.25dvh, 18px);
+        min-width: 0;
+        padding: clamp(11px, 2dvh, 18px);
+        border-radius: 13px;
+        background: var(--reward_face);
+    }
+
+    .hall_attendance_streak,
+    .hall_attendance_claim {
+        display: grid;
+        gap: clamp(5px, 1dvh, 8px);
+        align-content: start;
+    }
+
+    .hall_reward_caption,
+    .hall_attendance_claim small {
+        color: var(--journal_secondary);
+        font-size: clamp(10px, 1.5dvh, 13px);
+    }
+
+    .hall_attendance_claim small {
+        text-align: center;
+    }
+
+    .hall_attendance_claim :is(.hall_button, .hall_attendance_complete) {
+        inline-size: 100%;
+        min-height: 36px;
+        font-size: clamp(12px, 1.7dvh, 14px);
+        white-space: nowrap;
+    }
+
+    .hall_attendance_complete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 8px;
+        background: var(--attendance_complete_face);
+        color: var(--journal_ink);
+        font-weight: 700;
+    }
+
+    .hall_attendance_complete > span,
+    .hall_reward_progress strong {
+        color: var(--stamp_ink);
+    }
+
+    .hall_reward_amount {
+        color: var(--stamp_ink);
+        font-size: clamp(30px, 5dvh, 43px);
+        line-height: 1.05;
+        letter-spacing: -.035em;
+    }
+
+    .hall_reward_amount span {
+        font-size: .45em;
+        letter-spacing: normal;
+    }
+
+    .hall_reward_progress {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        margin-block-start: 3px;
+        color: var(--journal_secondary);
+        font-size: 12px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hall_attendance_wait {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 16px;
+        margin-inline: auto;
+        width: min(260px, 100%);
+        color: var(--journal_secondary);
+    }
+
+    @media (max-width: 560px) and (orientation: portrait) {
+        height: min(calc(100dvh - 24px), 540px);
+        grid-template-rows: auto 1fr;
+
+        .hall_attendance_layout {
+            grid-template-columns: 1fr;
+            grid-template-rows: minmax(210px, 1fr) auto;
+        }
+
+        .hall_attendance_reward {
+            grid-template-columns: minmax(0, 1fr) minmax(118px, 43%);
+            align-items: end;
+        }
+
+        .hall_reward_amount {
+            font-size: 29px;
+        }
+    }
+
+    @media (max-width: 560px) and (orientation: landscape) {
+        .hall_attendance_layout {
+            grid-template-columns: minmax(0, 1fr) minmax(132px, 30%);
+            gap: clamp(7px, 1.75vw, 10px);
+        }
+    }
+
+    @media (max-height: 340px) and (orientation: landscape) {
+        gap: 8px;
+        padding-block: 9px;
+
+        .hall_attendance_reward {
+            gap: 9px;
+            padding: 9px;
+        }
+
+        .hall_reward_amount {
+            font-size: 28px;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body dialog.hall_archive_dialog.attendance_reward_dialog[open] {
+    --journal_face: #2e384a;
+    --attendance_complete_face: #2d3a50;
+    --today_face: #c6dbf7;
+    --today_ink: #213550;
+    --reward_face: #374765;
+    --journal_ink: #f2f5fb;
+    --journal_secondary: #c1cee4;
+    --stamp_face: #43577a;
+    --stamp_ink: #d2e3ff;
+    background: #252d3b;
+}
+
+.hall_player_title_slot {
+    display: block;
+    max-inline-size: 100%;
+    block-size: 1.08em;
+    font-size: clamp(9px, 1.5dvh, 12px);
+    font-weight: 650;
+    line-height: 1.08;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+}
+
+html[data-theme]:root body .app .hall_lobby[data-winter] .hall_player.hall_button {
+    position: relative;
+    isolation: isolate;
+    --hall_portrait_haze: #f4f3fba8;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -3px -12px -3px -7px;
+        background: radial-gradient(ellipse at 42% 50%, var(--hall_portrait_haze) 0, transparent 74%);
+        pointer-events: none;
+    }
+}
+
+html[data-theme="dark"]:root body .app .hall_lobby[data-winter] .hall_player.hall_button {
+    --hall_portrait_haze: #28303a91;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hall_dock > .hall_button[data-tone="quiet"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 20% 5px;
+        height: 2px;
+        border-radius: 999px;
+        opacity: 0;
+        background: currentColor;
+        scale: 0 1;
+        transform-origin: center;
+        transition: opacity 200ms var(--hall_curve), scale 230ms var(--hall_curve);
+        pointer-events: none;
+    }
+
+    .hall_dock > .hall_button[data-tone="quiet"]:hover:not(:disabled)::after {
+        opacity: .65;
+        scale: 1;
+    }
+
+    .hall_dock > .hall_button[data-tone="quiet"]:is(:hover, :focus-visible) {
+        text-decoration: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_dock > .hall_button[data-tone="quiet"]::after {
+        transition: none;
+    }
+}
+
+// Attendance stamps stay on the calendar; the reward column keeps its own scale and spacing.
+html[data-theme]:root body dialog.hall_archive_dialog.attendance_reward_dialog[open] {
+    --attendance_slot: #f8faff;
+    --attendance_slot_edge: #dfe8f4;
+    --attendance_slot_missed: #52657d;
+    --attendance_seal: #315683;
+    --attendance_today_edge: #8baacb;
+
+    .hall_calendar {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .attendance_month {
+        align-items: center;
+        grid-row: 1;
+    }
+
+    .attendance_month h3 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .attendance_month h3 b {
+        font-size: clamp(20px, 4dvh, 34px);
+        letter-spacing: -.055em;
+    }
+
+    .attendance_month h3 small {
+        margin-inline-start: 2px;
+        font-size: .51em;
+        letter-spacing: 0;
+    }
+
+    .attendance_month h3 > span {
+        font-size: clamp(11px, 1.7dvh, 14px);
+        color: var(--journal_secondary);
+    }
+
+    .attendance_month_total strong {
+        color: var(--journal_ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .attendance_legend {
+        grid-row: 3;
+        justify-content: flex-end;
+    }
+
+    .feature_calendar {
+        grid-row: 2;
+    }
+
+    .feature_calendar .feature_day,
+    .feature_calendar .feature_day:is(.is_today, .is_done) {
+        position: relative;
+        min-width: 0;
+        inline-size: auto;
+        block-size: auto;
+        max-block-size: none;
+        align-self: stretch;
+        justify-self: stretch;
+        border-radius: 6px;
+        background: var(--attendance_slot);
+        box-shadow: inset 0 -1px var(--attendance_slot_edge);
+    }
+
+    .feature_calendar .feature_day.is_missed {
+        opacity: 1;
+        color: var(--attendance_slot_missed);
+    }
+
+    .feature_calendar .feature_day:not(.is_today).is_done {
+        background: var(--stamp_face);
+        color: var(--stamp_ink);
+    }
+
+    .feature_calendar .feature_day.is_today {
+        background: var(--today_face);
+        color: var(--today_ink);
+        box-shadow: inset 0 0 0 1px var(--attendance_today_edge);
+    }
+
+    .feature_day.is_done .attendance_day_number,
+    .feature_day.is_today .attendance_day_number {
+        transform: translateX(-.55em);
+    }
+
+    .attendance_stamp_seal {
+        position: absolute;
+        inset-inline-end: clamp(2px, 7%, 6px);
+        inset-block-start: 50%;
+        width: clamp(12px, 2.5dvh, 22px);
+        transform: translateY(-50%) rotate(-9deg);
+        fill: none;
+        stroke: var(--attendance_seal);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+    }
+
+    .is_today .attendance_stamp_seal {
+        stroke: var(--today_ink);
+    }
+
+    @media (max-height: 340px) and (orientation: landscape) {
+        .feature_calendar {
+            grid-template-rows: 13px;
+            gap: 2px;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body dialog.hall_archive_dialog.attendance_reward_dialog[open] {
+    --attendance_slot: #344053;
+    --attendance_slot_edge: #3d4a60;
+    --attendance_slot_missed: #adbed4;
+    --attendance_seal: #d7e8ff;
+    --attendance_today_edge: #edf5ff;
+}
+
+/* Shibuki's 143 cm body height excludes the fox ears.
+ * Keep the height correction on both crossfade layers, not on the portrait crop.
+ * The sprite's boot baseline is y=1768 on its 1800 px canvas. */
+
+.hall_stage_meteors {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    color: #546b9e;
+
+    > i {
+        position: absolute;
+        display: block;
+        width: clamp(42px, 6vw, 112px);
+        height: 2px;
+        border-radius: 50%;
+        opacity: 0;
+        background: linear-gradient(90deg, transparent, currentColor 83%, currentColor);
+        transform-origin: right center;
+        animation: hall_stage_meteor_pass 9s linear infinite;
+    }
+
+    > i:first-child {
+        left: 79%;
+        top: 12%;
+        animation-delay: .9s;
+    }
+
+    > i:nth-child(2) {
+        left: 98%;
+        top: 18%;
+        animation-delay: 4.5s;
+    }
+
+    > i:nth-child(3) {
+        left: 20%;
+        top: 7%;
+        animation-delay: 7.1s;
+    }
+}
+
+html[data-theme="dark"] .hall_stage_meteors {
+    color: #d9e8ff;
+}
+
+@keyframes hall_stage_meteor_pass {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(145deg); }
+    2.5% { opacity: .72; }
+    7% { opacity: .48; }
+    12%, 100% { opacity: 0; transform: translate3d(-180px, 126px, 0) rotate(145deg); }
+}
+
+html[data-motion="off"] .hall_stage_meteors {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_stage_meteors {
+        display: none;
+    }
+}
+
+/* Theme-graded Star Trail artwork: no gray cover over the open sky. */
+html[data-theme]:root body .app :is(.entry.hall_intro:not(.entry_match_ready), .hall_lobby) {
+    --hall_star_trail_base: var(--hall_entry_backdrop);
+    --hall_star_trail_winter: url("../assets/images/bg_star_trail_winter_light.svg");
+
+    &::before {
+        background-image: var(--hall_lobby_background, var(--hall_star_trail_base));
+        background-position: var(--hall_lobby_background_position, center);
+    }
+
+    &::after {
+        background-image: var(--hall_lobby_veil, none);
+    }
+}
+
+html[data-theme="dark"]:root body .app :is(.entry.hall_intro:not(.entry_match_ready), .hall_lobby) {
+    --hall_star_trail_base: var(--hall_entry_backdrop);
+    --hall_star_trail_winter: url("../assets/images/bg_star_trail_winter_dark.svg");
+}
+
+/* Seasonal art has its own source; never inherit the standard lobby image. */
+html[data-theme]:root body .app :is(.hall_lobby, .room_muster_stage) {
+    --hall_christmas_art: url("../assets/images/bg_lobby_christmas_observatory.jpg");
+    --hall_christmas_edge: #edf1f72e;
+    --hall_christmas_footer: #ebe6e259;
+    --hall_christmas_background: linear-gradient(180deg, var(--hall_christmas_edge), color-mix(in srgb, var(--hall_christmas_edge) 35%, transparent) 48% 64%, var(--hall_christmas_footer)), var(--hall_christmas_art);
+}
+
+html[data-theme="light"]:root body .app :is(.hall_lobby[data-winter="ready"], .room_muster_stage[data-room-theme="winter"]) {
+    --hall_art_side: #e8edf72f;
+    --hall_art_focus: #f4eaf118;
+}
+
+html[data-theme="dark"]:root body .app :is(.hall_lobby, .room_muster_stage) {
+    --hall_christmas_art: url("../assets/images/bg_lobby_christmas_observatory.jpg");
+    --hall_christmas_edge: #1821311f;
+    --hall_christmas_footer: #171f314a;
+}
+
+html[data-theme]:root body .app .hall_lobby[data-winter="ready"]:not(.entry_match_ready)::before {
+    background-image: var(--hall_christmas_background);
+    background-position: center;
+}
+
+/* Lobby key art uses the same horizon in both themes; keep controls and foreground untouched. */
+html[data-theme]:root body .app :is(.hall_lobby, .room_muster_stage) {
+    --hall_art_high: #e9eef8c9;
+    --hall_art_center: #e8edf5a3;
+    --hall_art_floor: #e9edf4c9;
+    --hall_art_side: #e8edf78c;
+    --hall_art_focus: #f4eaf138;
+
+    --hall_lobby_background:
+        linear-gradient(180deg, var(--hall_art_high), var(--hall_art_center) 57%, var(--hall_art_floor)),
+        url("../assets/images/bg_lobby_starlit_horizon.jpg");
+    --hall_lobby_background_position: center 58%;
+    --hall_lobby_veil:
+        radial-gradient(ellipse at 50% 58%, var(--hall_art_focus), transparent 62%),
+        radial-gradient(ellipse at center, transparent 40%, var(--hall_art_side) 100%);
+}
+
+html[data-theme="dark"]:root body .app :is(.hall_lobby, .room_muster_stage) {
+    --hall_art_high: #141b2b59;
+    --hall_art_center: #18213116;
+    --hall_art_floor: #171f3161;
+    --hall_art_side: #1721314f;
+    --hall_art_focus: #bac6e51e;
+}
+
+
+/* Start control only; retain its dimensions and keep all input feedback in place. */
+.hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: #d5e1f3;
+    --opening_hover: #edf2fb;
+    --opening_press: #c1d0e7;
+    --opening_edge: #7d8cac;
+    --opening_edge_hot: #8c795e;
+    --opening_glint: #ffffffdb;
+    --opening_lip: #7989a790;
+    --opening_drop: #26334c26;
+    --hall_button_ink: #26334c;
+    border-radius: 8px 3px 8px 3px;
+    background-image: linear-gradient(105deg, #fff5 0%, transparent 31% 65%, #eee0f940 100%);
+}
+
+html[data-theme="dark"] .hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: #404957;
+    --opening_hover: #535d71;
+    --opening_press: #333e51;
+    --opening_edge: #a5aabc;
+    --opening_edge_hot: #eed7a9;
+    --opening_glint: #ffffff30;
+    --opening_lip: #191f2c8c;
+    --opening_drop: #181f2d66;
+    --hall_button_ink: #f3f4fb;
+}
+
+
+/* Place the status next to the HUD tools, not under the wordmark. */
+.hall_hud_tools .hall_presence {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: .45em;
+    margin: 0;
+    font-size: clamp(10px, 1.3dvh, 13px);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: var(--hall_dim);
+}
+
+.hall_hud_tools .hall_presence strong {
+    min-inline-size: 4.3ch;
+    color: var(--hall_ink);
+    font-weight: 770;
+}
+
+.hall_hud_tools .hall_presence[data-ready="false"] strong {
+    color: var(--hall_dim);
+}
+
+@media (max-width: 475px) {
+    .hall_hud_tools {
+        --hud_control_size: 36px;
+
+        > .hall_button:not(.hall_settings_entry) {
+            padding-inline: 4px;
+        }
+
+        .hall_presence {
+            display: grid;
+            place-content: center;
+            gap: 2px;
+            text-align: center;
+        }
+    }
+
+    .hall_hud_tools .hall_presence strong {
+        text-align: center;
+    }
+}
+
+html[data-theme]:root body .app .game_round_entry > .entry.pastel_loading_gate {
+    background-color: var(--hall_bg);
+    background-image: var(--hall_entry_backdrop);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: var(--hall_ink);
+}
+
+html[data-theme="dark"] .hall_intro_actions > .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: #d2ddeb;
+    --opening_hover: #f2e8e0;
+    --opening_press: #a8bcda;
+    --opening_edge: #e9e1d4;
+    --opening_edge_hot: #f3d6a8;
+    --opening_lip: #53647f99;
+    --opening_drop: #141e364d;
+    --hall_button_ink: #24344f;
+    background-image: linear-gradient(105deg, #fff8 0%, transparent 42% 65%, #dadbf260 100%);
+    font-weight: 790;
+}
+
+/* Opening: soft, fixed-position feedback and light on the existing tracks. */
+html[data-theme]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    inline-size: min(100%, clamp(232px, 24vw, 326px));
+    min-height: clamp(48px, 7.2dvh, 62px);
+    padding-inline: 45px;
+    border-radius: 11px;
+    background-image: linear-gradient(155deg, #ffffff96, transparent 61%);
+    box-shadow: inset 0 1px #fff9, inset 0 -3px var(--opening_lip), 0 7px 18px var(--opening_drop);
+    font-size: clamp(15px, 2.25dvh, 19px);
+    letter-spacing: .015em;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 20px;
+        inset-block-start: calc(50% - 7px);
+        width: 14px;
+        height: 14px;
+        background: currentColor;
+        clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+        opacity: .65;
+        pointer-events: none;
+        transition: opacity 230ms var(--hall_curve);
+    }
+
+    transition: background-color 230ms var(--hall_curve), border-color 230ms var(--hall_curve), box-shadow 230ms var(--hall_curve);
+
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(114deg, #fff0 8%, #fff9 49%, #fff0 86%);
+        background-size: 180% 100%;
+        background-position: 100% 50%;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 230ms var(--hall_curve), background-position 420ms var(--hall_curve);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) {
+            background-color: color-mix(in srgb, var(--opening_plate) 62%, var(--hall_play_high));
+            border-color: var(--opening_edge_hot);
+            box-shadow: inset 0 1px #fff, inset 0 -3px var(--opening_lip), 0 7px 23px var(--opening_drop);
+
+            &::before {
+                opacity: 1;
+            }
+
+            &::after {
+                background-position: 12% 50%;
+                opacity: .72;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &::before,
+        &::after {
+            transition: none;
+        }
+    }
+}
+
+.hall_intro_trails {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    fill: none;
+    stroke: #879bc2;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+
+    path {
+        stroke-dasharray: 9 91;
+        stroke-dashoffset: 9;
+        opacity: 0;
+        animation: hall_intro_starlight 9.8s linear infinite;
+    }
+
+    path + path {
+        animation-delay: 4.9s;
+    }
+}
+
+html[data-theme="dark"] .hall_intro_trails {
+    stroke: #e6ebfe;
+}
+
+@keyframes hall_intro_starlight {
+    0% { stroke-dashoffset: 9; opacity: 0; }
+    10% { opacity: .18; }
+    28% { opacity: .72; }
+    45% { opacity: .22; }
+    54%, 100% { stroke-dashoffset: -98; opacity: 0; }
+}
+
+html[data-motion="off"] .hall_intro_trails {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hall_intro_trails {
+        display: none;
+    }
+}
+
+html[data-theme="dark"]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: #c9d7ef;
+    --opening_edge: #dce7f8;
+    --opening_edge_hot: #edf2ff;
+    --opening_lip: #637998;
+}
+
+/* Auth and its loading screen share the entry palette. */
+html[data-theme]:root {
+    --hall_entry_accent: #bdcce6;
+    --hall_entry_ink: #24354e;
+    --hall_entry_lip: #7185a5;
+    --hall_entry_art: url("../assets/images/bg_lobby_starlit_horizon.jpg");
+    --hall_entry_backdrop: linear-gradient(180deg, #edf1f9c7, #eaf0f6a8 62%, #edf0f6ca), var(--hall_entry_art);
+}
+
+html[data-theme="dark"]:root {
+    --hall_entry_backdrop: linear-gradient(180deg, #18203075, #1c253441 62%, #171e2d86), var(--hall_entry_art);
+}
+
+html[data-theme]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: var(--hall_entry_accent);
+    --opening_lip: var(--hall_entry_lip);
+    --hall_button_ink: var(--hall_entry_ink);
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    background: var(--hall_face);
+    color: var(--hall_ink);
+
+    > .pastel_gate_art {
+        background: radial-gradient(ellipse at 44% 34%, color-mix(in srgb, var(--hall_entry_accent) 21%, var(--hall_face)), var(--hall_face) 79%);
+    }
+
+    :is(.auth_textwell, #auth_new_password) {
+        background: color-mix(in srgb, var(--hall_entry_accent) 12%, var(--hall_face));
+    }
+
+    .auth_remember_account input {
+        accent-color: var(--hall_signal);
+    }
+
+    .auth_submit.ui_button_primary:not(:disabled) {
+        color: var(--hall_entry_ink);
+        background: linear-gradient(151deg, #fff6, transparent 68%) var(--hall_entry_accent);
+        box-shadow: inset 0 1px #fff7, inset 0 -2px var(--hall_entry_lip);
+        transition: background-color 195ms var(--hall_curve), box-shadow 195ms var(--hall_curve);
+
+        &:hover:not(:active) {
+            background-color: color-mix(in srgb, var(--hall_entry_accent) 62%, white);
+        }
+
+        &:active {
+            background-color: color-mix(in srgb, var(--hall_entry_accent) 80%, var(--hall_entry_lip));
+            box-shadow: inset 0 2px var(--hall_entry_lip);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth_submit.ui_button_primary:not(:disabled) {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme]:root body .app .hall_auth_loading {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    text-align: center;
+    color: var(--hall_ink);
+    background-color: var(--hall_bg);
+    background-image: var(--hall_entry_backdrop);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    .hall_auth_loading_content {
+        width: min(86vw, 330px);
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+    }
+
+    img {
+        width: min(100%, 210px);
+        margin-bottom: 6px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: clamp(20px, 4dvh, 28px);
+    }
+
+    p {
+        margin: 0;
+        min-height: 1.45em;
+        color: var(--hall_dim);
+    }
+
+    .hall_auth_loading_track {
+        position: relative;
+        width: min(82%, 216px);
+        height: 4px;
+        margin-top: 10px;
+        overflow: hidden;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--hall_signal) 29%, transparent);
+    }
+
+    .hall_auth_loading_track::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 41%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, transparent, var(--hall_signal), transparent);
+        transform: translateX(72%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: auth_loading_arrive 220ms var(--hall_curve) both;
+
+        .hall_auth_loading_track::before {
+            animation: auth_loading_pass 1.8s ease-in-out infinite;
+        }
+    }
+}
+
+html[data-theme="light"] .hall_auth_loading img {
+    filter: brightness(.36) saturate(1.25);
+}
+
+@keyframes auth_loading_arrive {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes auth_loading_pass {
+    from { transform: translateX(-105%); }
+    to { transform: translateX(250%); }
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    .hall_gate_link,
+    .hall_gate_link:hover {
+        text-decoration: none;
+        transition: color 190ms var(--hall_curve);
+    }
+
+    .hall_gate_link:hover {
+        color: var(--hall_ink);
+    }
+
+    .hall_gate_link span {
+        transition: translate 190ms var(--hall_curve);
+    }
+
+    .hall_gate_link:hover span {
+        translate: 3px 0;
+    }
+
+    .hall_auth_loading {
+        position: relative;
+        grid-area: fields;
+        align-self: stretch;
+        inset: auto;
+        z-index: 3;
+        padding: 12px clamp(14px, 4vw, 36px) 28px;
+        background: var(--hall_face);
+    }
+
+    &[data-login-pending="true"] {
+        .pastel_gate_form,
+        .hall_gate_link {
+            visibility: hidden;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hall_gate_link,
+        .hall_gate_link span {
+            transition: none;
+            translate: none;
+        }
+    }
+}
+
+
+/* Main entry is a stronger accent than secondary forms. */
+html[data-theme]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --opening_plate: #49658f;
+    --opening_edge: #6f88ad;
+    --opening_edge_hot: #b8c9e7;
+    --opening_lip: #30476b;
+    --opening_drop: #1a2e58a1;
+    --hall_button_ink: #f8faff;
+    --opening_press: #384f75;
+    border-radius: 10px;
+    background-image: radial-gradient(ellipse at 26% 0%, #d3e5fd52 0, transparent 69%);
+    box-shadow: inset 0 1px #e6efff50, inset 0 -3px var(--opening_lip), 0 9px 27px var(--opening_drop);
+
+    &::before {
+        inset-inline-start: 22px;
+        background: #e0ebff;
+        opacity: .9;
+    }
+
+    &::after {
+        background-image: linear-gradient(114deg, transparent 12%, #d0e5ff60 48%, transparent 84%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) {
+            background-color: color-mix(in srgb, var(--opening_plate) 80%, #95abd0);
+            box-shadow: inset 0 1px #fff8, inset 0 -3px var(--opening_lip), 0 9px 29px #253e67a3;
+        }
+    }
+}
+
+
+/* A shared full-screen backdrop for match preparation and the next round. */
+html[data-theme]:root body .entry.entry_match_ready.pastel_loading_gate {
+    background-color: var(--hall_bg);
+    background-image: var(--hall_entry_backdrop);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: var(--hall_ink);
+
+    .entry_ready_card p {
+        color: var(--hall_dim);
+    }
+
+    .entry_ready_mark {
+        color: var(--hall_signal);
+    }
+}
+
+
+/* Game title and lobby use the same lettering and main-action colors. */
+html[data-theme]:root body .app :is(.entry.hall_intro .hall_logotype, .hall_lobby .hall_banner_name) .hall_wordmark {
+    filter: none;
+}
+
+html[data-theme="light"]:root body .app :is(.entry.hall_intro .hall_logotype, .hall_lobby .hall_banner_name) .hall_wordmark {
+    filter: brightness(.39) saturate(1.64);
+}
+
+html[data-theme]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --launch_ink: #f0f5ff;
+    --launch_surface: #374966;
+    --launch_surface_hover: #4d6289;
+    --launch_surface_active: #2a3951;
+    --launch_edge: #212d42;
+    --launch_rim: #8499be;
+    --launch_ease: 230ms var(--hall_curve);
+    display: grid;
+    place-items: center;
+    position: relative;
+    inset-block-start: clamp(-16px, -2.1dvh, -9px);
+    justify-self: center;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-height: 66px;
+    inline-size: min(240px, 100%);
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--launch_ink);
+    cursor: pointer;
+    font-size: clamp(18px, 3.3dvh, 22px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+    filter: none;
+    transform: none;
+    translate: none;
+    scale: none;
+
+    &::before,
+    &::after {
+        content: none;
+        display: none;
+        animation: none;
+    }
+
+    .launch_sprite {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        pointer-events: none;
+    }
+
+    .launch_face {
+        fill: var(--launch_surface);
+        stroke: var(--launch_rim);
+        stroke-width: 1.25px;
+        vector-effect: non-scaling-stroke;
+        transition: fill var(--launch_ease), stroke var(--launch_ease);
+    }
+
+    .launch_depth {
+        fill: var(--launch_edge);
+    }
+
+    .launch_label {
+        padding-block-end: 4px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) {
+            background-color: transparent;
+            box-shadow: none;
+            filter: none;
+            transform: none;
+            color: var(--launch_ink);
+
+            .launch_face {
+                fill: var(--launch_surface_hover);
+                stroke: #a9bfde;
+            }
+        }
+    }
+
+    &:active:not(:disabled) {
+        color: var(--launch_ink);
+        background-color: transparent;
+        box-shadow: none;
+        transform: none;
+        filter: none;
+
+        .launch_face {
+            fill: var(--launch_surface_active);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 4px;
+    }
+
+    @media (max-height: 480px) {
+        inset-block-start: -7px;
+        min-height: 60px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .launch_face {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme="light"]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --launch_ink: #374f75;
+    --launch_surface: #e5edf9;
+    --launch_surface_hover: #f7faff;
+    --launch_surface_active: #d2e0f1;
+    --launch_edge: #abbdd7;
+    --launch_rim: #758eaf;
+}
+
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    > .pastel_gate_art {
+        background: radial-gradient(ellipse at 43% 43%, color-mix(in srgb, var(--hall_signal) 27%, var(--hall_face)), var(--hall_face) 83%);
+
+        .nova_stage_orbit {
+            color: var(--hall_signal);
+            opacity: .48;
+        }
+    }
+
+    @media (min-height: 640px) {
+        &[data-mode="login"] > .pastel_gate_header {
+            padding-block-start: clamp(52px, 12dvh, 104px);
+        }
+    }
+}
+
+html[data-theme="light"] :is(.hall_banner_name, .hall_logotype) .hall_wordmark {
+    filter: brightness(.43) sepia(.24) saturate(1.85) hue-rotate(170deg);
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] .auth_password.auth_textwell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    position: relative;
+    align-items: stretch;
+    cursor: text;
+
+    > #auth_password {
+        display: block;
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: none;
+        min-inline-size: 0;
+        padding-inline: 9px;
+        pointer-events: auto;
+        cursor: text;
+        user-select: text;
+    }
+
+    > .auth_password_toggle {
+        position: relative;
+        inset: auto;
+        inline-size: 44px;
+        min-inline-size: 0;
+    }
+}
+
+
+/* The two primary destinations remain easy to spot on both STAR TRAIL backgrounds. */
+html[data-theme]:root body .app .hall_lobby .hall_dock > .hall_button:is([data-tone="play"], [data-tone="reward"]) {
+    background: linear-gradient(147deg, #ffffff28, transparent 75%) var(--dock_action);
+    color: #fff;
+    box-shadow: inset 0 1px #fff6, inset 0 -3px var(--dock_action_depth);
+    transition: background-color 210ms var(--hall_curve), box-shadow 210ms var(--hall_curve);
+
+    &[data-tone="play"] {
+        --dock_action: #4d6991;
+        --dock_action_hot: #5e7eac;
+        --dock_action_depth: #364e72;
+    }
+
+    &[data-tone="reward"] {
+        --dock_action: #805b76;
+        --dock_action_hot: #966c88;
+        --dock_action_depth: #65445c;
+    }
+
+    > span > small {
+        color: #f1f3fbdc;
+    }
+
+    &:hover:not(:active, :disabled) {
+        background-color: var(--dock_action_hot);
+        box-shadow: inset 0 1px #fff9, inset 0 -3px var(--dock_action_depth);
+    }
+
+    &:active:not(:disabled) {
+        box-shadow: inset 0 2px var(--dock_action_depth);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+
+/* Lobby actions read like stage entrances, not form submit buttons. */
+html[data-theme]:root body .app .hall_lobby .hall_dock > .hall_button:is([data-tone="play"], [data-tone="reward"]) {
+    --portal_bevel: clamp(7px, 1.05dvh, 11px);
+    border-radius: 0;
+    clip-path: polygon(var(--portal_bevel) 0, calc(100% - var(--portal_bevel)) 0,
+        100% var(--portal_bevel), 100% calc(100% - var(--portal_bevel)),
+        calc(100% - var(--portal_bevel)) 100%, var(--portal_bevel) 100%,
+        0 calc(100% - var(--portal_bevel)), 0 var(--portal_bevel));
+    border: 1px solid color-mix(in srgb, #e4eeff 45%, var(--dock_action));
+    background:
+        radial-gradient(ellipse at 48% 3%, #edf3ff36, transparent 72%),
+        linear-gradient(100deg, #26314938, transparent 43%, #26314928),
+        var(--dock_action);
+    box-shadow: inset 0 1px #fff8, inset 0 -4px var(--dock_action_depth);
+    text-shadow: 0 1px 2px #16213955;
+
+    > span > small {
+        letter-spacing: .014em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) {
+            background-color: var(--dock_action_hot);
+            box-shadow: inset 0 2px #fff9, inset 0 -4px var(--dock_action_depth);
+        }
+    }
+
+    &:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--dock_action) 64%, var(--dock_action_depth));
+        box-shadow: inset 0 3px var(--dock_action_depth);
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px #fff8, inset 0 -4px var(--dock_action_depth);
+    }
+}
+
+
+html[data-theme]:root body .app .page_header.game_scene_header.page_header_centered {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(4px, 1vw, 13px);
+
+    > .page_header_context {
+        display: contents;
+    }
+
+    .page_header_back {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+    }
+
+    .page_header_heading {
+        grid-column: 2;
+        grid-row: 1;
+        inline-size: auto;
+        position: static;
+        justify-self: center;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    > .page_header_tools {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        min-inline-size: 0;
+    }
+}
+
+/* Login: one alignment for the title, fields and actions. */
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[data-mode="login"][open] {
+    --login_inset: clamp(14px, 4vw, 38px);
+    --login_value_inset: 12px;
+    --login_tick: var(--control_primary);
+    --login_tick_ink: var(--control_primary_ink);
+    --login_tick_edge: color-mix(in srgb, var(--hall_ink) 52%, var(--hall_face));
+
+    > .pastel_gate_header {
+        padding-inline: var(--login_inset);
+        padding-block-end: 12px;
+    }
+
+    > .pastel_gate_form {
+        padding-inline: var(--login_inset);
+        grid-template-rows: max-content auto max-content;
+        scrollbar-gutter: auto;
+    }
+
+    .auth_textwell:has(#auth_account_id),
+    .auth_textwell:has(#auth_password) {
+        padding-inline: 0;
+    }
+
+    .auth_textwell:has(#auth_account_id) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth_textwell > .auth_field_icon {
+        display: none;
+    }
+
+    .auth_textwell > :is(#auth_account_id, #auth_password) {
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        padding-inline: var(--login_value_inset);
+        text-indent: 0;
+    }
+
+    .auth_remember_account {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: 8px;
+        min-height: 32px;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+
+    .auth_remember_account > input {
+        position: absolute;
+        inset: 0 auto 0 0;
+        inline-size: 20px;
+        block-size: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
+    }
+
+    .auth_remember_mark {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        inline-size: 19px;
+        block-size: 19px;
+        flex: 0 0 19px;
+        border: 1px solid var(--login_tick_edge);
+        border-radius: 5px;
+        color: var(--login_tick_ink);
+        background-color: transparent;
+        transition: background-color 220ms var(--hall_curve), border-color 220ms var(--hall_curve);
+    }
+
+    .auth_remember_mark svg {
+        inline-size: 13px;
+        block-size: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+        transition: opacity 180ms var(--hall_curve);
+    }
+
+    .auth_remember_account > input:checked + .auth_remember_mark {
+        border-color: var(--login_tick);
+        background-color: var(--login_tick);
+    }
+
+    .auth_remember_account > input:checked + .auth_remember_mark svg {
+        opacity: 1;
+    }
+
+    .auth_remember_account > input:focus-visible + .auth_remember_mark {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 3px;
+    }
+
+    .auth_remember_account:has(input:disabled) {
+        opacity: .62;
+        cursor: default;
+    }
+
+    .hall_gate_signup {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        margin-block-start: clamp(2px, 1.3dvh, 12px);
+        color: var(--control_dim);
+        font-size: clamp(11px, 2dvh, 13px);
+    }
+
+    .hall_gate_signup .hall_gate_link {
+        min-block-size: 28px;
+        color: var(--hall_ink);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 22%, transparent);
+        text-underline-offset: 3px;
+        transition: text-decoration-color 220ms var(--hall_curve), color 220ms var(--hall_curve);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .auth_remember_account:hover .auth_remember_mark {
+            border-color: var(--hall_signal);
+        }
+
+        .hall_gate_signup .hall_gate_link:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    &[data-login-pending="true"] {
+        > .pastel_gate_header > .pastel_gate_intro,
+        > .pastel_gate_form {
+            visibility: hidden;
+        }
+
+        > .hall_auth_loading {
+            grid-row: 1 / -1;
+            grid-column: 2;
+            align-self: stretch;
+            display: grid;
+            place-items: center;
+            padding: 0 var(--login_inset);
+            background: transparent;
+        }
+    }
+
+    @media (min-width: 650px) and (min-height: 560px) {
+        grid-template:
+            "portrait ." minmax(0, 1fr)
+            "portrait introduction" auto
+            "portrait fields" auto
+            "portrait ." minmax(0, 1fr) / clamp(130px, 34%, 318px) minmax(0, 1fr);
+
+        > .pastel_gate_header {
+            position: static;
+            padding-block-start: 0;
+        }
+
+        > .pastel_gate_form {
+            max-block-size: min(355px, calc(100dvh - 165px));
+        }
+    }
+
+    @media (max-height: 420px) and (orientation: landscape) {
+        > .pastel_gate_header {
+            padding-block-end: 4px;
+        }
+
+        .hall_gate_signup {
+            margin-block-start: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth_remember_mark,
+        .auth_remember_mark svg,
+        .hall_gate_signup .hall_gate_link {
+            transition: none;
+        }
+    }
+}
+
+
+/* Stage identity: one crest, one entry control; the lobby dock retains its own design. */
+html[data-theme]:root body .app .entry.hall_intro .hall_logotype {
+    inline-size: min(88vw, 65dvh, 490px);
+}
+
+html[data-theme]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --stage_face: #d0def4;
+    --stage_hot: #e8ebfa;
+    --stage_pressed: #bac9e4;
+    --stage_body: #697d9f;
+    --stage_ink: #2a3d60;
+    inset-block-start: clamp(-12px, -1.65dvh, -6px);
+    inline-size: min(100%, 284px);
+    min-block-size: 70px;
+    border-radius: 24px;
+    color: var(--stage_ink);
+    background-color: transparent;
+
+    .launch_stage_key {
+        position: absolute;
+        inset: 0;
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        z-index: -1;
+        overflow: visible;
+        pointer-events: none;
+        filter: drop-shadow(0 6px 8px #1a243a48);
+    }
+
+    .launch_stage_body {
+        fill: var(--stage_body);
+    }
+
+    .launch_stage_face {
+        fill: var(--stage_face);
+        transition: fill 260ms var(--hall_curve);
+    }
+
+    .launch_stage_glass {
+        opacity: .57;
+        transition: opacity 260ms var(--hall_curve);
+    }
+
+    .launch_label {
+        padding: 0 0 6px;
+        font-weight: 750;
+        letter-spacing: -.025em;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) {
+            color: var(--stage_ink);
+
+            .launch_stage_face {
+                fill: var(--stage_hot);
+            }
+
+            .launch_stage_glass {
+                opacity: 1;
+            }
+        }
+    }
+
+    &:active:not(:disabled) {
+        color: var(--stage_ink);
+
+        .launch_stage_face {
+            fill: var(--stage_pressed);
+        }
+
+        .launch_stage_glass {
+            opacity: .22;
+        }
+    }
+
+    @media (max-height: 480px) {
+        inset-block-start: -6px;
+        min-block-size: 60px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .launch_stage_face,
+        .launch_stage_glass {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme="light"]:root body .app .entry.hall_intro .hall_begin.hall_button[data-tone="play"] {
+    --stage_face: #4c628a;
+    --stage_hot: #52678e;
+    --stage_pressed: #3d5176;
+    --stage_body: #35496e;
+    --stage_ink: #fbfaff;
+
+    .launch_stage_glass {
+        opacity: .25;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:active, :disabled) .launch_stage_glass {
+            opacity: .47;
+        }
+    }
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[data-mode="login"][open] {
+    .auth_inline_notice:empty {
+        display: block;
+    }
+
+    .auth_inline_notice {
+        min-block-size: 1.25em;
+        line-height: 1.25;
+    }
+
+    .auth_inline_notice[data-pending="true"] {
+        color: var(--control_dim);
+    }
+
+    .auth_submit[aria-busy="true"] {
+        opacity: 1;
+        cursor: progress;
+    }
+
+}
+
+/* Sign-in and registration share field alignment and the same primary/secondary hierarchy. */
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate:is([data-mode="login"], [data-mode="register"])[open] {
+    --auth_action_face: var(--hall_entry_accent);
+    --auth_action_ink: var(--hall_entry_ink);
+    --auth_help_ink: color-mix(in srgb, var(--hall_ink) 80%, var(--hall_face));
+    --auth_subtle_fill: color-mix(in srgb, var(--auth_action_face) 12%, var(--hall_face));
+    --auth_field_inset: 12px;
+
+    > .pastel_gate_form {
+        grid-auto-rows: max-content;
+        grid-template-rows: none;
+        gap: clamp(7px, 1.55dvh, 14px);
+        scrollbar-gutter: auto;
+    }
+
+    .pastel_gate_fields .auth_textwell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 0;
+    }
+
+    .pastel_gate_fields .auth_textwell.auth_password {
+        grid-template-columns: minmax(0, 1fr) 44px;
+    }
+
+    .pastel_gate_fields .auth_field_icon {
+        display: none;
+    }
+
+    .pastel_gate_fields .auth_textwell > :is(#auth_account_id, #auth_nickname, #auth_password) {
+        margin: 0;
+        padding-inline: var(--auth_field_inset);
+        text-indent: 0;
+        min-inline-size: 0;
+        max-inline-size: none;
+    }
+
+    .pastel_gate_actions {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .pastel_gate_fields {
+        row-gap: clamp(9px, 1.7dvh, 15px);
+    }
+
+    .pastel_gate_field {
+        row-gap: 5px;
+    }
+
+    .pastel_gate_form > .auth_inline_notice {
+        min-block-size: 1.3em;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .pastel_gate_actions :is(.auth_remember_account, .auth_join_notice) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .pastel_gate_actions .auth_submit.ui_button_primary {
+        grid-column: 1;
+        grid-row: 2;
+        inline-size: 100%;
+        min-block-size: 44px;
+        border-radius: 9px;
+        background: var(--auth_action_face);
+        color: var(--auth_action_ink);
+        box-shadow: inset 0 -2px var(--hall_entry_lip);
+        transition: background-color 220ms var(--hall_curve), box-shadow 220ms var(--hall_curve);
+    }
+
+    .pastel_gate_actions .auth_submit.ui_button_primary:hover:not(:disabled, :active) {
+        background-color: color-mix(in srgb, var(--auth_action_face) 78%, white);
+    }
+
+    .pastel_gate_actions .auth_submit.ui_button_primary:active:not(:disabled) {
+        box-shadow: inset 0 2px var(--hall_entry_lip);
+    }
+
+    .auth_remember_account {
+        color: var(--auth_help_ink);
+        min-block-size: 27px;
+    }
+
+    .auth_remember_mark {
+        border-color: color-mix(in srgb, var(--auth_action_face) 72%, var(--hall_face));
+        color: var(--auth_action_ink);
+    }
+
+    .auth_remember_account > input:checked + .auth_remember_mark {
+        background-color: var(--auth_action_face);
+        border-color: var(--auth_action_face);
+    }
+
+    .auth_join_notice {
+        justify-content: space-between;
+        color: var(--auth_help_ink);
+    }
+
+    .auth_availability.ui_button {
+        padding-inline: 10px;
+        border-radius: 7px;
+        border: 1px solid color-mix(in srgb, var(--auth_action_face) 43%, var(--hall_face));
+        color: var(--hall_ink);
+        background-color: var(--auth_subtle_fill);
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: none;
+        transition: background-color 220ms var(--hall_curve), border-color 220ms var(--hall_curve);
+    }
+
+    .auth_availability.ui_button:hover:not(:disabled, :active) {
+        background-color: color-mix(in srgb, var(--auth_action_face) 23%, var(--hall_face));
+        border-color: var(--auth_action_face);
+    }
+
+    .auth_policy_open.ui_button {
+        min-block-size: 32px;
+        padding-inline: 12px;
+        border: 0;
+        border-radius: 8px;
+        background-color: color-mix(in srgb, var(--auth_action_face) 16%, var(--hall_face));
+        color: var(--hall_ink);
+        font-weight: 650;
+        box-shadow: none;
+        transition: background-color 220ms var(--hall_curve), color 220ms var(--hall_curve);
+    }
+
+    .auth_policy_open.ui_button:hover:not(:disabled, :active) {
+        background-color: color-mix(in srgb, var(--auth_action_face) 28%, var(--hall_face));
+    }
+
+    .hall_gate_signup {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0;
+        min-block-size: 30px;
+        gap: 8px;
+        color: var(--auth_help_ink);
+        font-size: 13px;
+    }
+
+    .hall_gate_signup .hall_gate_link {
+        --auth_secondary: color-mix(in srgb, var(--hall_face) 91%, var(--hall_signal));
+        --auth_secondary_ink: var(--hall_signal);
+        --auth_secondary_edge: color-mix(in srgb, var(--hall_signal) 53%, var(--hall_face));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 34px;
+        padding-inline: 13px;
+        border-radius: 7px;
+        font-weight: 750;
+        color: var(--auth_secondary_ink);
+        background-color: var(--auth_secondary);
+        box-shadow: inset 0 0 0 1px var(--auth_secondary_edge);
+        text-decoration: none;
+        transition: background-color 220ms var(--hall_curve), color 220ms var(--hall_curve), box-shadow 220ms var(--hall_curve);
+    }
+
+    .hall_gate_signup .hall_gate_link:hover {
+        color: var(--hall_ink);
+        background-color: color-mix(in srgb, var(--auth_secondary) 78%, var(--hall_signal));
+        box-shadow: inset 0 0 0 1px var(--hall_signal);
+        text-decoration: none;
+    }
+
+    .hall_gate_signup .hall_gate_link:focus-visible,
+    .auth_policy_open.ui_button:focus-visible {
+        outline: 2px solid var(--hall_signal);
+        outline-offset: 2px;
+    }
+
+    @media (min-width: 650px) and (min-height: 560px) {
+        > .pastel_gate_form {
+            max-block-size: min(440px, calc(100dvh - 125px));
+        }
+
+        > .pastel_gate_art .nova_stage_orbit {
+            inset: 51% auto auto 50%;
+            inline-size: 113%;
+            translate: -50% -50%;
+            opacity: .33;
+        }
+
+        > .pastel_gate_art .auth_portrait {
+            inset: 7% 0 auto;
+            block-size: 91%;
+            object-position: center 58%;
+        }
+
+        > .pastel_gate_art {
+            background: radial-gradient(ellipse at 50% 51%, color-mix(in srgb, var(--hall_signal) 20%, var(--hall_face)), var(--hall_face) 79%);
+        }
+    }
+
+    @media (max-height: 440px) and (orientation: landscape) {
+        > .pastel_gate_form {
+            gap: 4px;
+        }
+
+        .pastel_gate_actions {
+            gap: 4px;
+        }
+
+        .pastel_gate_actions .auth_submit.ui_button_primary {
+            min-block-size: 36px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pastel_gate_actions .auth_submit.ui_button_primary,
+        .auth_availability.ui_button,
+        .auth_policy_open.ui_button,
+        .hall_gate_signup .hall_gate_link {
+            transition: none;
+        }
+    }
+}
+
+/* Account and title chrome fade together without replacing the backdrop. */
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate[open] {
+    --dialog_time: 245ms;
+    transition: opacity var(--dialog_time) var(--dialog_ease);
+
+    &::backdrop {
+        transition: opacity var(--dialog_time) var(--dialog_ease);
+    }
+
+    &[data-dismissing="true"],
+    &[data-dismissing="true"]::backdrop {
+        opacity: 0;
+    }
+}
+
+html[data-theme]:root body .app .entry > dialog.auth.hall_gate:is([data-mode="login"], [data-mode="register"])[open] {
+    --auth_column_inset: clamp(14px, 4vw, 38px);
+
+    > .pastel_gate_form,
+    > .pastel_gate_header {
+        padding-inline: var(--auth_column_inset);
+    }
+
+    .auth_choice {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 29px;
+        color: var(--auth_help_ink);
+        font-size: 13px;
+        line-height: 1.25;
+        cursor: pointer;
+    }
+
+    .auth_choice {
+        --checkbox_face: var(--auth_subtle_fill);
+        --checkbox_edge: color-mix(in srgb, var(--auth_action_face) 72%, var(--hall_face));
+        --checkbox_selected: var(--auth_action_face);
+        --checkbox_tick: var(--auth_action_ink);
+    }
+    @media (min-width: 650px) and (min-height: 560px) {
+        grid-template:
+            "portrait ." clamp(32px, 7dvh, 57px)
+            "portrait introduction" 73px
+            "portrait fields" minmax(0, 1fr) / clamp(130px, 34%, 318px) minmax(0, 1fr);
+
+        > .pastel_gate_header {
+            position: static;
+            padding-block: 0 8px;
+        }
+    }
+
+}
+
+/* Light account screens: separate form affordances without shifting the dialog. */
+html[data-theme="light"]:root body .app .entry > dialog.auth.hall_gate[open] {
+    --auth_day_field: #ffffff;
+    --auth_day_field_edge: #7b8ca4;
+    --auth_day_field_focus: #48668e;
+    --auth_day_readable: #374864;
+    --auth_help_ink: var(--auth_day_readable);
+
+    .pastel_gate_fields :is(.auth_textwell, #auth_new_password) {
+        background-color: var(--auth_day_field);
+        box-shadow: inset 0 0 0 1px var(--auth_day_field_edge);
+        color: var(--hall_ink);
+    }
+
+    .pastel_gate_fields :is(.auth_textwell:focus-within, #auth_new_password:focus-visible) {
+        box-shadow: inset 0 0 0 2px var(--auth_day_field_focus);
+    }
+
+    .pastel_gate_fields input::placeholder {
+        color: var(--auth_day_readable);
+        opacity: 1;
+    }
+
+    .pastel_gate_fields :is(label, .auth_password_toggle) {
+        color: var(--hall_ink);
+    }
+
+    .auth_choice {
+        --checkbox_face: var(--auth_day_field);
+        --checkbox_edge: var(--auth_day_field_edge);
+    }
+
+    .auth_policy_open.ui_button {
+        background-color: #dbe7f6;
+        box-shadow: inset 0 0 0 1px #9caec5;
+        color: #263953;
+    }
+
+    .auth_policy_open.ui_button:hover:not(:disabled, :active) {
+        background-color: #cbdcf1;
+    }
+
+    @media (min-width: 650px) and (min-height: 560px) {
+        > .pastel_gate_art {
+            background: radial-gradient(ellipse at 49% 54%, #b5c8df 0%, #c9d6e8 46%, var(--hall_face) 90%);
+        }
+
+        > .pastel_gate_art .nova_stage_orbit {
+            color: #58719a;
+            opacity: .39;
+        }
+    }
+}
+
+/* The route and data fallbacks use the same fixed workshop stage. */
+html[data-theme]:root body .entry.entry_match_ready[data-loading-variant="workshop"] {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    animation: none;
+    translate: none;
+    transform: none;
+
+    .entry_ready_card {
+        animation: none;
+        transform: none;
+        translate: none;
+    }
+}
+
+html[data-theme]:root body .app .hall_lobby > dialog.lobby_admin_panel[open] {
+    .lobby_admin_list {
+        display: grid;
+        gap: 6px;
+        max-block-size: min(54dvh, 480px);
+        padding: 4px;
+        overflow: auto;
+        background: transparent;
+    }
+
+    .lobby_admin_list > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        min-block-size: 34px;
+        padding: 6px 10px;
+        gap: 9px;
+        border: 0;
+        border-radius: 5px;
+        background: color-mix(in srgb, var(--hall_face) 84%, var(--hall_signal));
+    }
+
+    .lobby_admin_list strong {
+        overflow-wrap: anywhere;
+    }
+
+    .lobby_admin_list span {
+        color: var(--hall_dim);
+        font-size: .88em;
+    }
+}

@@ -1,0 +1,19 @@
+@mixin stable_button_feedback($hover, $active, $accent, $stroke: 2px) {
+    transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled, [aria-disabled="true"]) {
+            background: $hover;
+            box-shadow: inset $stroke 0 $accent;
+        }
+    }
+
+    &:active:not(:disabled, [aria-disabled="true"]) {
+        background: $active;
+        box-shadow: inset $stroke 0 $accent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}

@@ -1,0 +1,2499 @@
+@use "../abstracts/button_feedback" as *;
+/* Keep header controls stable; the timer now lives beside the discard control. */
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header {
+    --hud_ice: var(--hall_signal, var(--nova_accent));
+    --hud_ink: var(--hall_ink, var(--nova_ink));
+    --hud_muted: var(--hall_dim, var(--nova_dim));
+    --hud_face: var(--hall_face, var(--nova_surface));
+    --hud_surface: color-mix(in srgb, var(--hud_face) 91%, var(--hud_ice));
+    position: relative;
+    display: grid;
+    grid-template: "info tools" 1fr / minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(4px, 1.1vw, 14px);
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header > .game_header_information {
+    grid-area: info;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .game_header_information > strong {
+    min-inline-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header > .game_header_actions {
+    grid-area: tools;
+    min-inline-size: 0;
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.arena_hud_clock {
+    display: grid;
+    grid-template: "caption value" minmax(0, 1fr) "bar bar" 2px / max-content 1fr;
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(5px, .7cqw, 10px);
+    row-gap: clamp(2px, .45vh, 4px);
+    box-sizing: border-box;
+    width: 100%;
+    block-size: clamp(24px, 4.9dvh, 42px);
+    padding: 4px clamp(6px, .8cqw, 12px);
+    border-radius: 5px;
+    background: var(--hud_surface);
+    color: var(--hud_ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.arena_hud_clock_caption {
+    grid-area: caption;
+    color: var(--hud_muted);
+    font-size: clamp(9px, 1.6dvh, 12px);
+    font-weight: 750;
+    line-height: 1;
+}
+
+.arena_hud_clock_values {
+    grid-area: value;
+    display: grid;
+    grid-template-columns: 2ch 1ch 2ch;
+    justify-self: end;
+    align-items: center;
+    text-align: center;
+    gap: clamp(1px, .24cqw, 4px);
+    font-size: clamp(11px, 2.2dvh, 19px);
+    line-height: 1;
+}
+
+.arena_hud_clock_values > span {
+    color: var(--hud_muted);
+    font-size: .7em;
+    font-weight: 760;
+}
+
+.arena_hud_clock_track {
+    grid-area: bar;
+    display: block;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--hud_ink) 15%, transparent);
+}
+
+.arena_hud_clock_track > i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    background: var(--hud_ice);
+    transition: transform 100ms linear, background-color 130ms ease;
+}
+
+.arena_hud_clock.is_urgent .arena_hud_clock_track > i {
+    background: #d75574;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+    column-gap: clamp(7px, 1.35cqw, 20px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .game_player {
+    border-radius: 5px;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player .game_player_wind {
+    flex: none;
+    border-radius: 3px;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player_information .game_player_score {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row {
+    --hud_ice: var(--hall_signal, var(--nova_accent));
+    --hud_ink: var(--hall_ink, var(--nova_ink));
+    --hud_muted: var(--hall_dim, var(--nova_dim));
+    --hud_face: var(--hall_face, var(--nova_surface));
+    --hud_surface: color-mix(in srgb, var(--hud_face) 91%, var(--hud_ice));
+    --hud_emote_size: clamp(27px, 4.9dvh, 42px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--hud_emote_size);
+    gap: clamp(5px, .9cqh, 8px);
+    align-items: center;
+    min-width: 0;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row > .game_emote_menu {
+    position: relative;
+    inset: auto;
+    margin: 0;
+    width: var(--hud_emote_size);
+    height: var(--hud_emote_size);
+    transform: none;
+    translate: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row .game_emote_toggle {
+    display: grid;
+    place-items: center;
+    width: var(--hud_emote_size);
+    height: var(--hud_emote_size);
+    min-width: var(--hud_emote_size);
+    min-height: var(--hud_emote_size);
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--arena_ink);
+    background: var(--hud_emote_face, #dce4f2);
+    box-shadow: inset 0 -1px color-mix(in srgb, var(--arena_ink) 25%, transparent);
+    transition: background-color 145ms ease, box-shadow 145ms ease;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_emote_toggle:active {
+    box-shadow: inset 0 2px color-mix(in srgb, var(--arena_ink) 32%, transparent);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_emote_toggle:focus-visible {
+    outline: none;
+    outline-offset: 1px;
+}
+
+html[data-theme]:root body .game_emote_choices.is_portalled {
+    --emote_ink: var(--hall_ink, var(--nova_ink));
+    --emote_face: var(--hall_face, var(--nova_surface));
+    --emote_signal: var(--hall_signal, var(--nova_accent));
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid color-mix(in srgb, var(--emote_ink) 21%, transparent);
+    border-radius: 7px;
+    color: var(--emote_ink);
+    background: var(--emote_face);
+    box-shadow: 0 8px 15px #12182042;
+}
+
+html[data-theme]:root body .game_emote_choices.is_portalled > button {
+    display: grid;
+    justify-items: center;
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 2px;
+    width: clamp(45px, 7dvh, 63px);
+    padding: 2px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--emote_ink);
+    background: color-mix(in srgb, var(--emote_face) 89%, var(--emote_signal));
+    font-size: clamp(10px, 1.6dvh, 12px);
+    font-weight: 720;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+html[data-theme]:root body .game_emote_choices.is_portalled > button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--emote_face) 76%, var(--emote_signal));
+}
+
+html[data-theme]:root body .game_emote_choices.is_portalled > button:focus-visible {
+    outline: none;
+    outline-offset: -2px;
+}
+
+html[data-theme]:root body .game_emote_choices.is_portalled > button:disabled {
+    opacity: 1;
+    color: var(--hall_dim, var(--nova_dim));
+}
+
+.game_emote_choices.is_portalled > button:disabled > img {
+    opacity: .52;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .game_header_actions {
+    position: relative;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings {
+    position: static;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings > .battle_quick_trigger {
+    outline: none;
+    box-shadow: none;
+    transform: none;
+    translate: none;
+    scale: none;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings > .battle_quick_trigger:focus-visible {
+    outline: none;
+    outline-offset: 2px;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel {
+    width: clamp(166px, 18vw, 224px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 45px - env(safe-area-inset-bottom));
+    inset-inline-end: 0;
+    gap: 3px;
+    border-radius: 6px;
+    padding: 7px;
+    color: var(--hud_ink);
+    background: var(--hud_face);
+    box-shadow: 0 6px 17px #11182342;
+    transform: none;
+    translate: none;
+    animation: arena_quick_panel_show 150ms ease both;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_setting_card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 33px;
+    padding: 1px 2px;
+    border: 0;
+    box-shadow: none;
+    background: none;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_setting_copy > strong {
+    color: var(--hud_ink);
+    white-space: normal;
+    word-break: keep-all;
+    font-size: clamp(11px, 1.2vw, 13px);
+    line-height: 1.14;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch {
+    display: inline-grid;
+    place-items: center;
+    min-width: 56px;
+    width: 56px;
+    height: 29px;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .console_switch_plate {
+    position: relative;
+    display: block;
+    width: 56px;
+    height: 25px;
+    pointer-events: none;
+    border-radius: 20px;
+    color: var(--hud_ink);
+    background: color-mix(in srgb, var(--hud_face) 74%, var(--hud_muted));
+    transition: background 160ms ease;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch :checked + .console_switch_plate {
+    color: var(--hud_ink);
+    background: color-mix(in srgb, var(--hud_face) 67%, var(--hud_ice));
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .console_switch_plate > span {
+    position: absolute;
+    inset: 7px 5px auto auto;
+    font-size: 9px;
+    font-weight: 740;
+    line-height: 1;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch :checked + .console_switch_plate > span {
+    left: 5px;
+    right: auto;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .console_switch_plate > i {
+    position: absolute;
+    inset: 5px auto auto 4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--hud_ink);
+    transition: transform 180ms ease;
+}
+
+.battle_quick_settings_panel .stellar_switch :focus-visible + .console_switch_plate {
+    outline: none;
+    outline-offset: 2px;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch :checked + .console_switch_plate > i {
+    transform: translateX(33px);
+    background: var(--hud_ink);
+}
+
+@keyframes arena_quick_panel_show {
+    from { opacity: .45; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 920px), (max-height: 480px) {
+    html[data-theme]:root body .app .game:has(.arena_live) > .game_header .game_header_information > span {
+        display: none;
+    }
+
+    .arena_hud_clock {
+        column-gap: 3px;
+        padding-inline: 4px;
+    }
+
+    .arena_hud_clock_caption {
+        font-size: 8px;
+    }
+
+    .arena_hud_clock_values {
+        font-size: 10px;
+        gap: 0;
+    }
+
+}
+
+@media (max-width: 535px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+        column-gap: var(--arena_gap);
+    }
+}
+
+html[data-motion="off"] .arena_hud_clock_track > i {
+    transition: none;
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.arena_hud_clock_track > i, .battle_quick_settings_panel, .battle_quick_settings_panel .console_switch_plate, .battle_quick_settings_panel .console_switch_plate > i, .arena_live .game_emote_toggle) {
+        transition: none;
+        animation: none;
+    }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .game_player > .game_riichi_stick {
+    --hud_stick_length: clamp(21px, 4.5cqh, 39px);
+    position: absolute;
+    inset: auto calc(var(--hud_emote_size, 0px) + 11px) 3px auto;
+    z-index: 4;
+    width: var(--hud_stick_length);
+    height: clamp(4px, .73cqh, 6px);
+    margin: 0;
+    padding: 0;
+    translate: none;
+    transform: none;
+    border: 1px solid #928887;
+    border-radius: 2px;
+    background: #f5f1e7;
+    pointer-events: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .game_player > .game_riichi_stick > span {
+    display: block;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #a73145;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button {
+    opacity: 1;
+    box-shadow: inset 0 -2px color-mix(in srgb, #233247 24%, transparent);
+    color: #263451;
+    background: var(--hud_discard_surface, #dce4f9);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button:disabled,
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button[aria-disabled="true"] {
+    color: #444d60;
+    background: #d2d8e1;
+    box-shadow: none;
+    cursor: default;
+    opacity: 1;
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button:disabled,
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button[aria-disabled="true"] {
+    color: #dfe5f1;
+    background: #4c5669;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button.danger_action:not(:disabled) {
+    color: #fff4f6;
+    background: #983b54;
+}
+
+html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
+    --profile_ink: var(--hall_ink, var(--nova_ink));
+    --profile_face: var(--hall_face, var(--nova_surface));
+    --profile_dim: var(--hall_dim, var(--nova_dim));
+    --profile_signal: var(--hall_signal, var(--nova_accent));
+    --profile_edge: color-mix(in srgb, var(--profile_ink) 20%, transparent);
+    box-sizing: border-box;
+    width: min(548px, calc(100vw - 28px));
+    max-height: calc(100dvh - 22px);
+    overflow: auto;
+    scrollbar-width: thin;
+    gap: clamp(6px, 1.95dvh, 18px);
+    padding: clamp(10px, 3.3dvh, 26px) clamp(14px, 3vw, 26px);
+    border: 0;
+    border-radius: 9px;
+    color: var(--profile_ink);
+    background: var(--profile_face);
+    box-shadow: 0 12px 33px #151c284e;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_header {
+    justify-content: space-between;
+    margin: 0;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_header h2 {
+    margin: 0;
+    color: var(--profile_dim);
+    font-size: clamp(11px, 2.1dvh, 15px);
+    font-weight: 750;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_identity {
+    display: grid;
+    grid-template-columns: clamp(48px, 13dvh, 80px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(9px, 2vw, 17px);
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_identity > button.battle_profile_preview_button {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    min-width: 0;
+    max-width: none;
+    align-self: center;
+    padding: 0;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_text .titled_nickname {
+    font-size: clamp(17px, 4dvh, 26px);
+    line-height: 1.15;
+    color: var(--profile_ink);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_text .battle_profile_message {
+    margin: 0;
+    padding: 0;
+    color: var(--profile_dim);
+    line-height: 1.3;
+}
+
+.arena_hud_profile :is(.arena_profile_scoreband, .arena_profile_records) {
+    display: grid;
+    gap: 9px;
+    padding: clamp(7px, 1.8dvh, 14px) clamp(8px, 1.5vw, 14px);
+    margin: 0;
+    border-block-start: 0;
+}
+
+.arena_hud_profile .arena_profile_scoreband {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--hall_bg) 82%, var(--hall_signal));
+}
+
+.arena_hud_profile .arena_profile_records {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    padding-inline: 0;
+    padding-block-start: 0;
+}
+
+.arena_hud_profile :is(.arena_profile_scoreband, .arena_profile_records) > div {
+    min-width: 0;
+    padding: 0 0 0 clamp(0px, 1.5vw, 9px);
+}
+
+.arena_hud_profile :is(.arena_profile_scoreband, .arena_profile_records) > div:first-child {
+    padding-inline-start: 0;
+}
+
+.arena_hud_profile :is(.arena_profile_scoreband, .arena_profile_records) dt {
+    margin-bottom: 3px;
+    font-size: clamp(10px, 1.7dvh, 13px);
+    line-height: 1.1;
+    color: var(--profile_dim);
+}
+
+.arena_hud_profile :is(.arena_profile_scoreband, .arena_profile_records) dd {
+    margin: 0;
+    font-size: clamp(14px, 3.25dvh, 22px);
+    font-weight: 830;
+    line-height: 1.05;
+    color: var(--profile_ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.arena_hud_profile .arena_profile_scoreband dd[data-riichi] {
+    color: var(--hall_rose, #a35066);
+}
+
+html[data-theme]:root body .app .arena_hud_profile > h3 {
+    margin: 0;
+    color: var(--profile_ink);
+    font-size: clamp(12px, 2.25dvh, 16px);
+    font-weight: 780;
+}
+
+@media (max-height: 330px) and (orientation: landscape) {
+    html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
+        display: grid;
+        grid-template: "header header" auto "identity score" auto "records records" auto "values values" auto / minmax(0, 1.12fr) minmax(0, .88fr);
+        column-gap: 11px;
+        row-gap: 3px;
+    }
+
+    .arena_hud_profile > .battle_profile_header { grid-area: header; }
+    .arena_hud_profile > .battle_profile_identity { grid-area: identity; }
+    .arena_hud_profile > .arena_profile_scoreband { grid-area: score; }
+    .arena_hud_profile > h3 { grid-area: records; }
+    .arena_hud_profile > .battle_profile_records_slot { grid-area: values; }
+
+    .arena_hud_profile > .arena_profile_scoreband {
+        align-content: center;
+        border-block-start: 0;
+        padding-inline-start: 8px;
+        border-inline-start: 0;
+    }
+}
+
+/* A stable clearance under the seats keeps the sticks outside the cards. */
+html[data-theme]:root body .app .game > .game_content:has(> .arena_live) {
+    padding-block-end: max(10px, env(safe-area-inset-bottom));
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+    --hud_shelf: clamp(34px, 6.4cqh, 52px);
+    row-gap: var(--hud_vertical_gap);
+    --hud_vertical_gap: clamp(10px, 1.84cqh, 19px);
+    --hud_lane_gap: clamp(9px, 1.65cqw, 25px);
+    --arena_board: min(748px,
+        calc(100cqh - 2 * var(--arena_seat) - 4 * var(--hud_vertical_gap) - 4px),
+        calc(100cqw - 2 * var(--arena_rail) - 2 * var(--hud_lane_gap)));
+    grid-template:
+        "dora top side" var(--arena_seat)
+        "dora board side" minmax(0, 1fr)
+        "left board right" minmax(0, 1fr)
+        "analysis board decide" minmax(0, 1fr)
+        "analysis bottom decide" var(--arena_seat)
+        / var(--arena_rail) var(--arena_board) var(--arena_rail);
+    height: calc(var(--arena_board) + 2 * var(--arena_seat) + 4 * var(--hud_vertical_gap));
+    column-gap: var(--hud_lane_gap);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .game_player > .game_riichi_stick {
+    --hud_stick_depth: clamp(4px, .73cqh, 6px);
+    inset: auto auto calc(-2px - var(--hud_stick_depth)) 50%;
+    display: grid;
+    place-items: center;
+    height: var(--hud_stick_depth);
+    translate: -50% 0;
+    rotate: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .nova_waiting_tray {
+    grid-area: analysis;
+    position: relative;
+    inset: auto;
+    align-self: end;
+    max-height: 100%;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    padding: clamp(4px, .8cqh, 8px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .nova_waiting_tray .game_dora_preview_tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2px, .65cqh, 5px);
+    overflow: visible;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .nova_waiting_tray .game_waiting_tile_count {
+    gap: 2px;
+    flex: 0 0 auto;
+    line-height: 1.15;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .is_local_hand.is_riichi_selecting .mahjong_tile:disabled {
+    filter: saturate(.34) brightness(.80);
+    opacity: .59;
+    box-shadow: none;
+    outline: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .is_local_hand.is_riichi_selecting .mahjong_tile:not(:disabled) {
+    outline: 2px solid #e8c777;
+    outline-offset: 1px;
+    box-shadow: inset 0 -3px #cf9c40;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf {
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf > .game_actions {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, .8cqw, 12px);
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    translate: none;
+    transform: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_actions_buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: 0;
+    gap: clamp(4px, .7cqw, 9px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_actions_buttons > .game_action_button {
+    min-inline-size: clamp(39px, 6.5cqh, 76px);
+    min-block-size: clamp(27px, 5.4cqh, 46px);
+    padding: 2px clamp(5px, 1.4cqh, 14px);
+    font-size: clamp(11px, 2cqh, 18px);
+    white-space: nowrap;
+    transform: none;
+    translate: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_actions_heading {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: clamp(3px, .6cqw, 8px);
+    margin: 0;
+    color: var(--arena_ink);
+    white-space: nowrap;
+    font-size: clamp(9px, 1.5cqh, 14px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_actions_heading > .ui_button {
+    min-height: 24px;
+    padding: 2px 5px;
+    font-size: 10px;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_action_candidates {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+    width: auto;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_action_candidate {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+    gap: 4px;
+    min-block-size: clamp(24px, 4.7cqh, 40px);
+    max-block-size: var(--hud_shelf);
+    padding: 1px clamp(3px, .7cqw, 8px);
+    color: var(--arena_ink);
+    background: color-mix(in srgb, var(--arena_card) 86%, var(--arena_accent));
+    border: 0;
+    border-radius: 5px;
+    white-space: nowrap;
+    font-size: clamp(9px, 1.6cqh, 13px);
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+        --hud_shelf: 29px;
+        row-gap: clamp(5px, 2.6cqh, 9px);
+        --hud_lane_gap: clamp(5px, 1.35cqw, 11px);
+        --arena_board: min(calc(100cqh - 4px),
+            calc(100cqw - 2 * var(--arena_rail) - 2 * var(--hud_lane_gap)));
+        height: var(--arena_board);
+        grid-template:
+            "dora board side" clamp(43px, 23.5cqh, 78px)
+            "top board right" var(--arena_seat)
+            "left board bottom" var(--arena_seat)
+            "analysis board decide" minmax(84px, 1fr)
+            / var(--arena_rail) var(--arena_board) var(--arena_rail);
+    }
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+        width: 100%;
+        height: auto;
+        --arena_board: min(100cqw, 76dvh);
+        grid-template:
+            "dora side"
+            "top right"
+            "left bottom"
+            "board board"
+            "analysis analysis"
+            "decide decide"
+            / minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_dialog:has(> h2[tabindex="-1"]) {
+    max-width: calc(100vw - 22px);
+    max-height: calc(100dvh - 18px);
+    overflow: auto;
+    border-radius: 9px;
+    padding: clamp(13px, 3dvh, 24px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_dialog > h2:focus {
+    outline: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_dialog .game_dialog_actions > button {
+    min-height: clamp(32px, 6.5dvh, 44px);
+    border-radius: 6px;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash {
+    isolation: isolate;
+    overflow: clip;
+    background: linear-gradient(90deg, transparent, #262c45f2 21% 79%, transparent);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash.is_riichi_flash {
+    background: linear-gradient(90deg, transparent, #9a4963f2 22% 78%, transparent);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 12%;
+    background:
+        radial-gradient(ellipse at center, #fff3d558 0, transparent 55%),
+        linear-gradient(90deg, transparent, #fbdbd574, transparent) center 82% / 100% 1px no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    animation: arena_declaration_glint 520ms ease-out both;
+}
+
+@keyframes arena_declaration_glint {
+    10% { opacity: .85; }
+    36% { opacity: .57; }
+    100% { opacity: 0; }
+}
+
+html[data-motion="off"] .arena_live .game_declaration_flash::after {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arena_live .game_declaration_flash::after { animation: none !important; }
+}
+
+/* The reaction row appears in a reserved slot; showing 퐁/패스 never moves the board. */
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools {
+    --hud_action_block: clamp(110px, 16cqh, 152px);
+    grid-template-rows: clamp(27px, 4.9dvh, 42px) var(--hud_action_block);
+    align-self: end;
+    align-content: end;
+    gap: clamp(4px, .9cqh, 8px);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools > .game_interaction {
+    grid-row: 2;
+    block-size: var(--hud_action_block);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(4px, .8cqh, 8px);
+
+    .game_interaction_status {
+        min-inline-size: 0;
+        min-block-size: 0;
+
+        > :is(strong, p) {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        > strong {
+            white-space: nowrap;
+        }
+
+        > p {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+    }
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .console_switch_plate > span {
+    display: none;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch input:focus:not(:focus-visible) + .console_switch_plate,
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_emote_toggle:focus:not(:focus-visible) {
+    outline: none;
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings_panel .stellar_switch input:focus-visible + .console_switch_plate {
+    outline: none;
+    outline-offset: 2px;
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools {
+        --hud_action_block: clamp(34px, 9.6cqh, 44px);
+    }
+
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools > .game_interaction {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(39px, .75fr);
+        align-items: center;
+        min-height: 0;
+        padding: 3px 4px;
+        gap: 4px;
+    }
+
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools .game_interaction_status > strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.15;
+    }
+
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools .game_interaction_buttons {
+        min-width: 0;
+    }
+
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools .game_interaction_buttons > .ui_button {
+        width: 100%;
+    }
+}
+
+/* Keep seat labels separate from the room, without adding another decorative frame. */
+html[data-theme]:root body .app .game:has(.arena_live) > .game_content {
+    background: var(--hall_bg);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_card: #f9faff;
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_card: #3d4553;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player_strip > .game_player {
+    background-color: var(--arena_card);
+    background-image: none;
+    transition: background-color 190ms ease;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player_strip > .game_player:is(.active, .is_turn, .is_current_turn) {
+    background-color: color-mix(in srgb, var(--arena_card) 86%, var(--arena_accent));
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface {
+    position: relative;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash.arena_center_riichi {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    margin: 0;
+    inline-size: min(78%, 450px);
+    min-height: clamp(54px, 12dvh, 110px);
+    pointer-events: none;
+    animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash.arena_center_riichi {
+        animation: arena_riichi_open 370ms cubic-bezier(.22,.68,.24,1) both;
+
+        > :is(span, strong) {
+            animation: arena_riichi_title 315ms 85ms cubic-bezier(.22,.68,.24,1) both;
+        }
+    }
+
+    .is_local_hand.is_riichi_selecting .mahjong_tile {
+        transition: opacity 190ms ease, filter 190ms ease, box-shadow 190ms ease;
+    }
+}
+
+@keyframes arena_riichi_open {
+    from { clip-path: inset(0 48%); opacity: 0; }
+    to { clip-path: inset(0); opacity: 1; }
+}
+
+@keyframes arena_riichi_title {
+    from { opacity: 0; scale: .95; }
+    to { opacity: 1; scale: 1; }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+    box-sizing: border-box;
+    width: min(22%, 160px);
+    height: min(22%, 160px);
+}
+
+.game_center_dashboard .arena_center_riichi_edge {
+    --center_stick_depth: clamp(3.5px, .62dvh, 6px);
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    border-radius: 999px;
+    background: #f9ecdc;
+    box-shadow: inset 0 -1px #c883862e, 0 1px 3px #14142244;
+}
+
+.game_center_dashboard .arena_center_riichi_edge::after {
+    content: "";
+    inline-size: calc(var(--center_stick_depth) - 1px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #b62948;
+}
+
+.game_center_dashboard :is(.arena_center_riichi_edge_top,.arena_center_riichi_edge_bottom) {
+    left: 29%;
+    width: 42%;
+    height: var(--center_stick_depth);
+}
+
+.game_center_dashboard .arena_center_riichi_edge_top { top: 1px; }
+.game_center_dashboard .arena_center_riichi_edge_bottom { bottom: 1px; }
+
+.game_center_dashboard :is(.arena_center_riichi_edge_left,.arena_center_riichi_edge_right) {
+    top: 29%;
+    height: 42%;
+    width: var(--center_stick_depth);
+}
+
+.game_center_dashboard .arena_center_riichi_edge_left { left: 1px; }
+.game_center_dashboard .arena_center_riichi_edge_right { right: 1px; }
+
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --seat_seal_face: #e8eaf1;
+    --seat_seal_ink: #46546d;
+    --dealer_seal_face: #f0dfbe;
+    --dealer_seal_ink: #64471d;
+
+    .arena_seat_wind[data-wind] {
+        display: inline-grid;
+        place-items: center;
+        align-self: center;
+        flex: none;
+        inline-size: 1.5em;
+        block-size: 1.5em;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        color: var(--seat_seal_ink);
+        background: var(--seat_seal_face);
+        font-weight: 790;
+        line-height: 1;
+
+        &[data-wind="east"] {
+            color: var(--dealer_seal_ink);
+            background: var(--dealer_seal_face);
+        }
+    }
+
+    .game_player_strip > .game_player {
+        column-gap: clamp(4px, 1.3cqh, 10px);
+        padding-block: clamp(4px, .8cqh, 8px);
+    }
+
+    .game_player_strip > .game_player > .game_player_information {
+        grid-template: "badges points" minmax(0, 1fr) "identity identity" minmax(0, 1fr) / minmax(0, 1fr) auto;
+        gap: 3px clamp(3px, .85cqh, 8px);
+        overflow: visible;
+        min-inline-size: 0;
+
+        > .game_player_name {
+            grid-area: badges;
+            display: flex;
+            justify-content: flex-start;
+            gap: clamp(2px, .65cqh, 5px);
+            min-inline-size: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        > .game_player_identity {
+            grid-area: identity;
+            display: flex;
+            min-inline-size: 0;
+            gap: clamp(3px, .65cqh, 6px);
+
+            .game_player_nickname {
+                flex: 0 1 auto;
+                min-inline-size: min(100%, 6em);
+                width: max-content;
+                max-inline-size: 100%;
+                line-height: 1.2;
+            }
+
+            .equipped_title_tag {
+                min-inline-size: 0;
+                flex: 0 4 auto;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .game_player_turn_inline {
+                min-inline-size: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        > .game_player_score {
+            grid-area: points;
+            font-size: clamp(11px, 2.32cqh, 21px);
+            letter-spacing: 0;
+            line-height: 1;
+        }
+
+        .game_player_status {
+            position: static;
+            min-inline-size: 0;
+            gap: 2px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+    }
+
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --seat_seal_face: #303a4b;
+    --seat_seal_ink: #d9e1ee;
+    --dealer_seal_face: #604e36;
+    --dealer_seal_ink: #ffdfac;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+    --hud_emote_face: #dce4f2;
+    --hud_tools_face: #d1ddeb;
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.arena_live {
+    --hud_emote_face: #465671;
+    --hud_tools_face: #44536a;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row .arena_hud_clock {
+    background: var(--hud_tools_face);
+}
+
+@media (hover: hover) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row .game_emote_toggle:not(:disabled):hover {
+        background: color-mix(in srgb, var(--hud_emote_face) 86%, var(--arena_ink));
+    }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player_information .equipped_title_tag {
+    color: var(--title_dark, var(--hud_ink));
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.arena_live .game_player_information .equipped_title_tag {
+    color: var(--title_light, var(--hud_ink));
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .pastel_arena_tools {
+    position: relative;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_tactical_row .arena_hud_clock.is_urgent {
+    background: color-mix(in srgb, var(--hud_tools_face) 78%, #b97379);
+}
+
+html[data-theme]:root body .app .battle_profile_panel .battle_profile_title_slot .equipped_title_tag {
+    color: var(--title_dark);
+}
+
+html[data-theme="dark"]:root body .app .battle_profile_panel .battle_profile_title_slot .equipped_title_tag {
+    color: var(--title_light);
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_seat_row_bottom > .game_melds {
+    position: absolute;
+    inset: auto 0 calc(100% + 3px) auto;
+    margin: 0;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_seat_row_bottom > .game_melds > small {
+    color: var(--hall_ink);
+}
+
+@media (min-height: 581px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_player_strip > .game_player_bottom {
+        min-block-size: clamp(56px, 7.6dvh, 72px);
+    }
+}
+
+/* Arena furniture stays behind the hands. Only the vertical discard trays move. */
+html[data-theme]:root body .app .game[data-equipped-frame="true"] > .game_content > .game_table.pastel_arena.arena_live > .game_table_surface {
+    --equipped_felt: #515361;
+
+    &::before {
+        inset: var(--frame_felt_inset, 3%);
+        border-radius: clamp(7px, 2cqh, 16px);
+        background: radial-gradient(
+            ellipse at 50% 41%,
+            color-mix(in srgb, var(--equipped_felt) 84%, var(--frame_field_light, #6d7689)),
+            color-mix(in srgb, var(--equipped_felt) 85%, var(--frame_field, #404553))
+        );
+    }
+
+    &::after {
+        inset: var(--frame_art_offset, 0);
+        filter: saturate(.87);
+    }
+}
+
+html[data-theme="dark"]:root body .app .game[data-equipped-frame="true"] > .game_content > .game_table.pastel_arena.arena_live > .game_table_surface {
+    --equipped_felt: #3d414e;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_card_base: #f2f4fb;
+    --arena_card_outline: #b7c1d1;
+    --arena_card_rim: #ffffffa8;
+    --arena_card_shadow: #263a5d28;
+    --arena_card_hover: #d7dfef;
+    --arena_card_turn: #e4e9f4;
+    --arena_card_turn_hover: #cdd8ed;
+    --arena_tray_gap: clamp(3px, calc(var(--layout_unit) * .66), 10px);
+
+    .game_table_surface > .game_discards_top {
+        translate: 0 calc(-1 * var(--arena_tray_gap));
+    }
+
+    .game_table_surface > .game_discards_bottom {
+        translate: 0 var(--arena_tray_gap);
+    }
+
+    .game_player_strip > .game_player {
+        background-color: var(--arena_card_base);
+        background-image: linear-gradient(135deg, var(--arena_card_rim), transparent 55%);
+        border-radius: 8px;
+        outline: none;
+        box-shadow: inset 0 1px var(--arena_card_rim), inset 0 -1px var(--arena_card_outline), 0 2px 5px var(--arena_card_shadow);
+        transition: background-color 175ms ease, outline-color 175ms ease, box-shadow 190ms ease;
+    }
+
+    .game_player_strip > .game_player.is_current {
+        background-color: var(--arena_card_turn);
+        box-shadow: inset 3px 0 var(--arena_accent), inset 0 1px var(--arena_card_rim), 0 3px 6px var(--arena_card_shadow);
+    }
+
+    .game_player_strip > :is(.game_player_left, .game_player_right) {
+        --player_clearance: clamp(3px, .9cqw, 12px);
+        width: calc(100% - var(--player_clearance));
+    }
+
+    .game_player_strip > .game_player_left {
+        justify-self: start;
+    }
+
+    .game_player_strip > .game_player_right {
+        justify-self: end;
+    }
+
+    .game_player_strip > .game_player:has(.game_player_profile_hit:focus-visible) {
+        outline: 2px solid var(--arena_accent);
+        outline-offset: -2px;
+    }
+}
+
+html[data-theme="dark"]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_card_base: #424a59;
+    --arena_card_outline: #67768d;
+    --arena_card_rim: #a9bdda26;
+    --arena_card_shadow: #090e1e63;
+    --arena_card_hover: #555f74;
+    --arena_card_turn: #505a6e;
+    --arena_card_turn_hover: #606c86;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+        .game_player_strip > .game_player:has(.game_player_profile_hit:hover) {
+            background-color: var(--arena_card_hover);
+        }
+
+        .game_player_strip > .game_player.is_current:has(.game_player_profile_hit:hover) {
+            background-color: var(--arena_card_turn_hover);
+        }
+
+        .game_player_strip > .game_player > .game_player_profile_hit:hover {
+            background: transparent;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app .game .game_table.pastel_arena.arena_live .game_player_strip > .game_player {
+        transition: none;
+    }
+}
+
+html[data-theme][data-motion="off"]:root body .app .game .game_table.pastel_arena.arena_live .game_player_strip > .game_player {
+    transition: none;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_interaction_buttons > .ui_button:not(.danger_action) {
+    @include stable_button_feedback(
+        color-mix(in srgb, var(--hall_face) 65%, var(--hall_signal)),
+        color-mix(in srgb, var(--hall_face) 53%, var(--hall_signal)),
+        var(--hall_signal)
+    );
+
+    &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+        color: var(--hall_ink);
+    }
+}
+
+/* Give the status text and the action independent, measurable rows. */
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_seat: clamp(46px, 7.8cqh, 66px);
+    --hud_vertical_gap: clamp(12px, 2.05cqh, 19px);
+
+    > .game_player_strip > .game_player {
+        box-sizing: border-box;
+        min-block-size: 0;
+        block-size: var(--arena_seat);
+        padding: clamp(4px, .85cqh, 8px) clamp(6px, .95cqw, 13px);
+        grid-template: minmax(0, 1fr) / var(--seat_avatar) minmax(0, 1fr);
+        align-items: center;
+        column-gap: clamp(5px, 1.3cqh, 11px);
+    }
+
+    > .game_player_strip > .game_player > .game_player_information {
+        grid-template: "badges points" auto "identity identity" auto / minmax(0, 1fr) max-content;
+        align-content: center;
+        align-items: center;
+        gap: clamp(2px, .5cqh, 5px) clamp(4px, .8cqh, 8px);
+
+        &:has(> .game_player_status) {
+            grid-template-rows: auto auto auto;
+            grid-template-areas: "badges points" "identity identity" "status status";
+        }
+
+        > .game_player_name {
+            grid-area: badges;
+            min-block-size: 0;
+            align-self: center;
+            padding: 0;
+            line-height: 1;
+        }
+
+        > .game_player_score {
+            grid-area: points;
+            align-self: center;
+        }
+
+        > .game_player_identity {
+            grid-area: identity;
+            min-block-size: 0;
+            align-self: center;
+        }
+
+        > .game_player_status {
+            grid-area: status;
+            position: static;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-self: start;
+            gap: 6px;
+            overflow: visible;
+            max-inline-size: none;
+            font-size: clamp(9px, 1.23cqh, 11px);
+
+            > :is(.game_player_riichi, .game_player_auto_discard) {
+                position: static;
+                display: inline-block;
+                flex: none;
+                max-inline-size: none;
+                overflow: visible;
+                white-space: nowrap;
+                line-height: 1;
+                font-size: inherit;
+            }
+
+            > .game_player_riichi {
+                padding: 2px 4px;
+                border-radius: 3px;
+            }
+        }
+    }
+
+    > .pastel_arena_tools > .game_interaction {
+        min-block-size: 0;
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(5px, 1cqh, 9px);
+        padding: clamp(6px, 1.2cqh, 11px);
+
+        .game_interaction_status {
+            display: grid;
+            gap: 4px;
+
+            > strong {
+                margin: 0;
+                line-height: 1.15;
+            }
+
+            > p {
+                position: static;
+                display: block;
+                inline-size: auto;
+                block-size: auto;
+                width: auto;
+                height: auto;
+                margin: 0;
+                padding: 0;
+                overflow: visible;
+                clip-path: none;
+                -webkit-line-clamp: unset;
+                white-space: normal;
+                color: var(--arena_ink);
+                font-size: clamp(11px, 1.55cqh, 14px);
+                line-height: 1.32;
+                overflow-wrap: anywhere;
+                word-break: keep-all;
+            }
+        }
+
+        .game_interaction_buttons > .ui_button {
+            box-sizing: border-box;
+            height: auto;
+            min-height: clamp(28px, 4.7cqh, 42px);
+            padding-block: 4px;
+        }
+    }
+
+    > .game_player_strip > .nova_waiting_tray {
+        display: grid;
+        gap: clamp(5px, 1cqh, 8px);
+        padding: clamp(6px, 1.1cqh, 10px);
+        color: var(--arena_ink);
+
+        .arena_waiting_heading {
+            font-size: clamp(11px, 1.45cqh, 14px);
+            line-height: 1.12;
+        }
+
+        .game_dora_preview_tiles {
+            gap: clamp(4px, 1cqh, 8px);
+        }
+
+        .game_waiting_tile_count > span {
+            color: var(--arena_ink);
+            font-size: clamp(10px, 1.45cqh, 14px);
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .game_furiten_inline {
+            display: grid;
+            gap: 2px;
+            margin: 0;
+            padding: 4px 0 0;
+            line-height: 1.18;
+            color: var(--arena_ink);
+            font-size: clamp(10px, 1.34cqh, 13px);
+
+            > strong {
+                color: var(--hall_rose, #8b3650);
+                font-weight: 780;
+            }
+        }
+    }
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+        --arena_seat: clamp(44px, 12.6cqh, 52px);
+
+        > .game_player_strip > .game_player {
+            --seat_avatar: clamp(15px, 4.8cqh, 23px);
+            padding: 4px 5px;
+            column-gap: 4px;
+        }
+
+        > .game_player_strip > .game_player > .game_player_information {
+            gap: 2px 4px;
+
+            > .game_player_name { font-size: 9px; }
+            > .game_player_score { font-size: clamp(10px, 3.25cqh, 14px); }
+            > .game_player_identity .game_player_nickname { line-height: 1.08; }
+            > .game_player_status { font-size: 9px; gap: 4px; }
+            > .game_player_status > .game_player_riichi { padding: 1px 3px; }
+        }
+
+        > .pastel_arena_tools {
+            --hud_action_block: clamp(76px, 27cqh, 91px);
+        }
+
+        > .pastel_arena_tools > .game_interaction {
+            gap: 4px;
+            padding: 4px 5px;
+
+            .game_interaction_status {
+                gap: 2px;
+
+                > p { font-size: 10px; line-height: 1.25; }
+            }
+
+            .game_interaction_buttons > .ui_button {
+                min-height: 25px;
+                padding: 2px 4px;
+                font-size: 10px;
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app .arena_hud_profile .battle_profile_loading_stage {
+    min-block-size: clamp(130px, 40dvh, 310px);
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: clamp(9px, 1.8dvh, 16px);
+    color: var(--profile_dim);
+    text-align: center;
+    font-size: clamp(13px, 1.85dvh, 16px);
+    font-weight: 650;
+
+    > .star_gauge {
+        inline-size: min(78%, 254px);
+        block-size: clamp(8px, 1.4dvh, 12px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme]:not([data-motion="off"]):root body .app .arena_hud_profile > [data-profile-ready] {
+        animation: battle_profile_reveal 230ms ease-out both;
+    }
+
+    html[data-theme]:not([data-motion="off"]):root body .app .arena_hud_profile .battle_profile_loading_stage .star_gauge_fill {
+        animation: gauge_pending 2700ms cubic-bezier(.22,.52,.31,1) both;
+    }
+}
+
+@keyframes battle_profile_reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+    .arena_hud_clock {
+        position: relative;
+        grid-template: "caption value" 1fr / max-content minmax(0, 1fr);
+        align-items: center;
+        row-gap: 0;
+    }
+
+    .arena_hud_clock_track {
+        position: absolute;
+        inset: auto 6px 3px;
+        grid-area: auto;
+        height: 2px;
+    }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live > .game_player_strip > .game_player > .game_player_information > .game_player_name {
+    > :is(.game_player_wind, .game_dealer_badge) {
+        position: static;
+        flex: none;
+        min-width: 0;
+        min-height: 0;
+        inline-size: 1.45em;
+        block-size: 1.45em;
+        font-size: inherit;
+        line-height: 1;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+    }
+}
+
+@media (min-height: 621px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+        width: min(24%, 176px);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: clamp(3px, .65cqh, 6px);
+
+        .game_center_core > span {
+            display: grid;
+            justify-items: center;
+            gap: 2px;
+            white-space: nowrap;
+            line-height: 1.12;
+        }
+    }
+}
+
+@media (orientation: landscape) and (max-height: 365px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+        grid-template-rows: clamp(40px, 17.5cqh, 65px) var(--arena_seat) var(--arena_seat) minmax(84px, 1fr);
+
+        .game_player_identity > .game_player_turn_inline {
+            display: none;
+        }
+    }
+}
+
+// Center scoreboard: reserve an inner gutter for the rim indicators, then size
+// the three lanes against the panel itself rather than the screen.
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+    container: score_panel / inline-size;
+    grid-template:
+        "top top top" minmax(0, 1fr)
+        "left core right" minmax(0, 1.4fr)
+        "bottom bottom bottom" minmax(0, 1fr) /
+        minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: clamp(1px, .56cqh, 4px);
+    padding: clamp(5px, 1.25cqh, 10px) clamp(7px, 1.42cqh, 12px);
+
+    > .game_center_seat {
+        max-inline-size: 100%;
+        border: 0;
+        padding: 0;
+        white-space: nowrap;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums;
+
+        > strong {
+            font-size: clamp(6px, 7.1cqw, 13px);
+            letter-spacing: -.025em;
+        }
+
+        > .game_center_seat_wind {
+            font-size: clamp(6px, 8.2cqw, 14px);
+            inline-size: 1.4em;
+            block-size: 1.4em;
+        }
+    }
+
+    > :is(.game_center_seat_left, .game_center_seat_right) {
+        gap: clamp(1px, 2.2cqw, 3px);
+
+        > strong {
+            font-size: clamp(6px, 8.2cqw, 12px);
+        }
+    }
+
+    > .game_center_core {
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        align-content: center;
+        gap: clamp(2px, 3.25cqw, 5px);
+
+        > .game_center_round_title {
+            padding: 0;
+            font-size: clamp(8px, 10.5cqw, 17px);
+            line-height: 1;
+        }
+
+        > span {
+            display: flex;
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: center;
+            gap: clamp(2px, 2.4cqw, 4px);
+            margin: 0;
+            font-size: clamp(6px, 7.4cqw, 10.5px);
+            line-height: 1.1;
+            white-space: nowrap;
+
+            > b {
+                font-size: 1.12em;
+                line-height: 1;
+                font-variant-numeric: tabular-nums;
+            }
+        }
+    }
+}
+
+@container score_panel (max-width: 104px) {
+    .game_center_dashboard > .game_center_core > span {
+        flex-wrap: wrap;
+        column-gap: 2px;
+        row-gap: 1px;
+    }
+}
+
+// Paint the hand lift in whole pixels without a transformed or filtered
+// text layer. Keep the original bottom hit area throughout the lift.
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .is_local_hand > button.mahjong_tile.is_front {
+    --hand_lift: 0px;
+    position: relative;
+    top: var(--hand_lift);
+    transform: none;
+    translate: none;
+    filter: none;
+    transition: top 135ms steps(4, end), box-shadow 150ms ease;
+
+    &.is_preview {
+        --hand_lift: -4px;
+    }
+
+    &.is_selected,
+    &.is_selected:hover {
+        --hand_lift: -12px;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 -12px;
+        pointer-events: none;
+    }
+
+    &:is(.is_preview, .is_selected)::after {
+        pointer-events: auto;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled):not(.is_selected) {
+            --hand_lift: -8px;
+        }
+
+        &:hover:not(:disabled)::after {
+            pointer-events: auto;
+        }
+    }
+}
+
+html[data-theme][data-motion="off"]:root body .app .game > .game_content > .game_table.arena_live .is_local_hand > button.mahjong_tile.is_front {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .is_local_hand > button.mahjong_tile.is_front {
+        transition: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 340px) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+        min-width: 68px;
+        min-height: 65px;
+    }
+}
+
+/* Keep a stable turn label under the score, clear of the seat marks and name. */
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live > .game_player_strip > .game_player.is_local_seat > .game_player_information {
+    grid-template-areas: "badges points" "identity turn";
+
+    &:has(> .game_player_status) {
+        grid-template-areas: "badges points" "identity turn" "status status";
+    }
+
+    > .game_player_turn_slot {
+        grid-area: turn;
+        align-self: center;
+        justify-self: end;
+        display: grid;
+        justify-items: end;
+        min-inline-size: 4.2em;
+        min-block-size: 1.35em;
+        font-size: clamp(9px, 1.2cqh, 11px);
+        font-weight: 760;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    .game_player_turn_badge {
+        color: var(--hud_ink, var(--hall_ink));
+        background-color: color-mix(in srgb, var(--hall_signal) 23%, transparent);
+        border-radius: 3px;
+        padding: 2px 5px;
+    }
+}
+
+
+html[data-theme]:root body .app .game .battle_quick_settings > .battle_quick_trigger {
+    transition: background-color 200ms var(--hall_curve), color 200ms var(--hall_curve), box-shadow 200ms var(--hall_curve);
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled, :active) {
+            background-color: color-mix(in srgb, var(--nova_soft) 65%, var(--hall_signal));
+            color: var(--nova_ink);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_signal) 75%, transparent);
+            filter: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+/* A call gets a clear foreground so the score never shows through the label. */
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_declaration_flash[data-declaration="kakan"]:not(.is_riichi_flash) {
+    background: linear-gradient(90deg, transparent, #30394d 19% 81%, transparent);
+    text-shadow: 0 1px 4px #1b23368c;
+
+    &::after {
+        background: linear-gradient(105deg, transparent 28%, #e7ecff4d 50%, transparent 72%) -140% 0 / 56% 100% no-repeat;
+        animation: arena_call_glint 430ms ease-out both;
+    }
+}
+
+@keyframes arena_call_glint {
+    from { opacity: .62; background-position: -140% 0; }
+    to { opacity: 0; background-position: 215% 0; }
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .arena_action_shelf .game_actions.is_selecting_call {
+    gap: clamp(8px, 1.4cqw, 16px);
+
+    .game_actions_heading {
+        gap: clamp(5px, .9cqw, 10px);
+    }
+
+    .game_action_candidates {
+        gap: clamp(6px, 1.05cqw, 10px);
+        padding: 2px 1px;
+    }
+
+    .game_action_candidate {
+        padding-inline: clamp(5px, .95cqw, 10px);
+    }
+}
+
+
+/* The art can protrude; only the playable felt is fitted to its inner rail. */
+html[data-theme]:root body .app .game[data-equipped-frame="true"] > .game_content > .game_table.pastel_arena.arena_live > .game_table_surface {
+    background: transparent;
+    border-color: transparent;
+
+    > .game_table_border {
+        background: none;
+        box-shadow: none;
+    }
+
+    &::before {
+        border-radius: var(--frame_felt_radius, clamp(12px, 6.2cqh, 36px));
+    }
+}
+
+/* Side HUD surfaces share the seat palette without changing their grid slots. */
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    > .game_dora,
+    > .pastel_arena_tools > .game_interaction,
+    .arena_hud_clock:not(.is_urgent) {
+        background-color: var(--arena_card_base);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--arena_card_outline) 34%, transparent);
+    }
+
+    > .game_dora .round_status {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: clamp(3px, .65cqw, 8px);
+    }
+
+    .arena_hud_clock_values {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .is_local_hand > button.mahjong_tile.is_front .mahjong_tile_label {
+        inset: 1px 2px auto auto;
+        transform: none;
+        translate: none;
+        filter: none;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: auto;
+    }
+}
+
+html[data-theme]:root body .app .game .game_dora_tiles .arena_dora_slot[data-revealed="false"] {
+    filter: none;
+
+    > .mahjong_tile.is_back {
+        background-image: var(--tile_skin_image, none), linear-gradient(145deg, var(--tile_back, var(--pastel_tile_back)), var(--tile_back_edge, var(--pastel_tile_edge)));
+        background-size: 100% 100%, cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+}
+
+/* Seat feedback stays within the card; points, text and hitbox never move. */
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .game_player_strip > .game_player {
+    --seat_star_ink: color-mix(in srgb, var(--hall_signal) 86%, var(--hall_play));
+    --seat_star_halo: color-mix(in srgb, var(--hall_signal) 30%, transparent);
+
+    > .game_player_starlight {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        color: var(--seat_star_ink);
+        opacity: .45;
+        transition: opacity 220ms var(--hall_curve);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 38px 27px at 100% 100%, var(--seat_star_halo), transparent);
+        }
+
+        > svg {
+            position: absolute;
+            fill: currentColor;
+            filter: drop-shadow(0 0 3px var(--seat_star_halo));
+        }
+
+        > svg:first-of-type {
+            inline-size: clamp(7px, 1.7dvh, 13px);
+            right: 5px;
+            bottom: 4px;
+        }
+
+        > svg:last-of-type {
+            inline-size: clamp(4px, 1dvh, 8px);
+            right: clamp(14px, 2.8dvh, 22px);
+            bottom: 3px;
+            opacity: .67;
+        }
+    }
+
+    &.is_local_seat > .game_player_starlight {
+        &::before {
+            transform: scaleX(-1);
+        }
+
+        > svg:first-of-type {
+            right: auto;
+            left: 5px;
+        }
+
+        > svg:last-of-type {
+            right: auto;
+            left: clamp(14px, 2.8dvh, 22px);
+        }
+    }
+
+    &.is_current > .game_player_starlight {
+        opacity: 1;
+
+        > svg {
+            animation: seat_star_twinkle 2.9s ease-in-out infinite;
+        }
+
+        > svg:last-of-type {
+            animation-delay: .48s;
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:has(> .game_player_profile_hit:hover) > .game_player_starlight {
+            opacity: 1;
+        }
+    }
+}
+
+@keyframes seat_star_twinkle {
+    0%, 100% { opacity: .5; scale: .78; }
+    28% { opacity: 1; scale: 1; }
+    54% { opacity: .58; scale: .88; }
+    70% { opacity: .8; scale: .97; }
+}
+
+@mixin still_seat_starlight {
+    .game_player_strip > .game_player > .game_player_starlight {
+        transition: none;
+    }
+
+    .game_player_strip > .game_player.is_current > .game_player_starlight > svg {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+        @include still_seat_starlight;
+    }
+}
+
+html[data-theme][data-motion="off"]:root body .app .game > .game_content > .game_table.arena_live {
+    @include still_seat_starlight;
+}
+
+html[data-theme]:root body .app .game > .game_content > .game_table.pastel_arena.arena_live {
+    --arena_instrument: color-mix(in srgb, var(--hall_face) 88%, var(--hall_signal));
+    --arena_instrument_trim: color-mix(in srgb, var(--hall_signal) 23%, transparent);
+    --arena_instrument_curve: 185ms var(--hall_curve);
+
+    > .game_dora,
+    > .pastel_arena_tools > .game_interaction {
+        background: radial-gradient(ellipse at 13% 0%, var(--arena_instrument_trim), transparent 72%), var(--arena_instrument);
+        border-radius: 9px;
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_bg) 38%, transparent), 0 4px 12px #13192619;
+    }
+
+    > .game_dora {
+        .arena_panel_caption {
+            color: var(--hall_ink);
+            line-height: 1.1;
+        }
+
+        .game_dora_tiles {
+            width: fit-content;
+            max-width: 100%;
+            border-radius: 6px;
+            background: color-mix(in srgb, var(--hall_bg) 54%, transparent);
+        }
+
+        .arena_dora_slot[data-revealed="true"] {
+            filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hall_signal) 60%, transparent));
+        }
+
+        .game_dora_counters {
+            gap: clamp(6px, 1.2cqw, 13px);
+            color: var(--hall_dim);
+
+            strong {
+                color: var(--hall_ink);
+                font-variant-numeric: tabular-nums;
+            }
+        }
+    }
+
+    .arena_hud_clock {
+        background: var(--arena_instrument);
+        color: var(--hall_ink);
+        border-radius: 7px;
+        transition: background-color var(--arena_instrument_curve), color var(--arena_instrument_curve);
+
+        &.is_urgent {
+            background-color: color-mix(in srgb, var(--arena_instrument) 82%, var(--hall_rose));
+        }
+    }
+
+    .arena_hud_clock_caption { color: var(--hall_dim); }
+    .arena_hud_clock_track > i {
+        background: linear-gradient(90deg, var(--hall_signal), var(--hall_play_high));
+    }
+
+    .arena_hud_clock.is_urgent .arena_hud_clock_track > i {
+        background: linear-gradient(90deg, #aa4f6d, #f2a7b8);
+    }
+
+    > .pastel_arena_tools > .game_interaction {
+        transition: background-color var(--arena_instrument_curve), box-shadow var(--arena_instrument_curve);
+
+        .game_interaction_status > strong { color: var(--hall_ink); }
+        .game_interaction_status > p { color: var(--hall_dim); }
+
+        &[data-local-turn="true"] {
+            background-color: color-mix(in srgb, var(--arena_instrument) 82%, var(--hall_signal));
+            box-shadow: inset 2px 0 var(--hall_signal), 0 4px 12px #13192619;
+        }
+
+        .game_interaction_buttons > .ui_button.is_primary:not(:disabled) {
+            color: var(--hall_play_ink);
+            background-color: var(--hall_play);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 24%, transparent);
+            transition: background-color var(--arena_instrument_curve), box-shadow var(--arena_instrument_curve);
+
+            @media (hover: hover) and (pointer: fine) {
+                &:hover:not(:active) {
+                    background-color: var(--hall_play_high);
+                    box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 38%, transparent);
+                }
+            }
+
+            &:active {
+                box-shadow: inset 0 2px 3px color-mix(in srgb, var(--hall_play_ink) 30%, transparent);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.arena_hud_clock, .game_interaction, .game_interaction_buttons > .ui_button.is_primary:not(:disabled)) {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings > .battle_quick_settings_panel {
+    --quick_card_face: color-mix(in srgb, var(--hall_face) 86%, var(--hall_signal));
+    --quick_card_hover: color-mix(in srgb, var(--hall_face) 72%, var(--hall_signal));
+    --quick_card_motion: 185ms var(--hall_curve);
+    width: clamp(188px, 20vw, 260px);
+    background: radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--hall_signal) 16%, transparent), transparent 70%), var(--hall_bg);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px #10162354;
+    padding: clamp(7px, 1.35dvh, 13px);
+    gap: clamp(3px, .55dvh, 6px);
+
+    .battle_quick_group {
+        display: grid;
+        gap: 2px;
+        padding: 2px 4px;
+        border-radius: 6px;
+        background-color: color-mix(in srgb, var(--hall_face) 53%, transparent);
+    }
+
+    .battle_quick_group_title {
+        margin: 2px 2px 0;
+        font-size: clamp(10px, 1.5dvh, 12px);
+        font-weight: 730;
+        color: var(--hall_dim);
+    }
+
+    .stellar_setting_card { min-width: 0; }
+
+    .battle_quick_audio > summary, > .ui_button {
+        background-color: var(--quick_card_face);
+        color: var(--hall_ink);
+        transition: background-color var(--quick_card_motion), color var(--quick_card_motion);
+    }
+
+    .battle_quick_audio[open] > summary {
+        color: var(--hall_ink);
+        background-color: var(--quick_card_hover);
+    }
+
+    > .ui_button:last-child {
+        background-color: var(--hall_play);
+        color: var(--hall_play_ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .battle_quick_audio > summary:hover, > .ui_button:hover:not(:disabled) { background-color: var(--quick_card_hover); }
+        > .ui_button:last-child:hover:not(:disabled) { background-color: var(--hall_play_high); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .battle_quick_audio > summary, > .ui_button { transition: none; }
+    }
+}
+
+html[data-theme]:root body .app :is(.battle_quick_audio, .battle_settings_body) .battle_audio_channels {
+    display: grid;
+    gap: clamp(4px, 1dvh, 8px);
+    min-width: 0;
+
+    .battle_audio_channel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+        min-width: 0;
+        padding: clamp(4px, .95dvh, 8px) clamp(6px, 1.1dvh, 10px);
+        border-radius: 6px;
+        background-color: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+    }
+
+    .battle_audio_caption {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 4ch auto;
+        align-items: center;
+        gap: 5px;
+        color: var(--hall_ink);
+
+        > label {
+            display: block;
+            font-size: clamp(11px, 1.7dvh, 14px);
+            font-weight: 760;
+        }
+
+        > output {
+            color: var(--hall_dim);
+            font-size: clamp(10px, 1.55dvh, 13px);
+            font-variant-numeric: tabular-nums;
+            text-align: end;
+        }
+    }
+
+    .battle_audio_suffix {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .battle_audio_channel .stellar_volume_slider {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+/* Keep match-header buttons stationary while the surface responds in both directions. */
+html[data-theme]:root body .app .game > .game_header .game_header_actions {
+    .battle_quick_settings[data-expanded] > button.battle_quick_trigger,
+    > .ui_button.danger_action {
+        --header_face: color-mix(in srgb, var(--hall_face) 63%, var(--hall_signal));
+        --header_over: color-mix(in srgb, var(--hall_face) 34%, var(--hall_signal));
+        --header_ink: var(--hall_ink);
+        --header_edge: color-mix(in srgb, var(--hall_signal) 45%, transparent);
+        background: var(--header_face);
+        color: var(--header_ink);
+        box-shadow: inset 0 -2px var(--header_edge);
+        transform: none;
+        translate: none;
+        scale: none;
+        filter: none;
+        transition: background-color var(--core_button_duration, 250ms) var(--core_button_curve, ease-in-out), color var(--core_button_duration, 250ms) var(--core_button_curve, ease-in-out), box-shadow var(--core_button_duration, 250ms) var(--core_button_curve, ease-in-out);
+
+        &:focus-visible {
+            outline: 2px solid var(--hall_signal);
+            outline-offset: 2px;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                background-color: var(--header_over);
+                color: var(--header_ink);
+                box-shadow: inset 0 -2px var(--header_edge), 0 3px 9px #10192c36;
+                transform: none;
+                translate: none;
+                scale: none;
+                filter: none;
+            }
+        }
+
+        &:active:not(:disabled) {
+            background-color: var(--header_over);
+            box-shadow: inset 0 2px var(--header_edge);
+            transform: none;
+            translate: none;
+            scale: none;
+            filter: none;
+        }
+    }
+
+    .battle_quick_settings[data-expanded="true"] > .battle_quick_trigger:not(:hover) {
+        background-color: color-mix(in srgb, var(--hall_face) 49%, var(--hall_signal));
+    }
+
+    > .ui_button.danger_action {
+        --header_face: #94576b;
+        --header_over: #ad6a81;
+        --header_ink: #fff;
+        --header_edge: #673e51;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .battle_quick_settings[data-expanded] > button.battle_quick_trigger,
+        > .ui_button.danger_action {
+            transition: none;
+        }
+    }
+}
+
+
+/* Paint the felt up to the equipped rail instead of a second inset mat. */
+html[data-theme]:root body .app .game[data-equipped-frame="true"] > .game_content > .game_table.pastel_arena.arena_live > .game_table_surface {
+    &::before {
+        inset: var(--frame_felt_fit, 0);
+        border-radius: var(--frame_felt_radius, clamp(10px, 3cqh, 22px));
+    }
+}
+
+
+/* Shared match-dialog surfaces; hierarchy comes from the content, not extra rules. */
+html[data-theme]:root body .app :is(.arena_hud_profile.battle_profile_panel, dialog.battle_popup[open]) {
+    --battle_modal_face: var(--hall_bg, var(--nova_surface));
+    --battle_modal_well: color-mix(in srgb, var(--hall_face) 86%, var(--hall_signal));
+    --battle_modal_hero: color-mix(in srgb, var(--hall_face) 67%, var(--hall_signal));
+    color: var(--hall_ink);
+    background: var(--battle_modal_face);
+    border-radius: 11px;
+    box-shadow: 0 16px 38px #10182655;
+
+    > :is(h2, .battle_profile_header h2) {
+        color: var(--hall_ink);
+        font-weight: 830;
+        letter-spacing: -.035em;
+    }
+}
+
+html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
+    gap: clamp(7px, 1.65dvh, 15px);
+
+    .battle_profile_header h2 {
+        color: var(--hall_ink);
+        font-size: clamp(15px, 2.7dvh, 21px);
+        font-weight: 830;
+    }
+
+    .battle_profile_identity {
+        align-items: center;
+        padding: clamp(8px, 1.65dvh, 13px);
+        border-radius: 8px;
+        background: var(--battle_modal_hero);
+    }
+
+    .battle_profile_text .battle_profile_message {
+        display: grid;
+        gap: 2px;
+
+        small {
+            color: var(--hall_dim);
+        }
+
+        span {
+            color: var(--hall_ink);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .arena_profile_scoreband {
+        background: var(--battle_modal_well);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .arena_profile_records {
+        margin: 0;
+        padding: clamp(7px, 1.45dvh, 13px);
+        border-radius: 7px;
+        background: var(--battle_modal_well);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .battle_profile_preview_button:not(:disabled) {
+        transition: box-shadow 200ms ease;
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                box-shadow: 0 0 0 2px var(--hall_signal);
+                transform: none;
+                translate: none;
+                filter: none;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .battle_profile_preview_button:not(:disabled) {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
+    .battle_profile_identity {
+        grid-template-rows: auto auto;
+    }
+
+    .battle_profile_message_slot {
+        grid-column: 1 / -1;
+        margin-block-start: 5px;
+    }
+
+    .battle_profile_message_slot .battle_profile_message {
+        display: grid;
+        gap: 3px;
+        margin: 0;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+
+        > small {
+            color: var(--hall_dim);
+        }
+    }
+
+    .battle_profile_records_slot > h3 {
+        margin: 0 0 5px;
+        color: var(--hall_dim);
+        font-size: clamp(11px, 2dvh, 15px);
+    }
+}
+/* Short event titles get their intrinsic width instead of the long-title cap. */
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
+    .game_player_strip > .game_player > .game_player_information > .game_player_identity {
+        > .equipped_title_tag[data-title-kind="potato"] {
+            display: inline-block;
+            flex: 0 0 auto;
+            min-inline-size: max-content;
+            max-inline-size: none;
+        }
+
+        &:has(> .equipped_title_tag[data-title-kind="potato"]) > .game_player_nickname {
+            min-inline-size: 0;
+        }
+    }
+}
+
+
+/* A single optical grid for gameplay toggles and sound levels. */
+html[data-theme]:root body .app .game:has(.arena_live) > .game_header .battle_quick_settings > .battle_quick_settings_panel {
+    --quick_label_size: clamp(11px, 1.75dvh, 13px);
+    --quick_label_line: 1.3;
+    --quick_label_weight: 740;
+    --quick_row_inset: 8px;
+    --quick_row_height: clamp(29px, 4.25dvh, 34px);
+    --quick_row_gap: clamp(4px, .9dvh, 8px);
+
+    gap: var(--quick_row_gap);
+
+    .battle_quick_group {
+        gap: 0;
+        padding: 5px var(--quick_row_inset);
+    }
+
+    .battle_quick_group_title {
+        margin: 1px 0 4px;
+        line-height: 1.25;
+    }
+
+    .battle_quick_group > .stellar_setting_card {
+        min-block-size: var(--quick_row_height);
+        padding: 0;
+    }
+
+    .battle_quick_group .stellar_setting_control {
+        justify-self: end;
+    }
+
+    :is(.battle_quick_group .stellar_setting_copy > strong, .battle_quick_audio > summary, .battle_audio_caption > label) {
+        font-size: var(--quick_label_size);
+        font-weight: var(--quick_label_weight);
+        line-height: var(--quick_label_line);
+    }
+
+    .battle_quick_audio > summary {
+        margin: 0;
+        padding-inline: var(--quick_row_inset);
+        min-block-size: var(--quick_row_height);
+    }
+
+    .battle_quick_audio .battle_audio_channels {
+        gap: var(--quick_row_gap);
+        padding-block-start: var(--quick_row_gap);
+    }
+
+    .battle_quick_audio .battle_audio_channel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        padding: 3px var(--quick_row_inset) 6px;
+    }
+
+    .battle_quick_audio .battle_audio_caption {
+        min-block-size: var(--quick_row_height);
+        grid-template-columns: minmax(0, 1fr) 4ch auto;
+        gap: 5px;
+    }
+
+    .battle_quick_audio .battle_audio_caption > output {
+        min-inline-size: 0;
+        font-size: max(10px, calc(var(--quick_label_size) - 1px));
+        line-height: var(--quick_label_line);
+    }
+
+    .battle_quick_audio .battle_audio_channel > .stellar_volume_slider {
+        inline-size: 100%;
+        min-inline-size: 0;
+        block-size: 17px;
+        margin: 0;
+    }
+}
+/* The seat figures stay in their own cells at every panel size. */
+html[data-theme]:root body .app .game > .game_content > .game_table.arena_live > .game_table_surface > .game_center_dashboard {
+    grid-template-columns: minmax(0, .91fr) minmax(0, 1.18fr) minmax(0, .91fr);
+
+    > :is(.game_center_seat, .game_center_core) {
+        position: relative;
+        inset: auto;
+        translate: none;
+        rotate: none;
+        transform: none;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        justify-self: stretch;
+        text-align: center;
+        writing-mode: horizontal-tb;
+    }
+
+    > :is(.game_center_seat_left, .game_center_seat_right) {
+        flex-direction: column;
+        overflow: hidden;
+
+        > strong {
+            font-size: clamp(5px, 5.75cqw, 10px);
+            line-height: 1.12;
+            letter-spacing: -.04em;
+        }
+    }
+
+    > .game_center_core {
+        overflow: hidden;
+
+        > .game_center_round_title {
+            font-size: clamp(7px, 8.3cqw, 14px);
+            letter-spacing: -.04em;
+            white-space: nowrap;
+        }
+
+        > span {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: clamp(5px, 6.05cqw, 9px);
+            gap: 1px 2px;
+        }
+    }
+}

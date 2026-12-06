@@ -1,12 +1,12 @@
 @use "../abstracts/mixins" as *;
 
 .announcement_layer {
-    --notice_surface: #f8fafc;
-    --notice_text: #344258;
-    --notice_muted: #64758e;
-    --notice_accent: #56749e;
-    --notice_field: #e8eef7;
-    --notice_button: #536e96;
+    --notice_surface: var(--surface);
+    --notice_text: var(--ink);
+    --notice_muted: var(--muted);
+    --notice_accent: var(--accent);
+    --notice_field: var(--raised);
+    --notice_button: var(--accent);
     position: fixed;
     z-index: 10000;
     pointer-events: none;
@@ -31,15 +31,6 @@
         top: auto;
         bottom: 0;
     }
-}
-
-html[data-theme="dark"] .announcement_layer {
-    --notice_surface: var(--dark_surface, #343c4a);
-    --notice_text: var(--dark_text, #e9eff9);
-    --notice_muted: var(--dark_muted, #b5c3da);
-    --notice_accent: #b9cdeb;
-    --notice_field: var(--dark_field, #424b5b);
-    --notice_button: #526f98;
 }
 
 .announcement_panel {
@@ -91,7 +82,7 @@ html[data-theme="dark"] .announcement_layer {
 
     small {
         color: var(--notice_accent);
-        font-size: 0.78em;
+        font-size: var(--type_caption, 12px);
         font-weight: 700;
         letter-spacing: 0.04em;
     }
@@ -120,7 +111,7 @@ html[data-theme="dark"] .announcement_layer {
 .announcement_status {
     color: var(--notice_accent);
     font-weight: 700;
-    font-size: 0.85em;
+    font-size: var(--type_caption, 12px);
 }
 
 .announcement_footer {

@@ -1,0 +1,134 @@
+// One modal surface for archives, system confirmations and player panels.
+// Screen/layout rules keep ownership of dimensions, scroll areas and content.
+@mixin dialog_surface {
+    color: var(--dialog_ink);
+    background: var(--dialog_face);
+    border-color: transparent;
+    border-radius: var(--dialog_radius);
+    box-shadow: var(--dialog_shadow);
+}
+
+@mixin dialog_dim {
+    background: var(--dialog_scrim);
+    backdrop-filter: blur(3px);
+}
+
+html[data-theme]:root {
+    --dialog_face: var(--hall_face);
+    --dialog_ink: var(--hall_ink);
+    --dialog_dim: var(--hall_dim);
+    --dialog_focus: var(--hall_signal);
+    --dialog_danger: #963d50;
+    --dialog_scrim: #2228339c;
+    --dialog_shadow: 0 14px 42px #22283338;
+    --dialog_radius: 13px;
+    --dialog_time: 165ms;
+    --dialog_ease: cubic-bezier(.2, .65, .35, 1);
+
+    &[data-theme="dark"] {
+        --dialog_danger: #a4485e;
+        --dialog_scrim: #131821b0;
+        --dialog_shadow: 0 14px 42px #13182170;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        --dialog_time: 0ms;
+    }
+}
+
+// Modal semantics decide the default; full scene gates and tools that deliberately
+// float above gameplay keep their own surfaces. Includes dialogs rendered by portals.
+@mixin modal_windows {
+    dialog:not(.online_match_fullscreen, .match_hall_online, .online_match_panel, .auth, .dev_test_console, .profile_image_lightbox) {
+        @content;
+    }
+}
+
+html[data-theme]:root:is([data-motion], :not([data-motion])) body,
+html[data-theme]:root body :is(.app, #root) {
+    @include modal_windows {
+        --title_canvas: var(--dialog_face);
+        --title_ink: var(--dialog_ink);
+        --title_dim: var(--dialog_dim);
+        --title_outline: transparent;
+        animation: none;
+        opacity: 0;
+        transition:
+            opacity var(--dialog_time) var(--dialog_ease),
+            display var(--dialog_time) allow-discrete,
+            overlay var(--dialog_time) allow-discrete;
+
+        @include dialog_surface;
+
+        &[open] {
+            animation: none;
+            opacity: 1;
+        }
+
+        &::backdrop {
+            @include dialog_dim;
+            animation: none;
+            opacity: 0;
+            transition:
+                opacity var(--dialog_time) var(--dialog_ease),
+                display var(--dialog_time) allow-discrete,
+                overlay var(--dialog_time) allow-discrete;
+        }
+
+        &[open]::backdrop {
+            @include dialog_dim;
+            opacity: 1;
+        }
+
+        &[open][data-dismissing="true"] {
+            pointer-events: none;
+        }
+
+        &[open][data-dismissing="true"],
+        &[open][data-dismissing="true"]::backdrop {
+            opacity: 0;
+        }
+
+        @starting-style {
+            &[open],
+            &[open]::backdrop {
+                opacity: 0;
+            }
+        }
+    }
+
+    :is(.profile_modal, .battle_profile_panel)[role="dialog"][aria-modal="true"] {
+        @include dialog_surface;
+        animation: none;
+    }
+
+    :is(.profile_modal_overlay, .game_result_overlay:has(> .battle_profile_panel)) {
+        @include dialog_dim;
+        animation: ui_dialog_fade_in var(--dialog_time) var(--dialog_ease) both;
+    }
+}
+
+// Leave keyboard focus legible without drawing a box over a pointer-pressed X.
+html[data-theme]:root body :is(dialog:not(.match_hall_online, .online_match_fullscreen), .profile_modal, .battle_profile_panel) .ui_button.ui_close_icon {
+    color: var(--dialog_dim);
+
+    &:focus-visible {
+        outline: 2px solid var(--dialog_focus);
+        outline-offset: -4px;
+    }
+
+    &:active:not(:disabled) {
+        color: var(--dialog_ink);
+    }
+}
+
+html[data-theme]:root body :is(dialog, .profile_modal, .battle_profile_panel) .ui_button.ui_close_text {
+    background: var(--dialog_danger);
+    color: #fff7f8;
+}
+
+@keyframes ui_dialog_fade_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+

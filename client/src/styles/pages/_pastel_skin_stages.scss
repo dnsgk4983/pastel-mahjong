@@ -1,0 +1,3162 @@
+// The inventory is a catalog and viewing bay; the atelier is a live display and draw console.
+html[data-theme] body .app > :is(.pastel_collection, .pastel_atelier).pastel_scene {
+    --skin_ink: var(--nova_ink, #252f35);
+    --skin_muted: var(--nova_dim, #4b5960);
+    --skin_paper: var(--nova_bg, #f2f2ef);
+    --skin_surface: var(--nova_surface, #fafbf9);
+    --skin_signal: var(--nova_accent, #27566a);
+    --skin_select: color-mix(in srgb, var(--skin_signal) 14%, var(--skin_surface));
+    --skin_light: #a5b8c2;
+    --skin_curve: cubic-bezier(.2,.72,.24,1);
+    --skin_gutter: clamp(12px, 2.8vw, 46px);
+    --skin_height: clamp(38px, 6dvh, 46px);
+
+    position: relative;
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: clamp(2px, .8dvh, 8px);
+    padding: 0 var(--skin_gutter);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--skin_ink);
+    background: var(--skin_paper);
+
+    > .page_header {
+        width: 100%;
+        max-width: none;
+        min-height: clamp(42px, 7.7dvh, 72px);
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .ui_button {
+        touch-action: manipulation;
+    }
+
+    .ui_button:focus-visible {
+        outline: none;
+        outline-offset: -2px;
+    }
+
+    .ui_button[aria-disabled="true"] {
+        cursor: default;
+        filter: none;
+    }
+
+    .skin_control_bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px clamp(8px, 1.45vw, 22px);
+        min-width: 0;
+    }
+
+    .skin_control_bar .ui_tab_group {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        gap: 4px;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .skin_control_bar .ui_tab {
+        color: var(--skin_muted);
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+        border-radius: 6px;
+        padding: 4px clamp(6px, 1.25vw, 18px);
+        min-width: 0;
+        min-height: var(--skin_height);
+        white-space: nowrap;
+        font-size: clamp(11px, 1.16vw, 16px);
+        transition: background-color 200ms var(--skin_curve), color 200ms var(--skin_curve), box-shadow 200ms var(--skin_curve);
+    }
+
+    .skin_control_bar .ui_tab[aria-pressed="true"] {
+        color: var(--skin_ink);
+        background: var(--skin_select);
+        box-shadow: inset 0 -2px var(--skin_signal);
+    }
+
+    .skin_census,
+    .skin_filter {
+        color: var(--skin_muted);
+        font-size: clamp(11px, 1.2vw, 15px);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .skin_control_bar .skin_census {
+        margin-inline-start: auto;
+    }
+
+    .skin_filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: var(--skin_height);
+        cursor: pointer;
+    }
+
+    .skin_filter input {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: var(--skin_signal);
+    }
+
+    .skin_exhibit {
+        display: grid;
+        grid-template-columns: minmax(154px, 26%) minmax(0, 1fr);
+        gap: clamp(8px, 2vw, 32px);
+        min-height: 0;
+        min-width: 0;
+        padding-bottom: clamp(5px, 1.6dvh, 15px);
+    }
+
+    .skin_register {
+        display: block;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--skin_signal) transparent;
+        overscroll-behavior: contain;
+        padding: clamp(2px, 1dvh, 8px) 4px 2px 0;
+    }
+
+    .skin_register h3 {
+        margin: 12px 0 3px;
+        padding: 0 5px;
+        color: var(--skin_muted);
+        font-size: clamp(11px, 1.2vw, 15px);
+    }
+
+    .skin_register section:first-child h3 {
+        margin-top: 0;
+    }
+
+    .skin_register .ui_button {
+        display: grid;
+        grid-template-columns: clamp(26px, 3.8vw, 58px) minmax(0, 1fr) auto;
+        gap: clamp(3px, 1vw, 13px);
+        place-items: center start;
+        width: 100%;
+        min-width: 0;
+        min-height: var(--skin_height);
+        margin-bottom: 2px;
+        padding: 3px 6px;
+        text-align: left;
+        font-size: clamp(11px, 1.1vw, 15px);
+        line-height: 1.22;
+        word-break: keep-all;
+    }
+
+    :is(.skin_register, .atelier_tools, .skin_leaf) .ui_button {
+        color: var(--skin_ink);
+        border: 0;
+        border-radius: 6px;
+        box-shadow: none;
+        background: transparent;
+        transform: none;
+        translate: none;
+        scale: none;
+        transition: background-color 200ms var(--skin_curve), box-shadow 200ms var(--skin_curve);
+    }
+
+    .skin_register .ui_button[aria-pressed="true"] {
+        background: var(--skin_select);
+        box-shadow: inset 2px 0 var(--skin_signal);
+    }
+
+    .skin_register .atelier_art {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: clamp(26px, 4dvh, 45px);
+    }
+
+    .atelier_art img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        object-fit: contain;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .skin_register small,
+    .skin_availability {
+        display: inline-block;
+        color: var(--skin_muted);
+        font-size: clamp(10px, 1vw, 14px);
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    [data-status="장착 중"] :is(small, span),
+    .skin_availability[data-status="장착 중"] {
+        color: var(--skin_signal);
+        font-weight: 850;
+    }
+
+    .skin_register [data-status="보유 중"] small::before,
+    .skin_availability[data-status="보유 중"]::before {
+        content: "✓";
+        color: var(--skin_signal);
+        margin-right: 4px;
+    }
+
+    .skin_register [data-status="미보유"] small,
+    .skin_availability[data-status="미보유"] {
+        color: var(--skin_muted);
+        font-weight: 580;
+    }
+
+    .skin_showroom {
+        display: grid;
+        grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+        isolation: isolate;
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .skin_lightwell {
+        display: grid;
+        place-items: center;
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        touch-action: pan-y;
+        background:
+            radial-gradient(ellipse 47% 71% at 50% 52%, color-mix(in srgb, var(--skin_light) 28%, transparent), transparent),
+            radial-gradient(ellipse 28% 15% at 50% 92%, color-mix(in srgb, var(--skin_signal) 17%, transparent), transparent);
+    }
+
+    .skin_lightwell .atelier_art {
+        display: grid;
+        place-items: center;
+        width: min(83%, 660px);
+        height: min(94%, 585px);
+        min-width: 0;
+        min-height: 0;
+        animation: skin_arrive 320ms var(--skin_curve) both;
+    }
+
+    .skin_lightwell .atelier_art span {
+        font-size: clamp(30px, 13dvh, 126px);
+        color: var(--skin_signal);
+    }
+
+    .skin_lightwell .atelier_art img {
+        filter: drop-shadow(0 7px 12px #262b341f);
+    }
+
+    .skin_caption {
+        display: flex;
+        gap: clamp(8px, 2vw, 40px);
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px clamp(4px, 3vw, 36px);
+        min-height: clamp(56px, 14dvh, 110px);
+    }
+
+    .skin_origin {
+        margin: 0 0 3px;
+        color: var(--skin_muted);
+        font-size: clamp(10px, 1.15vw, 16px);
+        line-height: 1.2;
+        font-weight: 740;
+    }
+
+    :is(.skin_caption, .atelier_reveal) h2 {
+        margin: 0;
+        font-size: clamp(19px, min(4vw, 7.5dvh), 48px);
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+
+    .skin_availability {
+        margin: 4px 0 0;
+    }
+
+    :is(.skin_caption, .atelier_rail, .skin_recovery) .ui_button {
+        min-height: var(--skin_height);
+        padding: 4px clamp(7px, 1.5vw, 20px);
+        font-size: clamp(11px, 1.2vw, 15px);
+        white-space: nowrap;
+    }
+
+    :is(.skin_caption, .atelier_rail) .ui_button_primary {
+        background: var(--nova_sky_face, #caddf3);
+        color: var(--nova_sky_ink, #232445);
+    }
+
+    .skin_caption .ui_button[aria-disabled="true"] {
+        background: transparent;
+        color: var(--skin_signal);
+        box-shadow: none;
+        border: 0;
+    }
+
+    .skin_leaf {
+        display: grid;
+        gap: clamp(2px, .7vw, 12px);
+        grid-template-columns: auto minmax(42px, auto) auto;
+        align-items: center;
+        justify-items: center;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .skin_leaf .ui_button {
+        display: grid;
+        place-items: center;
+        width: var(--skin_height);
+        padding: 0;
+    }
+
+    .skin_leaf svg {
+        display: block;
+        width: 17px;
+        height: 17px;
+    }
+
+    .atelier_floor {
+        position: relative;
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .atelier_floor .skin_showroom {
+        grid-template: minmax(0, 1fr) / minmax(0, 1.42fr) minmax(170px, 1fr);
+        opacity: 1;
+        transition: opacity 200ms var(--skin_curve);
+    }
+
+    .atelier_floor .skin_showroom[data-active="false"] {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .atelier_floor .skin_caption {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        padding: clamp(3px, 3vw, 40px);
+    }
+
+    .atelier_rail {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px clamp(7px, 1.8vw, 26px);
+        padding-bottom: clamp(3px, 1.2dvh, 10px);
+    }
+
+    .atelier_rail p,
+    .atelier_reveal p {
+        margin: 4px 0 0;
+        color: var(--skin_muted);
+        font-size: clamp(10px, 1vw, 14px);
+        line-height: 1.25;
+    }
+
+    .atelier_actions > div:not([hidden]),
+    .atelier_tools {
+        display: flex;
+        gap: clamp(3px, .9vw, 12px);
+    }
+
+    .atelier_actions .ui_button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(4px, 1vw, 12px);
+    }
+
+    .atelier_actions .ui_button span {
+        font-size: .83em;
+    }
+
+    .atelier_actions .ui_button[aria-disabled="true"] {
+        background: var(--skin_select);
+        color: var(--skin_muted);
+        box-shadow: none;
+    }
+
+    .atelier_reveal {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        justify-items: center;
+        padding: clamp(2px, 1.2dvh, 14px);
+        overflow: hidden;
+        animation: skin_arrive 330ms var(--skin_curve) both;
+    }
+
+    .atelier_rewards {
+        grid-row: 3;
+        display: flex;
+        justify-content: safe center;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 0;
+        height: 100%;
+        gap: clamp(8px, 3vw, 50px);
+        overflow: auto hidden;
+        scrollbar-width: thin;
+        scrollbar-color: var(--skin_signal) transparent;
+    }
+
+    .atelier_rewards > div {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        justify-items: center;
+        align-content: center;
+        gap: 3px;
+        flex: 0 0 clamp(90px, 16vw, 200px);
+        min-height: 0;
+        height: 90%;
+        font-size: clamp(11px, 1.2vw, 16px);
+        animation: skin_arrive 480ms var(--skin_curve) both;
+        animation-delay: var(--reward_delay, 0ms);
+    }
+
+    .atelier_rewards .atelier_art {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .atelier_rewards b {
+        margin-inline-start: 5px;
+        color: var(--skin_signal);
+    }
+
+    .skin_dialog {
+        width: min(700px, 88vw);
+        max-width: calc(100vw - 24px);
+        max-height: 88dvh;
+        padding: clamp(10px, 2vw, 27px);
+        border: 0;
+        border-radius: 12px;
+        color: var(--skin_ink);
+        background: var(--skin_surface);
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .skin_dialog[open] {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: clamp(4px, 1.5dvh, 12px);
+        animation: skin_arrive 180ms var(--skin_curve) both;
+    }
+
+    .skin_dialog::backdrop {
+        background: #18242ab8;
+    }
+
+    .skin_dialog_heading,
+    .history_entry_header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .skin_dialog h2 {
+        margin: 0;
+        font-size: clamp(17px, 3.8dvh, 29px);
+    }
+
+    .skin_dialog_heading small {
+        color: var(--skin_muted);
+    }
+
+    .skin_dialog_body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--skin_signal) transparent;
+    }
+
+    .skin_dialog_body .skin_register {
+        overflow: visible;
+    }
+
+    .skin_recovery[open] {
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+        overflow: auto;
+    }
+
+    .skin_recovery p {
+        margin: 0;
+    }
+
+    .history_entry {
+        padding: 10px 2px;
+    }
+
+    .history_entry_header time,
+    .history_totals {
+        color: var(--skin_muted);
+        font-size: .8em;
+    }
+
+    .history_totals,
+    .history_item > div {
+        display: flex;
+        gap: 9px;
+    }
+
+    .history_item,
+    .atelier_rate {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 2px;
+        gap: 9px;
+    }
+
+    .atelier_rate .atelier_art {
+        flex: 0 0 36px;
+        height: 36px;
+        width: 36px;
+    }
+
+    .atelier_rate strong {
+        flex: 1 1 auto;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        :is(.skin_register, .skin_leaf, .skin_control_bar, .atelier_tools) .ui_button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+            background: var(--skin_select);
+            color: var(--skin_ink);
+            filter: none;
+        }
+    }
+
+    :is(.skin_register, .skin_leaf, .skin_control_bar, .atelier_tools) .ui_button:active:not(:disabled, [aria-disabled="true"]) {
+        background: color-mix(in srgb, var(--skin_signal) 20%, var(--skin_surface));
+        translate: none;
+        transform: none;
+        scale: none;
+    }
+
+    @media (max-height: 490px) and (orientation: landscape) {
+        .skin_caption {
+            min-height: 56px;
+        }
+
+        .atelier_floor .skin_caption {
+            gap: 4px;
+        }
+
+        .skin_register h3 {
+            margin-top: 8px;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .skin_caption .ui_button {
+            padding-inline: 5px;
+        }
+
+        .skin_control_bar .skin_census {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .skin_lightwell .atelier_art,
+        .atelier_reveal,
+        .atelier_rewards > div,
+        .skin_dialog[open] {
+            animation: none;
+        }
+
+        .ui_button,
+        .atelier_floor .skin_showroom {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme] body .app > .pastel_atelier.pastel_scene {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+
+    &[data-pool="winter"] {
+        --skin_light: #c6a9be;
+    }
+}
+
+html[data-motion="off"] body .app > :is(.pastel_collection, .pastel_atelier).pastel_scene {
+    .skin_lightwell .atelier_art,
+    .atelier_reveal,
+    .atelier_rewards > div,
+    .skin_dialog[open] {
+        animation: none;
+    }
+
+    .ui_button,
+    .atelier_floor .skin_showroom {
+        transition: none;
+    }
+}
+
+@keyframes skin_arrive {
+    from {
+        opacity: .22;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+// Off-table observatory: exhibited objects, an open performance floor, and a player's own record ribbon.
+html[data-theme]:root body .app > :is(.vault_scene, .conservatory_scene, .profile_station) {
+    --spectral_ink: var(--hall_ink, #263b45);
+    --spectral_dim: var(--hall_dim, #455f6b);
+    --spectral_face: var(--hall_face, #ecf4f4);
+    --spectral_bg: var(--hall_bg, #f4f8f8);
+    --spectral_signal: var(--hall_signal, #285f72);
+    --spectral_rose: var(--hall_rose, #874058);
+    --spectral_ice: #e1e7f3;
+    --spectral_rose_wash: #f2d9d8;
+    --spectral_light: .64;
+    --spectral_line: color-mix(in srgb, var(--spectral_dim) 34%, transparent);
+    --spectral_primary: #c0e6ee;
+    --spectral_primary_ink: #183b48;
+    --spectral_motion: 210ms cubic-bezier(.22,.72,.24,1);
+    --spectral_spacing: clamp(10px, 2.8vw, 42px);
+    --spectral_head: clamp(35px, 8.2dvh, 71px);
+    --spectral_floor: clamp(34px, 6.2dvh, 56px);
+    --skin_signal: var(--spectral_signal);
+    --skin_paper: var(--spectral_bg);
+    --skin_surface: var(--spectral_face);
+    --skin_ink: var(--spectral_ink);
+    --skin_muted: var(--spectral_dim);
+    --skin_light: var(--spectral_ice);
+    box-sizing: border-box;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 0;
+    height: 100%;
+    gap: 2px;
+    padding: 0 var(--spectral_spacing) clamp(5px, 1.8dvh, 18px);
+    overflow: hidden;
+    color: var(--spectral_ink);
+    background:
+        radial-gradient(ellipse at 54% -24%, color-mix(in srgb, var(--spectral_ice) 32%, transparent), transparent 59%),
+        var(--spectral_bg);
+
+    > .page_header {
+        width: 100%;
+        min-height: var(--spectral_head);
+        max-width: none;
+        padding: 0;
+        margin: 0;
+        background: none;
+        box-shadow: none;
+        border: 0;
+        color: var(--spectral_ink);
+    }
+
+    .spectral_select {
+        color: var(--spectral_ink);
+        background-color: var(--spectral_face);
+        border: 1px solid var(--spectral_line);
+        border-radius: 6px;
+        padding: 0 clamp(4px, .9vw, 10px);
+        min-height: clamp(29px, 4.95dvh, 40px);
+        max-width: 100%;
+        font: inherit;
+        font-weight: 730;
+        font-size: clamp(11px, 1.25vw, 16px);
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .spectral_select:focus-visible,
+    :is(.cabinet_item, .cabinet_slot):focus-visible {
+        outline: none;
+        outline-offset: -2px;
+    }
+
+    :is(.cabinet_floor, .conservatory_floor, .record_hall) {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .cabinet_floor {
+        display: grid;
+        grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+        gap: clamp(7px, 3.4vw, 64px);
+    }
+
+    .cabinet_case {
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        align-content: start;
+        min-height: 0;
+        gap: clamp(4px, 1.2dvh, 15px);
+    }
+
+    .cabinet_shelf {
+        min-width: 0;
+        padding: 3px clamp(3px, 1.3vw, 16px) clamp(6px, 1.6dvh, 18px);
+        border-bottom: 1px solid var(--spectral_line);
+        background: radial-gradient(ellipse 64% 76% at 50% 105%, color-mix(in srgb, var(--spectral_ice) 28%, transparent), transparent);
+    }
+
+    .cabinet_shelf h2,
+    .cabinet_catalog_controls h2,
+    .record_archive > header h2 {
+        margin: 0;
+        color: var(--spectral_ink);
+        line-height: 1.15;
+        font-size: clamp(13px, 2.8dvh, 26px);
+    }
+
+    .cabinet_slots {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0,1fr));
+        align-items: start;
+        max-inline-size: 570px;
+        gap: clamp(6px, 1.3vw, 18px);
+        margin-top: clamp(5px, 1.2dvh, 13px);
+    }
+
+    :is(.cabinet_item, .cabinet_slot) {
+        appearance: none;
+        color: var(--spectral_ink);
+        border: 0;
+        box-shadow: none;
+        background: none;
+        border-radius: 5px;
+        padding: 2px 4px;
+        cursor: pointer;
+        transition: background-color var(--spectral_motion), color var(--spectral_motion);
+        touch-action: manipulation;
+    }
+
+    .cabinet_slot {
+        display: grid;
+        grid-template-rows: auto auto;
+        justify-items: center;
+        min-width: 0;
+        gap: clamp(3px, .8dvh, 7px);
+        padding-block: clamp(3px, .8dvh, 8px);
+    }
+
+    .cabinet_slot .atelier_art {
+        display: grid;
+        place-items: center;
+        --cabinet_thumb_size: clamp(32px, 9.6dvh, 86px);
+        width: min(100%, var(--cabinet_thumb_size));
+        height: var(--cabinet_thumb_size);
+        font-size: clamp(15px, 4.1dvh, 36px);
+        color: var(--spectral_signal);
+    }
+
+    .cabinet_slot > span {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1px 5px;
+        max-width: 100%;
+        font-size: clamp(10px, 1.15vw, 14px);
+        line-height: 1.12;
+    }
+
+    .cabinet_slot strong {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cabinet_slot small {
+        font-size: .94em;
+        color: var(--spectral_signal);
+    }
+
+    .cabinet_catalog_controls {
+        --cabinet_control_height: clamp(32px, 5.3dvh, 42px);
+        --cabinet_control_face: color-mix(in srgb, var(--spectral_face) 68%, var(--spectral_ice));
+        --cabinet_control_hover: color-mix(in srgb, var(--cabinet_control_face) 89%, var(--spectral_signal));
+        --cabinet_control_edge: color-mix(in srgb, var(--spectral_face) 70%, var(--spectral_signal));
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px clamp(10px, 1.25vw, 18px);
+        min-width: 0;
+    }
+
+    .cabinet_filter_controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px clamp(8px, .85vw, 12px);
+        min-inline-size: 0;
+    }
+
+    .cabinet_catalog_controls h2 {
+        margin-inline-end: auto;
+    }
+
+    .cabinet_catalog_controls .cabinet_category {
+        --select_match_trigger: 1;
+        --select_surface: var(--spectral_face);
+        --select_ink: var(--spectral_ink);
+        --select_signal: var(--spectral_signal);
+        --select_edge: var(--cabinet_control_edge);
+        --select_hover: var(--cabinet_control_hover);
+        --select_control: var(--cabinet_control_face);
+        inline-size: clamp(101px, 10vw, 151px);
+        min-inline-size: 0;
+        min-block-size: var(--cabinet_control_height);
+        padding-inline: clamp(8px, 1vw, 13px);
+        box-shadow: inset 0 -2px var(--cabinet_control_edge);
+        transition: background-color var(--spectral_motion), box-shadow var(--spectral_motion);
+
+        &[aria-expanded="true"] {
+            background: var(--cabinet_control_hover);
+            box-shadow: inset 0 -2px var(--spectral_signal);
+        }
+
+        &:active:not(:disabled) {
+            box-shadow: inset 0 1px var(--cabinet_control_edge);
+        }
+    }
+
+    .cabinet_catalog_controls .skin_filter {
+        --checkbox_edge: var(--hall_signal);
+        --checkbox_selected: var(--hall_signal);
+        --checkbox_tick: var(--hall_bg);
+        min-block-size: var(--cabinet_control_height);
+        padding-inline: clamp(9px, 1.05vw, 14px);
+        color: var(--spectral_ink);
+        font-size: clamp(11px, 1.1vw, 14px);
+        font-weight: 680;
+    }
+    .cabinet_inventory {
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--spectral_signal) transparent;
+        padding: 3px 2px;
+    }
+
+    .cabinet_inventory h3 {
+        margin: 0 0 3px;
+        color: var(--spectral_dim);
+        font-size: clamp(11px, 1.22vw, 16px);
+    }
+
+    .cabinet_inventory > section + section {
+        border-block-start: 0;
+        margin-block-start: var(--cabinet_group_space, 16px);
+        padding-block-start: 0;
+    }
+
+    .cabinet_items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(clamp(59px, 8vw, 115px),1fr));
+        gap: clamp(2px, .7vw, 9px);
+    }
+
+    .cabinet_item {
+        display: grid;
+        grid-template-rows: minmax(0,1fr) auto auto;
+        align-items: center;
+        justify-items: center;
+        min-width: 0;
+        height: clamp(65px, 15dvh, 130px);
+        gap: 3px;
+        font-size: clamp(10px, 1.1vw, 13px);
+        font-weight: 730;
+        line-height: 1.1;
+        border-bottom: 1px solid var(--spectral_line);
+    }
+
+    .cabinet_item .atelier_art {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .cabinet_item > span {
+        justify-self: stretch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cabinet_item small {
+        color: var(--spectral_dim);
+        font-size: .88em;
+    }
+
+    .cabinet_item[aria-current="true"] {
+        background: color-mix(in srgb, var(--spectral_ice) 22%, var(--spectral_face));
+        border-color: var(--spectral_signal);
+    }
+
+    .cabinet_item[data-status="장착 중"] small {
+        color: var(--spectral_signal);
+    }
+
+    .skin_showroom :is(.skin_caption, .skin_origin),
+    .skin_showroom h2 {
+        color: var(--spectral_ink);
+    }
+
+    .cabinet_display {
+        grid-template-rows: minmax(0,1fr) auto;
+        border-radius: clamp(6px, 1.2vw, 19px);
+        overflow: hidden;
+        background: color-mix(in srgb, var(--spectral_face) 66%, transparent);
+    }
+
+    .skin_lightwell {
+        background:
+            radial-gradient(ellipse 34% 9% at 50% 91%, color-mix(in srgb, var(--spectral_rose_wash) 70%, transparent), transparent),
+            radial-gradient(ellipse 32% 16% at 50% 89%, color-mix(in srgb, var(--spectral_ice) 62%, transparent), transparent),
+            radial-gradient(ellipse 52% 70% at 50% 54%, color-mix(in srgb, var(--spectral_ice) 34%, transparent), transparent);
+    }
+
+    .skin_lightwell .atelier_art {
+        height: 84%;
+    }
+
+    .skin_caption {
+        min-height: clamp(50px, 12dvh, 105px);
+        gap: clamp(5px, 1vw, 16px);
+    }
+
+    .skin_caption h2 {
+        font-size: clamp(16px, 4.2dvh, 46px);
+        overflow-wrap: anywhere;
+    }
+
+    .cabinet_equip {
+        display: grid;
+        justify-items: end;
+        min-width: 0;
+        flex: 0 0 auto;
+        min-height: clamp(39px, 6dvh, 57px);
+    }
+
+    :is(.cabinet_equip, .atelier_actions) .ui_button_primary {
+        background: var(--spectral_primary);
+        color: var(--spectral_primary_ink);
+        font-weight: 800;
+    }
+
+    .cabinet_equip .ui_button,
+    .atelier_actions .ui_button {
+        min-height: clamp(39px, 6.5dvh, 57px);
+        font-size: clamp(12px, 1.22vw, 16px);
+    }
+
+    .conservatory_floor {
+        display: grid;
+        grid-template-rows: minmax(0,1fr) auto;
+        position: relative;
+        isolation: isolate;
+        border-radius: clamp(6px, 1.55vw, 20px);
+        background: radial-gradient(ellipse 64% 95% at 55% 37%, color-mix(in srgb, var(--spectral_ice) 24%, var(--spectral_face)), transparent 76%);
+    }
+
+    .conservatory_source {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        inset: clamp(4px, 1.2dvh, 12px) auto auto clamp(4px, 1.6vw, 20px);
+        z-index: 2;
+    }
+
+    .conservatory_floor .skin_showroom {
+        grid-template: minmax(0,1fr) auto / minmax(0,1fr);
+    }
+
+    .conservatory_floor .skin_caption {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: end;
+        padding: 2px clamp(8px, 3vw, 48px) clamp(4px, 1.4dvh, 15px);
+    }
+
+    .conservatory_floor .atelier_floor .skin_caption h2 {
+        font-size: clamp(16px, 3.62dvh, 39px);
+    }
+
+    .conservatory_floor .atelier_reveal {
+        padding-top: clamp(34px, 6.2dvh, 68px);
+    }
+
+    .conservatory_transactions {
+        border-top: 1px solid var(--spectral_line);
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto;
+        justify-content: space-between;
+        align-items: center;
+        padding: clamp(3px, .9dvh, 12px) clamp(6px, 2vw, 30px);
+        background: color-mix(in srgb, var(--spectral_face) 86%, var(--spectral_bg));
+    }
+
+    .conservatory_transactions .atelier_actions {
+        min-width: 0;
+    }
+
+    .conservatory_transactions .atelier_actions p {
+        min-height: 1.25em;
+    }
+
+    .atelier_rail .ui_button[aria-disabled="true"],
+    .atelier_rail .ui_button:disabled {
+        opacity: 1;
+        color: var(--spectral_dim);
+        background: transparent;
+    }
+
+    .atelier_tools .ui_button:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .atelier_tools .ui_button:focus-visible {
+        text-decoration: none;
+        color: var(--spectral_signal);
+    }
+
+    .record_hall {
+        display: grid;
+        width: min(100%, 1120px);
+        justify-self: center;
+        grid-template-rows: auto minmax(0,1fr);
+        gap: clamp(5px, 1.45dvh, 18px);
+    }
+
+    .record_banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        min-width: 0;
+        gap: 4px clamp(7px, 2vw, 30px);
+        padding: clamp(4px, 2.6dvh, 24px) clamp(4px, 2.4vw, 37px);
+        border-radius: 7px;
+        background:
+            radial-gradient(ellipse 48% 110% at 10% 140%, color-mix(in srgb, var(--spectral_rose_wash) 52%, transparent), transparent),
+            radial-gradient(ellipse 92% 120% at 17% -8%, color-mix(in srgb, var(--spectral_ice) 43%, var(--spectral_face)), var(--spectral_face));
+    }
+
+    .record_banner .profile_identity {
+        display: flex;
+        align-items: center;
+        gap: clamp(5px, 1.85vw, 26px);
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .record_banner .profile_portrait {
+        display: grid;
+        place-items: center;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        flex: 0 0 auto;
+        padding: 0;
+        color: var(--spectral_signal);
+        width: clamp(44px, 14dvh, 126px);
+        height: clamp(44px, 14dvh, 126px);
+        min-width: 0;
+    }
+
+    .record_banner .profile_portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .profile_name {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .profile_name h2 {
+        margin: 1px 0;
+        font-size: clamp(16px, 4dvh, 49px);
+        line-height: 1.06;
+        overflow-wrap: anywhere;
+    }
+
+    .profile_status {
+        display: flex;
+        align-items: center;
+        color: var(--spectral_dim);
+        gap: 3px;
+    }
+
+    .profile_status p {
+        margin: 0;
+        font-size: clamp(10px, 1.05vw, 15px);
+        overflow-wrap: anywhere;
+    }
+
+    .profile_status .ui_button {
+        display: grid;
+        place-items: center;
+        height: 24px;
+        min-height: 24px;
+        width: 24px;
+        min-width: 24px;
+        padding: 0;
+        color: var(--spectral_ink);
+    }
+
+    .profile_status svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .profile_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px clamp(2px, .7vw, 11px);
+        align-items: center;
+    }
+
+    .profile_actions > .ui_button {
+        min-height: clamp(25px, 5dvh, 44px);
+        padding: 2px clamp(3px, .67vw, 12px);
+        font-size: clamp(10px, 1.08vw, 15px);
+        white-space: nowrap;
+        color: var(--spectral_ink);
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .record_archive {
+        display: grid;
+        grid-template-rows: auto minmax(0,1fr);
+        min-height: 0;
+        padding-inline: clamp(4px, 2.4vw, 37px);
+    }
+
+    .record_archive > header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: clamp(3px, 1dvh, 12px);
+    }
+
+    .dossier_records_scroll {
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--spectral_signal) transparent;
+    }
+
+    .dossier_results {
+        display: grid;
+        gap: clamp(5px, 1.3dvh, 15px);
+    }
+
+    .dossier_scores {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 5px;
+        margin: 0;
+        padding: clamp(6px, 1.8dvh, 22px) 0;
+        border-bottom: 1px solid var(--spectral_line);
+    }
+
+    .dossier_scores dt,
+    .dossier_ranks small {
+        color: var(--spectral_dim);
+        font-size: clamp(10px, 1.1vw, 15px);
+    }
+
+    .dossier_scores dd {
+        margin: 0;
+        color: var(--spectral_ink);
+        font-size: clamp(12px, 2.7dvh, 34px);
+        font-weight: 810;
+        font-variant-numeric: tabular-nums;
+    }
+
+    :is(.dossier_results, .dossier_empty) h3 {
+        margin: 0;
+        font-size: clamp(12px, 1.7vw, 22px);
+    }
+
+    .dossier_ranks {
+        display: grid;
+        gap: 3px;
+        margin: 5px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .dossier_ranks li {
+        display: grid;
+        grid-template-columns: clamp(24px, 3.5vw, 42px) minmax(0,1fr) max-content;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(10px, 1.05vw, 15px);
+    }
+
+    .dossier_rank_meter {
+        height: 4px;
+        border-radius: 3px;
+        background: var(--spectral_face);
+        overflow: hidden;
+    }
+
+    .dossier_rank_meter i {
+        display: block;
+        width: calc(var(--rank_share) * 100%);
+        height: 100%;
+        background: var(--spectral_signal);
+    }
+
+    .dossier_ranks li:first-child .dossier_rank_meter i {
+        background: var(--spectral_rose);
+    }
+
+    .dossier_history {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: clamp(10px, 1vw, 15px);
+    }
+
+    .dossier_history :is(th, td) {
+        padding: 5px 3px;
+        text-align: start;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dossier_history tbody tr:nth-child(odd) {
+        background: var(--spectral_face);
+    }
+
+    .dossier_empty {
+        display: flex;
+        align-items: center;
+        min-height: clamp(48px, 25dvh, 200px);
+        gap: clamp(5px, 1.6vw, 23px);
+    }
+
+    .dossier_empty > span {
+        color: var(--spectral_signal);
+        font-size: clamp(23px, 6.8dvh, 90px);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dossier_empty p {
+        margin: 2px 0;
+        color: var(--spectral_dim);
+        font-size: clamp(11px, 1.1vw, 15px);
+    }
+
+    @media (hover:hover) {
+        :is(.cabinet_item, .cabinet_slot):hover {
+            background-color: color-mix(in srgb, var(--spectral_ice) 16%, var(--spectral_face));
+        }
+
+        .profile_actions > .ui_button:hover {
+            color: var(--spectral_signal);
+        }
+    }
+
+    @media (orientation: landscape) and (max-height: 405px) {
+        .cabinet_slot .atelier_art {
+            --cabinet_thumb_size: clamp(25px, 9.5dvh, 37px);
+        }
+
+        .cabinet_display .skin_caption {
+            flex-wrap: wrap;
+        }
+
+        .conservatory_floor .skin_showroom {
+            grid-template: minmax(0,1fr) / minmax(0,1.44fr) minmax(0,1fr);
+        }
+
+        .conservatory_floor .skin_caption {
+            flex-direction: column;
+            justify-content: center;
+            align-items: start;
+            gap: 1px;
+            padding: 2px 4px;
+        }
+
+        .conservatory_floor .skin_lightwell .atelier_art {
+            height: 72%;
+        }
+
+        .conservatory_floor .skin_leaf {
+            transform: none;
+        }
+
+        .conservatory_transactions .atelier_tools .ui_button {
+            min-height: 30px;
+            padding-inline: 3px;
+        }
+
+        .conservatory_transactions .atelier_actions .ui_button {
+            min-height: 38px;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body .app > :is(.vault_scene, .conservatory_scene, .profile_station) {
+    --spectral_ink: var(--hall_ink, #ecf8f8);
+    --spectral_dim: var(--hall_dim, #bfced3);
+    --spectral_face: var(--hall_face, #303440);
+    --spectral_bg: var(--hall_bg, #23262d);
+    --spectral_signal: var(--hall_signal, #a5dce6);
+    --spectral_rose: var(--hall_rose, #ecb4c7);
+    --spectral_ice: #414859;
+    --spectral_rose_wash: #8d5b69;
+    color-scheme: dark;
+}
+
+html[data-theme]:root body .app > .conservatory_scene[data-pool="winter"] {
+    --spectral_primary: #efd4df;
+    --spectral_primary_ink: #582c3e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.vault_scene, .conservatory_scene, .profile_station) :is(.cabinet_item, .cabinet_slot) {
+        transition: none;
+    }
+}
+
+html[data-motion="off"] :is(.vault_scene, .conservatory_scene, .profile_station) :is(.cabinet_item, .cabinet_slot) {
+    transition: none;
+}
+
+html[data-theme] body .app .conservatory_scene .skin_lightwell {
+    position: relative;
+    touch-action: pan-y;
+
+    > .atelier_art_layer {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        container-type: size;
+        pointer-events: none;
+
+        > .atelier_art {
+            animation: none;
+        }
+    }
+
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme] body .app .conservatory_scene .atelier_caption_copy.is_dissolving {
+        animation: atelier_caption_dissolve 285ms ease-out both;
+    }
+}
+
+// Animate the complete portrait layer (art and frame), not the surrounding layout.
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme] body .app .conservatory_scene .skin_lightwell {
+        > .atelier_art_outgoing {
+            animation: atelier_preview_depart var(--atelier_motion_time, 380ms) cubic-bezier(.38,0,.24,1) both;
+        }
+
+        > .atelier_art_arriving {
+            animation: atelier_preview_arrive var(--atelier_motion_time, 380ms) cubic-bezier(.38,0,.24,1) both;
+        }
+    }
+}
+
+@keyframes atelier_preview_depart {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(calc(-1 * var(--atelier_motion_shift, 0px))); }
+}
+
+@keyframes atelier_preview_arrive {
+    from { opacity: 0; transform: translateX(var(--atelier_motion_shift, 0px)); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes atelier_caption_dissolve {
+    from { opacity: .38; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body .app .conservatory_scene .skin_lightwell > .atelier_art_layer {
+        animation: none;
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+    --workshop_cast: #eef0f6;
+
+    background: var(--workshop_cast);
+
+    .conservatory_floor {
+        background: none;
+    }
+
+    .conservatory_floor .skin_lightwell {
+        background: radial-gradient(ellipse 40% 63% at 50% 49%, #fafaffc2 0%, transparent 100%);
+
+        .atelier_art img {
+            filter: none;
+        }
+    }
+
+    .conservatory_source {
+        inset-inline-start: clamp(9px, 2.8vw, 45px);
+
+        .atelier_pool_select {
+            background: transparent;
+            border-radius: 0;
+            box-shadow: inset 0 -1px var(--spectral_line);
+            min-inline-size: min(148px, 35vw);
+            padding-inline: 2px;
+            gap: 10px;
+            transition: color 180ms var(--skin_curve), box-shadow 180ms var(--skin_curve);
+
+            &:is(:hover, [aria-expanded="true"]):not(:disabled) {
+                color: var(--spectral_signal);
+                background: transparent;
+                box-shadow: inset 0 -2px var(--spectral_signal);
+            }
+        }
+    }
+
+    .conservatory_transactions {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        gap: 6px clamp(10px, 2vw, 28px);
+        min-width: 0;
+        padding: 3px clamp(8px, 3vw, 48px) clamp(10px, 2dvh, 21px);
+
+        .atelier_actions p {
+            margin: clamp(7px, 1.35dvh, 13px) 0 0;
+            min-height: 0;
+            color: var(--spectral_dim);
+        }
+
+        .atelier_tools > .ui_button {
+            background: transparent;
+            box-shadow: none;
+            min-height: clamp(31px, 5.4dvh, 48px);
+            text-decoration-color: transparent;
+            text-underline-offset: 4px;
+            transition: color 190ms var(--skin_curve), text-decoration-color 190ms var(--skin_curve);
+
+            &:hover:not(:disabled),
+            &:focus-visible {
+                background: transparent;
+                color: var(--spectral_signal);
+                text-decoration: none;
+            }
+
+            &:active:not(:disabled) {
+                color: var(--spectral_dim);
+            }
+        }
+    }
+}
+
+html[data-theme="dark"]:root body .app > .conservatory_scene.pastel_atelier {
+    --workshop_cast: #252830;
+
+    .conservatory_floor .skin_lightwell {
+        background: radial-gradient(ellipse 44% 65% at 50% 49%, #3b404f 0%, transparent 100%);
+    }
+}
+
+.conservatory_scene .skin_lightwell {
+    > :is(.atelier_orbit, .atelier_meteor) {
+        position: absolute;
+        pointer-events: none;
+        color: var(--spectral_dim);
+    }
+
+    > .atelier_orbit {
+        width: auto;
+        height: min(96%, 650px);
+        inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+        overflow: visible;
+        opacity: .25;
+        animation: atelier_orbit_turn 58s linear infinite;
+
+        circle {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: .17;
+        }
+
+        path {
+            fill: currentColor;
+        }
+    }
+
+    > .atelier_meteor {
+        inset: 18% auto auto 74%;
+        width: clamp(35px, 8vw, 110px);
+        height: 1px;
+        background: linear-gradient(90deg, transparent, currentColor 96%);
+        opacity: 0;
+        animation: atelier_meteor_fall 14s 2s linear infinite;
+    }
+}
+
+@keyframes atelier_orbit_turn {
+    to { transform: translate(-50%, -50%) rotate(1turn); }
+}
+
+@keyframes atelier_meteor_fall {
+    0% { opacity: 0; transform: translate(24px, -34px) rotate(24deg); }
+    3% { opacity: .50; }
+    8% { opacity: 0; transform: translate(150px, 23px) rotate(24deg); }
+    100% { opacity: 0; }
+}
+
+html[data-motion="off"] body .conservatory_scene :is(.atelier_orbit, .atelier_meteor) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .conservatory_scene :is(.atelier_orbit, .atelier_meteor) {
+        animation: none;
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+    .workshop_masthead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding-inline: clamp(9px, 2.8vw, 45px);
+
+        h1 {
+            margin: 0;
+            padding: clamp(3px, .7dvh, 10px) 0;
+            font-size: clamp(22px, 4.2dvh, 42px);
+            font-weight: 870;
+            letter-spacing: -.048em;
+            white-space: nowrap;
+        }
+
+        > button {
+            justify-self: start;
+            background: transparent;
+            box-shadow: none;
+            gap: 7px;
+            padding-inline: 2px 8px;
+
+            &:is(:hover,:active):not(:disabled) {
+                background: transparent;
+                box-shadow: none;
+                color: var(--spectral_signal);
+            }
+
+            > span:first-child {
+                font-size: 1.45em;
+            }
+        }
+
+        .skin_census {
+            justify-self: end;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+
+            > span {
+                color: var(--spectral_dim);
+                margin-inline-end: 4px;
+            }
+        }
+    }
+
+    .conservatory_transactions {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+
+        .atelier_actions {
+            grid-column: 2;
+            display: grid;
+            justify-items: center;
+            text-align: center;
+        }
+
+        .atelier_tools {
+            grid-column: 3;
+            justify-self: end;
+            justify-content: end;
+            flex-wrap: wrap;
+        }
+
+        .atelier_actions > div:not([hidden]) {
+            min-block-size: clamp(36px, 5.5dvh, 49px);
+            gap: clamp(8px, 1.2vw, 16px);
+
+            > .ui_button {
+                min-block-size: clamp(36px, 5.5dvh, 49px);
+            }
+        }
+
+        .atelier_actions .ui_button[data-count] {
+            gap: clamp(8px, 1vw, 12px);
+            padding-inline: clamp(10px, 1.45vw, 19px);
+            background: var(--draw_face);
+            box-shadow: inset 0 -2px var(--draw_edge);
+            color: var(--draw_ink);
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 190ms var(--skin_curve),
+                color 190ms var(--skin_curve), box-shadow 190ms var(--skin_curve);
+
+            > span {
+                color: inherit;
+                font-weight: 750;
+                opacity: 1;
+            }
+
+            &:hover:not(:disabled,:active) {
+                background: var(--draw_hover);
+                box-shadow: inset 0 -2px var(--draw_edge);
+                filter: none;
+            }
+
+            &:active:not(:disabled) {
+                background: var(--draw_hover);
+                box-shadow: inset 0 2px var(--draw_edge);
+                filter: none;
+            }
+
+            &:disabled {
+                opacity: .62;
+            }
+
+            &[data-count="10"] {
+                --draw_face: var(--workshop_draw_main);
+                --draw_hover: var(--workshop_draw_main_hover);
+                --draw_ink: var(--workshop_draw_main_ink);
+                --draw_edge: var(--workshop_draw_main_edge);
+            }
+        }
+
+    }
+
+    .skin_leaf button {
+        background: transparent;
+        box-shadow: none;
+        transition: color 180ms var(--skin_curve);
+
+        svg {
+            transition: scale 170ms var(--skin_curve), opacity 170ms var(--skin_curve);
+        }
+
+        &:is(:hover,:active):not(:disabled) {
+            background: transparent;
+            box-shadow: none;
+            filter: none;
+            color: var(--spectral_signal);
+        }
+
+        &:hover:not(:active,:disabled) svg {
+            scale: 1.16;
+        }
+
+        &:active:not(:disabled) svg {
+            scale: .88;
+            opacity: .75;
+        }
+    }
+
+    .skin_register {
+        display: grid;
+        gap: clamp(5px, 1.1dvh, 11px);
+        padding-inline: 2px clamp(6px, 1.8vw, 17px);
+
+        h3 {
+            margin: clamp(7px, 1.7dvh, 16px) 0 0;
+        }
+
+        .ui_button {
+            margin: 0;
+            padding-inline: clamp(8px, 1.8vw, 18px);
+            gap: clamp(7px, 1.35vw, 16px);
+        }
+    }
+}
+
+@media (max-width: 800px) {
+    html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+        .conservatory_transactions {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+
+            :is(.atelier_actions, .atelier_tools) {
+                grid-column: 1;
+                justify-self: center;
+            }
+
+            .atelier_tools {
+                justify-content: center;
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app > .vault_scene.pastel_collection {
+    .cabinet_shelf {
+        padding-inline: 0;
+        padding-block-end: clamp(10px, 2dvh, 22px);
+        border-bottom: 0;
+        background: transparent;
+    }
+
+    .cabinet_inventory {
+        padding-inline: 0 clamp(6px, 1.5vw, 16px);
+    }
+
+    .cabinet_inventory section {
+        padding-block: clamp(5px, 1.22dvh, 13px);
+        border-bottom: 0;
+    }
+
+    .cabinet_items {
+        gap: clamp(5px, 1vw, 13px);
+    }
+
+    .cabinet_item {
+        border: 0;
+    }
+
+    :is(.cabinet_item, .cabinet_slot):focus-visible {
+        outline: none;
+
+        .atelier_art > :is(img, span) {
+            filter: drop-shadow(0 0 2px var(--hall_signal));
+        }
+
+        > :is(small, span):last-child {
+            color: var(--hall_signal);
+            text-decoration: none;
+            text-underline-offset: 3px;
+        }
+    }
+
+    :is(.cabinet_slot, .cabinet_item) .atelier_art > img {
+        transition: scale 180ms var(--skin_curve), opacity 180ms var(--skin_curve), filter 190ms var(--skin_curve);
+    }
+
+    :is(.cabinet_slot, .cabinet_item):active:not(:disabled) .atelier_art > img {
+        scale: .94;
+        opacity: .85;
+    }
+
+    .cabinet_equip {
+        align-content: center;
+        gap: 5px;
+
+        .skin_availability[data-status="장착 중"] {
+            display: inline-flex;
+            align-items: center;
+            align-self: center;
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            color: var(--ui_success, #14583e);
+            &:where(:root[data-theme="dark"] *) {
+                color: var(--ui_success, #9ce8bd);
+            }
+            font-size: clamp(12px, 1.1vw, 15px);
+            font-weight: 760;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .ui_button.cabinet_equip_action {
+            min-block-size: clamp(34px, 5.2dvh, 47px);
+            min-inline-size: clamp(86px, 10vw, 128px);
+            border-radius: 6px;
+            padding-inline: 13px;
+            color: var(--hall_play_ink);
+            background: linear-gradient(108deg, var(--hall_play_high), var(--hall_play));
+            box-shadow: inset 0 -2px #34476e58;
+            transition: filter 180ms var(--skin_curve), box-shadow 180ms var(--skin_curve);
+
+            &:hover:not(:disabled,:active) {
+                filter: brightness(1.075);
+                box-shadow: inset 0 -2px #34476e58, 0 0 12px #98a9dc6b;
+            }
+
+            &:active:not(:disabled) {
+                filter: brightness(.94);
+                box-shadow: inset 0 2px 4px #34476e53;
+            }
+        }
+
+        &:has(.cabinet_visit_action) {
+            gap: clamp(5px, .9dvh, 9px);
+        }
+
+        .ui_button.cabinet_visit_action {
+            --cabinet_visit_face: color-mix(in srgb, var(--spectral_face) 86%, var(--spectral_signal));
+            --cabinet_visit_edge: color-mix(in srgb, var(--spectral_face) 61%, var(--spectral_signal));
+            min-block-size: clamp(34px, 5.2dvh, 44px);
+            padding-inline: clamp(8px, 1vw, 14px);
+            border: 1px solid var(--cabinet_visit_edge);
+            border-radius: 6px;
+            background-color: color-mix(in srgb, var(--hall_play) 88%, var(--hall_face));
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 30%, transparent);
+            color: var(--hall_play_ink);
+            font-size: clamp(12px, 1.12vw, 15px);
+            font-weight: 730;
+            line-height: 1.2;
+            transition: background-color 180ms var(--skin_curve), border-color 180ms var(--skin_curve), box-shadow 180ms var(--skin_curve);
+
+            @media (hover: hover) and (pointer: fine) {
+                &:hover:not(:active, :disabled) {
+                    background-color: var(--hall_play_high);
+                    border-color: var(--spectral_signal);
+                }
+            }
+
+            &:active:not(:disabled) {
+                background-color: color-mix(in srgb, var(--hall_play) 84%, var(--hall_play_ink));
+                box-shadow: inset 0 2px 3px color-mix(in srgb, var(--spectral_ink) 21%, transparent);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--spectral_signal);
+                outline-offset: 2px;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+    --workshop_plinth: #e0e7f3;
+    --workshop_selected: #d1ddef;
+    --workshop_mode_selected: #b1c4df;
+    --draw_face: #e1d5e5;
+    --draw_hover: #d8c7df;
+    --draw_ink: #432e48;
+    --draw_edge: #b8a4c1;
+    --workshop_draw_main: #75526d;
+    --workshop_draw_main_hover: #66445e;
+    --workshop_draw_main_ink: #fff8fc;
+    --workshop_draw_main_edge: #573851;
+    padding-block-start: clamp(7px, 1.6dvh, 18px);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: clamp(12px, 2.85dvh, 28px);
+
+    .conservatory_floor {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: clamp(5px, 1dvh, 12px);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .conservatory_source {
+        position: static;
+        justify-content: center;
+        z-index: auto;
+    }
+
+    .atelier_pool_groups {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(5px, 1.2vw, 14px);
+    }
+
+    .atelier_pool_group,
+    .atelier_pool_choices {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .atelier_pool_group h2 {
+        font-size: clamp(11px, 1.7dvh, 15px);
+        margin: 0 5px 0 0;
+    }
+
+    :is(.atelier_pool_choices button, .atelier_winter_choice) {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--spectral_ink);
+        padding-inline: clamp(7px, 1.1vw, 15px);
+        min-block-size: clamp(30px, 5.5dvh, 40px);
+        border-radius: 7px;
+        font-size: clamp(11px, 1.6dvh, 14px);
+        font-weight: 700;
+        white-space: nowrap;
+        text-decoration: none;
+        transition: background-color 180ms var(--skin_curve), color 180ms var(--skin_curve);
+    }
+
+    .atelier_pool_choices button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+        background: var(--workshop_selected);
+    }
+
+    .conservatory_floor .skin_showroom {
+        grid-template-rows: minmax(0, 1fr) clamp(42px, 8dvh, 71px);
+    }
+
+    .conservatory_floor .skin_lightwell .atelier_art {
+        width: min(70%, 445px);
+        height: 82%;
+
+        > img {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        &.atelier_art_tile_back > img {
+            width: 100%;
+            height: 100%;
+        }
+
+        &.atelier_art_profile {
+            width: min(73cqw, 75cqh, 360px);
+            height: auto;
+            max-width: none;
+            aspect-ratio: 1;
+            overflow: visible;
+            background: transparent;
+
+            > img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                object-position: center;
+            }
+        }
+    }
+
+    .conservatory_floor .skin_caption {
+        align-items: center;
+        min-height: 0;
+    }
+
+    .skin_caption > div:first-child {
+        min-width: 0;
+    }
+
+    .conservatory_floor .atelier_floor .skin_caption h2 {
+        font-size: clamp(14px, 2.9dvh, 28px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .skin_leaf {
+        flex: none;
+        grid-template-columns: 34px minmax(46px, 1fr) 34px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .skin_leaf button:is(:hover, :active):not(:disabled) svg {
+        scale: none;
+    }
+}
+
+html[data-theme="dark"]:root body .app > .conservatory_scene.pastel_atelier {
+    --workshop_plinth: #414e66;
+    --workshop_selected: #455678;
+    --workshop_mode_selected: #526584;
+    --draw_face: #56475e;
+    --draw_hover: #63516b;
+    --draw_ink: #fff5fc;
+    --draw_edge: #383043;
+    --workshop_draw_main: #d9adc8;
+    --workshop_draw_main_hover: #e6c0d7;
+    --workshop_draw_main_ink: #352633;
+    --workshop_draw_main_edge: #a07192;
+}
+
+@media (max-height: 410px) {
+    html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+        .workshop_masthead h1 {
+            padding-block: 1px;
+        }
+
+        .conservatory_floor .skin_lightwell .atelier_art {
+            height: 84%;
+        }
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene .skin_dialog:is([data-kind="collection"], [data-kind="rates"], [data-kind="history"]) {
+    --album_tile: #e8edf8;
+    --album_hot: #d9e2f4;
+    --album_owned: #263e64;
+    --album_worn: #13402c;
+    --album_worn_face: #b9dec7;
+    --album_scroll: #8d9fbd;
+    --album_gap: clamp(10px, 1.6vw, 24px);
+    --album_pad: clamp(12px, 2.2vw, 24px);
+    width: min(780px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: min(780px, calc(100dvh - 24px));
+    padding: clamp(10px, 2.5dvh, 24px) var(--album_pad);
+    gap: clamp(8px, 2dvh, 18px);
+
+    .skin_dialog_heading > div {
+        display: grid;
+        gap: 5px;
+    }
+
+    .skin_dialog_body {
+        padding-inline-end: var(--album_gap);
+        padding-block: 2px 4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--album_scroll) transparent;
+        scrollbar-gutter: stable;
+
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    .skin_register {
+        padding: 0;
+        gap: 0;
+        margin: 0;
+        overflow: visible;
+
+        & + .skin_register {
+            margin-block-start: clamp(14px, 2.8dvh, 26px);
+        }
+
+        h3 {
+            padding: 0;
+            margin: 0 0 clamp(6px, 1.5dvh, 14px);
+            color: var(--skin_signal);
+        }
+    }
+
+    .skin_register > .ui_button,
+    .atelier_rate {
+        display: grid;
+        grid-template-columns: clamp(28px, 5.1dvh, 42px) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(8px, 1.6vw, 16px);
+        padding: clamp(4px, 1dvh, 9px) clamp(8px, 1.6vw, 16px);
+        margin: 0;
+        min-height: 38px;
+        box-shadow: none;
+        border: 0;
+        border-radius: 8px;
+        background: var(--album_tile);
+        text-decoration: none;
+    }
+
+    .skin_register > .ui_button + .ui_button,
+    .atelier_rate + .atelier_rate {
+        margin-block-start: clamp(4px, .9dvh, 8px);
+    }
+
+    .skin_register > .ui_button:is([aria-pressed="true"], :focus-visible, :hover):not(:disabled) {
+        box-shadow: none;
+        background: var(--album_hot);
+        text-decoration: none;
+    }
+
+    .skin_register small,
+    .atelier_rate > span {
+        justify-self: end;
+        padding: 4px 7px;
+        border-radius: 6px;
+        color: var(--album_owned);
+        font-weight: 730;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .skin_register [data-status="장착 중"] small {
+        color: var(--album_worn);
+        background: var(--album_worn_face);
+        padding-inline: 9px;
+        font-weight: 825;
+    }
+
+    .skin_register .atelier_art,
+    .atelier_rate .atelier_art {
+        width: 100%;
+        height: clamp(28px, 5.1dvh, 42px);
+    }
+
+    .history_entry {
+        padding: clamp(9px, 1.6dvh, 15px) clamp(10px, 1.8vw, 20px);
+        border: 0;
+        border-radius: 10px;
+        background: var(--album_tile);
+
+        & + .history_entry {
+            margin-block-start: clamp(10px, 2.4dvh, 22px);
+        }
+    }
+
+    .history_entry_header {
+        flex-wrap: wrap;
+    }
+
+    .history_totals {
+        margin-block: 5px clamp(6px, 1.2dvh, 12px);
+    }
+
+    .history_item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 3px 0;
+        font-size: clamp(11px, 1.7dvh, 14px);
+    }
+
+    .history_item_name {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+    }
+
+    .history_art {
+        display: grid;
+        place-items: center;
+        inline-size: 26px;
+        block-size: 26px;
+
+        .atelier_art {
+            inline-size: 100%;
+            block-size: 100%;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body .app > .conservatory_scene .skin_dialog[data-kind] {
+    --album_tile: #3b4559;
+    --album_hot: #4d6080;
+    --album_owned: #e0ebff;
+    --album_worn: #effff3;
+    --album_worn_face: #36765d;
+    --album_scroll: #8a9abb;
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier .atelier_pool_groups {
+    margin-block-start: clamp(2px, .8dvh, 8px);
+
+    .atelier_pool_group,
+    .atelier_winter_choice {
+        min-height: clamp(40px, 7.8dvh, 60px);
+        padding: 4px clamp(7px, 1.6vw, 17px);
+        border-radius: 9px;
+    }
+
+    .atelier_pool_group {
+        background: var(--workshop_plinth);
+    }
+
+    .atelier_pool_group h2 {
+        white-space: nowrap;
+    }
+
+    .atelier_pool_choices {
+        gap: clamp(4px, .9vw, 10px);
+    }
+
+    .atelier_winter_choice {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .atelier_winter_choice img {
+        inline-size: clamp(16px, 3.5dvh, 27px);
+        block-size: auto;
+    }
+}
+
+@media (min-width: 760px) {
+    html[data-theme]:root body .app > .conservatory_scene .skin_dialog[data-kind="collection"] .skin_register {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+
+        h3 {
+            grid-column: 1 / -1;
+            margin-block-end: 3px;
+        }
+
+        > .ui_button {
+            min-height: 57px;
+            margin: 0;
+
+            & + .ui_button {
+                margin-block-start: 0;
+            }
+        }
+    }
+}
+
+@supports selector(::-webkit-scrollbar) {
+    html[data-theme]:root body .app > .conservatory_scene .skin_dialog[data-kind] .skin_dialog_body {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+
+        &::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: var(--album_scroll, var(--skin_signal));
+        }
+
+        &::-webkit-scrollbar-button {
+            display: none;
+        }
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier .conservatory_floor .skin_caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    align-items: center;
+
+    > div:first-child {
+        grid-column: 1;
+    }
+
+    > .skin_leaf {
+        grid-column: 2;
+        justify-self: center;
+        margin: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    html[data-theme]:root body .app > .conservatory_scene.pastel_atelier .conservatory_floor {
+        .skin_showroom {
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        .skin_caption {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+            gap: 5px;
+            text-align: center;
+
+            > div:first-child {
+                grid-area: 2 / 1;
+                width: 100%;
+            }
+
+            > .skin_leaf {
+                grid-area: 1 / 1;
+            }
+        }
+    }
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier .conservatory_floor .skin_showroom {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+    .conservatory_source {
+        display: grid;
+        justify-items: center;
+        row-gap: clamp(10px, 1.85dvh, 18px);
+    }
+
+    .atelier_pool_groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(10px, 1.6vw, 19px);
+        width: min(350px, 90vw);
+    }
+
+    .atelier_pool_groups > .atelier_pool_choice {
+        display: grid;
+        place-items: center;
+        min-height: clamp(33px, 5.5dvh, 48px);
+        padding-inline: 6px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--workshop_plinth);
+        color: var(--spectral_ink);
+        font-weight: 780;
+        font-size: clamp(11px, 1.8dvh, 16px);
+        text-decoration: none;
+        transition: color 190ms ease, background 190ms ease, box-shadow 190ms ease;
+    }
+
+    .atelier_pool_groups > .atelier_pool_choice[aria-pressed="true"] {
+        background: var(--workshop_mode_selected);
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--spectral_ink) 24%, transparent);
+    }
+
+    .atelier_pool_groups > .atelier_pool_choice[aria-pressed="false"]:is(:hover, :focus-visible):not(:disabled) {
+        background: color-mix(in srgb, var(--studio_focus, var(--workshop_mode_selected)) 52%, var(--studio_wash, var(--workshop_plinth)));
+    }
+
+    .atelier_pool_groups > .atelier_pool_choice:active:not(:disabled) {
+        box-shadow: inset 0 2px 3px color-mix(in srgb, var(--spectral_ink) 20%, transparent);
+    }
+
+    .atelier_pool_choices {
+        gap: clamp(5px, 1vw, 11px);
+
+        > button {
+            min-block-size: clamp(26px, 4.5dvh, 37px);
+            color: var(--spectral_dim);
+            text-decoration: none;
+        }
+
+        > button[aria-pressed="true"] {
+            background: var(--workshop_selected);
+            color: var(--spectral_ink);
+            font-weight: 800;
+        }
+    }
+
+    .workshop_masthead > .scene_lobby_return {
+        min-block-size: clamp(33px, 5.2dvh, 42px);
+        display: inline-flex;
+        align-items: center;
+        gap: clamp(6px, 1vw, 12px);
+        padding-inline: 3px 10px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--spectral_ink);
+        font-weight: 760;
+        text-decoration: none;
+        transition: color 190ms var(--skin_curve), opacity 190ms var(--skin_curve);
+
+        > svg {
+            flex: 0 0 auto;
+            inline-size: clamp(16px, 2.4dvh, 22px);
+            block-size: clamp(16px, 2.4dvh, 22px);
+            transition: opacity 190ms var(--skin_curve);
+        }
+
+        > span {
+            font-size: clamp(12px, 1.75dvh, 15px);
+            line-height: 1.15;
+        }
+
+        &:is(:hover, :focus-visible):not(:disabled) {
+            background: transparent;
+            box-shadow: none;
+            color: var(--spectral_signal);
+            text-decoration: none;
+        }
+
+        &:active:not(:disabled) {
+            opacity: .72;
+        }
+    }
+}
+
+
+
+html[data-theme]:root body .app > .vault_scene.pastel_collection {
+    .cabinet_display .skin_lightwell {
+        position: relative;
+        isolation: isolate;
+        background:
+            radial-gradient(circle at 26% 35%, color-mix(in srgb, var(--spectral_signal) 62%, transparent) 0 1px, transparent 2px),
+            radial-gradient(circle at 73% 31%, color-mix(in srgb, var(--spectral_signal) 55%, transparent) 0 1px, transparent 2px),
+            radial-gradient(circle at 79% 59%, color-mix(in srgb, var(--spectral_signal) 45%, transparent) 0 1px, transparent 2px),
+            radial-gradient(circle at 34% 73%, color-mix(in srgb, var(--spectral_signal) 50%, transparent) 0 1px, transparent 2px),
+            radial-gradient(ellipse 56% 62% at 50% 49%, color-mix(in srgb, var(--spectral_signal) 14%, transparent), transparent);
+    }
+
+
+
+    .cabinet_display .skin_caption {
+        background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--hall_bg) 87%, var(--hall_signal)));
+    }
+
+    .cabinet_shelf {
+        padding: clamp(8px, 1.7dvh, 17px) clamp(10px, 1.4vw, 18px);
+        background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--hall_signal) 13%, transparent), transparent 72%), color-mix(in srgb, var(--hall_face) 62%, transparent);
+        border-radius: 8px 16px 8px 8px;
+    }
+
+    .cabinet_slot {
+        border-radius: 6px;
+        transition: background-color 190ms ease, box-shadow 190ms ease;
+    }
+
+    .cabinet_item[aria-current="true"] {
+        color: var(--hall_ink);
+        background: color-mix(in srgb, var(--hall_face) 79%, var(--hall_signal));
+        box-shadow: none;
+    }
+
+    .cabinet_item {
+        box-sizing: border-box;
+        grid-template-rows: minmax(0, 1fr) minmax(1.2em, max-content) minmax(16px, max-content);
+        gap: 4px;
+        padding: 3px 5px;
+
+        > span {
+            line-height: 1.2;
+        }
+
+        > small {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 16px;
+            color: var(--hall_dim);
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+    }
+
+    :is(.cabinet_item, .cabinet_slot) .atelier_art > img {
+        max-inline-size: 100%;
+        max-block-size: 100%;
+    }
+
+    .cabinet_item:active:not(:disabled) .atelier_art > img {
+        scale: none;
+        opacity: 1;
+    }
+
+    .cabinet_item[data-status="장착 중"] small {
+        color: var(--spectral_primary_ink);
+        background: var(--spectral_primary);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-weight: 780;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .cabinet_slot:hover:not(:disabled),
+        .cabinet_item:not([aria-current="true"]):hover:not(:disabled) {
+            background: color-mix(in srgb, var(--hall_face) 93%, var(--hall_signal));
+            box-shadow: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cabinet_slot {
+            transition: none;
+        }
+    }
+}
+
+// An explicit square keeps the complete table frame and its corners inside the lightwell
+// on short landscape screens, including the horizontal shift during a carousel fade.
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier .conservatory_floor .skin_lightwell .atelier_art.atelier_art_table {
+    inline-size: min(76cqw, 80cqh, 445px);
+    block-size: auto;
+    aspect-ratio: 1;
+    max-inline-size: none;
+    overflow: visible;
+
+    > img {
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: 100%;
+        max-block-size: 100%;
+        object-fit: contain;
+        object-position: center;
+    }
+}
+
+
+/* One continuous workshop backdrop; the portrait well no longer forms a panel. */
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+    background: radial-gradient(ellipse 36% 44% at 50% 52%, color-mix(in srgb, var(--hall_signal) 9%, transparent), transparent 100%), var(--workshop_cast, var(--hall_bg));
+
+    .conservatory_floor .skin_lightwell {
+        background: transparent;
+    }
+}
+
+
+/* Shared starlight for the lobby's three player destinations. */
+html[data-theme]:root body .app > :is(.conservatory_scene.pastel_atelier, .vault_scene, .profile_station) {
+    background-color: var(--hall_bg);
+    background-image: var(--hall_entry_backdrop);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    --studio_ink: var(--hall_ink);
+    --studio_face: color-mix(in srgb, var(--hall_face) 91%, var(--hall_signal));
+    --studio_focus: color-mix(in srgb, var(--hall_face) 65%, var(--hall_signal));
+    --studio_wash: color-mix(in srgb, var(--hall_face) 85%, transparent);
+    --studio_slow: 210ms var(--hall_curve);
+}
+
+html[data-theme]:root body .app > .conservatory_scene.pastel_atelier {
+
+
+    .conservatory_floor .skin_lightwell {
+        background: transparent;
+    }
+
+    --atelier_pool_face: #e4ebf6;
+    --atelier_pool_ink: #263c5a;
+    --atelier_pool_selected: #3e597e;
+    --atelier_pool_selected_ink: #fff;
+    --atelier_pool_hover: #d0def1;
+    --atelier_season_face: #efe4ed;
+    --atelier_season_ink: #614059;
+    --atelier_season_selected: #7c4d6d;
+    --atelier_season_selected_ink: #fff;
+    --atelier_season_hover: #e5d2e1;
+    --atelier_category_tray: #e5ebf3;
+    --atelier_category_active: #fff;
+    --atelier_category_ink: #2c3d55;
+
+    .conservatory_source {
+        row-gap: clamp(9px, 1.55dvh, 15px);
+    }
+
+    .atelier_pool_groups > button.atelier_pool_choice {
+        --pool_face: var(--atelier_pool_face);
+        --pool_ink: var(--atelier_pool_ink);
+        --pool_selected: var(--atelier_pool_selected);
+        --pool_selected_ink: var(--atelier_pool_selected_ink);
+        --pool_hover: var(--atelier_pool_hover);
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(4px, 1vw, 8px);
+        min-inline-size: 0;
+        padding-inline: clamp(7px, 1.6vw, 17px);
+        background-color: var(--pool_face);
+        color: var(--pool_ink);
+        font-weight: 800;
+        box-shadow: inset 0 -2px color-mix(in srgb, var(--pool_ink) 24%, transparent);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: clamp(9px, 1.6vw, 16px);
+            inset-block-start: calc(50% - 5px);
+            inline-size: 8px;
+            block-size: 5px;
+            border-inline-start: 2px solid currentColor;
+            border-block-end: 2px solid currentColor;
+            rotate: -45deg;
+            opacity: 0;
+            transition: opacity var(--studio_slow);
+        }
+
+        &[aria-pressed="true"] {
+            background-color: var(--pool_selected);
+            color: var(--pool_selected_ink);
+
+            &::before {
+                opacity: 1;
+            }
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover[aria-pressed="false"]:not(:disabled) {
+                background-color: var(--pool_hover);
+                color: var(--pool_ink);
+            }
+        }
+    }
+
+    .atelier_pool_groups > button.atelier_winter_choice {
+        --pool_face: var(--atelier_season_face);
+        --pool_ink: var(--atelier_season_ink);
+        --pool_selected: var(--atelier_season_selected);
+        --pool_selected_ink: var(--atelier_season_selected_ink);
+        --pool_hover: var(--atelier_season_hover);
+    }
+
+    .atelier_pool_choices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        inline-size: min(100%, 282px);
+        gap: 3px;
+        padding: 3px;
+        border-radius: 8px;
+        background-color: var(--atelier_category_tray);
+
+        > button {
+            min-inline-size: 0;
+            padding-inline: 6px;
+            border-radius: 5px;
+            color: var(--atelier_category_ink);
+            font-weight: 700;
+        }
+
+        > button[aria-pressed="true"] {
+            color: var(--atelier_category_ink);
+            background-color: var(--atelier_category_active);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--atelier_category_ink) 45%, transparent);
+        }
+    }
+
+    @media (max-width: 370px), (prefers-reduced-motion: reduce) {
+        .atelier_pool_groups > button.atelier_pool_choice::before {
+            transition: none;
+        }
+    }
+
+    @media (max-width: 370px) {
+        .atelier_pool_groups > button.atelier_pool_choice::before {
+            inset-inline-start: 7px;
+            inline-size: 6px;
+        }
+    }
+
+    .atelier_actions [data-count] {
+        border-radius: 9px;
+        transition: background-color var(--studio_slow), color var(--studio_slow), box-shadow var(--studio_slow);
+        transform: none;
+        translate: none;
+
+        &:not(:disabled, [aria-disabled="true"]) {
+            background: linear-gradient(145deg, #fff3, transparent 74%) var(--studio_focus);
+            color: var(--studio_ink);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_signal) 55%, transparent);
+        }
+
+        &[data-count="10"]:not(:disabled, [aria-disabled="true"]) {
+            background-color: #48658d;
+            color: #fff;
+            box-shadow: inset 0 -3px #344c6b;
+        }
+
+        &:hover:not(:disabled, [aria-disabled="true"]) {
+            background-color: color-mix(in srgb, var(--studio_focus) 84%, var(--hall_signal));
+            filter: none;
+        }
+
+        &[data-count="10"]:hover:not(:disabled, [aria-disabled="true"]) {
+            background-color: #5879a6;
+            color: #fff;
+        }
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+            box-shadow: inset 0 2px #273f5c85;
+        }
+    }
+
+    .conservatory_floor .skin_showroom {
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .conservatory_floor .skin_caption {
+        padding-block: clamp(4px, .85dvh, 10px);
+
+        .atelier_caption_copy {
+            display: grid;
+            row-gap: clamp(4px, .85dvh, 10px);
+
+            :is(.skin_origin, h2, .skin_availability) {
+                margin: 0;
+            }
+        }
+    }
+
+    .conservatory_floor .skin_lightwell .atelier_art_profile[data-profile-frame="native"] > img {
+        translate: var(--atelier_profile_x, 0%) var(--atelier_profile_y, 0%);
+        scale: var(--atelier_profile_scale, .96);
+        transform-origin: center;
+    }
+
+    .atelier_pool_choices > button:not([aria-pressed="true"]):not(:disabled) {
+        color: var(--studio_ink);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background-color: color-mix(in srgb, var(--studio_focus) 36%, transparent);
+            }
+        }
+    }
+
+    .atelier_tools > .ui_button {
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--spectral_dim);
+        box-shadow: none;
+        text-decoration: none;
+        transform: none;
+        translate: none;
+        scale: none;
+        transition: color var(--studio_slow), background-color var(--studio_slow);
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled) {
+                color: var(--studio_ink);
+                background-color: color-mix(in srgb, var(--studio_focus) 36%, transparent);
+                box-shadow: none;
+                text-decoration: none;
+            }
+        }
+
+        &:active:not(:disabled) {
+            background-color: color-mix(in srgb, var(--studio_focus) 55%, transparent);
+            box-shadow: none;
+        }
+
+        &:focus-visible {
+            color: var(--studio_ink);
+        }
+    }
+    @media (max-width: 570px) {
+        > .page_header.game_scene_header .skin_census > span {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.atelier_pool_groups > button.atelier_pool_choice, .atelier_pool_choices > button, .atelier_actions [data-count], .atelier_tools > .ui_button) {
+            transition: none;
+        }
+    }
+}
+
+html[data-theme="dark"]:root body .app > .conservatory_scene.pastel_atelier {
+    --atelier_pool_face: #2f435d;
+    --atelier_pool_ink: #e6efff;
+    --atelier_pool_selected: #a8c4ee;
+    --atelier_pool_selected_ink: #1c2e47;
+    --atelier_pool_hover: #405b7c;
+    --atelier_season_face: #513b50;
+    --atelier_season_ink: #ffebf5;
+    --atelier_season_selected: #ddb0cc;
+    --atelier_season_selected_ink: #3e2036;
+    --atelier_season_hover: #684963;
+    --atelier_category_tray: #27374c;
+    --atelier_category_active: #4a6386;
+    --atelier_category_ink: #ebf2ff;
+}
+
+html[data-theme]:root body .app > .vault_scene.pastel_collection {
+    :is(.cabinet_slot, .cabinet_items > .cabinet_item) {
+        transition: background-color var(--studio_slow), box-shadow var(--studio_slow), color var(--studio_slow);
+    }
+
+    .cabinet_slot {
+        background-color: transparent;
+    }
+
+    .cabinet_inventory {
+        --cabinet_group_space: clamp(11px, 1.65dvh, 19px);
+
+        > section {
+            padding-block: 0;
+        }
+
+        > section > h3 {
+            margin: 0 0 var(--cabinet_group_space);
+        }
+    }
+
+    .cabinet_items > .cabinet_item {
+        background-color: transparent;
+        height: clamp(76px, 17dvh, 146px);
+        padding-block: clamp(6px, 1.2dvh, 11px);
+        row-gap: clamp(4px, .85dvh, 7px);
+
+        &[aria-current="true"] {
+            background-color: var(--studio_focus);
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        :is(.cabinet_slot, .cabinet_items > .cabinet_item):hover:not(:disabled) {
+            background-color: color-mix(in srgb, var(--hall_face) 77%, var(--hall_signal));
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hall_signal) 32%, transparent);
+        }
+
+        .cabinet_items > .cabinet_item[aria-current="true"]:hover:not(:disabled) {
+            background-color: color-mix(in srgb, var(--studio_focus) 84%, var(--hall_signal));
+        }
+    }
+
+    .cabinet_items {
+        padding-block-end: 0;
+    }
+
+    .skin_register > section + section,
+    .skin_register section + section {
+        border-block-start-color: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.cabinet_slot, .cabinet_items > .cabinet_item) {
+            transition: none;
+        }
+    }
+}
+
+html[data-motion="off"][data-theme]:root body .app > .vault_scene.pastel_collection {
+    :is(.cabinet_slot, .cabinet_items > .cabinet_item) {
+        transition: none;
+    }
+}
+
+
+html[data-theme]:root body .app > .profile_station {
+    .passport_identity {
+        border: 0;
+        background: radial-gradient(ellipse at 49% 19%, color-mix(in srgb, var(--hall_signal) 29%, var(--studio_face)), transparent 70%), var(--studio_wash);
+        box-shadow: none;
+    }
+
+    .passport_commands .ui_button {
+        border-radius: 8px;
+        color: var(--studio_ink);
+        background-color: var(--studio_face);
+        transition: background-color var(--studio_slow), color var(--studio_slow);
+
+        &:hover:not(:disabled) {
+            background-color: var(--studio_focus);
+        }
+    }
+
+    .dossier_scores {
+        background: var(--studio_wash);
+        border-color: transparent;
+        border-radius: 11px;
+        box-shadow: none;
+    }
+
+    .passport_record_heading h2 {
+        color: var(--studio_ink);
+        font-weight: 830;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app > :is(.vault_scene,.profile_station) :is(.cabinet_slot,.cabinet_item,.passport_commands .ui_button) {
+        transition: none;
+    }
+}
+
+html[data-theme]:root body .app > :is(.conservatory_scene, .vault_scene, .profile_station) {
+    position: relative;
+    isolation: isolate;
+
+    > .studio_backdrop_trails {
+        opacity: .83;
+
+        > path {
+            animation-duration: 13s;
+            animation-delay: -2.1s;
+        }
+
+        > path + path { animation-delay: 4.4s; }
+    }
+}
+
+
+html[data-theme]:root body .app .conservatory_scene dialog.atelier_library_dialog[data-kind="collection"][open] {
+    --book_face: color-mix(in srgb, var(--hall_face) 87%, var(--hall_signal));
+    --book_selected: color-mix(in srgb, var(--hall_face) 66%, var(--hall_signal));
+    --book_motion: 195ms var(--hall_curve);
+    background: radial-gradient(ellipse 79% 56% at 46% 0%, var(--book_face), transparent 85%), var(--hall_bg);
+    border-radius: 13px;
+
+    .atelier_library_body {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--hall_signal) 68%, transparent) transparent;
+        background: transparent;
+    }
+
+    .skin_register {
+        column-gap: clamp(9px, 1.6vw, 16px);
+
+        > h3 {
+            color: var(--hall_signal);
+            letter-spacing: .02em;
+        }
+
+        > .ui_button {
+            border-radius: 7px;
+            background-color: var(--book_face);
+            box-shadow: inset 0 -1px color-mix(in srgb, var(--hall_signal) 16%, transparent);
+            transition: background-color var(--book_motion), box-shadow var(--book_motion);
+        }
+
+        > .ui_button[aria-pressed="true"] {
+            background-color: var(--book_selected);
+            box-shadow: inset 3px 0 var(--hall_signal);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            > .ui_button:hover:not([aria-pressed="true"]) {
+                background-color: color-mix(in srgb, var(--book_face) 81%, var(--hall_signal));
+                box-shadow: inset 0 -1px color-mix(in srgb, var(--hall_signal) 30%, transparent);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .skin_register > .ui_button { transition: none; }
+    }
+}
+
+
+html[data-theme]:root body .app > .vault_scene.pastel_collection .cabinet_display .cabinet_preview_orbit {
+    position: absolute;
+    inset: 3%;
+    inline-size: 94%;
+    block-size: 94%;
+    z-index: -1;
+    pointer-events: none;
+    color: color-mix(in srgb, var(--hall_signal) 48%, transparent);
+
+    > g {
+        transform-origin: center;
+        animation: cabinet_preview_revolve 42s linear infinite;
+    }
+
+    > g > circle:first-child {
+        stroke: currentColor;
+        stroke-width: .55;
+    }
+}
+
+@keyframes cabinet_preview_revolve {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme]:root body .app > .vault_scene.pastel_collection .cabinet_preview_orbit > g {
+        animation: none;
+    }
+}
+
+html[data-motion="off"][data-theme]:root body .app > .vault_scene.pastel_collection .cabinet_preview_orbit > g {
+    animation: none;
+}
+html[data-theme]:root body .app .conservatory_scene > dialog.skin_dialog.atelier_result_modal[open] {
+    --dialog_time: 180ms;
+    width: min(760px, calc(100vw - 24px));
+    max-height: min(88dvh, 680px);
+    margin: auto;
+    padding: clamp(12px, 2.3vw, 24px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(8px, 1.5dvh, 15px);
+    color: var(--studio_ink, var(--skin_ink));
+    background: var(--hall_face, var(--skin_surface));
+    box-shadow: 0 15px 50px #15233c64;
+    animation: atelier_result_in 180ms ease-out both;
+    overflow: hidden;
+
+    &::backdrop {
+        background: #17243cb8;
+    }
+
+    &[data-dismissing="true"] {
+        animation: atelier_result_out var(--dialog_time) ease-in both;
+    }
+
+    .atelier_result_body {
+        min-inline-size: 0;
+        min-block-size: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .atelier_result_grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: stretch;
+        gap: clamp(7px, 1.3vw, 12px);
+        padding: 2px;
+        margin: 0;
+        list-style: none;
+
+        &[data-single="true"] {
+            grid-template-columns: minmax(100px, 158px);
+            justify-content: center;
+        }
+
+        > li {
+            min-inline-size: 0;
+            display: grid;
+            justify-items: center;
+            align-content: start;
+            gap: 4px;
+            padding: 7px 5px;
+            border-radius: 7px;
+            background-color: color-mix(in srgb, var(--hall_face) 82%, var(--hall_signal));
+            text-align: center;
+        }
+
+        .atelier_art {
+            inline-size: min(100%, 105px);
+            block-size: auto;
+            max-inline-size: 100%;
+            max-block-size: none;
+            aspect-ratio: 1;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .atelier_art > img {
+            display: block;
+            inline-size: 100%;
+            block-size: 100%;
+            max-inline-size: 100%;
+            max-block-size: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        strong {
+            max-inline-size: 100%;
+            font-size: clamp(11px, 1.4vw, 14px);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        small {
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--skin_muted);
+        }
+    }
+
+    .atelier_result_footer {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 10px;
+        row-gap: 5px;
+        align-items: center;
+        justify-content: flex-end;
+
+        p {
+            margin: 0;
+            margin-inline-end: auto;
+            color: var(--skin_muted);
+            font-size: clamp(11px, 1.5vw, 14px);
+        }
+
+        > .ui_button {
+            min-block-size: 34px;
+            min-inline-size: 74px;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .atelier_result_grid:not([data-single="true"]) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 360px) {
+        .atelier_result_grid:not([data-single="true"]) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (orientation: landscape) and (max-height: 510px) {
+        .atelier_result_grid .atelier_art {
+            inline-size: min(100%, 65px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        --dialog_time: 0ms;
+        animation: none;
+    }
+}
+
+@keyframes atelier_result_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes atelier_result_out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+
+/* Keep the grid and title still until the workshop dialog has faded. */
+html[data-theme]:root body .app .conservatory_scene > dialog.skin_dialog:is([data-kind], .atelier_result_modal) {
+    transition: opacity var(--dialog_time) var(--dialog_ease);
+    transform: none;
+
+    &[open] {
+        animation: none;
+        transform: none;
+    }
+
+    &::backdrop {
+        transition: opacity var(--dialog_time) var(--dialog_ease);
+    }
+
+    &[open][data-dismissing="true"],
+    &[open][data-dismissing="true"]::backdrop {
+        animation: none;
+        opacity: 0;
+    }
+}

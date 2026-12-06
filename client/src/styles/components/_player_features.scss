@@ -1,668 +1,494 @@
-html[data-theme] body dialog.player_features_dialog {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    box-sizing: border-box;
-    width: min(440px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
-    overflow-y: auto;
-    padding: 24px;
-    border: 1px solid var(--theme_border);
-    border-radius: 16px;
-    background: var(--theme_panel);
-    color: var(--theme_text);
-    &::backdrop {
-        background: #10162b99;
-    }
-    &[open] {
-        display: grid;
-        gap: 12px;
-    }
-    input {
-        min-width: 0;
-        padding: 10px;
-        border: 1px solid var(--theme_border);
-        border-radius: 8px;
-        background: var(--theme_field);
-        color: var(--theme_text);
-    }
+.attendance_header_trigger svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
 }
-.player_features_summary {
+
+.medal_header,
+.attendance_header,
+.attendance_month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.medal_count,
+.medal_header small {
+    color: var(--muted);
+}
+
+dialog.attendance_reward_dialog.ui_stage_popup {
+    width: min(100% - 24px, 760px);
+    --stage_padding: clamp(10px, 2vw, 20px);
+}
+
+.attendance_header {
+    padding-block-end: 4px;
+    margin-block-end: 10px;
+}
+
+.attendance_header h2 {
+    font-size: clamp(20px, 4vw, 27px);
+}
+
+.attendance_header h2:focus {
+    outline: none;
+}
+
+.attendance_workspace {
     display: grid;
-    gap: 6px;
-    padding-block: 4px 8px;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    grid-template-columns: minmax(164px, .82fr) minmax(0, 1.4fr);
+    align-items: stretch;
+    gap: 10px;
+}
+
+.attendance_rewards,
+.attendance_calendar_panel {
+    min-inline-size: 0;
+    padding: clamp(8px, 1.5vw, 14px);
+    border: 1px solid #a9bde240;
+    border-radius: 10px;
+    background: #101a348c;
+}
+
+.attendance_rewards,
+.attendance_today_reward {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+}
+
+.attendance_today_reward > strong {
+    color: #f4d796;
+    font-size: clamp(20px, 3.6vw, 28px);
+}
+
+.attendance_today_reward > span,
+.attendance_bonus small,
+.attendance_reset,
+.attendance_month > span {
+    color: var(--stage_caption);
+    font-size: 12px;
+}
+
+.attendance_claim {
+    inline-size: 100%;
+}
+
+.attendance_bonus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding-block-start: 7px;
+    margin-block-start: 4px;
+    border-block-start: 1px solid #a9bde240;
+}
+
+.attendance_bonus_icon {
+    display: none;
+}
+
+.attendance_bonus small {
+    display: block;
+}
+
+.attendance_meter {
+    position: relative;
+    grid-column: 1 / -1;
+    block-size: 7px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #080e21;
+}
+
+.attendance_meter_fill,
+.attendance_meter_ticks {
+    position: absolute;
+    inset: 0;
+}
+
+.attendance_meter_fill {
+    inline-size: calc(100% * var(--attendance_fill));
+    background: linear-gradient(90deg, #8c9fee, #f0d799);
+    transition: inline-size var(--motion_time, 360ms) ease;
+}
+
+.attendance_meter_ticks {
+    background: repeating-linear-gradient(to right, transparent 0 calc(100% / 7 - 1px), #101930 0 calc(100% / 7));
+}
+
+.attendance_meter progress {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+}
+
+.attendance_month {
+    flex-wrap: wrap;
+    margin-block-end: 6px;
+}
+
+.attendance_month h3 {
+    font-size: 15px;
+}
+
+.feature_calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
     text-align: center;
 }
 
-html[data-theme] body dialog.player_features_dialog {
-    width: min(620px, calc(100vw - 24px));
-    padding: clamp(14px, 3vw, 28px);
-    h2, h3 { margin: 0; }
-    p { margin: 0; }
-    button {
-        font: inherit;
-        color: inherit;
-        background: color-mix(in srgb, var(--theme_panel) 82%, #8da7eb);
-        border: 1px solid var(--theme_border);
-        border-radius: 9px;
-        min-height: 40px;
-        cursor: pointer;
-        padding: 8px 12px;
-        box-shadow: none;
-        transform: none;
-        &:focus:not(:focus-visible) { outline: none; }
-        &:focus-visible { outline: 2px solid #91a9ed; }
-        &:disabled { cursor: default; opacity: .65; }
-        &[aria-pressed="true"], &.ui_primary_action { background: #5269a8; color: #fff; }
+.feature_calendar > small {
+    color: var(--stage_caption);
+    font-size: 11px;
+}
+
+.feature_day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: clamp(24px, 5.2dvh, 38px);
+    border-radius: 5px;
+    background: #33497472;
+    color: #e0e8ff;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.feature_day.is_missed {
+    background: #1c2740;
+    color: #b1bfdc;
+}
+
+.feature_day.is_today {
+    background: #425b89;
+    box-shadow: inset 0 0 0 1px #d9e3ff;
+}
+
+.attendance_day_mark {
+    color: #f4d796;
+}
+
+@media (max-width: 460px) {
+    .attendance_workspace {
+        grid-template-columns: minmax(0, 1fr);
     }
-    .feature_calendar, .feature_medals, .feature_tabs { display: grid; gap: 6px; }
-    .feature_calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
-    .feature_day { display: grid; gap: 3px; padding: 5px 0; border-radius: 7px; background: color-mix(in srgb, var(--theme_panel) 85%, #8da7eb); }
-    .feature_day.is_today { outline: 2px solid #91a9ed; }
-    .feature_day.is_done { background: #396c65; color: #fff; }
-    .feature_tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .feature_medals { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); max-height: 42dvh; overflow-y: auto; padding: 3px; }
-    button.feature_medal { display: grid; justify-items: center; gap: 6px; border-color: var(--medal_color); }
-    .feature_medal img { width: 58px; height: 58px; object-fit: contain; }
-    .feature_medal:disabled img { filter: grayscale(1); }
-    .feature_medal_symbol { font-size: 36px; color: var(--medal_color); }
-    .feature_medal small { font-size: 11px; }
 }
 
 
-/* Feature-only surfaces. No shared control overrides. */
-html[data-theme] body dialog.player_features_dialog:is(.medal_collection_dialog, .attendance_reward_dialog) {
-    --feature_surface: #202844;
-    --feature_card: #303b5c;
-    --feature_text: #f4f3ff;
-    --feature_muted: #b9c5df;
-    --feature_gold: #f1d395;
-    --feature_line: #7384ac66;
-    background: radial-gradient(ellipse at top left, #414970, var(--feature_surface) 65%);
-    color: var(--feature_text);
-    border: 1px solid var(--feature_line);
-    border-radius: 18px;
-    box-shadow: 0 24px 80px #10132988;
-    max-height: calc(100dvh - 24px);
-    overflow: auto;
-    padding: clamp(14px, 2.5vw, 26px);
+/* The title cabinet stays anchored while only the card catalogue scrolls. */
+html body dialog.medal_collection_dialog[open] {
+    --medal_pad: clamp(12px, 2.1vw, 26px);
+    --medal_gap: clamp(8px, 2dvh, 20px);
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(984px, calc(100vw - 26px));
+    height: min(695px, calc(100dvh - 24px));
+    max-width: none;
+    max-height: none;
+    min-height: 0;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 15px;
+    background: var(--nova_surface);
+    color: var(--nova_ink);
+    box-shadow: 0 20px 56px #07112147;
 
-    &[open] {
-        gap: 14px;
-    }
-
-    :is(.medal_header, .attendance_header, .attendance_month) {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    :is(.medal_header, .attendance_header) {
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--feature_line);
-        text-align: left;
-
-        small {
-            color: var(--feature_gold);
-            font-size: 10px;
-            letter-spacing: 2px;
-        }
-
-        h2 {
-            color: var(--feature_text);
-            font-size: 25px;
-            text-align: left;
-        }
-    }
-
-    button.feature_dismiss {
-        all: unset;
-        box-sizing: border-box;
+    .medal_header {
         display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 44px;
+        align-items: center;
+        gap: clamp(6px, 1.35vw, 15px);
+        padding: clamp(8px, 2dvh, 18px) clamp(9px, 1.5vw, 22px) clamp(7px, 1.7dvh, 14px) var(--medal_pad);
+    }
+
+    .medal_header h2 {
+        color: var(--nova_ink);
+        font-size: clamp(20px, 4.5dvh, 29px);
+        letter-spacing: -.035em;
+        outline: none;
+    }
+
+    .medal_header .ui_close_icon {
+        display: inline-grid;
         place-items: center;
-        width: 36px;
-        height: 36px;
-        flex: 0 0 36px;
-        color: var(--feature_muted);
-        cursor: pointer;
-
-        svg {
-            display: block;
-            width: 22px;
-            height: 22px;
-        }
-
-        &:hover {
-            color: var(--feature_text);
-        }
+        width: 44px;
+        height: 44px;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        color: var(--nova_ink);
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
 
-    button:focus-visible {
-        outline: 2px solid var(--feature_gold);
-        outline-offset: 2px;
+    .medal_header .ui_close_icon svg {
+        width: 25px;
+        height: 25px;
     }
 
-    button:is(.feature_dismiss, .feature_medal, .medal_equip, .medal_unequip, .attendance_claim), .feature_tabs button {
-        transform: none;
-        translate: none;
-        scale: none;
-        text-decoration: none;
-        &:active {
-            scale: none;
-        }
+    .medal_current {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 8px;
+        justify-content: center;
+        padding: 5px clamp(7px, 1.25vw, 13px);
+        border-radius: 6px;
+        background: var(--nova_bg);
+        font-size: clamp(10px, 2.65dvh, 13px);
+        line-height: 1.4;
     }
-}
 
-html[data-theme="light"] body dialog.player_features_dialog:is(.medal_collection_dialog, .attendance_reward_dialog) {
-    --feature_surface: #f6f3ff;
-    --feature_card: #e7e8f5;
-    --feature_text: #303650;
-    --feature_muted: #56617d;
-    --feature_gold: #876128;
-    --feature_line: #8793b65c;
-    background: radial-gradient(ellipse at top left, #e0dcf5, var(--feature_surface) 65%);
-}
-
-html[data-theme] body dialog.player_features_dialog.medal_collection_dialog {
-    width: min(880px, calc(100vw - 24px));
+    .medal_current > span {
+        color: var(--nova_dim);
+    }
 
     .medal_collection_layout {
         display: grid;
-        grid-template-columns: minmax(170px, 0.85fr) minmax(0, 2fr);
-        gap: 18px;
+        grid-template-columns: minmax(132px, .85fr) minmax(0, 2.1fr);
+        min-width: 0;
         min-height: 0;
+        padding-inline: var(--medal_pad);
+        gap: var(--medal_gap);
     }
 
     .medal_preview {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-rows: minmax(0, max-content) auto auto;
+        justify-items: center;
+        align-content: center;
         align-items: center;
-        justify-content: center;
-        gap: 10px;
-        padding: 20px 14px;
-        border: 1px solid var(--feature_line);
-        border-radius: 12px;
-        background: radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--medal_color) 32%, var(--feature_surface)), var(--feature_surface) 70%);
+        min-width: 0;
+        min-height: 0;
+        gap: clamp(7px, 1.5dvh, 14px);
+        padding: clamp(8px, 2dvh, 19px);
+        border-radius: 11px;
+        background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--medal_color) 19%, var(--nova_surface)), var(--nova_bg) 91%);
         text-align: center;
+    }
 
-        img {
-            width: min(152px, 100%);
-            aspect-ratio: 1;
-            object-fit: contain;
-        }
+    .medal_preview > img,
+    .medal_preview_symbol {
+        display: block;
+        width: min(100%, clamp(90px, 25dvh, 200px));
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 1;
+        object-fit: contain;
+    }
 
-        .is_locked {
-            filter: grayscale(1);
-        }
+    .medal_preview_symbol svg {
+        width: 100%;
+        height: 100%;
+    }
 
-        h3 {
-            color: var(--feature_text);
-            overflow-wrap: anywhere;
-        }
+    .medal_preview h3 {
+        font-size: clamp(15px, 3.2dvh, 22px);
+        line-height: 1.2;
+    }
 
-        p, small, .medal_preview_state {
-            color: var(--feature_muted);
-            font-size: 12px;
-        }
+    .medal_condition {
+        color: var(--nova_dim);
+        font-size: clamp(11px, 2.35dvh, 13px);
+        line-height: 1.35;
+    }
 
-        .medal_preview_symbol {
-            font-size: 72px;
-            color: var(--medal_color);
-        }
+    .medal_condition b {
+        color: var(--nova_ink);
+    }
 
-        button.medal_equip {
-            width: 100%;
-            min-height: 44px;
-            background: linear-gradient(110deg, #f8e9d0, var(--medal_color));
-            color: #25273b;
-            border: 1px solid #ffffff88;
-            border-radius: 6px;
-            box-shadow: inset 0 -3px 0 #25273b30;
-            font-weight: 800;
-        }
+    .medal_fan_name {
+        color: color-mix(in srgb, var(--medal_color) 32%, var(--nova_ink));
+        font-size: inherit;
+        line-height: inherit;
+    }
 
-        button.medal_unequip {
-            width: 100%;
-            min-height: 36px;
-            background: transparent;
-            color: var(--feature_muted);
-            border: 1px solid var(--feature_line);
-            border-radius: 6px;
-            box-shadow: none;
-            font-size: 12px;
-        }
+    .medal_fan_name .equipped_title_tag {
+        color: inherit;
+        font: inherit;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        text-shadow: none;
     }
 
     .medal_catalog {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
         min-width: 0;
-        gap: 10px;
+        min-height: 0;
+        gap: 7px;
     }
 
-    .feature_tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0;
-        border-bottom: 1px solid var(--feature_line);
-
-        button {
-            min-height: 42px;
-            border: 0;
-            border-bottom: 3px solid transparent;
-            border-radius: 0;
-            background: transparent;
-            box-shadow: none;
-            color: var(--feature_muted);
-
-            &[aria-pressed="true"] {
-                border-bottom-color: var(--feature_gold);
-                background: transparent;
-                color: var(--feature_gold);
-                font-weight: 800;
-            }
-        }
+    .medal_catalog_header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 9px;
+        padding-inline: 2px;
     }
 
     .medal_count {
-        text-align: right;
-        color: var(--feature_muted);
+        color: var(--nova_dim);
+        font-size: 12px;
+        font-weight: 620;
+        white-space: nowrap;
+    }
+
+    .feature_tabs {
+        display: flex;
+        gap: 5px;
+    }
+
+    .feature_tabs > button {
+        min-height: clamp(29px, 6dvh, 37px);
+        color: var(--nova_dim);
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .feature_tabs > button[aria-pressed="true"] {
+        color: var(--nova_ink);
+        background: var(--nova_soft);
+        box-shadow: none;
     }
 
     .feature_medals {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-        grid-auto-rows: max-content;
-        gap: 8px;
-        max-height: 49dvh;
-        overflow-y: auto;
         align-content: start;
-        padding: 3px;
-        scrollbar-color: #9ba9cc transparent;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(6px, 1.35dvh, 12px);
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+        scrollbar-color: var(--nova_dim) transparent;
+        padding: 2px 2px 7px;
     }
 
-    button.feature_medal {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        min-height: 128px;
-        height: auto;
-        padding: 12px 5px;
-        border: 1px solid transparent;
-        border-radius: 8px;
-        background: radial-gradient(ellipse at top, color-mix(in srgb, var(--medal_color) 22%, var(--feature_card)), var(--feature_card) 75%);
-        color: var(--feature_text);
-        box-shadow: none;
-        white-space: normal;
-
-        img {
-            width: 60px;
-            height: 60px;
-            object-fit: contain;
-        }
-
-        strong {
-            font-size: 12px;
-            line-height: 1.4;
-            overflow-wrap: anywhere;
-        }
-
-        small {
-            color: var(--feature_muted);
-            font-size: 10px;
-        }
-
-        &[aria-pressed="true"] {
-            border-color: var(--medal_color);
-            box-shadow: inset 0 0 0 1px var(--medal_color);
-            background: color-mix(in srgb, var(--medal_color) 25%, var(--feature_card));
-        }
-
-        &.is_locked {
-            background: var(--feature_card);
-            img {
-                filter: grayscale(1);
-            }
-            .feature_medal_symbol {
-                opacity: .45;
-            }
-        }
+    .feature_medals:focus-visible {
+        outline: none;
+        outline-offset: -2px;
     }
 
-    @media (max-width: 600px) {
-        .medal_collection_layout {
-            grid-template-columns: minmax(0, 1fr);
-        }
-        .medal_preview img {
-            width: 84px;
-        }
-        .feature_medals {
-            max-height: 38dvh;
-        }
-    }
-}
-
-html[data-theme] body dialog.player_features_dialog.attendance_reward_dialog {
-    width: min(570px, calc(100vw - 24px));
-
-    .attendance_bonus {
+    .feature_medals .feature_medal {
+        position: relative;
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-content: center;
+        justify-items: center;
+        min-width: 0;
+        min-height: clamp(98px, 20dvh, 145px);
+        padding: clamp(8px, 1.35dvh, 13px) clamp(5px, .7vw, 9px);
+        gap: clamp(3px, .9dvh, 7px);
+        border: 0;
+        border-radius: 9px;
+        background: var(--nova_bg);
+        color: var(--nova_ink);
+        box-shadow: none;
+        text-align: center;
+        font-size: clamp(11px, 2.5dvh, 14px);
+        line-height: 1.23;
+        white-space: normal;
+    }
+
+    .feature_medals .feature_medal[aria-pressed="true"] {
+        background: color-mix(in srgb, var(--medal_color) 19%, var(--nova_soft));
+        box-shadow: inset 0 -2px var(--nova_accent);
+    }
+
+    .feature_medal > img,
+    .feature_medal_symbol {
+        display: block;
+        width: clamp(34px, 8.8dvh, 61px);
+        height: clamp(34px, 8.8dvh, 61px);
+        object-fit: contain;
+    }
+
+    .feature_medal > strong {
+        font-weight: 720;
+        overflow-wrap: anywhere;
+    }
+
+    .feature_medal small {
+        color: var(--nova_dim);
+        font-size: .88em;
+    }
+
+    .feature_medal.is_locked > img,
+    .medal_preview > img.is_locked {
+        opacity: .5;
+    }
+
+    .medal_equipped_mark {
+        position: absolute;
+        inset: 5px 7px auto auto;
+        color: var(--nova_accent);
+        font-weight: 800;
+    }
+
+    .medal_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
         align-items: center;
-        gap: 8px 12px;
-        padding: 14px;
-        border: 1px solid #d3b57877;
-        border-radius: 10px;
-        background: linear-gradient(110deg, color-mix(in srgb, #b78b48 25%, var(--feature_card)), var(--feature_card));
-
-        small, strong {
-            display: block;
-        }
-        strong, b, .attendance_bonus_icon {
-            color: var(--feature_gold);
-        }
-        strong {
-            font-size: 22px;
-        }
-        progress {
-            grid-column: 1 / -1;
-            width: 100%;
-            height: 6px;
-            accent-color: #d4b16b;
-        }
+        justify-content: flex-end;
+        padding: clamp(7px, 1.65dvh, 15px) var(--medal_pad);
     }
 
-    .attendance_bonus_icon {
-        font-size: 34px;
-    }
-
-    .attendance_month span, .attendance_reset {
-        color: var(--feature_muted);
+    .medal_actions p {
+        margin-inline-end: auto;
+        color: var(--nova_danger);
         font-size: 12px;
     }
 
-    .feature_calendar {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 5px;
-        text-align: center;
-    }
-
-    .feature_day {
-        display: grid;
-        align-content: center;
-        min-width: 0;
-        min-height: 62px;
-        gap: 2px;
-        padding: 5px 1px;
-        border: 1px solid transparent;
-        border-radius: 6px;
-        background: var(--feature_card);
-        color: var(--feature_muted);
-
-        small {
-            font-size: clamp(9px, 2vw, 12px);
-            line-height: 1.3;
-        }
-        strong {
-            color: var(--feature_gold);
-            font-size: 23px;
-            line-height: 1.1;
-        }
-        &.is_today {
-            outline: none;
-            border-color: #e2bd73;
-            background: color-mix(in srgb, #c4a05e 28%, var(--feature_card));
-            color: var(--feature_text);
-        }
-        &.is_missed {
-            opacity: .5;
-        }
-        &.is_done {
-            background: #28675c;
-            color: #f1fff7;
-            strong {
-                color: #a5f1d0;
-            }
-        }
-    }
-
-    button.attendance_claim {
-        min-height: 48px;
-        border: 1px solid #f9e4ae;
-        border-radius: 7px;
-        background: linear-gradient(110deg, #f7e5b2, #d8ac62);
-        color: #392c25;
-        box-shadow: inset 0 -4px 0 #88623855;
-        font-weight: 800;
-        &:hover:not(:disabled) {
-            filter: brightness(1.08);
-        }
-        &:disabled {
-            opacity: .65;
-        }
-    }
-
-    .attendance_reset {
-        text-align: center;
-    }
-}
-
-// Dedicated feature layout; dialogs are mounted outside .app.
-html[data-theme] body > dialog.player_features_dialog:is(.medal_collection_dialog, .attendance_reward_dialog) {
-    --feature_bevel: #ffffff26;
-    --feature_depth: #10162b55;
-    padding: clamp(16px, 2.4vw, 30px);
-    gap: 18px;
-    :is(.medal_header, .attendance_header) {
-        padding-bottom: 16px;
-        h2 { margin-top: 4px; line-height: 1.2; }
-    }
-    button.feature_dismiss {
-        border: 0;
-        background: transparent;
-        box-shadow: none;
-        border-radius: 0;
-        padding: 0;
-        min-height: 0;
-        &:hover { background: transparent; opacity: .7; }
-    }
-    button:is(.medal_equip, .attendance_claim) {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 50px;
-        padding: 12px 16px;
+    .medal_actions > button {
+        min-width: clamp(88px, 14vw, 132px);
+        min-height: clamp(36px, 6dvh, 44px);
+        padding: 5px 12px;
         border-radius: 8px;
-        box-shadow: inset 0 1px 0 #ffffff90, inset 0 -4px 0 #392c5038, 0 4px 8px var(--feature_depth);
-        &:hover:not(:disabled) { filter: brightness(1.08); }
-        &:active:not(:disabled) { box-shadow: inset 0 2px 5px var(--feature_depth); }
+        font-size: clamp(12px, 2.9dvh, 14px);
     }
-    button:focus:not(:focus-visible) { outline: none; }
-}
-html[data-theme] body > dialog.medal_collection_dialog.player_features_dialog {
-    width: min(940px, calc(100vw - 24px));
-    .medal_collection_layout { grid-template-columns: minmax(200px, .85fr) minmax(0, 2fr); gap: 24px; }
-    .medal_preview {
-        justify-content: flex-start;
-        gap: 12px;
-        padding: 24px 18px 18px;
-        min-width: 0;
-        > small { letter-spacing: 1.8px; }
-        > img, .medal_preview_symbol { margin-block: 16px 8px; }
-        h3 { font-size: 20px; }
-        .medal_preview_state { padding: 4px 12px; border-radius: 20px; border: 1px solid var(--feature_line); }
+
+    .medal_actions .medal_unequip:not(:disabled) {
+        background: var(--nova_bg);
+        color: var(--nova_ink);
     }
-    .medal_actions { display: grid; gap: 8px; width: 100%; margin-top: auto; padding-top: 20px; }
-    .medal_actions button.medal_unequip { min-height: 38px; border: 0; background: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
-    .medal_catalog { gap: 12px; }
-    .feature_tabs { gap: 12px; border-bottom: 1px solid var(--feature_line); }
-    .feature_tabs button {
-        position: relative;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        min-height: 44px;
-        &[aria-pressed="true"] { background: transparent; color: var(--feature_gold); }
-        &[aria-pressed="true"]::after { content: ""; position: absolute; bottom: 0; left: 20%; right: 20%; height: 3px; border-radius: 3px; background: var(--feature_gold); }
-    }
-    .feature_medals { gap: 12px; padding: 4px 8px 8px 4px; max-height: min(55dvh, 490px); scrollbar-width: thin; }
-    button.feature_medal {
-        position: relative;
-        min-height: 140px;
-        padding: 14px 8px;
-        gap: 8px;
-        border: 1px solid var(--feature_line);
-        box-shadow: inset 0 1px 0 var(--feature_bevel), 0 3px 0 var(--feature_depth);
-        img { width: 64px; height: 64px; }
-        &:hover { border-color: var(--medal_color); }
-        &[aria-pressed="true"] { border-color: var(--medal_color); box-shadow: inset 0 0 0 1px var(--medal_color), 0 3px 0 var(--feature_depth); }
-        &.is_locked { background: transparent; border-style: dashed; }
-        .medal_equipped_mark { position: absolute; top: 8px; right: 8px; color: var(--feature_gold); }
-    }
-    @media (max-width: 600px) {
-        .medal_collection_layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-        .medal_preview { padding: 14px; gap: 8px; }
-        .medal_preview > img { width: 80px; margin: 0; }
-        .medal_actions { padding-top: 8px; }
-        .feature_medals { max-height: 40dvh; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        button.feature_medal { min-height: 116px; padding: 8px 4px; }
-    }
-}
-html[data-theme] body > dialog.attendance_reward_dialog.player_features_dialog {
-    .attendance_bonus { padding: 16px; gap: 10px 14px; }
-    .feature_calendar { gap: 7px; }
-    .feature_day { min-height: clamp(48px, 8dvh, 72px); gap: 4px; box-shadow: inset 0 1px 0 var(--feature_bevel); }
-    .feature_day.is_today { box-shadow: inset 0 0 0 1px var(--feature_gold); }
-    .feature_day.is_missed { box-shadow: none; }
-    @media (max-width: 480px) { .feature_calendar { gap: 4px; } }
-}
-html[data-theme] body .app .lobby.lobby_news_v2 > .lobby_header > button.lobby_news_button.attendance_header_trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    white-space: nowrap;
-    > svg { display: block; width: 18px; height: 18px; flex: 0 0 18px; visibility: visible; opacity: 1; }
 }
 
-// Feature-only sizing and depth. Keep shared controls unchanged.
-html[data-theme] body > dialog.medal_collection_dialog.player_features_dialog {
-    height: min(720px, calc(100dvh - 24px));
-    grid-template-rows: auto minmax(0, 1fr);
-    .medal_collection_layout {
-        height: 100%;
-        min-height: 0;
-        align-items: stretch;
-    }
-    .medal_preview {
-        min-height: 0;
-        overflow-y: auto;
-        > img, .medal_preview_symbol {
-            flex: 0 0 152px;
-            width: min(152px, 100%);
-            height: 152px;
-            display: grid;
-            place-items: center;
-        }
-    }
-    .medal_catalog {
-        min-height: 0;
-    }
-    .feature_tabs, .medal_count {
-        flex: 0 0 auto;
-    }
-    .feature_medals {
-        flex: 1 1 0;
-        min-height: 0;
-        max-height: none;
-        align-content: start;
-        overflow-y: auto;
-        scrollbar-gutter: stable;
-    }
-    .feature_tabs button:focus-visible {
-        outline: none;
-        color: var(--feature_gold);
-        text-decoration: underline;
-        text-underline-offset: 5px;
-    }
-    @media (max-width: 600px) {
-        .medal_collection_layout {
-            grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-        }
-        .medal_preview > img, .medal_preview_symbol {
-            flex-basis: 80px;
-            width: 80px;
-            height: 80px;
-        }
+@media (hover: hover) and (pointer: fine) {
+    html body dialog.medal_collection_dialog[open] .feature_medals .feature_medal:not([aria-pressed="true"]):hover {
+        background: var(--nova_soft);
     }
 }
-html[data-theme] body > dialog.player_features_dialog:is(.medal_collection_dialog, .attendance_reward_dialog) {
-    button.feature_dismiss {
-        width: 32px;
-        height: 32px;
-        flex: 0 0 32px;
-        outline: none;
-        &:focus-visible {
-            outline: none;
-            color: var(--feature_gold);
-        }
+
+@media (max-width: 735px) {
+    html body dialog.medal_collection_dialog[open] .feature_medals {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
-html[data-theme] body > dialog.attendance_reward_dialog.player_features_dialog {
-    .attendance_bonus {
-        background: linear-gradient(155deg, color-mix(in srgb, var(--feature_card) 72%, #d4b16b), var(--feature_card) 85%);
-        box-shadow: inset 0 1px 0 #ffffff38, inset 0 -4px 0 #10162b38, 0 4px 8px #10162b30;
-        progress {
-            appearance: none;
-            border: 0;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #10162b44;
-            box-shadow: inset 0 2px 3px #10162b44;
-            &::-webkit-progress-bar { background: transparent; }
-            &::-webkit-progress-value { background: linear-gradient(#f8e5b2, #c49a50); }
-            &::-moz-progress-bar { background: linear-gradient(#f8e5b2, #c49a50); }
-        }
-    }
-    .feature_day:not(.is_missed) {
-        background-image: linear-gradient(155deg, #ffffff12, transparent 65%, #10162b18);
-        box-shadow: inset 0 1px 0 #ffffff25, inset 0 -3px 0 #10162b38, 0 2px 3px #10162b30;
-    }
-    .feature_day.is_today {
-        box-shadow: inset 0 0 0 1px var(--feature_gold), inset 0 -3px 0 #10162b38, 0 2px 4px #10162b40;
+
+@media (max-width: 510px) {
+    html body dialog.medal_collection_dialog[open] .feature_medals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-html[data-theme] body .app .mypage .mypage_name_line > button[aria-label="상태 메시지 수정"] {
-    display: inline-grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    min-width: 0;
-    min-height: 0;
-    flex: 0 0 28px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    outline: none;
-    &:hover, &:active, &:focus-visible {
-        border: 0;
-        background: transparent;
-        box-shadow: none;
-        outline: none;
-        color: var(--theme_text);
-    }
-    &:focus-visible { filter: brightness(1.3); }
-    svg {
-        display: block;
-        width: 16px;
-        height: 16px;
-    }
+
+.profile_status_input {
+    width: 100%;
 }

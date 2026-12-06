@@ -1,0 +1,778 @@
+@use "../abstracts/button_feedback" as *;
+.nova_result {
+    --result_background: var(--nova_bg, #e9eafa);
+    --result_surface: var(--nova_surface, #f8f8ff);
+    --result_soft: var(--nova_soft, #e5e8fa);
+    --result_ink: var(--nova_ink, #211d3a);
+    --result_dim: var(--nova_dim, #584e72);
+    --result_accent: var(--nova_accent, #6251a7);
+    --result_gold: var(--nova_gold, #866131);
+    --result_danger: var(--nova_danger, #9d395a);
+    --result_gain: #2a735c;
+    --result_line: color-mix(in srgb, var(--result_dim), transparent 82%);
+    --result_pad: clamp(12px, 3dvh, 30px);
+    position: fixed;
+    z-index: 2100;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: #100c24a6;
+    backdrop-filter: blur(8px);
+    color: var(--result_ink);
+}
+
+:root[data-theme="dark"] .nova_result {
+    --result_background: var(--nova_bg, #171629);
+    --result_surface: var(--nova_surface, #201e36);
+    --result_soft: var(--nova_soft, #302b4b);
+    --result_ink: var(--nova_ink, #faf2ff);
+    --result_dim: var(--nova_dim, #bdb0d4);
+    --result_accent: var(--nova_accent, #d1c0ff);
+    --result_gold: var(--nova_gold, #f7d08d);
+    --result_danger: var(--nova_danger, #f2a5ad);
+    --result_gain: #99dfc0;
+}
+
+.nova_result_frame {
+    display: grid;
+    grid-template-columns: minmax(168px, .64fr) minmax(0, 1.36fr);
+    inline-size: min(100%, 1160px);
+    block-size: min(100%, 700px);
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--result_surface);
+    border-radius: 14px;
+    outline: 0;
+    animation: nova_result_in 340ms ease-out both;
+}
+
+.nova_result_hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: var(--result_pad);
+    background:
+        radial-gradient(ellipse at 54% 52%, color-mix(in srgb, var(--result_accent), transparent 65%) 0, transparent 68%),
+        linear-gradient(135deg, var(--result_background), var(--result_soft));
+}
+
+.nova_result_hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 24% 9% 11%;
+    content: "";
+    opacity: .45;
+    background: radial-gradient(ellipse at center, transparent 59%, var(--result_line) 60%, transparent 61%);
+    pointer-events: none;
+}
+
+.nova_result_title {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .18em;
+    z-index: 1;
+}
+
+.nova_result_title > p {
+    color: var(--result_accent);
+    font-size: clamp(9px, 1.65dvh, 13px);
+    font-weight: 850;
+    letter-spacing: .18em;
+}
+
+.nova_result_title > h2 {
+    margin: 0;
+    color: var(--result_ink);
+    font-size: clamp(27px, min(4vw, 7dvh), 62px);
+    font-weight: 900;
+    letter-spacing: -.05em;
+    line-height: 1.08;
+}
+
+.nova_result_title > span,
+.nova_result_caption > span {
+    color: var(--result_dim);
+    font-size: clamp(10px, 2.35dvh, 17px);
+    font-weight: 650;
+}
+
+.nova_result_hero > .winner_art {
+    position: relative;
+    place-self: stretch;
+    min-block-size: 0;
+    min-inline-size: 0;
+    margin: 4px 0;
+    overflow: hidden;
+}
+
+.nova_result_hero .winner_art_image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    animation: nova_result_in 480ms 40ms ease-out both;
+}
+
+.nova_result_caption {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35em .65em;
+    color: var(--result_ink);
+    font-size: clamp(13px, 3dvh, 24px);
+    min-inline-size: 0;
+}
+
+.nova_result_caption > span {
+    color: var(--result_gold);
+}
+
+.nova_result_star {
+    place-self: center;
+    color: var(--result_accent);
+    opacity: .35;
+    font-size: clamp(54px, 19dvh, 160px);
+    line-height: 1;
+}
+
+.nova_result_ledger {
+    grid-column: 2;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.nova_result_scroll {
+    display: grid;
+    gap: clamp(10px, 2.6dvh, 24px);
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--result_accent), transparent 30%) transparent;
+    padding: var(--result_pad);
+    align-content: safe center;
+    outline-offset: -4px;
+}
+
+.nova_result[data-result="round"] .nova_result_scroll {
+    align-content: start;
+    gap: clamp(9px, 1.6dvh, 15px);
+    padding-block: clamp(10px, 2.25dvh, 22px);
+}
+
+.nova_result[data-result="round"] .nova_result_heading {
+    padding-block-end: clamp(4px, .85dvh, 8px);
+}
+
+.nova_result_heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-block-end: clamp(4px, 1.3dvh, 12px);
+}
+
+.nova_result[data-result="match"] .nova_result_heading {
+    padding-block-end: 0;
+}
+
+.nova_result_heading > h3 {
+    color: var(--result_ink);
+    font-size: clamp(15px, 3.25dvh, 26px);
+}
+
+.nova_result_heading > span,
+.nova_result_footer > small,
+.nova_result_ready > span {
+    color: var(--result_dim);
+    font-size: clamp(10px, 2.15dvh, 14px);
+}
+
+.nova_result_rankings {
+    list-style: none;
+    display: grid;
+    padding: 0;
+    margin: 0;
+}
+
+.nova_result_rankings > li {
+    display: grid;
+    grid-template-columns: 2.2em 2.1em minmax(0, 1fr) 3.55em 3.35em;
+    align-items: center;
+    gap: clamp(5px, 1vw, 15px);
+    min-inline-size: 0;
+    padding: clamp(5px, 1.1dvh, 12px) clamp(5px, 1.5vw, 14px);
+    border-block-end: 1px solid var(--result_line);
+    font-size: clamp(13px, 2.75dvh, 21px);
+}
+
+.nova_result_rankings > li[data-winner="true"],
+.nova_result .game_result_score_player.is_winner {
+    background: color-mix(in srgb, var(--result_gold) 11%, transparent);
+}
+
+.nova_result_rank {
+    color: var(--result_accent);
+    font-size: 1.18em;
+}
+
+.nova_result_rankings > li[data-winner="true"] .nova_result_rank {
+    color: var(--result_gold);
+}
+
+.nova_result_rank > small {
+    font-size: .58em;
+    margin-inline-start: .12em;
+}
+
+.nova_result_avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    color: var(--result_ink);
+    background: var(--result_soft);
+    font-size: .63em;
+    font-weight: 800;
+}
+
+.nova_result_avatar > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nova_result_name {
+    display: flex;
+    align-items: baseline;
+    gap: .4em;
+    min-inline-size: 0;
+}
+
+.nova_result_name > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nova_result_name > small {
+    color: var(--result_accent);
+    flex: none;
+    font-size: .65em;
+}
+
+.nova_result_number,
+.nova_result_change {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.nova_result_change {
+    font-size: .73em;
+    color: var(--result_dim);
+}
+
+.nova_result_change[data-direction="1"],
+.nova_result .game_result_score_change.is_positive {
+    color: var(--result_gain);
+}
+
+.nova_result_change[data-direction="-1"],
+.nova_result .game_result_score_change.is_negative {
+    color: var(--result_danger);
+}
+
+.nova_result_note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25em .75em;
+    padding: .65em .8em;
+    background: var(--result_soft);
+    color: var(--result_dim);
+    font-size: clamp(11px, 2.35dvh, 15px);
+}
+
+.nova_result_note > strong {
+    color: var(--result_ink);
+}
+
+.nova_result_footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: clamp(8px, 1.55dvh, 15px) var(--result_pad);
+    border-block-start: 1px solid var(--result_line);
+    background: var(--result_surface);
+}
+
+.nova_result_footer > div,
+.nova_result_ready > span {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 12px);
+}
+
+.nova_result_ready_dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.nova_result_ready_dots > i {
+    display: block;
+    background: var(--result_soft);
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+}
+
+.nova_result_ready_dots > i[data-ready="true"] {
+    background: var(--result_gain);
+}
+
+.nova_result_footer .ui_button {
+    min-inline-size: 0;
+    min-block-size: clamp(32px, 5.2dvh, 42px);
+    max-inline-size: 100%;
+    font-size: clamp(11px, 2.45dvh, 15px);
+    padding: .35em .85em;
+}
+
+html body .nova_result .nova_result_footer .ui_button.ui_button_primary {
+    border-color: transparent;
+    background: var(--nova_sky_face, #a3d7ed);
+    color: var(--nova_sky_ink, #132d47);
+    box-shadow: inset 0 1px #eaf8ffbe, inset 0 -3px var(--nova_sky_edge, #5b95b4);
+}
+
+.nova_result_round_detail {
+    min-inline-size: 0;
+}
+
+.nova_result .game_result_winner,
+.nova_result .game_result_draw,
+.nova_result .game_result_draw_player {
+    min-inline-size: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    gap: 7px;
+}
+
+.nova_result .game_result_winner + .game_result_winner,
+.nova_result .game_result_draw_player + .game_result_draw_player {
+    margin-block-start: 8px;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--result_line);
+}
+
+.nova_result .game_result_hand_layout {
+    display: grid;
+    gap: 5px;
+    min-inline-size: 0;
+}
+
+.nova_result :is(.game_result_hand, .game_result_concealed, .game_result_melds, .game_result_dora, .game_result_dora_tiles, .game_draw_waits) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2px, .4vw, 5px);
+    min-inline-size: 0;
+}
+
+.nova_result :is(.game_result_concealed, .game_result_melds, .game_result_dora_tiles, .game_draw_waits) .mahjong_tile {
+    inline-size: clamp(15px, 2.4vw, 34px);
+    block-size: clamp(21px, 3.1vw, 44px);
+    border-bottom-width: 3px;
+}
+
+.nova_result .game_result_hand {
+    padding-block: 3px;
+}
+
+.nova_result .game_result_dora {
+    gap: 6px 16px;
+}
+
+.nova_result .game_result_dora_group {
+    gap: 4px;
+}
+
+.nova_result .game_result_yaku {
+    gap: 0 12px;
+}
+
+.nova_result .game_result_yaku_item {
+    padding: clamp(2px, .45dvh, 4px) 0;
+    border-block-end: 1px solid var(--result_line);
+}
+
+.nova_result .game_result_total {
+    flex-wrap: wrap;
+    gap: 8px;
+    border-color: var(--result_line);
+    padding-block-start: 7px;
+}
+
+.nova_result .game_result_total > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+
+.nova_result .game_result_total > span,
+.nova_result .game_result_points_inline > strong,
+.nova_result .game_result_yaku_item > strong {
+    color: var(--result_accent);
+}
+
+.nova_result :is(.game_result_dora_group > span, .game_result_winning_tile, .game_result_score_detail, .game_result_points_bonus, .game_draw_waits, .game_draw_status) {
+    color: var(--result_dim);
+}
+
+.nova_result :is(.game_result_yaku_item > span, .game_result_draw_heading > strong, .game_result_winner_heading strong, .game_result_score_player > strong) {
+    color: var(--result_ink);
+}
+
+.nova_result .game_result_scores {
+    gap: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.nova_result .game_result_score_player {
+    grid-template-columns: 1.6em minmax(0, 1fr) 4em minmax(7ch, max-content);
+    gap: 4px 10px;
+    min-inline-size: 0;
+    border-radius: 0;
+    border-block-end: 1px solid var(--result_line);
+    background: transparent;
+    padding: clamp(3px, .8dvh, 8px) 5px;
+    font-size: clamp(12px, 2.8dvh, 19px);
+    font-variant-numeric: tabular-nums;
+}
+
+.nova_result .game_result_score_player > span:first-child {
+    inline-size: 1.45em;
+    block-size: 1.45em;
+    color: var(--result_accent);
+    background: var(--result_soft);
+    font-size: .9em;
+}
+
+.nova_result .game_result_score_player > strong,
+.nova_result .game_result_score_player > strong:last-child {
+    font-size: 1em;
+}
+
+.nova_result .game_result_score_player > strong:last-child {
+    overflow: visible;
+}
+
+.nova_result .game_result_score_change {
+    color: var(--result_dim);
+    font-size: .85em;
+}
+
+@media (orientation: landscape) and (max-height: 450px) {
+    .nova_result_frame {
+        grid-template-columns: minmax(130px, .53fr) minmax(0, 1.47fr);
+    }
+
+    .nova_result {
+        --result_pad: 10px;
+    }
+
+    .nova_result[data-result="round"] .nova_result_scroll {
+        gap: 7px;
+    }
+
+    .nova_result .game_result_yaku_item {
+        padding-block: 2px;
+    }
+
+    .nova_result .game_result_total {
+        padding-block-start: 3px;
+    }
+
+    .nova_result .game_result_total > span,
+    .nova_result .game_result_points_inline > strong {
+        font-size: 13px;
+    }
+
+    .nova_result .game_result_score_player {
+        padding-block: 3px;
+    }
+
+    .nova_result_rankings > li {
+        grid-template-columns: 1.6em 1.7em minmax(0, 1fr) 3.55em 3.35em;
+    }
+}
+
+@media (max-width: 620px) and (orientation: portrait) {
+    .nova_result_frame {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(120px, 32%) minmax(0, 1fr);
+    }
+
+    .nova_result_hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .65fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .nova_result_hero > :is(.winner_art, .nova_result_star) {
+        grid-column: 2;
+        grid-row: 1 / -1;
+    }
+
+    .nova_result_caption {
+        align-self: end;
+    }
+
+    .nova_result_ledger {
+        grid-column: 1;
+    }
+}
+
+@keyframes nova_result_in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova_result :is(.nova_result_frame, .winner_art_image, .ui_button) {
+        animation: none;
+        transition: none;
+    }
+}
+
+:root[data-motion="off"] .nova_result :is(.nova_result_frame, .winner_art_image) {
+    animation: none;
+    transition: none;
+}
+
+.nova_result :is(.nova_result_rankings > li, .nova_result_footer, .game_result_yaku > div, .game_result_yaku_list > div, .game_result_scoring, .game_result_score_player, .game_result_score_rows) {
+    border: 0;
+}
+html body .nova_result .nova_result_footer .ui_button.ui_button_primary {
+    min-block-size: clamp(29px, 4.7dvh, 38px);
+    padding-block: 4px;
+}
+
+.nova_result :is(.game_result_yaku_item, .game_result_total, .game_result_scores, .game_result_breakdown, .game_result_score_player) {
+    border: 0;
+}
+html body .nova_result .nova_result_footer .ui_button {
+    min-height: clamp(29px,4.7dvh,38px);
+    height: auto;
+}
+
+html[data-theme]:root body .nova_result .nova_result_footer .ui_button {
+    @include stable_button_feedback(
+        color-mix(in srgb, var(--hall_face) 65%, var(--hall_signal)),
+        color-mix(in srgb, var(--hall_face) 53%, var(--hall_signal)),
+        var(--hall_signal)
+    );
+
+    &:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+        color: var(--hall_ink);
+        transform: none;
+        filter: none;
+    }
+}
+
+html[data-theme]:root body .nova_result .nova_result_footer .ui_button.arena_next_round {
+    @include stable_button_feedback(
+        color-mix(in srgb, var(--hall_face) 47%, var(--hall_signal)),
+        color-mix(in srgb, var(--hall_face) 39%, var(--hall_signal)),
+        var(--hall_signal)
+    );
+
+    > span {
+        display: inline-block;
+        transition: translate 180ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        &:hover:not(:disabled, [aria-disabled="true"]) > span {
+            translate: 2px 0;
+        }
+    }
+}
+
+
+// A round win keeps the ledger intact and gives the winning character the stage.
+.nova_result[data-result="round"] .nova_result_hero[data-art="true"] {
+    background:
+        radial-gradient(ellipse at 50% 52%, color-mix(in srgb, var(--result_accent) 35%, transparent), transparent 63%),
+        linear-gradient(155deg, var(--result_surface), var(--result_soft));
+
+    &::before {
+        background: none;
+    }
+
+    > .winner_art {
+        margin: 0 calc(var(--result_pad) * -.65);
+    }
+
+    .winner_art_image {
+        box-sizing: border-box;
+        padding-block: clamp(2px, .7dvh, 7px);
+        object-fit: contain;
+        object-position: center bottom;
+        scale: none;
+    }
+
+    > .nova_result_caption {
+        align-self: end;
+        z-index: 1;
+    }
+}
+
+html[data-theme]:root body .nova_result[data-result="round"] .nova_result_footer .nova_result_ready > .ui_button.arena_next_round {
+    transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+
+    &:not(:disabled, [aria-disabled="true"]) {
+        background-color: color-mix(in srgb, var(--hall_face) 73%, var(--hall_signal));
+        background-image: none;
+        color: var(--hall_ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled, [aria-disabled="true"]) {
+            background-color: color-mix(in srgb, var(--hall_face) 40%, var(--hall_signal));
+            color: var(--hall_ink);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_signal) 68%, var(--hall_ink));
+            transform: none;
+            translate: none;
+            filter: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        > span {
+            transition: none;
+        }
+    }
+}
+
+
+/* Round results share the match HUD palette, not its layout. */
+html[data-theme]:root body .nova_result[data-result="round"] {
+    --result_surface: var(--hall_bg, var(--nova_surface));
+    --result_soft: var(--hall_face, var(--nova_soft));
+    --result_accent: var(--hall_signal, var(--nova_accent));
+    --result_ink: var(--hall_ink, var(--nova_ink));
+    --result_dim: var(--hall_dim, var(--nova_dim));
+    --round_ledger_face: color-mix(in srgb, var(--result_soft) 86%, var(--result_accent));
+    --round_number_face: color-mix(in srgb, var(--result_soft) 93%, var(--result_accent));
+
+    .nova_result_hero {
+        background: radial-gradient(ellipse at 48% 62%, color-mix(in srgb, var(--result_accent) 28%, transparent), transparent 64%), var(--result_surface);
+    }
+
+    .nova_result_title > p {
+        color: var(--result_dim);
+        letter-spacing: .09em;
+    }
+
+    .nova_result_scroll {
+        gap: clamp(6px, 1.45dvh, 13px);
+
+        > section {
+            padding: clamp(7px, 1.55dvh, 14px);
+            border-radius: 8px;
+            background-color: var(--round_number_face);
+        }
+    }
+
+    .nova_result_heading > h3 {
+        font-size: clamp(15px, 2.9dvh, 23px);
+    }
+
+    .game_result_score_player {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nova_result_footer {
+        gap: clamp(6px, 1.3vw, 15px);
+        border-block-start: 0;
+        background: var(--round_ledger_face);
+    }
+
+    .nova_result_ready {
+        min-width: 0;
+        gap: clamp(5px, 1.3vw, 16px);
+
+        > span {
+            min-width: 0;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .nova_result_ready_dots > i {
+        box-shadow: inset 0 0 0 1px var(--result_dim);
+        &[data-ready="true"] {
+            box-shadow: none;
+        }
+    }
+
+    .nova_result_footer .nova_result_ready > .ui_button.arena_next_round {
+        --core_button_duration: 230ms;
+        min-inline-size: clamp(108px, 15vw, 160px);
+        min-block-size: clamp(34px, 5.5dvh, 48px);
+        border-radius: 7px;
+        letter-spacing: -.02em;
+        transform: none;
+        translate: none;
+        scale: none;
+
+        &:not(:disabled, [aria-disabled="true"]) {
+            background: var(--hall_play);
+            color: var(--hall_play_ink);
+            box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 31%, transparent);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover:not(:disabled, [aria-disabled="true"]) {
+                background-color: var(--hall_play_high);
+                color: var(--hall_play_ink);
+                box-shadow: inset 0 -2px color-mix(in srgb, var(--hall_play_ink) 48%, transparent), 0 3px 10px #15243c35;
+                transform: none;
+                translate: none;
+                filter: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            --core_button_duration: 0ms;
+            transition: none;
+        }
+    }
+}
+
+@media (orientation: portrait) and (max-width: 420px) {
+    html[data-theme]:root body .nova_result[data-result="round"] .nova_result_footer {
+        flex-wrap: wrap;
+
+        .nova_result_ready {
+            flex: 1 1 auto;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+    }
+}

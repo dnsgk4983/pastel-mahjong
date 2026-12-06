@@ -1,0 +1,85 @@
+.ui_checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.ui_checkbox > .ui_checkbox_input {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+}
+
+.ui_checkbox_mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 19px;
+    inline-size: 19px;
+    block-size: 19px;
+    box-sizing: border-box;
+    border: 1px solid var(--checkbox_edge, var(--hall_signal, #58749b));
+    border-radius: 6px;
+    background-color: var(--checkbox_face, var(--hall_face, #edf2f9));
+    color: var(--checkbox_tick, var(--hall_play_ink, #fff));
+    transition: background-color 190ms var(--hall_curve, ease), border-color 190ms var(--hall_curve, ease);
+}
+
+.ui_checkbox_mark svg {
+    inline-size: 13px;
+    block-size: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 190ms var(--hall_curve, ease);
+}
+
+.ui_checkbox_input:checked + .ui_checkbox_mark {
+    background-color: var(--checkbox_selected, var(--hall_play, #466589));
+    border-color: var(--checkbox_selected, var(--hall_play, #466589));
+}
+
+.ui_checkbox_input:checked + .ui_checkbox_mark svg {
+    opacity: 1;
+}
+
+.ui_checkbox_input:focus-visible + .ui_checkbox_mark {
+    outline: 2px solid var(--hall_signal, #58749b);
+    outline-offset: 2px;
+}
+
+.ui_checkbox:has(.ui_checkbox_input:disabled) {
+    cursor: default;
+    opacity: .60;
+}
+
+@media (forced-colors: active) {
+    .ui_checkbox_mark {
+        forced-color-adjust: none;
+        background-color: Canvas;
+        border-color: ButtonText;
+        color: HighlightText;
+    }
+
+    .ui_checkbox_input:checked + .ui_checkbox_mark {
+        background-color: Highlight;
+        border-color: Highlight;
+    }
+
+    .ui_checkbox_input:focus-visible + .ui_checkbox_mark {
+        outline-color: Highlight;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui_checkbox_mark,
+    .ui_checkbox_mark svg {
+        transition: none;
+    }
+}

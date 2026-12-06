@@ -1,6 +1,5 @@
-import { UiButton } from "./ui_controls";
 import { useState as use_1sack_state } from "react";
-import { get_equipped_skins as get_1sack_skins, use_skin_revision as use_1sack_revision } from "../services/skins";
+import hiyori_one_bamboo from "../assets/images/skin/default/hiyori/tile_1sack_hiyori.png";
 
 import {
     get_tile_name
@@ -274,41 +273,19 @@ function PinFace({ tile }) {
     );
 }
 
-// member_1sack_skin
-const member_1sack_images = import.meta.glob([
-    "../assets/images/skins/*/tile_1sack_*.png",
-    "../assets/images/skin/*/tile_1sack_*.png"
-], {
-    eager: true,
-    query: "?url",
-    import: "default"
-});
-
 function MemberBirdFace() {
-    use_1sack_revision();
-    const [failed_source, set_failed_source] = use_1sack_state(null);
-    const skin = get_1sack_skins().tile_back;
-    const image_path = String(skin?.image_path || "").replace(/\\/g, "/");
-    const member = image_path.match(/(?:^|\/)(?:skins|skin)\/([^/]+)\/[^/]+$/)?.[1]
-        || String(skin?.id || "").match(/^tile_back_(.+)$/)?.[1];
-    const source = skin && !skin.is_default && member && member !== "default"
-        ? member_1sack_images[`../assets/images/skins/${member}/tile_1sack_${member}.png`]
-            || member_1sack_images[`../assets/images/skin/${member}/tile_1sack_${member}.png`]
-        : null;
-
-    if (!source || failed_source === source) {
-        return <BirdFace />;
-    }
+    const [failed, set_failed] = use_1sack_state(false);
+    if (failed) return <BirdFace />;
 
     return (
         <image
-            href={source}
+            href={hiyori_one_bamboo}
             x="2"
             y="2"
             width="56"
             height="70"
             preserveAspectRatio="xMidYMid meet"
-            onError={() => set_failed_source(source)}
+            onError={() => set_failed(true)}
         />
     );
 }
@@ -463,6 +440,20 @@ function HonorFace({ tile }) {
                 ? tile_colors.red
                 : tile_colors.black;
 
+    if (tile.type === "west") {
+        return (
+            <path
+                className="mahjong_honor_west"
+                d="M10 19h40 M13 57V30h34v27 M13 57h34 M25 19v12c0 7-2 12-7 16 M35 19v22q0 5 6 5h6"
+                fill="none"
+                stroke={color}
+                strokeWidth="3.6"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+            />
+        );
+    }
+
     return (
         <text
             x="30"
@@ -513,6 +504,8 @@ export default function MahjongTile({
     is_dora = false,
     is_drawn = false,
     is_selected = false,
+    is_preview = false,
+    is_preview_control = false,
     is_call_candidate = false,
     is_danger = false,
     is_disabled = false,
@@ -528,6 +521,7 @@ export default function MahjongTile({
         is_hidden ? "is_back" : "is_front",
         is_drawn ? "is_drawn" : "",
         is_selected ? "is_selected" : "",
+        is_preview ? "is_preview" : "",
         is_call_candidate ? "is_call_candidate" : "",
         !is_hidden && is_dora ? "is_dora" : "",
         !is_hidden && tile.is_red ? "is_red" : "",
@@ -550,19 +544,19 @@ export default function MahjongTile({
 
     if (on_click) {
         return (
-            <UiButton ui_kind="surface"
+            <button
                 type="button"
                 className={class_name}
                 disabled={is_disabled}
-                aria-label={tile_name}
+                aria-label={is_preview_control ? `${tile_name} 미리보기` : tile_name}
                 data-tile-kind={is_hidden ? undefined : `${tile.type}_${tile.number ?? ""}`}
-                aria-pressed={is_selected}
+                aria-pressed={is_selected || is_preview}
                 onClick={() => {
                     on_click(tile);
                 }}
             >
                 {content}
-            </UiButton>
+            </button>
         );
     }
 

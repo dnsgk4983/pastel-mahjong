@@ -345,7 +345,7 @@
         transition: background 180ms ease, box-shadow 180ms ease;
 
         &:focus-visible {
-            outline: 2px solid #91b5ec;
+            outline: none;
             outline-offset: 3px;
         }
     }
@@ -526,6 +526,8 @@ html body .game_table .game_player.game_player_bottom {
     }
 
     .game_player_turn_label {
+        position: absolute;
+        inset: auto auto calc(100% + 6px) 0;
         @include vw(border-radius, 6);
         @include vw(padding-left, 8);
         @include vw(padding-right, 8);
@@ -535,7 +537,7 @@ html body .game_table .game_player.game_player_bottom {
     }
 
     &:focus-visible {
-        outline: 2px solid #8daee0;
+        outline: none;
         outline-offset: 3px;
     }
 }
@@ -593,7 +595,7 @@ html[data-theme="dark"] body .game_table .game_player.game_player_bottom {
     }
 
     &:focus-visible {
-        outline: 2px solid #8caee4;
+        outline: none;
         outline-offset: 3px;
     }
 }
