@@ -1,6 +1,7 @@
 const token_key = "pastel_auth_token";
 const server_url = (import.meta.env.VITE_SERVER_URL || "http://localhost:3000").replace(/\/$/, "");
 let player = null;
+let signup_onboarding_player_id = null;
 const listeners = new Set();
 
 export function get_token() {
@@ -21,7 +22,16 @@ function publish(next_player) {
     listeners.forEach((listener) => listener());
 }
 
+export function has_signup_onboarding(player_id) {
+    return player_id != null && player_id === signup_onboarding_player_id;
+}
+
+export function finish_signup_onboarding(player_id) {
+    if (has_signup_onboarding(player_id)) signup_onboarding_player_id = null;
+}
+
 export function clear_auth() {
+    signup_onboarding_player_id = null;
     sessionStorage.removeItem(token_key);
     publish(null);
 }
@@ -51,8 +61,9 @@ export async function request(path, body, authenticated = true, namespace = "aut
     return result;
 }
 
-function save_session(result) {
+function save_session(result, from_signup = false) {
     sessionStorage.setItem(token_key, result.token);
+    signup_onboarding_player_id = from_signup ? (result.player?.id ?? null) : null;
     publish(result.player);
 }
 
@@ -82,7 +93,7 @@ export async function logout() {
 
 export async function register(account_id, password, nickname) {
     await request("register", { account_id, password, nickname }, false);
-    await login(account_id, password);
+    save_session(await request("login", { account_id, password }, false), true);
 }
 
 export function get_oshi_members() {

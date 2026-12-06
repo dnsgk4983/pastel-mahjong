@@ -13,6 +13,7 @@ import quick from "../assets/images/guide/quick.jpg";
 import board_dark from "../assets/images/guide/board_dark.jpg";
 import quick_dark from "../assets/images/guide/quick_dark.jpg";
 import { get_settings } from "../services/settings";
+import { finish_signup_onboarding, has_signup_onboarding } from "../services/auth";
 
 const onboarding_choices = new Set();
 
@@ -36,6 +37,7 @@ function has_onboarded(player_id) {
 function remember_onboarding(player_id) {
     if (!player_id) return;
 
+    finish_signup_onboarding(player_id);
     onboarding_choices.add(player_id);
     for (const storage of ["localStorage", "sessionStorage"]) {
         try {
@@ -48,7 +50,7 @@ function remember_onboarding(player_id) {
 export function LobbyOnboarding({ player_id, children }) {
     const navigate = useNavigate();
     const dialog_ref = useRef(null);
-    const [complete, set_complete] = useState(() => has_onboarded(player_id));
+    const [complete, set_complete] = useState(() => !has_signup_onboarding(player_id) || has_onboarded(player_id));
     const [choice, set_choice] = useState(null);
 
     useEffect(() => {
