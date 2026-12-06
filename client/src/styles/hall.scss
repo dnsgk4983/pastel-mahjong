@@ -1926,25 +1926,6 @@ html[data-theme="dark"]:root body dialog.hall_archive_dialog.attendance_reward_d
 
 }
 
-html[data-theme]:root body .app .hall_lobby[data-winter] .hall_player.hall_button {
-    position: relative;
-    isolation: isolate;
-    --hall_portrait_haze: #f4f3fba8;
-
-    &::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: -3px -12px -3px -7px;
-        background: radial-gradient(ellipse at 42% 50%, var(--hall_portrait_haze) 0, transparent 74%);
-        pointer-events: none;
-    }
-}
-
-html[data-theme="dark"]:root body .app .hall_lobby[data-winter] .hall_player.hall_button {
-    --hall_portrait_haze: #28303a91;
-}
-
 @media (hover: hover) and (pointer: fine) {
     .hall_dock > .hall_button[data-tone="quiet"]::after {
         content: "";

@@ -2284,7 +2284,7 @@ html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
         align-items: center;
         padding: clamp(8px, 1.65dvh, 13px);
         border-radius: 8px;
-        background: var(--battle_modal_hero);
+        background: radial-gradient(ellipse at 0% 0%, var(--popup_light), transparent 68%), var(--popup_inset);
     }
 
     .battle_profile_text .battle_profile_message {
@@ -2301,8 +2301,12 @@ html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
         }
     }
 
+    .battle_profile_text .titled_nickname > span {
+        color: var(--popup_ink);
+    }
+
     .arena_profile_scoreband {
-        background: var(--battle_modal_well);
+        background: var(--popup_well);
         font-variant-numeric: tabular-nums;
     }
 
@@ -2310,7 +2314,7 @@ html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
         margin: 0;
         padding: clamp(7px, 1.45dvh, 13px);
         border-radius: 7px;
-        background: var(--battle_modal_well);
+        background: transparent;
         font-variant-numeric: tabular-nums;
     }
 
@@ -2341,7 +2345,7 @@ html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
 
     .battle_profile_message_slot {
         grid-column: 1 / -1;
-        margin-block-start: 5px;
+        margin-block-start: clamp(7px, 1.55dvh, 12px);
     }
 
     .battle_profile_message_slot .battle_profile_message {
@@ -2350,6 +2354,10 @@ html[data-theme]:root body .app .arena_hud_profile.battle_profile_panel {
         margin: 0;
         line-height: 1.35;
         overflow-wrap: anywhere;
+
+        > span {
+            color: var(--popup_dim);
+        }
 
         > small {
             color: var(--hall_dim);
