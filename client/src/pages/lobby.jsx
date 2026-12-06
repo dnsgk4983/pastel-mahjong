@@ -21,6 +21,7 @@ import MatchResult from "../components/match_result";
 import { get_settings } from "../services/settings";
 import { get_profile } from "../services/profile";
 import { lobby_characters } from "../config/lobby_characters";
+import { lobby_actor_scale } from "../config/lobby_actor_scale";
 import winter_lounge from "../assets/images/bg_hall_winter.jpg";
 
 const stage_color_cache = new Map();
@@ -917,6 +918,8 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
         return winter_characters["../assets/images/skin/winter/lobby_character_" + member.id + "_winter.png"] || member.image;
     }
 
+    const actor_image = actor_source(character);
+
     function finish_actor_change() {
         set_actor_outgoing("");
         actor_rolling.current = false;
@@ -1127,11 +1130,12 @@ export default function Lobby({ on_online_open, online_waiting = false, on_cance
                             <circle cx="446" cy="250" r="3" fill="currentColor" stroke="none" />
                         </g>
                     </svg>
-                    {actor_outgoing && <img key={"out_" + character.id} className="hall_actor_previous" src={actor_outgoing} alt="" aria-hidden="true" draggable={false} />}
+                    {actor_outgoing && <img key={"out_" + character.id} className="hall_actor_previous" src={actor_outgoing} style={{ "--hall_sprite_scale": lobby_actor_scale(actor_outgoing) }} alt="" aria-hidden="true" draggable={false} />}
                     {character.image && <img
                         key={character.id}
                         className={"hall_actor_current" + (actor_outgoing ? " is_fading" : "")}
-                        src={actor_source(character)}
+                        src={actor_image}
+                        style={{ "--hall_sprite_scale": lobby_actor_scale(actor_image) }}
                         alt={character.name}
                         draggable={false}
                     />}
