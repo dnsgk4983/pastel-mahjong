@@ -8,7 +8,6 @@ const {
 } = require("../services/gacha");
 
 const { get_christmas_catalog } = require("../services/christmas_catalog");
-const { get_christmas, claim_christmas, window_config } = require("../services/christmas");
 
 const router = express.Router();
 
@@ -37,18 +36,7 @@ router.get(
     require_auth(),
     async function(req, res, next) {
         try {
-            const catalog = await get_christmas_catalog();
-            if (!window_config().members.length) return res.json(catalog);
-
-            const event = await get_christmas(req.player);
-            return res.json(event.available || event.claimed ? {
-                ...catalog,
-                ...event
-            } : {
-                ...catalog,
-                opens_at: event.opens_at,
-                closes_at: event.closes_at
-            });
+            return res.json(await get_christmas_catalog());
         } catch (error) {
             return next(error);
         }
@@ -61,7 +49,7 @@ router.post(
     draw_limit,
     async function(req, res, next) {
         try {
-            return res.json(await claim_christmas(req.player));
+            return res.status(409).json({ success: false, message: "CHRISTMAS_DRAW_UPDATING" });
         } catch (error) {
             return next(error);
         }
