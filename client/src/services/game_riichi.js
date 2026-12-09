@@ -260,19 +260,33 @@ export function get_riichi_information(player) {
             player.riichi_discard_index ?? null
     };
 }
+function get_riichi_actor(players, event, fallback_index = event?.player_index) {
+    if (event?.player_id != null) {
+        const index = players.findIndex((player) => player.id === event.player_id);
+        return index >= 0 ? index : null;
+    }
+
+    return Number.isInteger(fallback_index) && players[fallback_index] ? fallback_index : null;
+}
+
 export function get_riichi_presentation(game, action_index) {
-    const action = game.last_action;
+    const { players, last_action: action, pending_riichi: pending, last_discard: discard } = game;
     const is_action = ["riichi", "double_riichi"].includes(action?.type);
-    const pending = game.pending_riichi;
-    const discard = game.last_discard;
-    const discard_index = discard?.is_riichi_declaration ? discard.player_index : null;
-    const actor = is_action
-        ? (Number.isInteger(action_index) && action_index >= 0 ? action_index : (action.player_index ?? pending?.player_index ?? discard_index))
-        : pending?.player_index ?? discard_index;
-    if (!Number.isInteger(actor) || !game.players[actor]) return null;
+    const action_actor = is_action ? get_riichi_actor(players, action, action_index ?? action.player_index) : null;
+    const pending_actor = pending ? get_riichi_actor(players, pending) : null;
+    // Server discard indices are table seats; the client has already moved the local player to index 0.
+    const discard_actor = discard?.is_riichi_declaration ? get_riichi_actor(players, discard) : null;
+    const actor = action_actor ?? pending_actor ?? discard_actor;
+
+    if (actor === null) {
+        return null;
+    }
+
     return {
         player_index: actor,
-        type: (is_action && action.type === "double_riichi") || (pending?.player_index === actor && pending.is_double_riichi) || game.players[actor].is_double_riichi
+        type: (action_actor === actor && action.type === "double_riichi") ||
+            (pending_actor === actor && pending.is_double_riichi) ||
+            players[actor].is_double_riichi
             ? "double_riichi"
             : "riichi"
     };

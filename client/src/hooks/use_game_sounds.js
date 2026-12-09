@@ -20,12 +20,13 @@ const sound_files = {
     double_riichi: ["mahjong_double_riichi", "mahjong_riichi"],
     ron: ["mahjong_ron"],
     tsumo: ["mahjong_tsumo"],
-    discard: ["mahjong_discard", "mahjong_tile_drop"]
+    discard: ["mahjong_discard", "mahjong_tile_drop"],
+    my_turn: ["mahjong_my_turn"]
 };
 
 function resolve_sound(names = []) {
     for (const name of names) {
-        const url = assets[`../assets/sounds/${name}.mp3`];
+        const url = assets[`../assets/sounds/${name}.mp3`] || assets[`../assets/sounds/${name}.wav`];
         if (url) {
             return url;
         }
@@ -43,6 +44,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
         melds: new Map(),
         initialized: false,
         win_declared: false,
+        local_turns: new Set(),
         audio: new Set(),
         heartbeat: null
     });
@@ -167,6 +169,7 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
             current.riichi_played.clear();
             current.melds.clear();
             current.win_declared = false;
+            current.local_turns.clear();
             stop_sounds();
         }
 
@@ -189,6 +192,15 @@ export default function use_game_sounds(game, deal_key, local_player, action_ind
             }
             sync_heartbeat();
             return;
+        }
+
+        const local_turn = active && !is_declaration_test && game.turn_phase === "discard" &&
+            local_player?.id != null && game.players[game.current_player_index]?.id === local_player.id
+            ? `${game.turn_number}:${local_player.id}`
+            : null;
+        if (local_turn !== null && !current.local_turns.has(local_turn)) {
+            current.local_turns.add(local_turn);
+            play(sound_files.my_turn);
         }
 
         const type = raw_type === "riichi" && (game.pending_riichi?.is_double_riichi || game.players[action_index]?.is_double_riichi)

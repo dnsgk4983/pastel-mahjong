@@ -516,7 +516,7 @@ html[data-theme]:root body .app .game > .game_content > .game_table.arena_live .
 html[data-theme]:root body .app .game .game_table.arena_live .game_player_strip > .game_player > .game_emote_bubble {
     inset: auto auto calc(100% - 7px) clamp(4px, 1.2cqh, 12px);
     max-inline-size: none;
-    width: clamp(37px, 8.4cqh, 70px);
+    width: min(clamp(111px, 25.2cqh, 210px), 34cqw);
     translate: none;
 }
 
@@ -559,7 +559,7 @@ html[data-motion="off"] .game_table .game_player .game_emote_bubble img.is_ready
 
 @media (max-height: 390px) and (orientation: landscape) {
     html[data-theme]:root body .app .game .game_table.arena_live .game_player_strip > .game_player > .game_emote_bubble {
-        width: clamp(32px, 8.8cqh, 44px);
+        width: min(clamp(96px, 26.4cqh, 132px), 34cqw, 33cqh);
     }
 }
 

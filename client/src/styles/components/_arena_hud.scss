@@ -581,7 +581,7 @@ html[data-theme]:root body .app .game > .game_content > .game_table.arena_live {
     row-gap: var(--hud_vertical_gap);
     --hud_vertical_gap: clamp(10px, 1.84cqh, 19px);
     --hud_lane_gap: clamp(9px, 1.65cqw, 25px);
-    --arena_board: min(748px,
+    --arena_board: min(
         calc(100cqh - 2 * var(--arena_seat) - 4 * var(--hud_vertical_gap) - 4px),
         calc(100cqw - 2 * var(--arena_rail) - 2 * var(--hud_lane_gap)));
     grid-template:
