@@ -469,3 +469,52 @@ html[data-theme="dark"] .game_emote_choices.is_portalled {
         background: var(--nova_soft, #bccbdf38);
     }
 }
+
+.game_table .game_player .game_emote_bubble img.is_ready[data-rin-motion] {
+    animation: game_emote_soft_reveal 2.95s both, var(--pm_rin_action) 0.82s both;
+}
+.game_emote_bubble img[data-rin-motion="greet"] { --pm_rin_action: pm_rin_greet; }
+.game_emote_bubble img[data-rin-motion="laugh"] { --pm_rin_action: pm_rin_laugh; }
+.game_emote_bubble img[data-rin-motion="pout"] { --pm_rin_action: pm_rin_pout; }
+.game_emote_bubble img[data-rin-motion="surprised"] { --pm_rin_action: pm_rin_surprised; }
+
+@keyframes pm_rin_greet {
+    0% { transform: scale(.90) rotate(-7deg); }
+    25% { transform: scale(1.03) rotate(5deg); }
+    45% { transform: rotate(-4deg); }
+    65% { transform: rotate(2deg); }
+    100% { transform: none; }
+}
+
+@keyframes pm_rin_laugh {
+    0% { transform: translateY(3px) scale(.90, .86); }
+    24% { transform: translateY(-8px) scale(1.05); }
+    46% { transform: translateY(1px) scale(1.04, .95); }
+    66% { transform: translateY(-4px) scale(1.025); }
+    100% { transform: none; }
+}
+
+@keyframes pm_rin_pout {
+    0% { transform: rotate(5deg) scale(.92); }
+    38% { transform: rotate(-4deg) translateY(3px) scale(1.03, .96); }
+    68% { transform: rotate(-1deg) translateY(1px); }
+    100% { transform: none; }
+}
+
+@keyframes pm_rin_surprised {
+    0% { transform: translateY(4px) scale(.88); }
+    20% { transform: translateY(-11px) scale(1.09); }
+    52% { transform: translateY(2px) scale(1.03, .95); }
+    75% { transform: translateY(-2px) scale(1.02); }
+    100% { transform: none; }
+}
+
+html[data-motion="off"] .game_table .game_player .game_emote_bubble img.is_ready[data-rin-motion] {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .game_table .game_player .game_emote_bubble img.is_ready[data-rin-motion] {
+        animation: none;
+    }
+}

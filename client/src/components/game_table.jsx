@@ -5,6 +5,7 @@ import { UiButton, UiClose } from "./ui_controls";
 import { createPortal } from "react-dom";
 import use_game_sounds from "../hooks/use_game_sounds";
 import { GameEmoteBubble, GameEmoteMenu, use_game_emotes } from "./game_emotes";
+import { get_emote_member } from "../config/rin_emotes";
 import { ProfilePortrait } from "./profile_frame";
 import ProfilePreview from "./profile_preview";
 import { get_matches } from "../services/matches";
@@ -175,7 +176,7 @@ function PlayerInformation({
                 <svg viewBox="0 0 16 16" focusable="false"><path d="M8 0C8.8 5.4 10.6 7.2 16 8c-5.4.8-7.2 2.6-8 8C7.2 10.6 5.4 8.8 0 8c5.4-.8 7.2-2.6 8-8Z" /></svg>
                 <svg viewBox="0 0 16 16" focusable="false"><path d="M8 0C8.8 5.4 10.6 7.2 16 8c-5.4.8-7.2 2.6-8 8C7.2 10.6 5.4 8.8 0 8c5.4-.8 7.2-2.6 8-8Z" /></svg>
             </span>
-            <GameEmoteBubble emote_id={emote_id} />
+            <GameEmoteBubble emote_id={emote_id} member={get_emote_member(profile_skin, player)} />
             <div className="game_player_avatar" aria-hidden="true" style={profile_skin && !profile_skin.image ? { background: profile_skin.color } : undefined}>
                 {player.is_bot || player.is_ai
                     ? "AI"
@@ -1456,7 +1457,9 @@ export function GameTableView({
         load_declaration_test
     } = controller;
 
-    const emote_state = use_game_emotes(game.room_id, game.players.find((player) => player.is_local)?.id, server_mode && game.match_type !== "practice");
+    const emote_player = game.players.find((player) => player.is_local);
+    const emote_member = emote_player ? get_emote_member(get_player_profile_skin(emote_player), { ...emote_player, ...get_player() }) : null;
+    const emote_state = use_game_emotes(game.room_id, emote_player?.id, server_mode && game.match_type !== "practice", emote_member);
 
     useLayoutEffect(() => {
         if (Number.isFinite(game.server_now)) {

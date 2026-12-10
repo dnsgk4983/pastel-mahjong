@@ -5,6 +5,7 @@ import { get_settings } from "../services/settings";
 import hurry_image from "../assets/images/skin/default/shibuki/chat_shibuki1.png";
 import sad_image from "../assets/images/skin/default/shibuki/chat_shibuki2.png";
 import laugh_image from "../assets/images/skin/default/shibuki/chat_shibuki3.png";
+import { rin_emotes } from "../config/rin_emotes";
 import "./game_emotes.scss";
 
 const emotes = {
@@ -13,19 +14,26 @@ const emotes = {
     laugh: { image: laugh_image, label: "웃음" }
 };
 
+const packs = { shibuki: emotes, rin: rin_emotes };
+const wire_keys = new Set(["hurry", "sad", "laugh"]);
+
+function get_pack(member) {
+    return member === "rin" ? packs.rin : packs.shibuki;
+}
+
 let emote_art_warmed = false;
 
 function warm_emote_art() {
     if (emote_art_warmed) return;
     emote_art_warmed = true;
-    for (const { image } of Object.values(emotes)) {
+    for (const { image } of Object.values(packs).flatMap(Object.values)) {
         const preload = new Image();
         preload.src = image;
         preload.decode?.().catch(() => {});
     }
 }
 
-export function use_game_emotes(room_id, local_id, server_mode) {
+export function use_game_emotes(room_id, local_id, server_mode, member) {
     const [enabled, set_enabled] = useState(() => get_settings().emotes_enabled !== false);
     const [messages, set_messages] = useState({});
     const [cooldown, set_cooldown] = useState(0);
@@ -57,7 +65,7 @@ export function use_game_emotes(room_id, local_id, server_mode) {
         set_error("");
         function receive(payload) {
             if (server_mode && payload.room_id !== room_id) return;
-            if (!Object.hasOwn(emotes, payload.emote_id)) return;
+            if (!wire_keys.has(payload.emote_id) && (server_mode || payload.emote_id !== "angry")) return;
             if (get_settings().emotes_enabled === false) return;
             const id = payload.player_id;
             clearTimeout(timers.current.get(id));
@@ -95,7 +103,7 @@ export function use_game_emotes(room_id, local_id, server_mode) {
 
     function send(emote_id) {
         if (!enabled || pending.current || Date.now() < deadline.current || !local_id || !scope.current) return;
-        if (!Object.hasOwn(emotes, emote_id)) return;
+        if (!Object.hasOwn(get_pack(member), emote_id) || (server_mode && !wire_keys.has(emote_id))) return;
         set_error("");
         if (server_mode && (!room_id || !socket.connected)) {
             set_error("연결을 확인해주세요.");
@@ -122,11 +130,12 @@ export function use_game_emotes(room_id, local_id, server_mode) {
         });
     }
 
-    return { enabled, messages, cooldown, error, send };
+    return { enabled, messages, cooldown, error, send, server_mode, member };
 }
 
-export function GameEmoteBubble({ emote_id }) {
-    const emote = emotes[emote_id];
+export function GameEmoteBubble({ emote_id, member }) {
+    const pack = get_pack(member);
+    const emote = Object.hasOwn(pack, emote_id) ? pack[emote_id] : null;
     return emote ? <DecodedEmote key={emote_id} emote={emote} /> : null;
 }
 
@@ -158,7 +167,7 @@ function DecodedEmote({ emote }) {
 
     return (
         <div className="game_emote_bubble" role="status">
-            <img className={ready ? "is_ready" : undefined} ref={image_ref} src={emote.image} alt={emote.label} />
+            <img className={ready ? "is_ready" : undefined} data-rin-motion={emote.motion} ref={image_ref} src={emote.image} alt={emote.label} />
         </div>
     );
 }
@@ -239,7 +248,7 @@ export function GameEmoteMenu({ state }) {
         <div ref={menu_ref} className="game_emote_menu" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
             {open && createPortal(
                 <div ref={choices_ref} id={choices_id} className="game_emote_choices is_portalled" role="group" aria-label="채팅 이모티콘 선택" tabIndex={-1} onClick={(event) => event.stopPropagation()}>
-                    {Object.entries(emotes).map(([id, emote]) => (
+                    {Object.entries(get_pack(state.member)).filter(([id]) => !state.server_mode || wire_keys.has(id)).map(([id, emote]) => (
                         <button key={id} type="button" disabled={state.cooldown > 0} onClick={() => {
                             state.send(id);
                             set_open(false);
