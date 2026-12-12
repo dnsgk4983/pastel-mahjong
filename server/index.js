@@ -17,6 +17,9 @@ const app = express();
 const server = http.createServer(app);
 const port = Number(process.env.PORT || 3000);
 const allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173"];
+if (process.env.NODE_ENV !== "production") {
+    allowed_origins.push("http://localhost:5174", "http://127.0.0.1:5174");
+}
 if (process.env.CLIENT_ORIGIN) {
     allowed_origins.push(process.env.CLIENT_ORIGIN);
 }
@@ -53,6 +56,11 @@ app.use("/api/oshi", oshi_router);
 app.use("/api/skins", skins_router);
 app.use("/api/gacha", gacha_router);
 app.use("/api/matches", matches_router);
+app.use("/api/loading-trivia", require("./src/routes/loading_trivia").create_loading_trivia_router({
+    auth: require("./src/middleware/auth").require_auth(),
+    db: require("./src/config/supabase"),
+    is_admin_player: require("./src/utils/admin").is_admin_player
+}));
 
 app.use(function(req, res) {
     return res.status(404).json({ success: false, message: "존재하지 않는 API입니다." });

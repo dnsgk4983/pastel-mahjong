@@ -85,6 +85,22 @@ async function select_oshi(current_player, oshi_id) {
         selected_oshi = data;
     }
 
+    if (current_player.starter_oshi_pending) {
+        const { data, error } = await supabase.rpc("finish_starter_oshi", {
+            p_player_id: current_player.id,
+            p_token_version: current_player.token_version,
+            p_oshi_id: oshi_id
+        });
+        if (error?.message === "STARTER_OSHI_ALREADY_FINISHED") {
+            throw create_oshi_error("다른 화면에서 이미 선택했어요. 새로고침해 주세요.", 409);
+        }
+        if (error?.message === "STARTER_PROFILE_UNAVAILABLE") {
+            throw create_oshi_error("이 멤버의 프로필을 지급할 수 없어요. 잠시 뒤 다시 시도해 주세요.", 503);
+        }
+        if (error) throw error;
+        return { success: true, ...data, oshi: selected_oshi, oshi_policy: get_oshi_policy(data.oshi_selected_at, now) };
+    }
+
     const update = supabase
         .from("players")
         .update({

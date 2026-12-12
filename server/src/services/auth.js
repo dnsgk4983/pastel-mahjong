@@ -27,6 +27,7 @@ const player_fields = [
     "last_login_at",
     "oshi_id",
     "oshi_selected_at",
+    "starter_oshi_pending",
     "oshi:oshi_members!players_oshi_id_fkey(id, name, generation, group_name, oshi_mark, twitter_handle)"
 ].join(", ");
 
@@ -48,6 +49,7 @@ function sanitize_player(player) {
         last_login_at: player.last_login_at,
         oshi_id: player.oshi_id,
         oshi_selected_at: player.oshi_selected_at,
+        starter_oshi_pending: player.starter_oshi_pending === true,
         oshi: player.oshi || null
     };
 }

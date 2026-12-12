@@ -10,16 +10,7 @@ const { apply_action, progress } = require("./game_actions");
 const { authenticate } = require("../services/auth");
 const { create_match_writer } = require("../services/matches");
 
-function is_admin_player(player_id) {
-    const admin_ids = new Set(
-        [process.env.ADMIN_PLAYER_ID, process.env.ADMIN_PLAYER_IDS]
-            .filter(Boolean)
-            .flatMap((value) => value.split(","))
-            .map((value) => value.trim())
-            .filter(Boolean)
-    );
-    return typeof player_id === "string" && admin_ids.has(player_id);
-}
+const { is_admin_player } = require("../utils/admin");
 
 function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
     const writer = create_match_writer(function(name, args) {
@@ -308,13 +299,18 @@ function setup_rooms(io, grace_ms = 60000, action_ms = 20000) {
             if (!connections.size) online_accounts.delete(id);
             io.emit("online_count", online_accounts.size);
         });
-        socket.on("admin_presence", async function(ack) {
+        socket.on("admin_presence", async function(options, ack) {
+            if (typeof options === "function") {
+                ack = options;
+                options = null;
+            }
             if (typeof ack !== "function") return;
             try {
                 const account = await authenticate(socket.data.auth_token, false);
                 if (!socket.connected || account.id !== id || !is_admin_player(id)) {
                     return ack({ success: false });
                 }
+                if (options?.details === false) return ack({ success: true, players: [] });
                 const players = [];
                 for (const [player_id, connection_ids] of online_accounts) {
                     const connection = Array.from(connection_ids).map((connection_id) => io.sockets.sockets.get(connection_id)).find((item) => item?.connected);
